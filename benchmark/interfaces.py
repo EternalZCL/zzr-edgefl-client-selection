@@ -37,6 +37,9 @@ class RoundFeedback:
     # Optional 390-dimensional output-head model deltas, extracted at the server
     # only from this round's already-billed completed uploads (FedAvg or SCAFFOLD).
     observed_head_update: Mapping[int, Sequence[float]] = field(default_factory=dict)
+    # Optional two scalars from paid local SGD: corrected-gradient mean squared
+    # norm and sample dispersion across the already executed local steps.
+    observed_gradient_moments: Mapping[int, Mapping[str, float]] = field(default_factory=dict)
 
 
 class SelectionPolicy(Protocol):

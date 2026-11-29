@@ -70,6 +70,9 @@ def load_policy(root, method, seed):
     if kind == "zzr_cohort_repeat":
         from agents.zzr.cohort_policy import Policy
         return Policy(seed=seed, **settings)
+    if kind == "zzr_gradient_moments":
+        from agents.zzr.gradient_moments_policy import Policy
+        return Policy(seed=seed, **settings)
     if kind == "zzr_loss_memory":
         from agents.zzr.memory_policy import Policy
         return Policy(seed=seed, **settings)
@@ -150,7 +153,8 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
                         "zzr_cohort_repeat": "agents/zzr/cohort_policy.py",
                         "zzr_batched_cohort": "agents/zzr/batched_cohort_policy.py",
                         "zzr_alignment": "agents/zzr/alignment_policy.py",
-                        "zzr_loss_memory": "agents/zzr/memory_policy.py"}
+                        "zzr_loss_memory": "agents/zzr/memory_policy.py",
+                        "zzr_gradient_moments": "agents/zzr/gradient_moments_policy.py"}
     if method["selector"] in personal_sources:
         evidence_path = root / method["billing_evidence"]
         billing_evidence = load_json(evidence_path)
@@ -161,6 +165,11 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
                 or billing_evidence["cost_hash"] != file_hash(root / COST)
                 or billing_evidence["charged_seconds"] != load_json(root / COST)["selector_seconds"]["oort"] * method.get("selector_config", {}).get("cost_units", 1)):
             raise ValueError("Selector billing envelope is not supported by immutable measurements")
+        if method["selector"] == "zzr_gradient_moments":
+            expected_local = load_json(root / COST)["selector_seconds"]["oort"] * method["selector_config"]["local_cost_units"]
+            if (billing_evidence["trainer_sha256"] != file_hash(root / "benchmark/trainer.py")
+                    or billing_evidence["local_step_charged_seconds"] != expected_local):
+                raise ValueError("Gradient telemetry requires committed complete local-cost evidence")
     config = copy.deepcopy(load_json(root / CONFIG))
     costs, manifest = load_json(root / COST), load_json(root / MANIFEST)
     if max_rounds is None and readiness_errors(root):

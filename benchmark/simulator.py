@@ -85,6 +85,12 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
         raise ValueError("SCAFFOLD uses equal client aggregation and no proximal term.")
     paid_class_feedback = getattr(policy, "needs_class_gradient", False)
     paid_head_feedback = getattr(policy, "needs_head_update", False)
+    paid_gradient_moments = getattr(policy, "needs_gradient_moments", False)
+    local_units = getattr(policy, "gradient_local_cost_units", 0)
+    if paid_gradient_moments and (type(local_units) is not int or local_units < 1):
+        raise ValueError("Gradient moments require explicitly paid local computation.")
+    if paid_gradient_moments and config["training"]["local_steps"] < 2:
+        raise ValueError("Gradient moments require at least two existing local steps.")
     if paid_class_feedback and not scaffold:
         raise ValueError("Class-gradient history requires already-paid SCAFFOLD controls.")
     paid_warmup = getattr(policy, "selector_cost_during_warmup", False)
@@ -189,12 +195,14 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
             metadata = {"client_id": client, "round": completed + 1, "role": "download"}
             downloads[client] = encode_message(download_state, metadata)
             metadata.update(role="upload", loss=0.0, loss_rms=0.0, steps=config["training"]["local_steps"])
+            if paid_gradient_moments:
+                metadata.update(gradient_dispersion=0.0, gradient_signal_squared=0.0)
             preview = encode_message(download_state, metadata)
             message_sizes[client] = (len(downloads[client]), len(preview))
         effective_cost = dict(cost_model)
         selector_key = getattr(policy, "cost_key", "uniform")
         extra = cost_model.get("selector_seconds", {}).get(selector_key, 0.0) * selector_units
-        if completed < config["training"]["warmup_rounds"] and not (paid_class_feedback or paid_head_feedback or paid_warmup):
+        if completed < config["training"]["warmup_rounds"] and not (paid_class_feedback or paid_head_feedback or paid_warmup or paid_gradient_moments):
             extra = cost_model.get("selector_seconds", {}).get("uniform", 0.0)
         effective_cost["server_round_seconds"] += extra
         if scaffold:
@@ -205,6 +213,10 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
             effective_cost["reference_train_step_seconds"] = cost_model.get(
                 "fedprox_train_step_seconds", {}).get(str(float(proximal_mu)),
                                                      cost_model["reference_train_step_seconds"])
+        if paid_gradient_moments:
+            # An additional per-step coefficient: multiplied by local steps and
+            # the selected device's speed multiplier in measure_round_cost.
+            effective_cost["reference_train_step_seconds"] += local_units * cost_model["selector_seconds"]["oort"]
         cost = measure_round_cost(config, [by_id[c] for c in ordered], message_sizes, effective_cost)
         # Record last completed model at each preregistered time point; no score enters policy.
         if capture_curve:
@@ -217,15 +229,16 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
             policy.load_state_dict(policy_before)
             stop_reason = "simulated_budget"
             break
-        updates, deltas, losses, rms = [], [], {}, {}
+        updates, deltas, losses, rms, gradient_moments = [], [], {}, {}, {}
         for client in ordered:
             local_model = copy.deepcopy(model)
             received = decode_message(downloads[client])["state_dict"]
             local_model.load_state_dict({k: received[k] for k in state})
+            optional_local = {"collect_gradient_moments": True} if paid_gradient_moments else {}
             feedback = train_local(local_model, dataset.train[client], generators[client], config,
                                    proximal_mu=proximal_mu,
                                    server_control=server_control if scaffold else None,
-                                   client_control=client_controls.get(client))
+                                   client_control=client_controls.get(client), **optional_local)
             local_state = dict(local_model.state_dict())
             upload_state = dict(local_state)
             if scaffold:
@@ -234,12 +247,18 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
                                                    config["training"]["initial_learning_rate"])
                 client_controls[client] = updated
                 upload_state.update({"control::" + k: v for k, v in delta.items()})
-            update = encode_message(upload_state, {"client_id": client, "round": completed + 1,
+            upload_metadata = {"client_id": client, "round": completed + 1,
                                     "role": "upload", "loss": feedback["loss"], "loss_rms": feedback["loss_rms"],
-                                    "steps": feedback["steps"]})
+                                    "steps": feedback["steps"]}
+            if paid_gradient_moments:
+                upload_metadata.update({k: feedback[k] for k in ("gradient_dispersion", "gradient_signal_squared")})
+            update = encode_message(upload_state, upload_metadata)
             if len(update) != message_sizes[client][1]:
                 raise ValueError("Actual upload size differs from budget preflight.")
-            decoded = decode_message(update)["state_dict"]
+            packet = decode_message(update)
+            decoded = packet["state_dict"]
+            if paid_gradient_moments:
+                gradient_moments[client] = {k: packet["metadata"][k] for k in ("gradient_dispersion", "gradient_signal_squared")}
             updates.append({k: decoded[k] for k in state})
             if scaffold:
                 deltas.append({k: decoded["control::" + k] for k in state})
@@ -266,7 +285,7 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
         class_gradient = ({c: client_controls[c]["2.bias"].detach().tolist() for c in ordered}
                           if paid_class_feedback else {})
         head_updates = extract_head_updates(state, ordered, updates) if paid_head_feedback else {}
-        policy.observe(RoundFeedback(tuple(selected), sim_seconds, losses, rms, class_gradient, head_updates))
+        policy.observe(RoundFeedback(tuple(selected), sim_seconds, losses, rms, class_gradient, head_updates, gradient_moments))
         logs.append({"round": completed, "selected_clients": selected, "sim_seconds_used": sim_seconds,
                      "up_bytes": up_bytes, "down_bytes": down_bytes, "training_steps": training_steps,
                      "mean_local_loss": sum(losses.values()) / len(losses), "selector_seconds": extra,

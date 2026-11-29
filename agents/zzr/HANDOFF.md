@@ -1,3 +1,15 @@
+# 第20轮实施覆盖状态（2026-11-29）
+
+当前本地分支codex/zzr-paid-gradient-moments，v7。下方237条是已完成v6检查点，完整保留于ab4cf5a。
+
+已实现只读既有4步梯度Welford统计、两个标量的真实上传与selected-only反馈、客户端新增单步计算按速度倍率收费及服务器费用。模型/SGD/数据/B/原成本不变。gradient_moments_policy.py在均匀12人池选6个历史校正梯度平均模方/离散度最高者；low/random对照同费，零分母规则及完整假设见CONTINUATION.md。
+
+完整实测附加收费：服务器50原Oort单位=1.9300ms/轮；每个本地step增加4单位=.1544ms并乘设备倍率。预热也收费，真实新增上行字节另计。原始profile与完整SHA在evidence/gradient-moments-cost-v1.json。四项真实训练/计费/恢复专项通过；共享/个人整套测试正在运行，正式矩阵须先提交后启动。
+
+configs/round20.json共15full：6个SCAFFOLD/Uniform基线桥接，再high/low/random×3开发种子。命令uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round20.json。当前尚无R20正式结果；完成后用reporting/protocol_bridge.py r20-gradient-moments-v1 r19-memory-v1 --output v7-protocol-bridge.json验证6组精确桥接，并汇总/审计。保持原筛选与两批8新种子稳定门槛；禁止旧保留集访问和远端写入。
+
+---
+
 # 最新自主研究交接（2026-11-29，第19轮结束）
 
 目标active，**尚无Macro-F1稳定提高**，继续研究而非宣称完成。用户授权自主决定方向/迭代；全部原实验边界有效，不push、不合并、不晋级Champion，不打开旧确认/测试。稳定判定固定在CONTINUATION.md：候选冻结后两批8个新开发种子，两批均正、总均值≥.005、至少12/16正且配对95%区间下界>0。211…226尚未消费；旧11…99都是开发资料。

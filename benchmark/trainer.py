@@ -2,7 +2,7 @@
 
 
 def train_local(model, dataset, generator, config, *, proximal_mu=0.0,
-                server_control=None, client_control=None):
+                server_control=None, client_control=None, collect_gradient_moments=False):
     import time
     import torch
 
@@ -13,6 +13,7 @@ def train_local(model, dataset, generator, config, *, proximal_mu=0.0,
     reference = [parameter.detach().clone() for parameter in model.parameters()]
     optimizer = torch.optim.SGD(model.parameters(), lr=settings["initial_learning_rate"])
     losses, squared_losses, step_seconds = [], [], []
+    moments = GradientMoments() if collect_gradient_moments else None
     model.train()
     for _ in range(settings["local_steps"]):
         ids = torch.randint(len(y), (settings["batch_size"],), generator=generator)
@@ -35,13 +36,53 @@ def train_local(model, dataset, generator, config, *, proximal_mu=0.0,
         if any(parameter.grad is None or not torch.isfinite(parameter.grad).all()
                for parameter in model.parameters()):
             raise ValueError("Invalid local gradients.")
+        if moments is not None:
+            moments.observe(parameter.grad for parameter in model.parameters())
         optimizer.step()
         step_seconds.append(time.perf_counter() - started)
         losses.append(float(per_example.detach().mean()))
         squared_losses.append(float(per_example.detach().square().mean()))
-    return {"loss": sum(losses) / len(losses), "steps": settings["local_steps"],
+    result = {"loss": sum(losses) / len(losses), "steps": settings["local_steps"],
             "loss_rms": (sum(squared_losses) / len(squared_losses)) ** 0.5,
             "step_seconds": step_seconds}
+    if moments is not None:
+        result.update(moments.finish())
+    return result
+
+
+class GradientMoments:
+    """Read-only Welford moments of gradients at successive local iterates.
+
+    Internal float64 storage never aliases or changes model gradients. The
+    dispersion includes local model drift; it is not pure fixed-model noise.
+    """
+    def __init__(self):
+        self.count = 0
+        self.mean = None
+        self.m2 = None
+
+    def observe(self, gradients):
+        import torch
+        vector = torch.cat([g.detach().reshape(-1) for g in gradients]).to(torch.float64)
+        self.count += 1
+        if self.mean is None:
+            self.mean = vector
+            self.m2 = torch.zeros((), dtype=torch.float64)
+        else:
+            delta = vector - self.mean
+            self.mean.add_(delta / self.count)
+            self.m2.add_(torch.dot(delta, vector - self.mean))
+
+    def finish(self):
+        import math
+        import torch
+        if self.count < 2:
+            raise ValueError("Gradient dispersion requires at least two existing local steps.")
+        result = {"gradient_dispersion": max(0.0, float(self.m2) / (self.count - 1)),
+                  "gradient_signal_squared": float(torch.dot(self.mean, self.mean))}
+        if not all(math.isfinite(v) for v in result.values()):
+            raise ValueError("Non-finite gradient moments.")
+        return result
 
 
 def aggregate_equal(states, weights=None):
