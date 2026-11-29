@@ -1,0 +1,219 @@
+{
+  "status": "development_only_not_independent_data_validation",
+  "groups": [
+    {
+      "campaign": "r14-direction-v1",
+      "method": "zzr_fedavg_direction_random",
+      "config_hash": "2df564fd76a254db4678e962e21b4906820fee512aae6551877c8d307c95dccf",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.8982387718484434,
+      "sd": 0.004938645561657949,
+      "paired_mean_delta": -0.003365032390164724,
+      "paired_sd": 0.007749573955515048,
+      "paired_95pct_t_interval": [
+        -0.02261604130305783,
+        0.01588597652272838
+      ],
+      "wins": 1,
+      "rounds_mean": 183,
+      "rows": [
+        {
+          "run_id": "zzr-r14-direction-v1-004",
+          "seed": 11,
+          "score": 0.8947411186594623,
+          "baseline_run": "zzr-r13-paid-update-v1-001",
+          "delta": -0.008875766905952709,
+          "rounds": 182,
+          "tail_f1": 0.6460603967182915,
+          "sim_seconds": 9.78313997889893,
+          "wall_seconds": 3.2539244999934454
+        },
+        {
+          "run_id": "zzr-r14-direction-v1-005",
+          "seed": 22,
+          "score": 0.8960869527770357,
+          "baseline_run": "zzr-r13-paid-update-v1-002",
+          "delta": -0.006715379694414492,
+          "rounds": 184,
+          "tail_f1": 0.6435041974709157,
+          "sim_seconds": 9.792945358876885,
+          "wall_seconds": 3.3265844999987166
+        },
+        {
+          "run_id": "zzr-r14-direction-v1-006",
+          "seed": 33,
+          "score": 0.9038882441088323,
+          "baseline_run": "zzr-r13-paid-update-v1-003",
+          "delta": 0.005496049429873029,
+          "rounds": 183,
+          "tail_f1": 0.6595389972228207,
+          "sim_seconds": 9.826491568891822,
+          "wall_seconds": 3.314919500000542
+        }
+      ]
+    },
+    {
+      "campaign": "r14-direction-v1",
+      "method": "zzr_fedavg_direction_recursive",
+      "config_hash": "ed1fdcaf96d6a5689f2846965df62be38ddb88a50d4dba079c44bc12374bc8fe",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.8981836876418079,
+      "sd": 0.0029032806789213504,
+      "paired_mean_delta": -0.0034201165968002676,
+      "paired_sd": 0.00015283596301662644,
+      "paired_95pct_t_interval": [
+        -0.003799782176241548,
+        -0.003040451017358987
+      ],
+      "wins": 0,
+      "rounds_mean": 183.33333333333334,
+      "rows": [
+        {
+          "run_id": "zzr-r14-direction-v1-001",
+          "seed": 11,
+          "score": 0.900373091474939,
+          "baseline_run": "zzr-r13-paid-update-v1-001",
+          "delta": -0.0032437940904759266,
+          "rounds": 183,
+          "tail_f1": 0.646589497247392,
+          "sim_seconds": 9.826491568891822,
+          "wall_seconds": 3.3651748999982374
+        },
+        {
+          "run_id": "zzr-r14-direction-v1-002",
+          "seed": 22,
+          "score": 0.8992876038917734,
+          "baseline_run": "zzr-r13-paid-update-v1-002",
+          "delta": -0.003514728579676718,
+          "rounds": 183,
+          "tail_f1": 0.6881749922191099,
+          "sim_seconds": 9.81184436889033,
+          "wall_seconds": 3.3876489999965997
+        },
+        {
+          "run_id": "zzr-r14-direction-v1-003",
+          "seed": 33,
+          "score": 0.8948903675587111,
+          "baseline_run": "zzr-r13-paid-update-v1-003",
+          "delta": -0.0035018271202481577,
+          "rounds": 184,
+          "tail_f1": 0.6298257462924645,
+          "sim_seconds": 9.792945358876885,
+          "wall_seconds": 3.3682361999963177
+        }
+      ]
+    },
+    {
+      "campaign": "r14-direction-v1",
+      "method": "zzr_scaffold_direction_random",
+      "config_hash": "11b11c0f24b29852e8529d4cae0f4e2bf0e4a215a9c187c978a72021d90a59b0",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.9000689383948122,
+      "sd": 0.0022899721192677835,
+      "paired_mean_delta": -0.0015348658437959184,
+      "paired_sd": 0.003102083388420652,
+      "paired_95pct_t_interval": [
+        -0.009240868173965907,
+        0.00617113648637407
+      ],
+      "wins": 1,
+      "rounds_mean": 135,
+      "rows": [
+        {
+          "run_id": "zzr-r14-direction-v1-010",
+          "seed": 11,
+          "score": 0.9025127649536216,
+          "baseline_run": "zzr-r13-paid-update-v1-001",
+          "delta": -0.0011041206117933244,
+          "rounds": 135,
+          "tail_f1": 0.6707755751873399,
+          "sim_seconds": 9.789256649002972,
+          "wall_seconds": 3.0681839999888325
+        },
+        {
+          "run_id": "zzr-r14-direction-v1-011",
+          "seed": 22,
+          "score": 0.8979725217592864,
+          "baseline_run": "zzr-r13-paid-update-v1-002",
+          "delta": -0.004829810712163707,
+          "rounds": 135,
+          "tail_f1": 0.6584681522181522,
+          "sim_seconds": 9.777596249002535,
+          "wall_seconds": 3.1218800000060583
+        },
+        {
+          "run_id": "zzr-r14-direction-v1-012",
+          "seed": 33,
+          "score": 0.8997215284715285,
+          "baseline_run": "zzr-r13-paid-update-v1-003",
+          "delta": 0.001329333792569276,
+          "rounds": 135,
+          "tail_f1": 0.6428075396825397,
+          "sim_seconds": 9.808690649003701,
+          "wall_seconds": 3.141074800005299
+        }
+      ]
+    },
+    {
+      "campaign": "r14-direction-v1",
+      "method": "zzr_scaffold_direction_recursive",
+      "config_hash": "4eac7b5ace2b5b793e4a9162978ad1f9e557bc3017a685a95998a9ecf52effec",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.9003386382451813,
+      "sd": 0.0019085166017762775,
+      "paired_mean_delta": -0.0012651659934268162,
+      "paired_sd": 0.0012901445107555674,
+      "paired_95pct_t_interval": [
+        -0.0044700626262024,
+        0.001939730639348768
+      ],
+      "wins": 1,
+      "rounds_mean": 135.33333333333334,
+      "rows": [
+        {
+          "run_id": "zzr-r14-direction-v1-007",
+          "seed": 11,
+          "score": 0.9022714837852306,
+          "baseline_run": "zzr-r13-paid-update-v1-001",
+          "delta": -0.0013454017801843854,
+          "rounds": 136,
+          "tail_f1": 0.6700066137566137,
+          "sim_seconds": 9.835281838994593,
+          "wall_seconds": 3.1332684000080917
+        },
+        {
+          "run_id": "zzr-r14-direction-v1-008",
+          "seed": 22,
+          "score": 0.9002890124581302,
+          "baseline_run": "zzr-r13-paid-update-v1-002",
+          "delta": -0.002513320013319942,
+          "rounds": 135,
+          "tail_f1": 0.669089067250832,
+          "sim_seconds": 9.793143449003118,
+          "wall_seconds": 3.0931112000107532
+        },
+        {
+          "run_id": "zzr-r14-direction-v1-009",
+          "seed": 33,
+          "score": 0.8984554184921831,
+          "baseline_run": "zzr-r13-paid-update-v1-003",
+          "delta": 6.322381322387827e-05,
+          "rounds": 135,
+          "tail_f1": 0.6601546601546602,
+          "sim_seconds": 9.793143449003118,
+          "wall_seconds": 3.089190899991081
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "baseline_reproductions_not_new_independent_seeds": {}
+}

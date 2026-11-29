@@ -1,0 +1,68 @@
+{
+  "campaign_id": "r15-loss-consistency-v1",
+  "stage": "development",
+  "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+  "decision_rule": "Test mean/RMS loss consistency in the same uniformly proposed 12-client pool. Compare existing mean/RMS/random controls at identical old Oort fee and canonical SCAFFOLD. All 12 full-budget runs retained.",
+  "runs": [
+    {
+      "config": "agents/zzr/configs/loss-snr.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/loss-snr.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/loss-snr.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/history-mean.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/history-mean.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/history-mean.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/history-rms.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/history-rms.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/history-rms.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/history-none.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/history-none.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/history-none.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    }
+  ]
+}
