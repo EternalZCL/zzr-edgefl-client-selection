@@ -7,7 +7,8 @@ from flbench.research import write_json
 from flbench.environment import configure_cpu_runtime
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('new_campaign');parser.add_argument('prior_campaign');parser.add_argument('--output',required=True);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('new_campaign');parser.add_argument('prior_campaign');parser.add_argument('--output',required=True)
+    parser.add_argument('--methods',nargs='+',default=['scaffold_uniform','fedavg_u_uniform']);parser.add_argument('--expected',type=int,default=6);args=parser.parse_args()
     configure_cpu_runtime(ROOT,11)
     import torch
     def records(prefix):
@@ -15,10 +16,15 @@ if __name__=='__main__':
         for p in (ROOT/'agents/zzr/runs').glob('zzr-'+prefix+'-*.json'):
             r=load_json(p)
             if r['stage']!='development':raise ValueError('Development only')
-            if r['method_id'] in ('scaffold_uniform','fedavg_u_uniform'):
+            if r['method_id'] in args.methods:
                 assert r['status']=='complete';result[(r['method_id'],r['scenario'],r['seed'])]=r
         return result
     before,after=records(args.prior_campaign),records(args.new_campaign)
+    def exact(a,b):
+        if isinstance(a,torch.Tensor):return isinstance(b,torch.Tensor) and torch.equal(a,b)
+        if isinstance(a,dict):return isinstance(b,dict) and set(a)==set(b) and all(exact(a[k],b[k]) for k in a)
+        if isinstance(a,(list,tuple)):return type(a)==type(b) and len(a)==len(b) and all(exact(x,y) for x,y in zip(a,b))
+        return a==b
     checks=[]
     for key,a in after.items():
         b=before[key]
@@ -29,8 +35,10 @@ if __name__=='__main__':
         equal={f:a[f]==b[f] for f in fields}
         equal['model']=all(torch.equal(v,sb['model'][k]) for k,v in sa['model'].items())
         equal['logs']=sa['logs']==sb['logs']
+        for field in ('client_rng','server_control','client_controls','curve','policy'):
+            equal[field]=exact(sa[field],sb[field])
         assert all(equal.values()) and a['protocol_hash']!=b['protocol_hash']
         checks.append({'new':a['run_id'],'prior':b['run_id'],'equal':equal})
-    assert len(checks)==6,'Wait for six complete canonical bridge runs'
+    assert len(checks)==args.expected,'Wait for all expected complete bridge runs'
     write_json(ROOT/'agents/zzr/evidence'/args.output,{'all_equal':True,'checks':checks})
-    print('Six protocol bridge pairs: exact metrics, logs, models and accounting')
+    print(len(checks),'protocol bridge pairs: exact metrics, logs, models, controls, policy, RNG and accounting')

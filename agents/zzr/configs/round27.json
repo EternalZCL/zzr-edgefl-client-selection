@@ -1,0 +1,83 @@
+{
+  "campaign_id": "r27-phased-forecast-v1",
+  "stage": "development",
+  "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+  "decision_rule": "Nine exact v8/v9 bridges (canonical scaffold/uniform and R26 always-joint). Primary fixed B/2 phased-joint against canonical, phased-random matched stage/cost control. No early forecast helper/metadata/local surcharge; all actual work measured and charged. No switch-time grid. Extend primary only if mean delta>=.003 with3/3 positives or>=.005 with>=2/3; final stable gate unchanged.",
+  "runs": [
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "configs/baselines/presets/uniform.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "configs/baselines/presets/uniform.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "configs/baselines/presets/uniform.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/forecast-partition-joint.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/forecast-partition-joint.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/forecast-partition-joint.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/phased-forecast-joint.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/phased-forecast-joint.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/phased-forecast-joint.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/phased-forecast-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/phased-forecast-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/phased-forecast-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    }
+  ]
+}
