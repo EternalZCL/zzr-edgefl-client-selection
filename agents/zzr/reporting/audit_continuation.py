@@ -25,12 +25,17 @@ if __name__=='__main__':
             assert r['git_commit']==commit and datetime.fromisoformat(r['created_at'])>=timestamp
             assert r['protocol_hash']==spec['protocol_hash']
             assert r['seed']==row['seed'] and r['scenario']==row['scenario']
-            assert r['config_hash']==hashlib.sha256(git('show',f"{commit}:{row['config']}")).hexdigest()
+            source_config=git('show',f"{commit}:{row['config']}")
+            config_variants={'git_blob':source_config,
+                'git_blob_with_crlf_checkout':source_config.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')}
+            matches=[name for name,content in config_variants.items() if hashlib.sha256(content).hexdigest()==r['config_hash']]
+            assert matches, f'Config hash differs beyond Git checkout line endings: {rid}'
             assert r['artifact_sha256']==file_hash(ROOT/r['artifact_uri'])
             assert r['cost_hash']==file_hash(ROOT/'configs/system/cost_model.json')
             assert r['budget_sim_seconds']==9.836224400345905
             if r['status']!='complete':failures.append(r);continue
             s=load_json(folder/'summary.json');c=load_json(folder/'configuration.json')
+            assert c['method']==json.loads(source_config)
             logs=[json.loads(x) for x in (folder/'rounds.jsonl').read_text().splitlines()]
             assert c['code_commit']==commit
             assert len(logs)==r['completed_rounds']==s['completed_rounds']
@@ -38,7 +43,8 @@ if __name__=='__main__':
             assert all(len(x['selected_clients'])==len(set(x['selected_clients']))==6 and x['sim_seconds_used']<=r['budget_sim_seconds'] for x in logs)
             if r['fidelity']=='full':assert s['stop_reason']=='simulated_budget'
             else:assert r['completed_rounds']==row['max_rounds']
-            checked.append({'run_id':rid,'code_commit':commit,'protocol_hash':r['protocol_hash'],'commit_precedes_run':True,'hash_budget_steps_valid':True})
+            checked.append({'run_id':rid,'code_commit':commit,'protocol_hash':r['protocol_hash'],'commit_precedes_run':True,
+                            'config_bytes_match':matches[0],'hash_budget_steps_valid':True})
     assert not git('diff','d24760b','--name-only','--','agents/ghj','shared/CHAMPION_DEV.json','shared/CHAMPION_FINAL.json','data/manifests','configs/system','pyproject.toml','uv.lock').strip()
     doc=file_hash(ROOT/'docs/course-requirements.md')
     assert doc=='3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c'

@@ -2,7 +2,7 @@
 
 目标仍为相同B下客户端等权Macro-F1稳定提高。尚无策略通过CONTINUATION.md预登记的新16开发种子稳定性检查；所有数字仅来自训练/开放验证。
 
-当前已登记终态276条，complete=276，其他=0；包括最初三轮60条。ghj原372条全部属于继承成果，不计个人新增。
+当前已登记终态294条，complete=294，其他=0；包括最初三轮60条。ghj原372条全部属于继承成果，不计个人新增。
 
 相对差均为同协议/成本/数据/场景/B/种子的canonical SCAFFOLD配对；不同协议不混榜。旧三种子的重复运行不是新增独立样本；同一开放数据上的种子复验不是新数据确认。
 
@@ -30,6 +30,8 @@
 | round20 | 15/15 | 3d6ec4e |
 | round21 | 12/12 | 63bca9c |
 | round22 | 12/12 | 723c777 |
+| round23 | 9/9 | 567e0b5 |
+| round24 | 9/9 | 30751be |
 
 ## 全部配置的已完成结果
 
@@ -124,6 +126,12 @@
 | round22 | zzr_scaffold_tier_balance_g1_c0 | natural_heterogeneous/full | 3 | 0.899890 | -0.001713 | 1/3 |
 | round22 | zzr_scaffold_tier_balance_g0_c1 | natural_heterogeneous/full | 3 | 0.900209 | -0.001395 | 1/3 |
 | round22 | zzr_scaffold_tier_balance_g0_c0 | natural_heterogeneous/full | 3 | 0.900423 | -0.001180 | 0/3 |
+| round23 | zzr_scaffold_size_choice_low | natural_heterogeneous/full | 3 | 0.895327 | -0.006277 | 0/3 |
+| round23 | zzr_scaffold_size_choice_high | natural_heterogeneous/full | 3 | 0.901372 | -0.000232 | 1/3 |
+| round23 | zzr_scaffold_size_choice_random | natural_heterogeneous/full | 3 | 0.897784 | -0.003820 | 0/3 |
+| round24 | zzr_scaffold_pair_antithetic | natural_heterogeneous/full | 3 | 0.896205 | -0.005399 | 0/3 |
+| round24 | zzr_scaffold_pair_random_pairs | natural_heterogeneous/full | 3 | 0.900772 | -0.000832 | 1/3 |
+| round24 | zzr_scaffold_pair_recursive | natural_heterogeneous/full | 3 | 0.898666 | -0.002938 | 1/3 |
 
 ## 证据与复现
 
