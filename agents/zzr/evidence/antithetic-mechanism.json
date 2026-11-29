@@ -1,0 +1,122 @@
+{
+  "rows": [
+    {
+      "run_id": "zzr-r24-antithetic-v1-001",
+      "mode": "antithetic",
+      "seed": 11,
+      "rounds": 139,
+      "recorded_history_mean_squared_error": 0.0001579270485144826,
+      "observed_selection_rounds": 134,
+      "participation_cv": 0.13503988705324782,
+      "min_count": 21,
+      "max_count": 37,
+      "cache_matches_all_latest_controls": true,
+      "all_rounds_full_fee": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-002",
+      "mode": "antithetic",
+      "seed": 22,
+      "rounds": 139,
+      "recorded_history_mean_squared_error": 0.0001501598661385541,
+      "observed_selection_rounds": 134,
+      "participation_cv": 0.1492986322903921,
+      "min_count": 20,
+      "max_count": 37,
+      "cache_matches_all_latest_controls": true,
+      "all_rounds_full_fee": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-003",
+      "mode": "antithetic",
+      "seed": 33,
+      "rounds": 140,
+      "recorded_history_mean_squared_error": 0.000128609256182973,
+      "observed_selection_rounds": 135,
+      "participation_cv": 0.1422606594884729,
+      "min_count": 19,
+      "max_count": 35,
+      "cache_matches_all_latest_controls": true,
+      "all_rounds_full_fee": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-004",
+      "mode": "random_pairs",
+      "seed": 11,
+      "rounds": 141,
+      "recorded_history_mean_squared_error": 0.0008223547298486037,
+      "observed_selection_rounds": 136,
+      "participation_cv": 0.1104046754499822,
+      "min_count": 20,
+      "max_count": 34,
+      "cache_matches_all_latest_controls": true,
+      "all_rounds_full_fee": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-005",
+      "mode": "random_pairs",
+      "seed": 22,
+      "rounds": 140,
+      "recorded_history_mean_squared_error": 0.0008549830004551107,
+      "observed_selection_rounds": 135,
+      "participation_cv": 0.14196147795965566,
+      "min_count": 20,
+      "max_count": 35,
+      "cache_matches_all_latest_controls": true,
+      "all_rounds_full_fee": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-006",
+      "mode": "random_pairs",
+      "seed": 33,
+      "rounds": 139,
+      "recorded_history_mean_squared_error": 0.0009338649181307664,
+      "observed_selection_rounds": 134,
+      "participation_cv": 0.2108539696367316,
+      "min_count": 20,
+      "max_count": 44,
+      "cache_matches_all_latest_controls": true,
+      "all_rounds_full_fee": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-007",
+      "mode": "recursive",
+      "seed": 11,
+      "rounds": 139,
+      "recorded_history_mean_squared_error": 0.00033886491868867437,
+      "observed_selection_rounds": 134,
+      "participation_cv": 0.16958692765695102,
+      "min_count": 17,
+      "max_count": 38,
+      "cache_matches_all_latest_controls": true,
+      "all_rounds_full_fee": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-008",
+      "mode": "recursive",
+      "seed": 22,
+      "rounds": 140,
+      "recorded_history_mean_squared_error": 0.00031210194787250516,
+      "observed_selection_rounds": 135,
+      "participation_cv": 0.19691498217271744,
+      "min_count": 14,
+      "max_count": 38,
+      "cache_matches_all_latest_controls": true,
+      "all_rounds_full_fee": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-009",
+      "mode": "recursive",
+      "seed": 33,
+      "rounds": 139,
+      "recorded_history_mean_squared_error": 0.00035619529241953093,
+      "observed_selection_rounds": 134,
+      "participation_cv": 0.16415914714748037,
+      "min_count": 21,
+      "max_count": 39,
+      "cache_matches_all_latest_controls": true,
+      "all_rounds_full_fee": true
+    }
+  ],
+  "limitations": "Conditional inclusion is exact mathematically, not exact finite-run participation balance. Cache matching error compares different model trajectories; frozen-state diagnostic isolates proxy variance, neither guarantees current gradient variance or F1."
+}
