@@ -6,8 +6,12 @@
 
 | 排名 | 方法 | 工作区 | 平均 Macro-F1 | 标准差 | 实现 commit / 配置 | run IDs |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | scaffold_uniform | zzr | 0.901604 | 0.002811 | d14ad9db5c72 / 84ec4b4fa018 | zzr-r6-class-gradient-v1-010, zzr-r6-class-gradient-v1-011, zzr-r6-class-gradient-v1-012 |
-| 2 | zzr_scaffold_class_stratify | zzr | 0.900731 | 0.008012 | d14ad9db5c72 / 77125078916f | zzr-r6-class-gradient-v1-004, zzr-r6-class-gradient-v1-005, zzr-r6-class-gradient-v1-006 |
-| 3 | zzr_scaffold_class_match | zzr | 0.898147 | 0.002787 | d14ad9db5c72 / 8034262daf80 | zzr-r6-class-gradient-v1-001, zzr-r6-class-gradient-v1-002, zzr-r6-class-gradient-v1-003 |
-| 4 | zzr_scaffold_class_random | zzr | 0.897613 | 0.002941 | d14ad9db5c72 / 4b077f69cb9f | zzr-r6-class-gradient-v1-007, zzr-r6-class-gradient-v1-008, zzr-r6-class-gradient-v1-009 |
-| 5 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | d14ad9db5c72 / 421924c74107 | zzr-r6-class-gradient-v1-013, zzr-r6-class-gradient-v1-014, zzr-r6-class-gradient-v1-015 |
+| 1 | zzr_scaffold_fast_0.5 | zzr | 0.902203 | 0.001125 | a488490bbed8 / a37f74501942 | zzr-r7-refresh-v1-010, zzr-r7-refresh-v1-011, zzr-r7-refresh-v1-012 |
+| 2 | zzr_scaffold_refresh_fast | zzr | 0.901710 | 0.000946 | a488490bbed8 / 2740088bd001 | zzr-r7-refresh-v1-001, zzr-r7-refresh-v1-002, zzr-r7-refresh-v1-003 |
+| 3 | scaffold_uniform | zzr | 0.901604 | 0.002811 | d14ad9db5c72 / 84ec4b4fa018 | zzr-r6-class-gradient-v1-010, zzr-r6-class-gradient-v1-011, zzr-r6-class-gradient-v1-012 |
+| 4 | zzr_scaffold_class_stratify | zzr | 0.900731 | 0.008012 | d14ad9db5c72 / 77125078916f | zzr-r6-class-gradient-v1-004, zzr-r6-class-gradient-v1-005, zzr-r6-class-gradient-v1-006 |
+| 5 | zzr_fedavg_refresh_fast | zzr | 0.898526 | 0.007182 | a488490bbed8 / 5046d9850e5c | zzr-r7-refresh-v1-004, zzr-r7-refresh-v1-005, zzr-r7-refresh-v1-006 |
+| 6 | zzr_scaffold_class_match | zzr | 0.898147 | 0.002787 | d14ad9db5c72 / 8034262daf80 | zzr-r6-class-gradient-v1-001, zzr-r6-class-gradient-v1-002, zzr-r6-class-gradient-v1-003 |
+| 7 | zzr_scaffold_class_random | zzr | 0.897613 | 0.002941 | d14ad9db5c72 / 4b077f69cb9f | zzr-r6-class-gradient-v1-007, zzr-r6-class-gradient-v1-008, zzr-r6-class-gradient-v1-009 |
+| 8 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | d14ad9db5c72 / 421924c74107 | zzr-r6-class-gradient-v1-013, zzr-r6-class-gradient-v1-014, zzr-r6-class-gradient-v1-015 |
+| 9 | zzr_scaffold_fast_0 | zzr | 0.876934 | 0.014302 | a488490bbed8 / 4d01363716fa | zzr-r7-refresh-v1-007, zzr-r7-refresh-v1-008, zzr-r7-refresh-v1-009 |
