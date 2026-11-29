@@ -2,7 +2,15 @@
 
 用户追加要求持续自主研究直到Macro-F1稳定提高。目标仍active、未完成；不降低CONTINUATION.md预登记门槛，不因反复失败标记目标完成。仅本地提交，不push/merge/晋级Champion。
 
-## 当前可恢复状态
+## 第13轮已实施、待执行的覆盖状态
+
+- 当前分支codex/zzr-paid-update-strata，提出hapt-v5-zzr-paid-head-update；v4已完整保留于9c1b868。下方153条状态是此前完成的检查点。
+- update_strata_policy.py与服务器390维输出头差值反馈已实现；真实选择/缓存/提取/两次状态复制及冷预热实测，统一109原Oort单位=4.2074ms/轮，含预热，不降低原成本。
+- 3项新专项（含两种优化器实际训练/恢复/回滚/收费）和41项共享回归全部通过。正式矩阵configs/round13.json将先提交后运行18次full：先六canonical桥接，再两优化器×递归/随机×3。
+- 命令：uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round13.json。清单最后一次git提交为本轮源版本。当前尚无第13轮正式结果。
+- 完成后运行reporting/protocol_bridge.py r13-paid-update-v1 r6-class-gradient-v1 --output v5-protocol-bridge.json；再运行analyze.py与continuation_summary.py的r13-paid-update-v1汇总，audit_continuation.py和progress_report.py。
+
+## 当前可恢复状态（第12轮结束快照）
 
 - 前12轮153/153登记开发运行全部complete（147full、6partial），0确认、0测试、0终态失败；另有工程测试/离线诊断不冒充研究重复。ghj372条原始历史全部保留。
 - 当前v4分支codex/zzr-paid-gradient-selection，最后研究源0d54921，最终文档/记录提交用git log查看。原v3分支codex/zzr-three-round-research保留至19c0194。

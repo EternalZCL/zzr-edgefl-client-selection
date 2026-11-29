@@ -1,5 +1,15 @@
 # 共享评测协议
 
+## zzr v5 已付费模型更新反馈扩展（2026-11-29）
+
+本修订在独立本地分支codex/zzr-paid-update-strata提出；v4完整153条个人研究记录和源码保留在codex/zzr-paid-gradient-selection（9c1b868）。所有数据、模型、SGD步数/批量、聚合、学习率、B和原成本系数不变。
+
+可选observed_head_update仅含本轮已完成参与者输出头参数差值old_global_head−received_local_head（6×64权重+6 bias，共390 float32）。这些模型已经按真实序列化字节上传；服务器不额外探测客户端、不获取原始训练/验证标签、不额外训练，不新增网络消息。FedAvg和SCAFFOLD均可选择此反馈；未请求的基线路径不计算它。未选用户仍只有历史缓存。v4六维控制反馈保持原语义。
+
+完整附加服务器工作按实际实现重新测量：选择、输出头差值提取、缓存/observe、两次状态复制；包含冷缓存预热测量，按所有均值/批次均值最大值换算原Oort单位，向上取整再加一。候选与匹配随机控制同费，预热也扣费。单个稠密CPU张量缓存及小Gram矩阵仅减少实际附加工作；不会降低既有共享成本或更改训练。初始政策状态无Tensor以保持identity JSON兼容，训练后完整checkpoint合法保存Tensor。
+
+在v5重跑canonical SCAFFOLD和Uniform，并检查与v4同种子模型/轨迹/预算/指标完全一致。所有方法仍只使用训练和开放验证；固定小矩阵先提交后运行。原AMD系数与本机Intel附加工作测量的跨硬件局限仍适用；若候选值得保留，须额外费用敏感性与新增开发种子复验，不能以工程检查代替效果证据。
+
 ## zzr v4 历史类别梯度扩展（2026-11-29）
 
 本修订在独立本地分支codex/zzr-paid-gradient-selection提出；v3及全部历史结果保留在codex/zzr-three-round-research，不跨版本混榜。数据、模型、SGD/local steps、聚合、LR、B=9.836224400345905和既有成本文件数值全部保持。

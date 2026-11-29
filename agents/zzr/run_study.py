@@ -58,6 +58,9 @@ def load_policy(root, method, seed):
     if kind == "zzr_geometry":
         from agents.zzr.geometry_policy import Policy
         return Policy(seed=seed, **settings)
+    if kind == "zzr_update_strata":
+        from agents.zzr.update_strata_policy import Policy
+        return Policy(seed=seed, **settings)
     if kind == "zzr_balanced_batch":
         from agents.zzr.policy import Policy
         return Policy(seed=seed, **settings)
@@ -122,7 +125,8 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
                         "zzr_refresh_fast": "agents/zzr/refresh_policy.py",
                         "zzr_loss_rank": "agents/zzr/loss_rank_policy.py",
                         "zzr_full_loss": "agents/zzr/full_loss_policy.py",
-                        "zzr_geometry": "agents/zzr/geometry_policy.py"}
+                        "zzr_geometry": "agents/zzr/geometry_policy.py",
+                        "zzr_update_strata": "agents/zzr/update_strata_policy.py"}
     if method["selector"] in personal_sources:
         evidence_path = root / method["billing_evidence"]
         billing_evidence = load_json(evidence_path)

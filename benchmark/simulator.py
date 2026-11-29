@@ -65,6 +65,15 @@ def scaffold_controls(old_state, new_state, server_control, client_control, step
     return updated, delta
 
 
+def extract_head_updates(old_state, ordered_clients, completed_updates):
+    """Server-only readout of already received output-head changes; no probes."""
+    if len(ordered_clients) != len(completed_updates) or len(set(ordered_clients)) != len(ordered_clients):
+        raise ValueError("Completed update/client mapping must be exact.")
+    return {c: torch.cat([(old_state[k] - update[k]).reshape(-1)
+                          for k in ("2.weight", "2.bias")]).detach().tolist()
+            for c, update in zip(ordered_clients, completed_updates)}
+
+
 def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
                    max_rounds=8, budget_seconds=10.0, proximal_mu=0.0, scaffold=False,
                    server_learning_rate=1.0, sample_weighted=False, capture_curve=False,
@@ -75,6 +84,7 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
     if scaffold and (proximal_mu or sample_weighted):
         raise ValueError("SCAFFOLD uses equal client aggregation and no proximal term.")
     paid_class_feedback = getattr(policy, "needs_class_gradient", False)
+    paid_head_feedback = getattr(policy, "needs_head_update", False)
     if paid_class_feedback and not scaffold:
         raise ValueError("Class-gradient history requires already-paid SCAFFOLD controls.")
     selector_units = getattr(policy, "selector_cost_units", 1)
@@ -181,7 +191,7 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
         effective_cost = dict(cost_model)
         selector_key = getattr(policy, "cost_key", "uniform")
         extra = cost_model.get("selector_seconds", {}).get(selector_key, 0.0) * selector_units
-        if completed < config["training"]["warmup_rounds"] and not paid_class_feedback:
+        if completed < config["training"]["warmup_rounds"] and not (paid_class_feedback or paid_head_feedback):
             extra = cost_model.get("selector_seconds", {}).get("uniform", 0.0)
         effective_cost["server_round_seconds"] += extra
         if scaffold:
@@ -252,7 +262,8 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
         # The opted-in selector charge includes extraction/observe even in warmup.
         class_gradient = ({c: client_controls[c]["2.bias"].detach().tolist() for c in ordered}
                           if paid_class_feedback else {})
-        policy.observe(RoundFeedback(tuple(selected), sim_seconds, losses, rms, class_gradient))
+        head_updates = extract_head_updates(state, ordered, updates) if paid_head_feedback else {}
+        policy.observe(RoundFeedback(tuple(selected), sim_seconds, losses, rms, class_gradient, head_updates))
         logs.append({"round": completed, "selected_clients": selected, "sim_seconds_used": sim_seconds,
                      "up_bytes": up_bytes, "down_bytes": down_bytes, "training_steps": training_steps,
                      "mean_local_loss": sum(losses.values()) / len(losses), "selector_seconds": extra,

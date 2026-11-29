@@ -34,6 +34,9 @@ class RoundFeedback:
     # Optional server-resident SCAFFOLD output-bias controls, only for clients
     # whose already-billed update completed this round. No new client message.
     observed_class_gradient: Mapping[int, Sequence[float]] = field(default_factory=dict)
+    # Optional 390-dimensional output-head model deltas, extracted at the server
+    # only from this round's already-billed completed uploads (FedAvg or SCAFFOLD).
+    observed_head_update: Mapping[int, Sequence[float]] = field(default_factory=dict)
 
 
 class SelectionPolicy(Protocol):
