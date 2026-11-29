@@ -1,0 +1,12 @@
+{
+  "method_id": "zzr_fedavg_batched",
+  "selector": "zzr_balanced_batch",
+  "scaffold": false,
+  "server_learning_rate": 1,
+  "selector_config": {
+    "group_by_speed": true
+  },
+  "parent_method": "fedavg_u_round_robin",
+  "hypothesis_id": "zzr-h002",
+  "billing_evidence": "agents/zzr/evidence/selector-cost-envelope.json"
+}

@@ -93,6 +93,17 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
     committed = subprocess.check_output(["git", "show", f"{commit}:{relative_method}"], cwd=root)
     if committed.replace(b"\r\n", b"\n") != method_path.read_bytes().replace(b"\r\n", b"\n"):
         raise ValueError("Method configuration differs from its immutable commit.")
+    billing_evidence = None
+    if method["selector"] == "zzr_balanced_batch":
+        evidence_path = root / method["billing_evidence"]
+        billing_evidence = load_json(evidence_path)
+        prior = subprocess.check_output(["git", "show", f"{commit}:{method['billing_evidence']}"], cwd=root)
+        if prior.replace(b"\r\n", b"\n") != evidence_path.read_bytes().replace(b"\r\n", b"\n"):
+            raise ValueError("Commit selector timing evidence before experiments")
+        if (not billing_evidence["pass"] or billing_evidence["policy_sha256"] != file_hash(root / "agents/zzr/policy.py")
+                or billing_evidence["cost_hash"] != file_hash(root / COST)
+                or billing_evidence["charged_seconds"] != load_json(root / COST)["selector_seconds"]["oort"]):
+            raise ValueError("Selector billing envelope is not supported by immutable measurements")
     config = copy.deepcopy(load_json(root / CONFIG))
     costs, manifest = load_json(root / COST), load_json(root / MANIFEST)
     if max_rounds is None and readiness_errors(root):
@@ -129,6 +140,8 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
         write_json(folder / "configuration.json", {"protocol": config, "costs": costs, "method": method,
                                                   "seed": seed, "scenario": scenario, "stage": stage,
                                                   "code_commit": commit, "protocol_hash": record["protocol_hash"]})
+        if billing_evidence is not None:
+            write_json(folder / "selector-cost-evidence.json", billing_evidence)
         if method.get("reference"):
             result = run_reference(root, config, dataset, method["reference"], seed=seed)
             import torch
