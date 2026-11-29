@@ -70,6 +70,9 @@ def load_policy(root, method, seed):
     if kind == "zzr_cohort_repeat":
         from agents.zzr.cohort_policy import Policy
         return Policy(seed=seed, **settings)
+    if kind == "zzr_tier_balance":
+        from agents.zzr.tier_balance_policy import Policy
+        return Policy(seed=seed, **settings)
     if kind == "zzr_pure_tier":
         from agents.zzr.pure_tier_policy import Policy
         return Policy(seed=seed, **settings)
@@ -158,7 +161,8 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
                         "zzr_alignment": "agents/zzr/alignment_policy.py",
                         "zzr_loss_memory": "agents/zzr/memory_policy.py",
                         "zzr_gradient_moments": "agents/zzr/gradient_moments_policy.py",
-                        "zzr_pure_tier": "agents/zzr/pure_tier_policy.py"}
+                        "zzr_pure_tier": "agents/zzr/pure_tier_policy.py",
+                        "zzr_tier_balance": "agents/zzr/tier_balance_policy.py"}
     if method["selector"] in personal_sources:
         evidence_path = root / method["billing_evidence"]
         billing_evidence = load_json(evidence_path)

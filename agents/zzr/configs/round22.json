@@ -1,0 +1,68 @@
+{
+  "campaign_id": "r22-tier-balance-v1",
+  "stage": "development",
+  "protocol_hash": "e7880564d35f448398d28d02042a73b8dca89fe73abb09291fcd13ef1f9ba388",
+  "decision_rule": "Primary candidate both balances true. 2x2 fixed mechanism factorial, separate group/client RNG streams. Extend primary only if mean delta >=.003 with 3/3 wins or >=.005 with >=2/3 wins. An ablation-only signal requires fresh mechanism registration. No size/period grid; all fee 62 units including warmup.",
+  "runs": [
+    {
+      "config": "agents/zzr/configs/tier-balance-g1-c1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/tier-balance-g1-c1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/tier-balance-g1-c1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/tier-balance-g1-c0.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/tier-balance-g1-c0.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/tier-balance-g1-c0.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/tier-balance-g0-c1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/tier-balance-g0-c1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/tier-balance-g0-c1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/tier-balance-g0-c0.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/tier-balance-g0-c0.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/tier-balance-g0-c0.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    }
+  ]
+}

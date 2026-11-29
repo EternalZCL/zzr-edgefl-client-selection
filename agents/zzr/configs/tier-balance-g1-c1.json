@@ -1,0 +1,14 @@
+{
+  "method_id": "zzr_scaffold_tier_balance_g1_c1",
+  "selector": "zzr_tier_balance",
+  "selector_config": {
+    "balance_groups": true,
+    "balance_clients": true,
+    "cost_units": 62
+  },
+  "scaffold": true,
+  "server_learning_rate": 1,
+  "parent_method": "scaffold_uniform",
+  "hypothesis_id": "zzr-h022",
+  "billing_evidence": "agents/zzr/evidence/tier-balance-cost-v2.json"
+}
