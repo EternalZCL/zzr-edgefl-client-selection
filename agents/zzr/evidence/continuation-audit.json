@@ -1,5 +1,5 @@
 {
-  "completed_verified": 207,
+  "completed_verified": 222,
   "checks": [
     {
       "run_id": "zzr-r1-diagnosis-v1-001",
@@ -690,6 +690,111 @@
     {
       "run_id": "zzr-r16-cohort-v1-012",
       "code_commit": "fb7800d597dc08f465a3fb46b0960d96cf8368ec",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r17-batched-cohort-v1-001",
+      "code_commit": "e927cf0fd3505b0cbf226ee96e8435a24a7e9954",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r17-batched-cohort-v1-002",
+      "code_commit": "e927cf0fd3505b0cbf226ee96e8435a24a7e9954",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r17-batched-cohort-v1-003",
+      "code_commit": "e927cf0fd3505b0cbf226ee96e8435a24a7e9954",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r17-batched-cohort-v1-004",
+      "code_commit": "e927cf0fd3505b0cbf226ee96e8435a24a7e9954",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r17-batched-cohort-v1-005",
+      "code_commit": "e927cf0fd3505b0cbf226ee96e8435a24a7e9954",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r17-batched-cohort-v1-006",
+      "code_commit": "e927cf0fd3505b0cbf226ee96e8435a24a7e9954",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-001",
+      "code_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-002",
+      "code_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-003",
+      "code_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-004",
+      "code_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-005",
+      "code_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-006",
+      "code_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-007",
+      "code_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-008",
+      "code_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-009",
+      "code_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
       "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
       "commit_precedes_run": true,
       "hash_budget_steps_valid": true
