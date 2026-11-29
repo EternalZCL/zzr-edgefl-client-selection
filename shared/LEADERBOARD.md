@@ -4,24 +4,4 @@
 
 仅展示当前冻结协议下主场景、完整 B 与完整开发种子的结果；不自动晋级。
 
-| 排名 | 方法 | 工作区 | 平均 Macro-F1 | 标准差 | 实现 commit / 配置 | run IDs |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | zzr_scaffold_gradient_moments_random | zzr | 0.902972 | 0.000448 | 3d6ec4e252cf / 8d7d8d6f0ceb | zzr-r20-gradient-moments-v1-013, zzr-r20-gradient-moments-v1-014, zzr-r20-gradient-moments-v1-015 |
-| 2 | zzr_scaffold_pure_tier_random | zzr | 0.902938 | 0.001732 | 63bca9c91ded / b6db12deb9d1 | zzr-r21-pure-tier-v1-004, zzr-r21-pure-tier-v1-005, zzr-r21-pure-tier-v1-006 |
-| 3 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 3d6ec4e252cf / 84ec4b4fa018 | zzr-r20-gradient-moments-v1-001, zzr-r20-gradient-moments-v1-002, zzr-r20-gradient-moments-v1-003 |
-| 4 | zzr_scaffold_size_choice_high | zzr | 0.901372 | 0.003781 | 567e0b506f0a / d365fa7fad1e | zzr-r23-size-choice-v1-004, zzr-r23-size-choice-v1-005, zzr-r23-size-choice-v1-006 |
-| 5 | zzr_scaffold_pure_tier_speed | zzr | 0.901244 | 0.003561 | 63bca9c91ded / 715b7ca7a00f | zzr-r21-pure-tier-v1-001, zzr-r21-pure-tier-v1-002, zzr-r21-pure-tier-v1-003 |
-| 6 | zzr_scaffold_pair_random_pairs | zzr | 0.900772 | 0.005801 | 30751be46eef / 301638217ceb | zzr-r24-antithetic-v1-004, zzr-r24-antithetic-v1-005, zzr-r24-antithetic-v1-006 |
-| 7 | zzr_scaffold_tier_balance_g0_c0 | zzr | 0.900423 | 0.001947 | 723c777327b1 / ce4cf6ade628 | zzr-r22-tier-balance-v1-010, zzr-r22-tier-balance-v1-011, zzr-r22-tier-balance-v1-012 |
-| 8 | zzr_scaffold_tier_balance_g0_c1 | zzr | 0.900209 | 0.003368 | 723c777327b1 / 68ad8ab82d74 | zzr-r22-tier-balance-v1-007, zzr-r22-tier-balance-v1-008, zzr-r22-tier-balance-v1-009 |
-| 9 | zzr_scaffold_tier_balance_g1_c0 | zzr | 0.899890 | 0.003415 | 723c777327b1 / 081b8c248748 | zzr-r22-tier-balance-v1-004, zzr-r22-tier-balance-v1-005, zzr-r22-tier-balance-v1-006 |
-| 10 | zzr_scaffold_pair_recursive | zzr | 0.898666 | 0.005576 | 30751be46eef / e6cb2e54242b | zzr-r24-antithetic-v1-007, zzr-r24-antithetic-v1-008, zzr-r24-antithetic-v1-009 |
-| 11 | zzr_scaffold_tier_balance_g1_c1 | zzr | 0.898508 | 0.013048 | 723c777327b1 / 42420f41c972 | zzr-r22-tier-balance-v1-001, zzr-r22-tier-balance-v1-002, zzr-r22-tier-balance-v1-003 |
-| 12 | zzr_scaffold_size_choice_random | zzr | 0.897784 | 0.000265 | 567e0b506f0a / e4697874474a | zzr-r23-size-choice-v1-007, zzr-r23-size-choice-v1-008, zzr-r23-size-choice-v1-009 |
-| 13 | zzr_fedavg_pure_tier_speed | zzr | 0.897695 | 0.005213 | 63bca9c91ded / 22dc90376a3e | zzr-r21-pure-tier-v1-007, zzr-r21-pure-tier-v1-008, zzr-r21-pure-tier-v1-009 |
-| 14 | zzr_scaffold_pair_antithetic | zzr | 0.896205 | 0.002550 | 30751be46eef / fbf785a32b19 | zzr-r24-antithetic-v1-001, zzr-r24-antithetic-v1-002, zzr-r24-antithetic-v1-003 |
-| 15 | zzr_scaffold_size_choice_low | zzr | 0.895327 | 0.007583 | 567e0b506f0a / 9d1ef6552ae1 | zzr-r23-size-choice-v1-001, zzr-r23-size-choice-v1-002, zzr-r23-size-choice-v1-003 |
-| 16 | zzr_scaffold_gradient_moments_high | zzr | 0.892594 | 0.004728 | 3d6ec4e252cf / 8a02c0a9d8df | zzr-r20-gradient-moments-v1-007, zzr-r20-gradient-moments-v1-008, zzr-r20-gradient-moments-v1-009 |
-| 17 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 3d6ec4e252cf / 421924c74107 | zzr-r20-gradient-moments-v1-004, zzr-r20-gradient-moments-v1-005, zzr-r20-gradient-moments-v1-006 |
-| 18 | zzr_fedavg_pure_tier_random | zzr | 0.889294 | 0.010045 | 63bca9c91ded / 57a9f58e1fb1 | zzr-r21-pure-tier-v1-010, zzr-r21-pure-tier-v1-011, zzr-r21-pure-tier-v1-012 |
-| 19 | zzr_scaffold_gradient_moments_low | zzr | 0.867270 | 0.018962 | 3d6ec4e252cf / fff53096f28c | zzr-r20-gradient-moments-v1-010, zzr-r20-gradient-moments-v1-011, zzr-r20-gradient-moments-v1-012 |
+暂无可入榜的真实完整实验。

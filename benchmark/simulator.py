@@ -202,7 +202,7 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
             if paid_gradient_moments:
                 metadata.update(gradient_dispersion=0.0, gradient_signal_squared=0.0)
             if paid_head_forecast:
-                metadata["head_forecast"] = [0.0] * 390
+                metadata["head_forecast"] = torch.zeros(390,dtype=torch.float32)
             preview = encode_message(download_state, metadata)
             message_sizes[client] = (len(downloads[client]), len(preview))
         effective_cost = dict(cost_model)

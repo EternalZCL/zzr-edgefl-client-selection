@@ -42,7 +42,9 @@ class RoundFeedback:
     observed_gradient_moments: Mapping[int, Mapping[str, float]] = field(default_factory=dict)
     # Optional, paid prediction made at the last selected visit. It forecasts
     # next fixed minibatches at the received old model, not an unselected query.
-    observed_head_forecast: Mapping[int, Sequence[float]] = field(default_factory=dict)
+    # Values are contiguous CPU float32 tensors of shape (390,), serialized as
+    # tensor storage rather than hundreds of individual Python float opcodes.
+    observed_head_forecast: Mapping[int, Any] = field(default_factory=dict)
 
 
 class SelectionPolicy(Protocol):

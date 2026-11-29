@@ -1,6 +1,6 @@
 """Conditionally unbiased groups from fully paid next-visit head forecasts."""
-from dataclasses import replace
 import numpy as np
+import torch
 from agents.zzr.update_strata_policy import Policy as DensePolicy
 from agents.zzr.antithetic_policy import Policy as PairPolicy
 
@@ -33,7 +33,21 @@ class Policy(DensePolicy):
         return [ids[i] for i in selected]
 
     def observe(self,feedback):
-        super().observe(replace(feedback,observed_head_update=feedback.observed_head_forecast))
+        values=feedback.observed_head_forecast
+        if set(values)!=set(feedback.selected_clients) or not values:raise ValueError('Only completed selected forecasts')
+        ids=list(values)
+        if any(not isinstance(values[c],torch.Tensor) or values[c].shape!=(390,) or values[c].dtype!=torch.float32
+               or values[c].device.type!='cpu' for c in ids):raise ValueError('CPU float32 forecast tensors required')
+        vectors=torch.stack([values[c] for c in ids])
+        if not torch.isfinite(vectors).all():raise ValueError('Finite forecasts required')
+        for c in ids:
+            if c not in self.rows:self.rows[c]=len(self.rows)
+        if self.cache is None:self.cache=torch.zeros((len(self.rows),390),dtype=torch.float32)
+        elif self.cache.shape[0]<len(self.rows):
+            self.cache=torch.cat([self.cache,torch.zeros((len(self.rows)-self.cache.shape[0],390),dtype=torch.float32)])
+        self.cache[[self.rows[c] for c in ids]]=vectors
+        if self.pending_error is not None:
+            self.error_sum+=self.pending_error;self.error_count+=1;self.pending_error=None
 
     def state_dict(self):
         return {**super().state_dict(),'local_cost_units':self.head_forecast_local_cost_units}

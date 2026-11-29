@@ -37,7 +37,7 @@ class HeadForecastTests(unittest.TestCase):
         for key in ('loss','loss_rms','steps'):self.assertEqual(x[key],y[key])
         updated,_=scaffold_controls(before,a.state_dict(),zero,zero,4,.1)
         expected=forecast_head_path(before,data.train[10],ga,cfg,zero,updated)
-        torch.testing.assert_close(torch.tensor(y['head_forecast']),torch.tensor(expected,dtype=torch.float32),atol=0,rtol=0)
+        torch.testing.assert_close(y['head_forecast'],torch.tensor(expected,dtype=torch.float32),atol=1e-6,rtol=1e-5)
         with self.assertRaises(ValueError):train_local(a,data.train[1],ga,cfg,collect_head_forecast=True)
 
     def test_true_upload_cost_warmup_and_once_per_client_speed_scaling(self):

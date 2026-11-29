@@ -65,26 +65,30 @@ def next_head_forecast(reference, current, dataset, generator, config, server_co
     Return predicted next control innovation, using the newly updated c_i and
     the old received server control. All of this is additional paid local work.
     """
+    import numpy as np
     import torch
-    from torch.nn import functional as F
     settings=config["training"];steps=settings["local_steps"];lr=settings["initial_learning_rate"]
     x,y=dataset;clone=torch.Generator();clone.set_state(generator.get_state())
-    batches=[torch.randint(len(y),(settings["batch_size"],),generator=clone) for _ in range(steps)]
-    with torch.no_grad():
-        updated={k:client_control[k]-server_control[k]+(reference[k]-current[k])/(steps*lr)
-                 for k in ("2.weight","2.bias")}
-        weight=reference["2.weight"].clone();bias=reference["2.bias"].clone()
-        correction_w=server_control["2.weight"]-updated["2.weight"]
-        correction_b=server_control["2.bias"]-updated["2.bias"]
-        for ids in batches:
-            hidden=F.relu(F.linear(x[ids],reference["0.weight"],reference["0.bias"]))
-            residual=F.softmax(F.linear(hidden,weight,bias),dim=1)-F.one_hot(y[ids],num_classes=6)
-            weight.add_(residual.T@hidden/len(ids)+correction_w,alpha=-lr)
-            bias.add_(residual.mean(0)+correction_b,alpha=-lr)
-        result=torch.cat([((reference["2.weight"]-weight)/(steps*lr)-server_control["2.weight"]).reshape(-1),
-                          (reference["2.bias"]-bias)/(steps*lr)-server_control["2.bias"]])
-    if result.shape!=(390,) or not torch.isfinite(result).all():raise ValueError("Invalid head forecast")
-    return result.tolist()
+    batches=[torch.randint(len(y),(settings["batch_size"],),generator=clone).numpy() for _ in range(steps)]
+    # NumPy views are read-only inputs here; all auxiliary parameters are copies.
+    ref={k:v.detach().numpy() for k,v in reference.items()}
+    server={k:server_control[k].detach().numpy() for k in ("2.weight","2.bias")}
+    updated={k:client_control[k].detach().numpy()-server[k]+(ref[k]-current[k].detach().numpy())/(steps*lr)
+             for k in server}
+    weight=ref["2.weight"].copy();bias=ref["2.bias"].copy()
+    correction_w=server["2.weight"]-updated["2.weight"];correction_b=server["2.bias"]-updated["2.bias"]
+    ids=np.concatenate(batches);hidden=np.maximum(x.detach().numpy()[ids]@ref["0.weight"].T+ref["0.bias"],0)
+    labels=y.numpy()[ids];batch_size=settings["batch_size"]
+    for start in range(0,len(ids),batch_size):
+        h=hidden[start:start+batch_size];logits=h@weight.T+bias
+        probabilities=np.exp(logits-logits.max(1,keepdims=True));probabilities/=probabilities.sum(1,keepdims=True)
+        probabilities[np.arange(batch_size),labels[start:start+batch_size]]-=1.
+        weight-=lr*(probabilities.T@h/batch_size+correction_w)
+        bias-=lr*(probabilities.mean(0)+correction_b)
+    result=np.concatenate([((ref["2.weight"]-weight)/(steps*lr)-server["2.weight"]).reshape(-1),
+                           (ref["2.bias"]-bias)/(steps*lr)-server["2.bias"]]).astype(np.float32,copy=False)
+    if result.shape!=(390,) or not np.isfinite(result).all():raise ValueError("Invalid head forecast")
+    return torch.from_numpy(result)
 
 
 class GradientMoments:
