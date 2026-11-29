@@ -1,5 +1,15 @@
 # 共享评测协议
 
+## zzr v9 按轮请求真实辅助预测工作（2026-11-29）
+
+独立本地分支codex/zzr-phased-forecast；v8的321条完整个人记录及源码保留于codex/zzr-paid-head-forecast的1f50862。原数据、MLP、真实SGD4步/batch16/LR、等客户端聚合、B和原成本文件均不变。旧确认/测试不重新独立验证。
+
+新增可选dynamic_round_work和RoundWorkRequest：仅SCAFFOLD可按每轮公开设备/预算/已付费历史请求是否执行head forecast，以及该阶段已实测正整数服务器单位/预测本地单位。动态路径与原静态telemetry flags互斥；callback和请求校验在选择及消息预检前执行，先保存策略状态，非法请求或整轮超预算时完整还原状态/RNG。未请求预测时不调用辅助kernel、不构造/发送预测metadata，本地预测附加费必须为0；请求时沿用v8真实Tensor、local19单位乘设备倍率、真实序列化字节和本轮完整服务器费。主模型训练从不增加步数。callback/验证/选择/observe/状态复制全测入服务器费，共同最初5轮预热也收费。
+
+动态日志逐轮记录requested_head_forecast和dynamic_selector_cost_units；辅助head步数只在真实执行的轮次记录。请求与阶段/cursor/cache均为可恢复、可回滚状态；中途切换不能绕过SCAFFOLD/正费用/真实消息大小检查。默认不启用，所有原基线/静态v8付费策略的模型、日志和计费路径保持；必须在v9重跑SCAFFOLD/Uniform各3种子和旧R26 always-joint3种子，共9个严格桥接。
+
+首个候选固定前B/2使用低开销uniform，跨半预算且原5轮预热结束后，用5个随机排序的六人覆盖组收集真实预测，再使用原联合分组；同阶段同费用的random分组是机制控制。只考察这一B/2安排，不能用验证评价触发阶段或扫切换时间。早期只有确实没有执行的预测/上传/分组工作不付费，不修改旧355/19实验账单。新cheap/paid阶段完整测量、原本地19与codec正增量继承不降费；新paid服务器费下限355。源码/配置/费用先提交，主性能按原预注册门槛判断。新增Intel测量与原AMD参考的硬件差异仍披露，不声称硬墙钟保证；仅本地提交。
+
 ## zzr v8 已付费下次minibatch输出头预测（2026-11-29）
 
 本地独立分支codex/zzr-paid-head-forecast；v7完整294条记录及诊断保留于codex/zzr-paid-gradient-moments的4a85523。所有原数据、模型、实际训练SGD4步、batch16、LR、等客户端聚合、B、原成本文件系数不变。

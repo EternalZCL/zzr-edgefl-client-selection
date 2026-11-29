@@ -450,3 +450,14 @@ Gram30×30实现只改变交换目标的代数计算，不改诊断分组定义�
 若实施，先在新的本地v9分支保留当前v8完整321条；可选动态请求须逐轮检查SCAFFOLD/正费用/真实字节，预算拒绝和检查点恢复同时还原阶段、缓存、收费及RNG。默认legacy路径保持不变。新cheap阶段与paid阶段各完整测量服务器工作，原本地19、codec测量/原成本系数不下降；真正未执行的辅助预测不收费且metadata不出现。五轮收集只选择对应6人并正常训练，不读取未选人数据。
 
 预期最小矩阵：canonical SCAFFOLD/Uniform各3种子及旧R26 always-joint3种子共9条v8/v9严格桥接；新phased-joint与同阶段同收集同费用的phased-random各3，共15full。主对照仍canonical，扩种子和稳定门槛不变；源/费用/配置提交后才运行。此计划尚未批准为成功候选，211…226未用，旧确认/测试仍禁止作为独立验证。当前goal turn有实质进展（R25/R26共27full及机制探测），目标继续active，不标complete/blocked。
+
+
+## 第27轮：阶段化预测计算（实现和性能前登记）
+
+上一goal turn为实质进展，完成R25/R26的27full和真实轨迹机制审计；当前v8的1f50862及321条完整个人记录留在codex/zzr-paid-head-forecast。新本地分支codex/zzr-phased-forecast提议v9，仅新增可选RoundWorkRequest/动态辅助预测路径，未改真实训练、数据、聚合、B或原成本。
+
+主候选phased-joint：前B/2且原5轮预热期间普通uniform；跨半预算后用随机顺序的5个六人覆盖组正常训练并生成预测；完整30人缓存形成后才使用原joint。phased-random共享同一阶段边界、收集规则、预测/字节和计费，后期随机分组。固定B/2，无阶段网格；早期不计算/上传预测，因此不是免除已执行的工作。prepare callback和验证在整轮事务内，预算拒绝和恢复完整还原phase/order/cursor/cache/cost request/RNG；实际收费每轮显式记录。
+
+四项新真实专项通过（25.380s）：前期无辅助helper调用/额外字节，与同server费uniform的模型/RNG/日志精确；两个模式真实半预算切换、5轮收集覆盖、辅助调用次数/真实上传/费用；cheap/collect/late三处预算拒绝回滚和两界限前中后恢复；非法请求在训练前拒绝并还原状态。共享与完整个人回归在正式实验前继续运行。原始门槛/控制不动，主joint须均差≥.003且3/3正或≥.005且至少2/3正才扩6旧开发种子；最终稳定仍需冻结后两批8新种子。
+
+完整新服务器费用测量规则：3个R26真实缓存×2模式，early/paid各测prepare+共享校验/select/observe/前后状态复制；冷共同预热、阶段激活、五次增量收集、首次late分组全测。early没有codec/辅助工作，独立按上包络向上取整加1单位；paid加继承codec正增量且费用下限355。共享本地kernel/真实Tensor编码未变，继承19单位，不重新计时降低它；实际新费用先冻结后跑15full。

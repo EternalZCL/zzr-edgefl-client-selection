@@ -18,6 +18,18 @@ class BudgetState:
 
 
 @dataclass(frozen=True)
+class RoundWorkRequest:
+    """Optional round-level paid forecast request, before selection/training.
+
+    Changes only auxiliary work and its measured cost. The actual local SGD,
+    model, aggregation and fixed training budget remain protocol-owned.
+    """
+    head_forecast: bool
+    selector_cost_units: int
+    head_forecast_local_cost_units: int
+
+
+@dataclass(frozen=True)
 class ClientHistory:
     participations: int = 0
     last_participation_sim_seconds: float | None = None

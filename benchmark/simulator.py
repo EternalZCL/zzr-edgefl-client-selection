@@ -12,7 +12,7 @@ import torch
 from benchmark.accounting import decode_message, encode_message, measure_round_cost
 from benchmark.data import canonical_hash
 from benchmark.evaluator import evaluate
-from benchmark.interfaces import BudgetState, ClientHistory, ClientInfo, RoundFeedback
+from benchmark.interfaces import BudgetState, ClientHistory, ClientInfo, RoundFeedback, RoundWorkRequest
 from benchmark.model import build_model
 from benchmark.trainer import aggregate_equal, train_local
 from flbench.environment import configure_cpu_runtime
@@ -74,6 +74,21 @@ def extract_head_updates(old_state, ordered_clients, completed_updates):
             for c, update in zip(ordered_clients, completed_updates)}
 
 
+def prepare_round_work(policy, clients, budget, history, count, *, scaffold):
+    """Validate an opted-in request using only already-public policy inputs."""
+    request = policy.prepare_round(clients, budget, history, count)
+    if (not isinstance(request, RoundWorkRequest) or type(request.head_forecast) is not bool
+            or type(request.selector_cost_units) is not int or request.selector_cost_units < 1
+            or type(request.head_forecast_local_cost_units) is not int):
+        raise ValueError("Dynamic round work requires a boolean request and positive measured server units.")
+    if request.head_forecast:
+        if not scaffold or request.head_forecast_local_cost_units < 1:
+            raise ValueError("Dynamic head forecasts require SCAFFOLD and positive local units.")
+    elif request.head_forecast_local_cost_units != 0:
+        raise ValueError("Inactive auxiliary forecasts must have zero local forecast work.")
+    return request
+
+
 def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
                    max_rounds=8, budget_seconds=10.0, proximal_mu=0.0, scaffold=False,
                    server_learning_rate=1.0, sample_weighted=False, capture_curve=False,
@@ -87,6 +102,12 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
     paid_head_feedback = getattr(policy, "needs_head_update", False)
     paid_gradient_moments = getattr(policy, "needs_gradient_moments", False)
     paid_head_forecast = getattr(policy, "needs_head_forecast", False)
+    dynamic_work = getattr(policy, "dynamic_round_work", False)
+    if type(dynamic_work) is not bool:
+        raise ValueError("Dynamic work opt-in must be boolean.")
+    if dynamic_work and (not callable(getattr(policy, "prepare_round", None)) or not scaffold
+                         or paid_class_feedback or paid_head_feedback or paid_gradient_moments or paid_head_forecast):
+        raise ValueError("Dynamic work is a separate SCAFFOLD forecast path, without static telemetry flags.")
     forecast_units = getattr(policy, "head_forecast_local_cost_units", 0)
     if paid_head_forecast and (not scaffold or type(forecast_units) is not int or forecast_units < 1):
         raise ValueError("Head forecasts require SCAFFOLD and explicitly paid local computation.")
@@ -181,6 +202,16 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
     stop_reason = "round_cap"
     while max_rounds is None or completed < max_rounds:
         policy_before = copy.deepcopy(policy.state_dict())
+        if dynamic_work:
+            try:
+                request = prepare_round_work(policy, infos, BudgetState(sim_seconds, budget_seconds),
+                                             histories, count, scaffold=scaffold)
+            except Exception:
+                policy.load_state_dict(policy_before)
+                raise
+            paid_head_forecast = request.head_forecast
+            selector_units = request.selector_cost_units
+            forecast_units = request.head_forecast_local_cost_units
         if completed < config["training"]["warmup_rounds"]:
             offset = completed * count % len(warmup)
             selected = [warmup[(offset + i) % len(warmup)] for i in range(count)]
@@ -208,7 +239,7 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
         effective_cost = dict(cost_model)
         selector_key = getattr(policy, "cost_key", "uniform")
         extra = cost_model.get("selector_seconds", {}).get(selector_key, 0.0) * selector_units
-        if completed < config["training"]["warmup_rounds"] and not (paid_class_feedback or paid_head_feedback or paid_warmup or paid_gradient_moments or paid_head_forecast):
+        if completed < config["training"]["warmup_rounds"] and not (paid_class_feedback or paid_head_feedback or paid_warmup or paid_gradient_moments or paid_head_forecast or dynamic_work):
             extra = cost_model.get("selector_seconds", {}).get("uniform", 0.0)
         effective_cost["server_round_seconds"] += extra
         if scaffold:
@@ -307,6 +338,9 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
         if paid_head_forecast:
             logs[-1].update(forecast_auxiliary_head_steps=count*config["training"]["local_steps"],
                            forecast_local_reference_seconds=effective_cost["reference_local_extra_seconds"])
+        if dynamic_work:
+            logs[-1].update(requested_head_forecast=paid_head_forecast,
+                           dynamic_selector_cost_units=selector_units)
         if completed % 50 == 0:
             save()
     metrics = evaluate(model, dataset)
