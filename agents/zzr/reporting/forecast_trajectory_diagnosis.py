@@ -99,7 +99,7 @@ if __name__=='__main__':
             controls[active['client']]={k:v.detach().clone() for k,v in updated.items()}
             return updated,delta
         p.select=capture_select;sim.train_local=capture_train;sim.scaffold_controls=capture_controls
-        try:result=sim.run_experiment(ROOT,cfg,data,p,cost,seed=seed,scaffold=True,server_learning_rate=1.,capture_curve=True,budget_seconds=cfg['evaluation']['budget_sim_seconds'])
+        try:result=sim.run_experiment(ROOT,cfg,data,p,cost,seed=seed,max_rounds=None,scaffold=True,server_learning_rate=1.,capture_curve=True,budget_seconds=cfg['evaluation']['budget_sim_seconds'])
         finally:sim.train_local=saved_train;sim.scaffold_controls=saved_controls
         assert result['state']['logs']==old['logs']
         assert result['state']['curve']==old['curve']
