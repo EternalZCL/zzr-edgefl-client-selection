@@ -1,0 +1,36 @@
+{
+  "score_not_cost_monotonic": true,
+  "checks": [
+    {
+      "seed": 11,
+      "new": "zzr-r19-memory-v1-010",
+      "old": "zzr-r8-loss-rank-v1-004",
+      "common_training_prefix_identical": true,
+      "new_rounds": 144,
+      "old_rounds": 145,
+      "new_score": 0.9028061181146219,
+      "old_score": 0.904108338556868
+    },
+    {
+      "seed": 22,
+      "new": "zzr-r19-memory-v1-011",
+      "old": "zzr-r8-loss-rank-v1-005",
+      "common_training_prefix_identical": true,
+      "new_rounds": 143,
+      "old_rounds": 144,
+      "new_score": 0.9015319824511001,
+      "old_score": 0.9037360175227821
+    },
+    {
+      "seed": 33,
+      "new": "zzr-r19-memory-v1-012",
+      "old": "zzr-r8-loss-rank-v1-006",
+      "common_training_prefix_identical": true,
+      "new_rounds": 146,
+      "old_rounds": 147,
+      "new_score": 0.8714274464642113,
+      "old_score": 0.9014609777477425
+    }
+  ],
+  "interpretation": "Additional real work costs one fewer complete round for each last-only control. Exact selection/loss/message prefixes show no hidden optimizer change. This is endpoint sensitivity, not authorization to lower costs or change final-model metric."
+}

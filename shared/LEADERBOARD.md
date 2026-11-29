@@ -6,26 +6,8 @@
 
 | 排名 | 方法 | 工作区 | 平均 Macro-F1 | 标准差 | 实现 commit / 配置 | run IDs |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | zzr_scaffold_history_rms | zzr | 0.903102 | 0.001433 | 3864a272e4ab / 22b0cac33473 | zzr-r15-loss-consistency-v1-007, zzr-r15-loss-consistency-v1-008, zzr-r15-loss-consistency-v1-009 |
-| 2 | zzr_scaffold_batched_cohort_1 | zzr | 0.902646 | 0.003451 | e927cf0fd350 / bf468fa81c4e | zzr-r17-batched-cohort-v1-004, zzr-r17-batched-cohort-v1-005, zzr-r17-batched-cohort-v1-006 |
-| 3 | scaffold_uniform | zzr | 0.901604 | 0.002811 | ec78500af1fd / 84ec4b4fa018 | zzr-r13-paid-update-v1-001, zzr-r13-paid-update-v1-002, zzr-r13-paid-update-v1-003 |
-| 4 | zzr_scaffold_cohort_2 | zzr | 0.900511 | 0.002191 | fb7800d597dc / 103ddb46e753 | zzr-r16-cohort-v1-001, zzr-r16-cohort-v1-002, zzr-r16-cohort-v1-003 |
-| 5 | zzr_scaffold_history_mean | zzr | 0.900357 | 0.004560 | 3864a272e4ab / 2b2aa1265fc0 | zzr-r15-loss-consistency-v1-004, zzr-r15-loss-consistency-v1-005, zzr-r15-loss-consistency-v1-006 |
-| 6 | zzr_scaffold_direction_recursive | zzr | 0.900339 | 0.001909 | 531313276a27 / 4eac7b5ace2b | zzr-r14-direction-v1-007, zzr-r14-direction-v1-008, zzr-r14-direction-v1-009 |
-| 7 | zzr_scaffold_loss_consistency | zzr | 0.900269 | 0.006545 | 3864a272e4ab / 5d0536b21323 | zzr-r15-loss-consistency-v1-001, zzr-r15-loss-consistency-v1-002, zzr-r15-loss-consistency-v1-003 |
-| 8 | zzr_scaffold_update_recursive | zzr | 0.900079 | 0.002278 | ec78500af1fd / fe7fbdeb24d0 | zzr-r13-paid-update-v1-013, zzr-r13-paid-update-v1-014, zzr-r13-paid-update-v1-015 |
-| 9 | zzr_scaffold_direction_random | zzr | 0.900069 | 0.002290 | 531313276a27 / 11b11c0f24b2 | zzr-r14-direction-v1-010, zzr-r14-direction-v1-011, zzr-r14-direction-v1-012 |
-| 10 | zzr_scaffold_update_random | zzr | 0.900069 | 0.002290 | ec78500af1fd / 1f32ce174eec | zzr-r13-paid-update-v1-016, zzr-r13-paid-update-v1-017, zzr-r13-paid-update-v1-018 |
-| 11 | zzr_scaffold_alignment_random | zzr | 0.899094 | 0.005193 | dc7722b404ff / 8089cc760261 | zzr-r18-alignment-v1-007, zzr-r18-alignment-v1-008, zzr-r18-alignment-v1-009 |
-| 12 | zzr_scaffold_alignment_high | zzr | 0.898754 | 0.005829 | dc7722b404ff / dbc7704697ef | zzr-r18-alignment-v1-001, zzr-r18-alignment-v1-002, zzr-r18-alignment-v1-003 |
-| 13 | zzr_fedavg_direction_random | zzr | 0.898239 | 0.004939 | 531313276a27 / 2df564fd76a2 | zzr-r14-direction-v1-004, zzr-r14-direction-v1-005, zzr-r14-direction-v1-006 |
-| 14 | zzr_fedavg_update_random | zzr | 0.898239 | 0.004939 | ec78500af1fd / bd32c56179ef | zzr-r13-paid-update-v1-010, zzr-r13-paid-update-v1-011, zzr-r13-paid-update-v1-012 |
-| 15 | zzr_fedavg_direction_recursive | zzr | 0.898184 | 0.002903 | 531313276a27 / ed1fdcaf96d6 | zzr-r14-direction-v1-001, zzr-r14-direction-v1-002, zzr-r14-direction-v1-003 |
-| 16 | zzr_scaffold_history_none | zzr | 0.898103 | 0.005410 | 3864a272e4ab / 828f83f0e4ca | zzr-r15-loss-consistency-v1-010, zzr-r15-loss-consistency-v1-011, zzr-r15-loss-consistency-v1-012 |
-| 17 | zzr_fedavg_cohort_1 | zzr | 0.896811 | 0.007642 | fb7800d597dc / 59d458cd66f5 | zzr-r16-cohort-v1-010, zzr-r16-cohort-v1-011, zzr-r16-cohort-v1-012 |
-| 18 | zzr_scaffold_cohort_1 | zzr | 0.896484 | 0.003725 | fb7800d597dc / 2517ff1fc0d8 | zzr-r16-cohort-v1-004, zzr-r16-cohort-v1-005, zzr-r16-cohort-v1-006 |
-| 19 | zzr_scaffold_batched_cohort_2 | zzr | 0.895819 | 0.007475 | e927cf0fd350 / 7c544b8230a5 | zzr-r17-batched-cohort-v1-001, zzr-r17-batched-cohort-v1-002, zzr-r17-batched-cohort-v1-003 |
-| 20 | zzr_scaffold_alignment_low | zzr | 0.894794 | 0.012874 | dc7722b404ff / f89b26632469 | zzr-r18-alignment-v1-004, zzr-r18-alignment-v1-005, zzr-r18-alignment-v1-006 |
-| 21 | zzr_fedavg_cohort_2 | zzr | 0.894551 | 0.009443 | fb7800d597dc / cfb0739c9537 | zzr-r16-cohort-v1-007, zzr-r16-cohort-v1-008, zzr-r16-cohort-v1-009 |
-| 22 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | ec78500af1fd / 421924c74107 | zzr-r13-paid-update-v1-004, zzr-r13-paid-update-v1-005, zzr-r13-paid-update-v1-006 |
-| 23 | zzr_fedavg_update_recursive | zzr | 0.887145 | 0.006040 | ec78500af1fd / ccf0ec65a231 | zzr-r13-paid-update-v1-007, zzr-r13-paid-update-v1-008, zzr-r13-paid-update-v1-009 |
+| 1 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 4eb29563e30a / 84ec4b4fa018 | zzr-r19-memory-v1-001, zzr-r19-memory-v1-002, zzr-r19-memory-v1-003 |
+| 2 | zzr_scaffold_memory_random | zzr | 0.900875 | 0.000674 | 4eb29563e30a / e9694ca73762 | zzr-r19-memory-v1-013, zzr-r19-memory-v1-014, zzr-r19-memory-v1-015 |
+| 3 | zzr_scaffold_memory_two | zzr | 0.899076 | 0.000864 | 4eb29563e30a / 3a7dc5437d0a | zzr-r19-memory-v1-007, zzr-r19-memory-v1-008, zzr-r19-memory-v1-009 |
+| 4 | zzr_scaffold_memory_last | zzr | 0.891922 | 0.017760 | 4eb29563e30a / 82768cc9ffac | zzr-r19-memory-v1-010, zzr-r19-memory-v1-011, zzr-r19-memory-v1-012 |
+| 5 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 4eb29563e30a / 421924c74107 | zzr-r19-memory-v1-004, zzr-r19-memory-v1-005, zzr-r19-memory-v1-006 |
