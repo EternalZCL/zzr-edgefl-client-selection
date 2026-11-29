@@ -1,10 +1,10 @@
 {
   "stage": "development",
   "status_counts": {
-    "complete": 30
+    "complete": 60
   },
-  "full_runs": 30,
-  "partial_runs": 0,
+  "full_runs": 54,
+  "partial_runs": 6,
   "shared_identity": {
     "protocol_hash": "aa3551b6b85b6074adcac1786f587a728a0d62fc3e041c4c4e6625b2d3be2fc0",
     "cost_hash": "716297de38d863e65e0caa41717c433aff9d7d4ee9e286587844e6eda7be3ed8",
@@ -241,6 +241,176 @@
       "down_bytes_mean": 27176212,
       "post_warmup_mean_max_speed_mean": 15.056890657686617,
       "f1_sd": 0.0037252637335780663
+    },
+    {
+      "campaign": "r3-replication-v1",
+      "method": "scaffold_uniform",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 6,
+      "seeds": [
+        44,
+        55,
+        66,
+        77,
+        88,
+        99
+      ],
+      "f1_mean": 0.9004929746650817,
+      "rounds_mean": 143.83333333333334,
+      "training_steps_mean": 3452,
+      "tail_f1_mean": 0.6607643581908288,
+      "participation_cv_mean": 0.1528688375653805,
+      "synchronization_wait_seconds_mean": 9.169609000343826,
+      "wall_seconds_mean": 11.341361666670613,
+      "up_bytes_mean": 27019667,
+      "down_bytes_mean": 27019667,
+      "post_warmup_mean_max_speed_mean": 15.30872693149828,
+      "f1_sd": 0.0035441452504903774
+    },
+    {
+      "campaign": "r3-replication-v1",
+      "method": "zzr_scaffold_batched",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 6,
+      "seeds": [
+        44,
+        55,
+        66,
+        77,
+        88,
+        99
+      ],
+      "f1_mean": 0.9002087470701601,
+      "rounds_mean": 162.66666666666666,
+      "training_steps_mean": 3904,
+      "tail_f1_mean": 0.6657966998959646,
+      "participation_cv_mean": 0.015058465307574133,
+      "synchronization_wait_seconds_mean": 2.823112400105856,
+      "wall_seconds_mean": 12.69360631666253,
+      "up_bytes_mean": 30557584,
+      "down_bytes_mean": 30557584,
+      "post_warmup_mean_max_speed_mean": 9.014069176812061,
+      "f1_sd": 0.0034997824255189143
+    },
+    {
+      "campaign": "r3-replication-v1",
+      "method": "zzr_scaffold_batched",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "partial",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "f1_mean": 0.9004887058192236,
+      "rounds_mean": 100,
+      "training_steps_mean": 2400,
+      "tail_f1_mean": 0.6578767533779143,
+      "participation_cv_mean": 0.0,
+      "synchronization_wait_seconds_mean": 1.8578904000696639,
+      "wall_seconds_mean": 8.13475079999383,
+      "up_bytes_mean": 18785400,
+      "down_bytes_mean": 18785400,
+      "post_warmup_mean_max_speed_mean": 9.08421052631579,
+      "f1_sd": 0.0027597897187171543
+    },
+    {
+      "campaign": "r3-replication-v1",
+      "method": "zzr_scaffold_batched",
+      "scenario": "natural_homogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "f1_mean": 0.9020211941093229,
+      "rounds_mean": 191,
+      "training_steps_mean": 4584,
+      "tail_f1_mean": 0.6661269422298834,
+      "participation_cv_mean": 0.010471204188481676,
+      "synchronization_wait_seconds_mean": 0.0,
+      "wall_seconds_mean": 15.335293966665631,
+      "up_bytes_mean": 35880114,
+      "down_bytes_mean": 35880114,
+      "post_warmup_mean_max_speed_mean": 2.2857142857142856,
+      "f1_sd": 0.0012930101696376232
+    },
+    {
+      "campaign": "r3-replication-v1",
+      "method": "zzr_scaffold_unbatched",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 6,
+      "seeds": [
+        44,
+        55,
+        66,
+        77,
+        88,
+        99
+      ],
+      "f1_mean": 0.9014474919853755,
+      "rounds_mean": 144.16666666666666,
+      "training_steps_mean": 3460,
+      "tail_f1_mean": 0.6637516226057892,
+      "participation_cv_mean": 0.009799327594541388,
+      "synchronization_wait_seconds_mean": 9.12037620034198,
+      "wall_seconds_mean": 11.514573950002765,
+      "up_bytes_mean": 27082285,
+      "down_bytes_mean": 27082285,
+      "post_warmup_mean_max_speed_mean": 15.120957147325617,
+      "f1_sd": 0.003139873015596106
+    },
+    {
+      "campaign": "r3-replication-v1",
+      "method": "zzr_scaffold_unbatched",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "partial",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "f1_mean": 0.8993655138959576,
+      "rounds_mean": 100,
+      "training_steps_mean": 2400,
+      "tail_f1_mean": 0.6572881399216538,
+      "participation_cv_mean": 0.0,
+      "synchronization_wait_seconds_mean": 6.2188800002331845,
+      "wall_seconds_mean": 8.003442199997759,
+      "up_bytes_mean": 18785400,
+      "down_bytes_mean": 18785400,
+      "post_warmup_mean_max_speed_mean": 14.989473684210527,
+      "f1_sd": 0.004869794779584815
+    },
+    {
+      "campaign": "r3-replication-v1",
+      "method": "zzr_scaffold_unbatched",
+      "scenario": "natural_homogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "f1_mean": 0.9020211941093229,
+      "rounds_mean": 191,
+      "training_steps_mean": 4584,
+      "tail_f1_mean": 0.6661269422298834,
+      "participation_cv_mean": 0.010471204188481676,
+      "synchronization_wait_seconds_mean": 0.0,
+      "wall_seconds_mean": 15.477446299997004,
+      "up_bytes_mean": 35880114,
+      "down_bytes_mean": 35880114,
+      "post_warmup_mean_max_speed_mean": 2.2857142857142856,
+      "f1_sd": 0.0012930101696376232
     }
   ],
   "comparisons": {
@@ -328,46 +498,124 @@
       "exact_two_sided_sign_flip_p_exploratory": 0.5,
       "note": "Descriptive development evidence. Reused labels and adaptive direction selection; not independent confirmation."
     },
+    "fresh_development:zzr_scaffold_batched-minus-zzr_scaffold_unbatched": {
+      "seeds": [
+        44,
+        55,
+        66,
+        77,
+        88,
+        99
+      ],
+      "n": 6,
+      "candidate_mean": 0.9002087470701601,
+      "control_mean": 0.9014474919853755,
+      "mean_delta": -0.0012387449152154912,
+      "sd_delta": 0.004076420671298677,
+      "wins": 2,
+      "ties": 0,
+      "deltas": {
+        "44": 0.0030673452956060387,
+        "55": -0.0001846737140854815,
+        "66": -0.0035351277263041547,
+        "77": -0.0026397636180244266,
+        "88": 0.0031650415985454705,
+        "99": -0.007305291327030394
+      },
+      "exact_two_sided_sign_flip_p_exploratory": 0.5,
+      "note": "Descriptive development evidence. Reused labels and adaptive direction selection; not independent confirmation."
+    },
+    "fresh_development:zzr_scaffold_batched-minus-scaffold_uniform": {
+      "seeds": [
+        44,
+        55,
+        66,
+        77,
+        88,
+        99
+      ],
+      "n": 6,
+      "candidate_mean": 0.9002087470701601,
+      "control_mean": 0.9004929746650817,
+      "mean_delta": -0.0002842275949216007,
+      "sd_delta": 0.005666645705475148,
+      "wins": 2,
+      "ties": 0,
+      "deltas": {
+        "44": 0.010825281803542697,
+        "55": 2.1008403361388872e-05,
+        "66": -0.001438266254442766,
+        "77": -0.004305992126358293,
+        "88": -0.003592649180884422,
+        "99": -0.0032147482147482087
+      },
+      "exact_two_sided_sign_flip_p_exploratory": 0.9375,
+      "note": "Descriptive development evidence. Reused labels and adaptive direction selection; not independent confirmation."
+    },
     "all_development:zzr_scaffold_batched-minus-zzr_scaffold_unbatched": {
       "seeds": [
         11,
         22,
-        33
+        33,
+        44,
+        55,
+        66,
+        77,
+        88,
+        99
       ],
-      "n": 3,
-      "candidate_mean": 0.9026461673568451,
-      "control_mean": 0.8964841181398199,
-      "mean_delta": 0.006162049217025271,
-      "sd_delta": 0.0070919818635069515,
-      "wins": 3,
+      "n": 9,
+      "candidate_mean": 0.9010212204990551,
+      "control_mean": 0.8997930340368571,
+      "mean_delta": 0.001228186462198096,
+      "sd_delta": 0.006054150936828357,
+      "wins": 5,
       "ties": 0,
       "deltas": {
         "11": 0.004522714569995534,
         "22": 3.3289150936255396e-05,
-        "33": 0.013930143930144023
+        "33": 0.013930143930144023,
+        "44": 0.0030673452956060387,
+        "55": -0.0001846737140854815,
+        "66": -0.0035351277263041547,
+        "77": -0.0026397636180244266,
+        "88": 0.0031650415985454705,
+        "99": -0.007305291327030394
       },
-      "exact_two_sided_sign_flip_p_exploratory": 0.25,
+      "exact_two_sided_sign_flip_p_exploratory": 0.58203125,
       "note": "Descriptive development evidence. Reused labels and adaptive direction selection; not independent confirmation."
     },
     "all_development:zzr_scaffold_batched-minus-scaffold_uniform": {
       "seeds": [
         11,
         22,
-        33
+        33,
+        44,
+        55,
+        66,
+        77,
+        88,
+        99
       ],
-      "n": 3,
-      "candidate_mean": 0.9026461673568451,
-      "control_mean": 0.9016038042386081,
-      "mean_delta": 0.0010423631182370219,
-      "sd_delta": 0.005960199349461185,
-      "wins": 1,
+      "n": 9,
+      "candidate_mean": 0.9010212204990551,
+      "control_mean": 0.9008632511895905,
+      "mean_delta": 0.00015796930946460682,
+      "sd_delta": 0.005421277595825684,
+      "wins": 3,
       "ties": 0,
       "deltas": {
         "11": -0.0011369227769483237,
         "22": -0.0035214894038423372,
-        "33": 0.0077855015355017265
+        "33": 0.0077855015355017265,
+        "44": 0.010825281803542697,
+        "55": 2.1008403361388872e-05,
+        "66": -0.001438266254442766,
+        "77": -0.004305992126358293,
+        "88": -0.003592649180884422,
+        "99": -0.0032147482147482087
       },
-      "exact_two_sided_sign_flip_p_exploratory": 1.0,
+      "exact_two_sided_sign_flip_p_exploratory": 0.95703125,
       "note": "Descriptive development evidence. Reused labels and adaptive direction selection; not independent confirmation."
     },
     "all_development:zzr_fedavg_batched-minus-zzr_fedavg_unbatched": {
@@ -410,6 +658,48 @@
         "33": 0.0005006518822310291
       },
       "exact_two_sided_sign_flip_p_exploratory": 0.5,
+      "note": "Descriptive development evidence. Reused labels and adaptive direction selection; not independent confirmation."
+    },
+    "matched100:scaffold_batched-minus-unbatched": {
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "n": 3,
+      "candidate_mean": 0.9004887058192236,
+      "control_mean": 0.8993655138959576,
+      "mean_delta": 0.0011231919232659315,
+      "sd_delta": 0.0045933569224058425,
+      "wins": 2,
+      "ties": 0,
+      "deltas": {
+        "11": 0.0049545702959687965,
+        "22": 0.0023838737228829565,
+        "33": -0.003968868249053958
+      },
+      "exact_two_sided_sign_flip_p_exploratory": 0.75,
+      "note": "Descriptive development evidence. Reused labels and adaptive direction selection; not independent confirmation."
+    },
+    "homogeneous:scaffold_batched-minus-unbatched": {
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "n": 3,
+      "candidate_mean": 0.9020211941093229,
+      "control_mean": 0.9020211941093229,
+      "mean_delta": 0.0,
+      "sd_delta": 0.0,
+      "wins": 0,
+      "ties": 3,
+      "deltas": {
+        "11": 0.0,
+        "22": 0.0,
+        "33": 0.0
+      },
+      "exact_two_sided_sign_flip_p_exploratory": 1.0,
       "note": "Descriptive development evidence. Reused labels and adaptive direction selection; not independent confirmation."
     }
   },
@@ -623,6 +913,216 @@
       "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
       "artifact_uri": "artifacts/zzr-r2-batching-v1-012/artifacts.zip",
       "artifact_sha256": "def3f63996de7a2aed1178957df7b9e7986e1b6309a45ec84b9e83481f1c163a"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-001",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-001/artifacts.zip",
+      "artifact_sha256": "e351ece5aa2297645aa6e35b0b1fa2a197ea53b6f9d77025255f60593b6ab09b"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-002",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-002/artifacts.zip",
+      "artifact_sha256": "294fcaca5819460b04e2f6bb17c8f5f00d66bea9d362e4e5baab093e6fb946e5"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-003",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "84ec4b4fa0188291b8cf4adec54c27f311ea9ab7c54cc91841284f7cd717975b",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-003/artifacts.zip",
+      "artifact_sha256": "b229f43793c720ccf1e175c8864e8b6d67819203186c4892af04f8c76f3cb915"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-004",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-004/artifacts.zip",
+      "artifact_sha256": "54326db1e20a0210f0170b018fbd3a9354a3cb858e8ac5db6868c675a7c2c722"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-005",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-005/artifacts.zip",
+      "artifact_sha256": "e50d11a49f4c11575b3963db939a2366cf7075f50a4af3575e20c26d90d28476"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-006",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "84ec4b4fa0188291b8cf4adec54c27f311ea9ab7c54cc91841284f7cd717975b",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-006/artifacts.zip",
+      "artifact_sha256": "93a4f6bf29df24801299610974599fa8f3267adf489f62982a9d969a179c68ac"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-007",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-007/artifacts.zip",
+      "artifact_sha256": "12f0caa2d2eacfc85f6a39c9b05ea46774257376f6a0b5061677cd22ad3bcf61"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-008",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-008/artifacts.zip",
+      "artifact_sha256": "4c4366646f2a7748ae0b7ddb98deb793ce8a858f19c76ef75112ea1971d46909"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-009",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "84ec4b4fa0188291b8cf4adec54c27f311ea9ab7c54cc91841284f7cd717975b",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-009/artifacts.zip",
+      "artifact_sha256": "5dd5ae06bf8369618dadf6250bf0dbe1b8e728249b68e99289dada671e6bec90"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-010",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-010/artifacts.zip",
+      "artifact_sha256": "702f71ee8e5e01caaaabf36f1893eb7f089704ccaffed12eb933a92614d716b1"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-011",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-011/artifacts.zip",
+      "artifact_sha256": "59f69c4c38cbe0e3f97277c60a48bd20f9b90e749ae342516061f3f4d7faae33"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-012",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "84ec4b4fa0188291b8cf4adec54c27f311ea9ab7c54cc91841284f7cd717975b",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-012/artifacts.zip",
+      "artifact_sha256": "71518c1c0cb0a17d5b37f2d8df742b6cc3f2014f71ef2739f955e53e05877b20"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-013",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-013/artifacts.zip",
+      "artifact_sha256": "903d8b8e3ddb66c26f8c9a69d407b50dda3885c5f49fc923201734a29e03b203"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-014",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-014/artifacts.zip",
+      "artifact_sha256": "5b6cc34297c50ee6e353abf7096b2611c5dc77ba49fc1707bca821c0e345c818"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-015",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "84ec4b4fa0188291b8cf4adec54c27f311ea9ab7c54cc91841284f7cd717975b",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-015/artifacts.zip",
+      "artifact_sha256": "c40460bf662325f6b5219d89cb740c4c0fc865e2d1862eef8d51664f47dfedb5"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-016",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-016/artifacts.zip",
+      "artifact_sha256": "4c9df2b52e130ab4f5f29f128fc70d3e05b07b6414ca7b511e28ea02b67ab48d"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-017",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-017/artifacts.zip",
+      "artifact_sha256": "1dc016713342e8bbcc5976b6ad3cc9c6dddff81dc62ad722c85b36d145289158"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-018",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "84ec4b4fa0188291b8cf4adec54c27f311ea9ab7c54cc91841284f7cd717975b",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-018/artifacts.zip",
+      "artifact_sha256": "a484f67d458b986b05cbe35951ecb9a72a81bb7b6b424cb91bcb2dd02b067486"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-019",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-019/artifacts.zip",
+      "artifact_sha256": "83920412b6b71c60ff41262f095f0bbcde8ecada2fd4ce85ac685de3d3420ebe"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-020",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-020/artifacts.zip",
+      "artifact_sha256": "ec5e5038e83ce8b1652fccf780f82dd4bd451a7bddafdd805a535ce0e702fe97"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-021",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-021/artifacts.zip",
+      "artifact_sha256": "c791579ed2ebc9b2f3b6e09a26e82781071f5cc64202296759940f168ef5cdac"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-022",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-022/artifacts.zip",
+      "artifact_sha256": "d765b74fdbe642f43bd76672311ac92207a48b11643135089b69912156daab6f"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-023",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-023/artifacts.zip",
+      "artifact_sha256": "fb740092fe1ac3caf03219a8b74b2117b76b68d0fb576ae5262b02ee85b7dbf7"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-024",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-024/artifacts.zip",
+      "artifact_sha256": "b5e2545cd5b0a9e03f47be3aa54ed74e2d579d76d8dba79fea393073fcdc8249"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-025",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-025/artifacts.zip",
+      "artifact_sha256": "b48026560a744e658e160b770545caceb89054f13cbb0aa7c1237936b374622e"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-026",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-026/artifacts.zip",
+      "artifact_sha256": "3a2797dd4d475a20ddc06f04b9b17c162df63b50864bfa1ed4c2ee5b885e28d8"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-027",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-027/artifacts.zip",
+      "artifact_sha256": "4417865918a38750333a8d754f1ec0a6e537f8b57056feb7011358b35c4118e8"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-028",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-028/artifacts.zip",
+      "artifact_sha256": "64e919e3e3ef76ca2e0b53e0a4f28131835bba8a5436bab1cc8030f702e0261c"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-029",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-029/artifacts.zip",
+      "artifact_sha256": "8b46dfc3a5bfd628e4e1edd9ac6fc3ee10b92e9440b865aa196dac0bb005f556"
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-030",
+      "git_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "artifact_uri": "artifacts/zzr-r3-replication-v1-030/artifacts.zip",
+      "artifact_sha256": "a582f9a607428eda9f6a173abc8bbdcbffcb19428b356e7933ec4c30a69ccd47"
     }
   ]
 }
