@@ -1,3 +1,23 @@
+# 当前续研交接（2026-11-29）
+
+用户已追加授权持续自主研究，直到 Macro-F1 稳定提高。目标仍未达成，按 CONTINUATION.md 预登记的阈值判断，不降低门槛。
+
+- 当前分支 codex/zzr-paid-gradient-selection；最新已提交研究源 a488490。仅本地提交，禁止 push/merge/Champion 晋级。
+- 原三轮完整交付和 v3 续研保留在 codex/zzr-three-round-research（19c0194）；下方旧交接是历史快照。
+- zzr 已完成前六轮 93 次正式开发运行：60+12+6+15；ghj 372 条历史记录原封保留。
+- 第4轮历史RMS有限偏置相对 SCAFFOLD +.001498、3/3正，未达 .005；第5轮无偏RMS分层 −.003184，0/3正。
+- 第6轮类别梯度 match −.003457、stratify −.000873，未保留；付费随机反馈 −.003991。六组基线 v3/v4 模型/日志/费用/指标逐项完全相同。全部负结果和原始计费数据已提交。
+- 协议 hapt-v4-zzr-paid-class-gradient，hash 88ce5ed8d0d096dbe61a1febe81fca4e0c385ee026b80ad224220677dc7ce4cd。仅新增已付费六维SCAFFOLD控制反馈及明确额外成本单位；数据/模型/训练/LR/B/成本文件数值不变。
+- 第7轮正在执行 configs/round7.json，12 次完整预算，源 a488490。命令：uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round7.json。重新执行会跳过完整记录并从未完成 checkpoint 恢复；不要修改研究源码后继续旧清单。
+- 第7轮实现5快速轮/5全员刷新轮交替，比较同策略FedAvg及SCAFFOLD+FastRandom探索0/.5。完成后运行 analyze.py r7-refresh-v1 和 reporting/continuation_summary.py r7-refresh-v1，按证据选择下一轮。
+- 全部候选仅访问训练及开放验证。尚未使用新开发种子211…226；只有冻结后才登记两批8种子稳定复验。旧确认/测试已消费，不再查看。
+- 已通过第6轮4项专项+41共享回归，第7轮2项专项。每轮先提交源码/清单/费用证据，再正式训练。
+- 本地未提交 docs/course-requirements.md 是用户文件，SHA256=3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c，必须保留，不纳入研究提交。
+
+以下原交付记录仅描述前60次，不代表当前总数。
+
+---
+
 # zzr 工作交接（2026-11-29）
 
 ## 结论与状态
