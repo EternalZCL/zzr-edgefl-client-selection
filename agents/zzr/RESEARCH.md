@@ -75,3 +75,11 @@
 
 完整报告RESULTS.md、配对数据evidence/combined.json、复现入口REPRODUCE.md、中期提纲MIDTERM_OUTLINE.md。所有研究修改保存为本地提交；用户docs/course-requirements.md保持未提交且SHA与原备份一致。不push、不合并PR、不改Champion。
 
+## 用户追加的持续自主研究
+
+用户随后要求自主决定思路并持续迭代，直到Macro-F1稳定提高。目标仍未达成；新预登记判断、每轮假设→实现→实验→结果→下一步依据集中保存在[CONTINUATION.md](CONTINUATION.md)，原三轮结论保留不重写。
+
+第4至8轮又完成12+6+15+12+9=54次full，累计zzr114条终态；第9轮六开发种子配对正在执行。已完成的方向：历史loss有限偏置、无偏loss分层、已付费类别梯度代表性、周期全员刷新与快速轮次交替、低/高loss对称采样。尚无实际意义的稳定改进。第4/8轮高RMS在同三种子完全复现，但这只是可重复性，不是6个独立重复；当前第9轮专门检验其扩展种子可靠性。
+
+原v3分支保留至19c0194。新增反馈接口在独立本地分支codex/zzr-paid-gradient-selection、协议hapt-v4-zzr-paid-class-gradient中提出；六组canonical对照的模型/日志/预算/指标完全桥接一致。所有实际训练规则、数据、原成本数值和B不变；新增服务器工作单独实测收费。计费硬件与原参考机不同的限制、初始profile判据失败及修正都保留在CONTINUATION.md。
+
