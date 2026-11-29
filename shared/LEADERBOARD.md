@@ -6,8 +6,8 @@
 
 | 排名 | 方法 | 工作区 | 平均 Macro-F1 | 标准差 | 实现 commit / 配置 | run IDs |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 4eb29563e30a / 84ec4b4fa018 | zzr-r19-memory-v1-001, zzr-r19-memory-v1-002, zzr-r19-memory-v1-003 |
-| 2 | zzr_scaffold_memory_random | zzr | 0.900875 | 0.000674 | 4eb29563e30a / e9694ca73762 | zzr-r19-memory-v1-013, zzr-r19-memory-v1-014, zzr-r19-memory-v1-015 |
-| 3 | zzr_scaffold_memory_two | zzr | 0.899076 | 0.000864 | 4eb29563e30a / 3a7dc5437d0a | zzr-r19-memory-v1-007, zzr-r19-memory-v1-008, zzr-r19-memory-v1-009 |
-| 4 | zzr_scaffold_memory_last | zzr | 0.891922 | 0.017760 | 4eb29563e30a / 82768cc9ffac | zzr-r19-memory-v1-010, zzr-r19-memory-v1-011, zzr-r19-memory-v1-012 |
-| 5 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 4eb29563e30a / 421924c74107 | zzr-r19-memory-v1-004, zzr-r19-memory-v1-005, zzr-r19-memory-v1-006 |
+| 1 | zzr_scaffold_gradient_moments_random | zzr | 0.902972 | 0.000448 | 3d6ec4e252cf / 8d7d8d6f0ceb | zzr-r20-gradient-moments-v1-013, zzr-r20-gradient-moments-v1-014, zzr-r20-gradient-moments-v1-015 |
+| 2 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 3d6ec4e252cf / 84ec4b4fa018 | zzr-r20-gradient-moments-v1-001, zzr-r20-gradient-moments-v1-002, zzr-r20-gradient-moments-v1-003 |
+| 3 | zzr_scaffold_gradient_moments_high | zzr | 0.892594 | 0.004728 | 3d6ec4e252cf / 8a02c0a9d8df | zzr-r20-gradient-moments-v1-007, zzr-r20-gradient-moments-v1-008, zzr-r20-gradient-moments-v1-009 |
+| 4 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 3d6ec4e252cf / 421924c74107 | zzr-r20-gradient-moments-v1-004, zzr-r20-gradient-moments-v1-005, zzr-r20-gradient-moments-v1-006 |
+| 5 | zzr_scaffold_gradient_moments_low | zzr | 0.867270 | 0.018962 | 3d6ec4e252cf / fff53096f28c | zzr-r20-gradient-moments-v1-010, zzr-r20-gradient-moments-v1-011, zzr-r20-gradient-moments-v1-012 |
