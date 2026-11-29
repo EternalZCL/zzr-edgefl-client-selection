@@ -4,4 +4,10 @@
 
 仅展示当前冻结协议下主场景、完整 B 与完整开发种子的结果；不自动晋级。
 
-暂无可入榜的真实完整实验。
+| 排名 | 方法 | 工作区 | 平均 Macro-F1 | 标准差 | 实现 commit / 配置 | run IDs |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 3369be81820e / 84ec4b4fa018 | zzr-r25-head-forecast-v1-001, zzr-r25-head-forecast-v1-002, zzr-r25-head-forecast-v1-003 |
+| 2 | zzr_scaffold_forecast_antithetic | zzr | 0.899647 | 0.004901 | 3369be81820e / f8ef624e53ab | zzr-r25-head-forecast-v1-007, zzr-r25-head-forecast-v1-008, zzr-r25-head-forecast-v1-009 |
+| 3 | zzr_scaffold_forecast_random_pairs | zzr | 0.898741 | 0.004118 | 3369be81820e / 832aa4d49f9e | zzr-r25-head-forecast-v1-010, zzr-r25-head-forecast-v1-011, zzr-r25-head-forecast-v1-012 |
+| 4 | zzr_scaffold_forecast_recursive | zzr | 0.897161 | 0.003224 | 3369be81820e / 89aa15c76768 | zzr-r25-head-forecast-v1-013, zzr-r25-head-forecast-v1-014, zzr-r25-head-forecast-v1-015 |
+| 5 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 3369be81820e / 421924c74107 | zzr-r25-head-forecast-v1-004, zzr-r25-head-forecast-v1-005, zzr-r25-head-forecast-v1-006 |
