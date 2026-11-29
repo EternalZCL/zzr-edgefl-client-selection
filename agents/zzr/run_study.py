@@ -70,6 +70,9 @@ def load_policy(root, method, seed):
     if kind == "zzr_cohort_repeat":
         from agents.zzr.cohort_policy import Policy
         return Policy(seed=seed, **settings)
+    if kind == "zzr_loss_memory":
+        from agents.zzr.memory_policy import Policy
+        return Policy(seed=seed, **settings)
     if kind == "zzr_alignment":
         from agents.zzr.alignment_policy import Policy
         return Policy(seed=seed, **settings)
@@ -146,7 +149,8 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
                         "zzr_loss_snr": "agents/zzr/loss_snr_policy.py",
                         "zzr_cohort_repeat": "agents/zzr/cohort_policy.py",
                         "zzr_batched_cohort": "agents/zzr/batched_cohort_policy.py",
-                        "zzr_alignment": "agents/zzr/alignment_policy.py"}
+                        "zzr_alignment": "agents/zzr/alignment_policy.py",
+                        "zzr_loss_memory": "agents/zzr/memory_policy.py"}
     if method["selector"] in personal_sources:
         evidence_path = root / method["billing_evidence"]
         billing_evidence = load_json(evidence_path)

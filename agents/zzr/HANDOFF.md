@@ -1,3 +1,15 @@
+# 第19轮实施覆盖状态（2026-11-29）
+
+最新已完成是R18，总222条开发终态（216full、6partial），全部审计通过，R18源dc7722b；high方向一致性对canonical−.002849，不扩种子。下方213条是R17历史检查点。
+
+当前本地分支codex/zzr-paid-loss-memory，v5完整检查点ee21f73保留在codex/zzr-paid-update-strata。v6仅补充标量缓存选择器的显式预热付费，默认基线路径不变；原训练/数据/预算/系数不动。新策略memory_policy.py在原均匀12人池上改用最近两次RMS均值；last/random同源码同费对照，不能以弱对照宣布成功。
+
+离线诊断对3个canonical模型与日志精确复现，两次平均的下一次RMS误差下降约8%–12%，尚不能推断F1提高；失败的初次8轮诊断与工程断言均如实保留。完整附加工作实测，固定11原Oort单位=.4246ms/轮，包括5轮预热；没有免费缓存。
+
+第19轮清单configs/round19.json共15full，先六个canonical v5/v6桥接，再two/last/random×三种子。必须提交源码/配置/计费证据后运行。命令：uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round19.json。当前正式结果尚未产生；执行后用reporting/protocol_bridge.py r19-memory-v1 r13-paid-update-v1 --output v6-protocol-bridge.json核验六组，并用analyze.py/continuation_summary.py汇总。稳定目标未达成、211…226尚未消费、不push/merge/Champion；用户课程要求文件完整保留。
+
+---
+
 # 当前续研交接（2026-11-29）
 
 用户要求自主迭代直到Macro-F1稳定提高。目标尚未达成；不降低CONTINUATION.md预登记门槛，不push、不合并、不晋级Champion。

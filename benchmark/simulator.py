@@ -87,6 +87,9 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
     paid_head_feedback = getattr(policy, "needs_head_update", False)
     if paid_class_feedback and not scaffold:
         raise ValueError("Class-gradient history requires already-paid SCAFFOLD controls.")
+    paid_warmup = getattr(policy, "selector_cost_during_warmup", False)
+    if type(paid_warmup) is not bool:
+        raise ValueError("Warmup billing opt-in must be boolean.")
     selector_units = getattr(policy, "selector_cost_units", 1)
     if type(selector_units) is not int or selector_units < 1:
         raise ValueError("Selector cost units must be a positive integer.")
@@ -191,7 +194,7 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
         effective_cost = dict(cost_model)
         selector_key = getattr(policy, "cost_key", "uniform")
         extra = cost_model.get("selector_seconds", {}).get(selector_key, 0.0) * selector_units
-        if completed < config["training"]["warmup_rounds"] and not (paid_class_feedback or paid_head_feedback):
+        if completed < config["training"]["warmup_rounds"] and not (paid_class_feedback or paid_head_feedback or paid_warmup):
             extra = cost_model.get("selector_seconds", {}).get("uniform", 0.0)
         effective_cost["server_round_seconds"] += extra
         if scaffold:

@@ -1,5 +1,11 @@
 # 共享评测协议
 
+## zzr v6 预热缓存显式计费（2026-11-29）
+
+本地独立分支codex/zzr-paid-loss-memory；v5全部222条开发记录/源码保留于codex/zzr-paid-update-strata的ee21f73。新增可选布尔selector_cost_during_warmup，使只缓存既有标量loss反馈的策略也能在统一5轮预热中支付完整选择器费用，无需虚构或请求不使用的向量反馈。默认False，所有既有基线和v4/v5选择器执行路径不变；v4/v5可选反馈仍按原规则预热付费。
+
+新策略完整附加服务器工作（select、observe、前后两次策略状态复制、冷缓存）重新测量，按原Oort系数向上取整再加一单位，候选和匹配对照同费。预热同费是保守计费，因为实际预热不调用select。没有增加客户端本地训练、原始标签访问或网络消息，原模型/数据/SGD/聚合/LR/B/成本文件系数不变。canonical SCAFFOLD/Uniform各3开发种子在v6重跑，要求与v5模型/轨迹/字节/预算/指标严格一致。不同协议记录不混榜，主对照重新配对。仍保留本Intel附加计时与原AMD成本的硬件差异限制。
+
 ## zzr v5 已付费模型更新反馈扩展（2026-11-29）
 
 本修订在独立本地分支codex/zzr-paid-update-strata提出；v4完整153条个人研究记录和源码保留在codex/zzr-paid-gradient-selection（9c1b868）。所有数据、模型、SGD步数/批量、聚合、学习率、B和原成本系数不变。
