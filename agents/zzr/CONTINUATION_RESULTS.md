@@ -1,0 +1,85 @@
+# zzr 持续开发研究进展
+
+目标仍为相同B下客户端等权Macro-F1稳定提高。尚无策略通过CONTINUATION.md预登记的新16开发种子稳定性检查；所有数字仅来自训练/开放验证。
+
+当前已登记终态153条，complete=153，其他=0；包括最初三轮60条。ghj原372条全部属于继承成果，不计个人新增。
+
+相对差均为同协议/成本/数据/场景/B/种子的canonical SCAFFOLD配对；不同协议不混榜。旧三种子的重复运行不是新增独立样本；同一开放数据上的种子复验不是新数据确认。
+
+| 轮次 | 完成/登记 | 源提交 |
+| --- | ---: | --- |
+| round1 | 18/18 | f1733bc |
+| round2 | 12/12 | acfeaa9 |
+| round3 | 30/30 | 222c5b4 |
+| round4 | 12/12 | 35078b8 |
+| round5 | 6/6 | 916e968 |
+| round6 | 15/15 | d14ad9d |
+| round7 | 12/12 | a488490 |
+| round8 | 9/9 | 11fc0cc |
+| round9 | 12/12 | 820088f |
+| round10 | 6/6 | 44355f0 |
+| round11 | 12/12 | 1e361f4 |
+| round12 | 9/9 | 0d54921 |
+
+## 全部配置的已完成结果
+
+缺失配对用“—”，不补零；partial行不是完整预算性能结论。
+
+| 轮次 | 方法 | 场景/保真度 | n | Macro-F1 | 配对差 | 正差数 |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| round1 | fedavg_u_uniform | natural_heterogeneous/full | 3 | 0.889707 | -0.011897 | 0/3 |
+| round1 | fedavg_u_round_robin | natural_heterogeneous/full | 3 | 0.894504 | -0.007099 | 0/3 |
+| round1 | fedavg_u_fast_random | natural_heterogeneous/full | 3 | 0.885686 | -0.015918 | 0/3 |
+| round1 | fedavg_u_fast_random | natural_heterogeneous/full | 3 | 0.898730 | -0.002874 | 0/3 |
+| round1 | scaffold_uniform | natural_heterogeneous/full | 3 | 0.901604 | +0.000000 | 0/3 |
+| round1 | ghj_coverage | natural_heterogeneous/full | 3 | 0.898593 | -0.003011 | 1/3 |
+| round2 | zzr_fedavg_unbatched | natural_heterogeneous/full | 3 | 0.896811 | -0.004793 | 1/3 |
+| round2 | zzr_fedavg_batched | natural_heterogeneous/full | 3 | 0.894800 | -0.006804 | 1/3 |
+| round2 | zzr_scaffold_unbatched | natural_heterogeneous/full | 3 | 0.896484 | -0.005120 | 0/3 |
+| round2 | zzr_scaffold_batched | natural_heterogeneous/full | 3 | 0.902646 | +0.001042 | 1/3 |
+| round3 | zzr_scaffold_batched | natural_heterogeneous/full | 6 | 0.900209 | -0.000284 | 2/6 |
+| round3 | zzr_scaffold_unbatched | natural_heterogeneous/full | 6 | 0.901447 | +0.000955 | 4/6 |
+| round3 | scaffold_uniform | natural_heterogeneous/full | 6 | 0.900493 | +0.000000 | 0/6 |
+| round3 | zzr_scaffold_batched | natural_heterogeneous/partial | 3 | 0.900489 | — | — |
+| round3 | zzr_scaffold_unbatched | natural_heterogeneous/partial | 3 | 0.899366 | — | — |
+| round3 | zzr_scaffold_batched | natural_homogeneous/full | 3 | 0.902021 | — | — |
+| round3 | zzr_scaffold_unbatched | natural_homogeneous/full | 3 | 0.902021 | — | — |
+| round4 | zzr_scaffold_history_mean | natural_heterogeneous/full | 3 | 0.900357 | -0.001246 | 1/3 |
+| round4 | zzr_scaffold_history_rms | natural_heterogeneous/full | 3 | 0.903102 | +0.001498 | 3/3 |
+| round4 | zzr_scaffold_history_none | natural_heterogeneous/full | 3 | 0.898103 | -0.003501 | 0/3 |
+| round4 | zzr_scaffold_oort_original | natural_heterogeneous/full | 3 | 0.902725 | +0.001122 | 2/3 |
+| round5 | zzr_scaffold_stratified_rms | natural_heterogeneous/full | 3 | 0.898420 | -0.003184 | 0/3 |
+| round5 | zzr_scaffold_stratified_none | natural_heterogeneous/full | 3 | 0.899359 | -0.002245 | 1/3 |
+| round6 | zzr_scaffold_class_match | natural_heterogeneous/full | 3 | 0.898147 | -0.003457 | 1/3 |
+| round6 | zzr_scaffold_class_stratify | natural_heterogeneous/full | 3 | 0.900731 | -0.000873 | 2/3 |
+| round6 | zzr_scaffold_class_random | natural_heterogeneous/full | 3 | 0.897613 | -0.003991 | 0/3 |
+| round6 | scaffold_uniform | natural_heterogeneous/full | 3 | 0.901604 | +0.000000 | 0/3 |
+| round6 | fedavg_u_uniform | natural_heterogeneous/full | 3 | 0.889707 | -0.011897 | 0/3 |
+| round7 | zzr_scaffold_refresh_fast | natural_heterogeneous/full | 3 | 0.901710 | +0.000106 | 1/3 |
+| round7 | zzr_fedavg_refresh_fast | natural_heterogeneous/full | 3 | 0.898526 | -0.003077 | 1/3 |
+| round7 | zzr_scaffold_fast_0 | natural_heterogeneous/full | 3 | 0.876934 | -0.024670 | 0/3 |
+| round7 | zzr_scaffold_fast_0.5 | natural_heterogeneous/full | 3 | 0.902203 | +0.000600 | 1/3 |
+| round8 | zzr_scaffold_loss_rank_low | natural_heterogeneous/full | 3 | 0.886052 | -0.015551 | 0/3 |
+| round8 | zzr_scaffold_loss_rank_high | natural_heterogeneous/full | 3 | 0.903102 | +0.001498 | 3/3 |
+| round8 | zzr_scaffold_loss_rank_random | natural_heterogeneous/full | 3 | 0.898103 | -0.003501 | 0/3 |
+| round9 | zzr_scaffold_loss_rank_high | natural_heterogeneous/full | 6 | 0.898033 | -0.002460 | 2/6 |
+| round9 | scaffold_uniform | natural_heterogeneous/full | 6 | 0.900493 | +0.000000 | 0/6 |
+| round10 | zzr_scaffold_full_loss_high | natural_heterogeneous/full | 3 | 0.890993 | -0.010611 | 0/3 |
+| round10 | zzr_scaffold_full_loss_random | natural_heterogeneous/full | 3 | 0.896299 | -0.005305 | 1/3 |
+| round11 | zzr_fedavg_loss_rank_high | natural_heterogeneous/full | 3 | 0.893352 | -0.008252 | 0/3 |
+| round11 | zzr_fedavg_loss_rank_random | natural_heterogeneous/full | 3 | 0.896858 | -0.004745 | 1/3 |
+| round11 | zzr_fedavg_full_loss_high | natural_heterogeneous/full | 3 | 0.898379 | -0.003225 | 1/3 |
+| round11 | zzr_fedavg_full_loss_random | natural_heterogeneous/full | 3 | 0.893437 | -0.008167 | 0/3 |
+| round12 | zzr_scaffold_geometry_recursive | natural_heterogeneous/full | 3 | 0.900176 | -0.001428 | 1/3 |
+| round12 | zzr_scaffold_geometry_linear | natural_heterogeneous/full | 3 | 0.897763 | -0.003841 | 1/3 |
+| round12 | zzr_scaffold_geometry_random | natural_heterogeneous/full | 3 | 0.896565 | -0.005039 | 1/3 |
+
+## 证据与复现
+
+- 每轮假设、改动、设置、结论和下一步依据：[CONTINUATION.md](CONTINUATION.md)。最初三轮：[RESULTS.md](RESULTS.md)。
+- 不可变记录runs/保留种子/配置哈希/代码提交/协议/成本/工件SHA。实际日志、模型和配置在每条record的本地artifact_uri中。
+- 在对应源提交执行 `uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/roundN.json`。旧ID不会重写；新复跑使用reporting/prepare_replay.py生成新ID并先提交。
+- 汇总：`uv run --locked --exact python agents/zzr/reporting/continuation_summary.py CAMPAIGN...`；完整记录审计：`uv run --locked --exact python agents/zzr/reporting/audit_continuation.py`。
+- 不自动push、合并或晋级Champion。用户未提交课程要求文档完整保留。新独立评估尚未设计/登记/运行；旧确认与测试成绩不进入此研究。
+
+本报告可由 `uv run --locked --exact python agents/zzr/reporting/progress_report.py` 重建。
