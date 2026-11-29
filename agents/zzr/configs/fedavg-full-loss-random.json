@@ -1,0 +1,12 @@
+{
+  "method_id": "zzr_fedavg_full_loss_random",
+  "selector": "zzr_full_loss",
+  "selector_config": {
+    "feedback": false
+  },
+  "scaffold": false,
+  "server_learning_rate": 1,
+  "parent_method": "scaffold_uniform",
+  "hypothesis_id": "zzr-h011",
+  "billing_evidence": "agents/zzr/evidence/full-loss-cost-v1.json"
+}

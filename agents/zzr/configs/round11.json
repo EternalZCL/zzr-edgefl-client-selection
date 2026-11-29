@@ -1,0 +1,68 @@
+{
+  "campaign_id": "r11-feedback-optimizer-v1",
+  "stage": "development",
+  "protocol_hash": "88ce5ed8d0d096dbe61a1febe81fca4e0c385ee026b80ad224220677dc7ce4cd",
+  "decision_rule": "Optimizer interaction of already-fixed feedback strategies: FedAvg high/random for 12/full pools, paired with existing SCAFFOLD selection arms. Primary comparator remains canonical SCAFFOLD. No parameter grid.",
+  "runs": [
+    {
+      "config": "agents/zzr/configs/fedavg-loss-rank-high.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/fedavg-loss-rank-high.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/fedavg-loss-rank-high.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/fedavg-loss-rank-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/fedavg-loss-rank-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/fedavg-loss-rank-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/fedavg-full-loss-high.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/fedavg-full-loss-high.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/fedavg-full-loss-high.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/fedavg-full-loss-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/fedavg-full-loss-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/fedavg-full-loss-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    }
+  ]
+}
