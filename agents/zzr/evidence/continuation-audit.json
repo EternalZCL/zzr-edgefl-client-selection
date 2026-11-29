@@ -1,5 +1,5 @@
 {
-  "completed_verified": 294,
+  "completed_verified": 309,
   "checks": [
     {
       "run_id": "zzr-r1-diagnosis-v1-001",
@@ -1583,6 +1583,126 @@
       "protocol_hash": "e7880564d35f448398d28d02042a73b8dca89fe73abb09291fcd13ef1f9ba388",
       "commit_precedes_run": true,
       "config_bytes_match": "git_blob_with_crlf_checkout",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-001",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-002",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-003",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-004",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-005",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-006",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-007",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-008",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-009",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-010",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-011",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-012",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-013",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-014",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r25-head-forecast-v1-015",
+      "code_commit": "3369be81820eae3486bf2e87b09b03a2f65ce054",
+      "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
       "hash_budget_steps_valid": true
     },
     {
