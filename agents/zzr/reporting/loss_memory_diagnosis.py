@@ -28,7 +28,7 @@ def main():
     for index,seed in enumerate((11,22,33),1):
         p=Observer(seed);config=load_json(ROOT/'configs/benchmark/hapt_v1.json');cost=load_json(ROOT/'configs/system/cost_model.json')
         data=load_prepared(ROOT,scenario='natural_heterogeneous',seed=seed)
-        result=run_experiment(ROOT,config,data,p,cost,seed=seed,scaffold=True,budget_seconds=config['evaluation']['budget_sim_seconds'])
+        result=run_experiment(ROOT,config,data,p,cost,seed=seed,scaffold=True,max_rounds=None,budget_seconds=config['evaluation']['budget_sim_seconds'])
         old=torch.load(ROOT/'artifacts'/f'zzr-r13-paid-update-v1-{index:03d}'/'checkpoint.pt',map_location='cpu',weights_only=True)
         assert old['logs']==result['state']['logs']
         assert all(torch.equal(v,old['model'][k]) for k,v in result['state']['model'].items())
