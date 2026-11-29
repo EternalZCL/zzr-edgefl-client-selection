@@ -1,0 +1,12 @@
+{
+  "method_id": "zzr_scaffold_batched_cohort_2",
+  "selector": "zzr_batched_cohort",
+  "selector_config": {
+    "repeats": 2
+  },
+  "scaffold": true,
+  "server_learning_rate": 1,
+  "parent_method": "scaffold_uniform",
+  "hypothesis_id": "zzr-h017",
+  "billing_evidence": "agents/zzr/evidence/batched-cohort-cost-v1.json"
+}

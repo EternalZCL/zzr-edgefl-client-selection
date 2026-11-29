@@ -2,7 +2,7 @@
 
 目标仍为相同B下客户端等权Macro-F1稳定提高。尚无策略通过CONTINUATION.md预登记的新16开发种子稳定性检查；所有数字仅来自训练/开放验证。
 
-当前已登记终态153条，complete=153，其他=0；包括最初三轮60条。ghj原372条全部属于继承成果，不计个人新增。
+当前已登记终态207条，complete=207，其他=0；包括最初三轮60条。ghj原372条全部属于继承成果，不计个人新增。
 
 相对差均为同协议/成本/数据/场景/B/种子的canonical SCAFFOLD配对；不同协议不混榜。旧三种子的重复运行不是新增独立样本；同一开放数据上的种子复验不是新数据确认。
 
@@ -20,6 +20,10 @@
 | round10 | 6/6 | 44355f0 |
 | round11 | 12/12 | 1e361f4 |
 | round12 | 9/9 | 0d54921 |
+| round13 | 18/18 | ec78500 |
+| round14 | 12/12 | 5313132 |
+| round15 | 12/12 | 3864a27 |
+| round16 | 12/12 | fb7800d |
 
 ## 全部配置的已完成结果
 
@@ -73,6 +77,24 @@
 | round12 | zzr_scaffold_geometry_recursive | natural_heterogeneous/full | 3 | 0.900176 | -0.001428 | 1/3 |
 | round12 | zzr_scaffold_geometry_linear | natural_heterogeneous/full | 3 | 0.897763 | -0.003841 | 1/3 |
 | round12 | zzr_scaffold_geometry_random | natural_heterogeneous/full | 3 | 0.896565 | -0.005039 | 1/3 |
+| round13 | scaffold_uniform | natural_heterogeneous/full | 3 | 0.901604 | +0.000000 | 0/3 |
+| round13 | fedavg_u_uniform | natural_heterogeneous/full | 3 | 0.889707 | -0.011897 | 0/3 |
+| round13 | zzr_fedavg_update_recursive | natural_heterogeneous/full | 3 | 0.887145 | -0.014459 | 0/3 |
+| round13 | zzr_fedavg_update_random | natural_heterogeneous/full | 3 | 0.898239 | -0.003365 | 1/3 |
+| round13 | zzr_scaffold_update_recursive | natural_heterogeneous/full | 3 | 0.900079 | -0.001525 | 1/3 |
+| round13 | zzr_scaffold_update_random | natural_heterogeneous/full | 3 | 0.900069 | -0.001535 | 1/3 |
+| round14 | zzr_fedavg_direction_recursive | natural_heterogeneous/full | 3 | 0.898184 | -0.003420 | 0/3 |
+| round14 | zzr_fedavg_direction_random | natural_heterogeneous/full | 3 | 0.898239 | -0.003365 | 1/3 |
+| round14 | zzr_scaffold_direction_recursive | natural_heterogeneous/full | 3 | 0.900339 | -0.001265 | 1/3 |
+| round14 | zzr_scaffold_direction_random | natural_heterogeneous/full | 3 | 0.900069 | -0.001535 | 1/3 |
+| round15 | zzr_scaffold_loss_consistency | natural_heterogeneous/full | 3 | 0.900269 | -0.001334 | 2/3 |
+| round15 | zzr_scaffold_history_mean | natural_heterogeneous/full | 3 | 0.900357 | -0.001246 | 1/3 |
+| round15 | zzr_scaffold_history_rms | natural_heterogeneous/full | 3 | 0.903102 | +0.001498 | 3/3 |
+| round15 | zzr_scaffold_history_none | natural_heterogeneous/full | 3 | 0.898103 | -0.003501 | 0/3 |
+| round16 | zzr_scaffold_cohort_2 | natural_heterogeneous/full | 3 | 0.900511 | -0.001093 | 1/3 |
+| round16 | zzr_scaffold_cohort_1 | natural_heterogeneous/full | 3 | 0.896484 | -0.005120 | 0/3 |
+| round16 | zzr_fedavg_cohort_2 | natural_heterogeneous/full | 3 | 0.894551 | -0.007052 | 1/3 |
+| round16 | zzr_fedavg_cohort_1 | natural_heterogeneous/full | 3 | 0.896811 | -0.004793 | 1/3 |
 
 ## 证据与复现
 
