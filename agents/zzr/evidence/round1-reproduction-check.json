@@ -1,0 +1,106 @@
+{
+  "protocol_hash": "aa3551b6b85b6074adcac1786f587a728a0d62fc3e041c4c4e6625b2d3be2fc0",
+  "checks": [
+    {
+      "new": "zzr-r1-diagnosis-v1-001",
+      "inherited": "ghj-dev-search-v2-001",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-002",
+      "inherited": "ghj-dev-search-v2-002",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-003",
+      "inherited": "ghj-dev-search-v2-003",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-004",
+      "inherited": "ghj-dev-search-v2-004",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-005",
+      "inherited": "ghj-dev-search-v2-005",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-006",
+      "inherited": "ghj-dev-search-v2-006",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-007",
+      "inherited": "ghj-dev-search-v2-028",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-008",
+      "inherited": "ghj-dev-search-v2-029",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-009",
+      "inherited": "ghj-dev-search-v2-030",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-010",
+      "inherited": "ghj-dev-search-v2-034",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-011",
+      "inherited": "ghj-dev-search-v2-035",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-012",
+      "inherited": "ghj-dev-search-v2-036",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-013",
+      "inherited": "ghj-dev-search-v2-025",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-014",
+      "inherited": "ghj-dev-search-v2-026",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-015",
+      "inherited": "ghj-dev-search-v2-027",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-016",
+      "inherited": "ghj-dev-search-v2-070",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-017",
+      "inherited": "ghj-dev-search-v2-071",
+      "exact_metrics_rounds_budget_and_bytes": true
+    },
+    {
+      "new": "zzr-r1-diagnosis-v1-018",
+      "inherited": "ghj-dev-search-v2-072",
+      "exact_metrics_rounds_budget_and_bytes": true
+    }
+  ],
+  "inherited_tests": {
+    "count": 41,
+    "passed": true,
+    "seconds": 32.827
+  },
+  "workspace_tests": {
+    "count": 6,
+    "passed": true,
+    "seconds": 11.953
+  },
+  "user_document_sha256": "3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c"
+}
