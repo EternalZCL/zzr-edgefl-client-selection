@@ -6,8 +6,12 @@
 
 | 排名 | 方法 | 工作区 | 平均 Macro-F1 | 标准差 | 实现 commit / 配置 | run IDs |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 3369be81820e / 84ec4b4fa018 | zzr-r25-head-forecast-v1-001, zzr-r25-head-forecast-v1-002, zzr-r25-head-forecast-v1-003 |
-| 2 | zzr_scaffold_forecast_antithetic | zzr | 0.899647 | 0.004901 | 3369be81820e / f8ef624e53ab | zzr-r25-head-forecast-v1-007, zzr-r25-head-forecast-v1-008, zzr-r25-head-forecast-v1-009 |
-| 3 | zzr_scaffold_forecast_random_pairs | zzr | 0.898741 | 0.004118 | 3369be81820e / 832aa4d49f9e | zzr-r25-head-forecast-v1-010, zzr-r25-head-forecast-v1-011, zzr-r25-head-forecast-v1-012 |
-| 4 | zzr_scaffold_forecast_recursive | zzr | 0.897161 | 0.003224 | 3369be81820e / 89aa15c76768 | zzr-r25-head-forecast-v1-013, zzr-r25-head-forecast-v1-014, zzr-r25-head-forecast-v1-015 |
-| 5 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 3369be81820e / 421924c74107 | zzr-r25-head-forecast-v1-004, zzr-r25-head-forecast-v1-005, zzr-r25-head-forecast-v1-006 |
+| 1 | zzr_scaffold_forecast_partition_speed_only | zzr | 0.903706 | 0.003005 | 38e7495f54e9 / c20b385d5335 | zzr-r26-forecast-partition-v1-007, zzr-r26-forecast-partition-v1-008, zzr-r26-forecast-partition-v1-009 |
+| 2 | zzr_scaffold_forecast_partition_variance_only | zzr | 0.902609 | 0.002924 | 38e7495f54e9 / d33f0aa26484 | zzr-r26-forecast-partition-v1-004, zzr-r26-forecast-partition-v1-005, zzr-r26-forecast-partition-v1-006 |
+| 3 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 3369be81820e / 84ec4b4fa018 | zzr-r25-head-forecast-v1-001, zzr-r25-head-forecast-v1-002, zzr-r25-head-forecast-v1-003 |
+| 4 | zzr_scaffold_forecast_partition_joint | zzr | 0.900762 | 0.002138 | 38e7495f54e9 / 23399a7220b9 | zzr-r26-forecast-partition-v1-001, zzr-r26-forecast-partition-v1-002, zzr-r26-forecast-partition-v1-003 |
+| 5 | zzr_scaffold_forecast_antithetic | zzr | 0.899647 | 0.004901 | 3369be81820e / f8ef624e53ab | zzr-r25-head-forecast-v1-007, zzr-r25-head-forecast-v1-008, zzr-r25-head-forecast-v1-009 |
+| 6 | zzr_scaffold_forecast_random_pairs | zzr | 0.898741 | 0.004118 | 3369be81820e / 832aa4d49f9e | zzr-r25-head-forecast-v1-010, zzr-r25-head-forecast-v1-011, zzr-r25-head-forecast-v1-012 |
+| 7 | zzr_scaffold_forecast_recursive | zzr | 0.897161 | 0.003224 | 3369be81820e / 89aa15c76768 | zzr-r25-head-forecast-v1-013, zzr-r25-head-forecast-v1-014, zzr-r25-head-forecast-v1-015 |
+| 8 | zzr_scaffold_forecast_partition_random | zzr | 0.896184 | 0.006882 | 38e7495f54e9 / 98352f454504 | zzr-r26-forecast-partition-v1-010, zzr-r26-forecast-partition-v1-011, zzr-r26-forecast-partition-v1-012 |
+| 9 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 3369be81820e / 421924c74107 | zzr-r25-head-forecast-v1-004, zzr-r25-head-forecast-v1-005, zzr-r25-head-forecast-v1-006 |
