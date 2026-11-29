@@ -74,6 +74,12 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
         raise ValueError("Invalid round cap or simulated time budget.")
     if scaffold and (proximal_mu or sample_weighted):
         raise ValueError("SCAFFOLD uses equal client aggregation and no proximal term.")
+    paid_class_feedback = getattr(policy, "needs_class_gradient", False)
+    if paid_class_feedback and not scaffold:
+        raise ValueError("Class-gradient history requires already-paid SCAFFOLD controls.")
+    selector_units = getattr(policy, "selector_cost_units", 1)
+    if type(selector_units) is not int or selector_units < 1:
+        raise ValueError("Selector cost units must be a positive integer.")
     if config["training"]["aggregation"] != "equal_client_weight":
         raise ValueError("Shared training must use equal-client aggregation.")
     configure_cpu_runtime(root, seed)
@@ -174,8 +180,8 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
             message_sizes[client] = (len(downloads[client]), len(preview))
         effective_cost = dict(cost_model)
         selector_key = getattr(policy, "cost_key", "uniform")
-        extra = cost_model.get("selector_seconds", {}).get(selector_key, 0.0)
-        if completed < config["training"]["warmup_rounds"]:
+        extra = cost_model.get("selector_seconds", {}).get(selector_key, 0.0) * selector_units
+        if completed < config["training"]["warmup_rounds"] and not paid_class_feedback:
             extra = cost_model.get("selector_seconds", {}).get("uniform", 0.0)
         effective_cost["server_round_seconds"] += extra
         if scaffold:
@@ -242,7 +248,11 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
             histories[client] = replace(h, participations=h.participations + 1,
                 last_participation_sim_seconds=sim_seconds, last_observed_train_loss=losses[client],
                 last_observed_train_loss_rms=rms[client])
-        policy.observe(RoundFeedback(tuple(selected), sim_seconds, losses, rms))
+        # Extract only the six output-bias components already resident at server.
+        # The opted-in selector charge includes extraction/observe even in warmup.
+        class_gradient = ({c: client_controls[c]["2.bias"].detach().tolist() for c in ordered}
+                          if paid_class_feedback else {})
+        policy.observe(RoundFeedback(tuple(selected), sim_seconds, losses, rms, class_gradient))
         logs.append({"round": completed, "selected_clients": selected, "sim_seconds_used": sim_seconds,
                      "up_bytes": up_bytes, "down_bytes": down_bytes, "training_steps": training_steps,
                      "mean_local_loss": sum(losses.values()) / len(losses), "selector_seconds": extra,

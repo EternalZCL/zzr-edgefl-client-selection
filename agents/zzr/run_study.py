@@ -43,6 +43,9 @@ def load_policy(root, method, seed):
     if kind == "zzr_loss_stratified":
         from agents.zzr.stratified_policy import Policy
         return Policy(seed=seed, **settings)
+    if kind == "zzr_class_gradient":
+        from agents.zzr.class_gradient_policy import Policy
+        return Policy(seed=seed, **settings)
     if kind == "zzr_balanced_batch":
         from agents.zzr.policy import Policy
         return Policy(seed=seed, **settings)
@@ -102,7 +105,8 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
     billing_evidence = None
     personal_sources = {"zzr_balanced_batch": "agents/zzr/policy.py",
                         "zzr_history_choice": "agents/zzr/feedback_policy.py",
-                        "zzr_loss_stratified": "agents/zzr/stratified_policy.py"}
+                        "zzr_loss_stratified": "agents/zzr/stratified_policy.py",
+                        "zzr_class_gradient": "agents/zzr/class_gradient_policy.py"}
     if method["selector"] in personal_sources:
         evidence_path = root / method["billing_evidence"]
         billing_evidence = load_json(evidence_path)
@@ -111,7 +115,7 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
             raise ValueError("Commit selector timing evidence before experiments")
         if (not billing_evidence["pass"] or billing_evidence["policy_sha256"] != file_hash(root / personal_sources[method["selector"]])
                 or billing_evidence["cost_hash"] != file_hash(root / COST)
-                or billing_evidence["charged_seconds"] != load_json(root / COST)["selector_seconds"]["oort"]):
+                or billing_evidence["charged_seconds"] != load_json(root / COST)["selector_seconds"]["oort"] * method.get("selector_config", {}).get("cost_units", 1)):
             raise ValueError("Selector billing envelope is not supported by immutable measurements")
     config = copy.deepcopy(load_json(root / CONFIG))
     costs, manifest = load_json(root / COST), load_json(root / MANIFEST)

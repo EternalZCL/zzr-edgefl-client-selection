@@ -31,6 +31,9 @@ class RoundFeedback:
     sim_seconds_used: float
     observed_train_losses: Mapping[int, float]
     observed_train_loss_rms: Mapping[int, float] = field(default_factory=dict)
+    # Optional server-resident SCAFFOLD output-bias controls, only for clients
+    # whose already-billed update completed this round. No new client message.
+    observed_class_gradient: Mapping[int, Sequence[float]] = field(default_factory=dict)
 
 
 class SelectionPolicy(Protocol):
