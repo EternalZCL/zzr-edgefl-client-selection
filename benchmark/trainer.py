@@ -2,13 +2,16 @@
 
 
 def train_local(model, dataset, generator, config, *, proximal_mu=0.0,
-                server_control=None, client_control=None, collect_gradient_moments=False):
+                server_control=None, client_control=None, collect_gradient_moments=False,
+                collect_head_forecast=False):
     import time
     import torch
 
     settings = config["training"]
     if settings["optimizer"] != "sgd" or proximal_mu < 0:
         raise ValueError("Only non-negative-mu plain SGD is implemented.")
+    if collect_head_forecast and (server_control is None or client_control is None or proximal_mu):
+        raise ValueError("Head forecasts require the existing SCAFFOLD training state.")
     x, y = dataset
     reference = [parameter.detach().clone() for parameter in model.parameters()]
     optimizer = torch.optim.SGD(model.parameters(), lr=settings["initial_learning_rate"])
@@ -47,7 +50,41 @@ def train_local(model, dataset, generator, config, *, proximal_mu=0.0,
             "step_seconds": step_seconds}
     if moments is not None:
         result.update(moments.finish())
+    if collect_head_forecast:
+        reference_state = {name: value for (name, _), value in zip(model.named_parameters(), reference)}
+        result["head_forecast"] = next_head_forecast(reference_state, model.state_dict(), dataset,
+            generator, config, server_control, client_control)
     return result
+
+
+def next_head_forecast(reference, current, dataset, generator, config, server_control, client_control):
+    """Read-only four-step head forecast from the last received global model.
+
+    Clone the post-training client RNG; never advance the real training stream.
+    Hidden features stay fixed. Auxiliary head updates never modify the model.
+    Return predicted next control innovation, using the newly updated c_i and
+    the old received server control. All of this is additional paid local work.
+    """
+    import torch
+    from torch.nn import functional as F
+    settings=config["training"];steps=settings["local_steps"];lr=settings["initial_learning_rate"]
+    x,y=dataset;clone=torch.Generator();clone.set_state(generator.get_state())
+    batches=[torch.randint(len(y),(settings["batch_size"],),generator=clone) for _ in range(steps)]
+    with torch.no_grad():
+        updated={k:client_control[k]-server_control[k]+(reference[k]-current[k])/(steps*lr)
+                 for k in ("2.weight","2.bias")}
+        weight=reference["2.weight"].clone();bias=reference["2.bias"].clone()
+        correction_w=server_control["2.weight"]-updated["2.weight"]
+        correction_b=server_control["2.bias"]-updated["2.bias"]
+        for ids in batches:
+            hidden=F.relu(F.linear(x[ids],reference["0.weight"],reference["0.bias"]))
+            residual=F.softmax(F.linear(hidden,weight,bias),dim=1)-F.one_hot(y[ids],num_classes=6)
+            weight.add_(residual.T@hidden/len(ids)+correction_w,alpha=-lr)
+            bias.add_(residual.mean(0)+correction_b,alpha=-lr)
+        result=torch.cat([((reference["2.weight"]-weight)/(steps*lr)-server_control["2.weight"]).reshape(-1),
+                          (reference["2.bias"]-bias)/(steps*lr)-server_control["2.bias"]])
+    if result.shape!=(390,) or not torch.isfinite(result).all():raise ValueError("Invalid head forecast")
+    return result.tolist()
 
 
 class GradientMoments:

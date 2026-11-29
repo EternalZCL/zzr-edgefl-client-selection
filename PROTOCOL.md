@@ -1,5 +1,15 @@
 # 共享评测协议
 
+## zzr v8 已付费下次minibatch输出头预测（2026-11-29）
+
+本地独立分支codex/zzr-paid-head-forecast；v7完整294条记录及诊断保留于codex/zzr-paid-gradient-moments的4a85523。所有原数据、模型、实际训练SGD4步、batch16、LR、等客户端聚合、B、原成本文件系数不变。
+
+可选collect_head_forecast仅在本轮已选客户端完成训练后执行：复用收到的全局参数快照，克隆已推进4步后的私有RNG，取下次固定4×16训练indices；真实RNG不推进。只在辅助输出头参数上模拟共享LR/步数，隐藏特征固定；使用该用户刚更新的client control及当前收到的server control，产生390维预测下次控制增量。辅助head四次更新是额外计算，不是主模型的额外SGD，不修改任何主模型/梯度/controls/真实RNG，也不查询未选用户当前数据。预测模型会陈旧，误差需实验验证。
+
+390个float真实写入upload metadata，经decode后才进入selected-only RoundFeedback.observed_head_forecast；预检使用相同长度float占位，实际序列化字节必须匹配。完整本地附加工作（构建参数视图、控制更新推导、克隆RNG/未来样本读取、辅助4步、检查与列表转换）单独测量，一次每已选客户端按原Oort单位向上取整再加一，通过reference_local_extra_seconds乘设备倍率收费，不伪装成原4训练步免费工作。日志分别记录主训练24步与辅助head24步/轮。附加server选择/缓存/两次状态复制与增量序列化测量另收费，候选与随机/递归控制同费，5轮预热也全费。原系数不重标。
+
+默认False；未请求预测的baseline及v4–v7历史路径保持数值和计费不变。SCAFFOLD/Uniform各3开发种子在v8完整重跑，与v7模型/轨迹/预算/字节/指标严格桥接。真实测试检查预测与诊断公式一致、真实模型/RNG/loss不变、真实上传增大、一次本地费按设备倍率、预热费、完整恢复及预算拒绝回滚。仅训练与开放验证，旧确认/测试不重新独立验证；仅本地提交。新增Intel实测与原AMD参考的跨硬件限制继续披露，不声称硬墙钟时延保证。
+
 ## zzr v7 已付费局部梯度统计（2026-11-29）
 
 独立本地分支codex/zzr-paid-gradient-moments；v6全部237条记录保留于codex/zzr-paid-loss-memory的ab4cf5a。可选collect_gradient_moments只读原本已执行的4步SGD校正后梯度，用float64 Welford累计计算平均梯度模方和样本离散度；不增加训练步、不更改梯度或参数更新、不读未选客户端数据。四步在不同局部参数上，离散度含模型漂移，不能称为固定模型纯噪声。
