@@ -73,6 +73,9 @@ def load_policy(root, method, seed):
     if kind == "zzr_head_forecast":
         from agents.zzr.head_forecast_policy import Policy
         return Policy(seed=seed, **settings)
+    if kind == "zzr_forecast_partition":
+        from agents.zzr.forecast_partition_policy import Policy
+        return Policy(seed=seed, **settings)
     if kind == "zzr_antithetic":
         from agents.zzr.antithetic_policy import Policy
         return Policy(seed=seed, **settings)
@@ -174,7 +177,8 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
                         "zzr_tier_balance": "agents/zzr/tier_balance_policy.py",
                         "zzr_size_choice": "agents/zzr/size_choice_policy.py",
                         "zzr_antithetic": "agents/zzr/antithetic_policy.py",
-                        "zzr_head_forecast": "agents/zzr/head_forecast_policy.py"}
+                        "zzr_head_forecast": "agents/zzr/head_forecast_policy.py",
+                        "zzr_forecast_partition": "agents/zzr/forecast_partition_policy.py"}
     if method["selector"] in personal_sources:
         evidence_path = root / method["billing_evidence"]
         billing_evidence = load_json(evidence_path)
@@ -190,11 +194,16 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
             if (billing_evidence["trainer_sha256"] != file_hash(root / "benchmark/trainer.py")
                     or billing_evidence["local_step_charged_seconds"] != expected_local):
                 raise ValueError("Gradient telemetry requires committed complete local-cost evidence")
-        if method["selector"] == "zzr_head_forecast":
+        if method["selector"] in {"zzr_head_forecast", "zzr_forecast_partition"}:
             expected_local = load_json(root / COST)["selector_seconds"]["oort"] * method["selector_config"]["local_cost_units"]
             if (billing_evidence["trainer_sha256"] != file_hash(root / "benchmark/trainer.py")
                     or billing_evidence["local_client_charged_seconds"] != expected_local):
                 raise ValueError("Head forecasts require committed complete local-cost evidence")
+        if method["selector"] == "zzr_forecast_partition":
+            if any(file_hash(root/path)!=sha for path,sha in billing_evidence['dependency_hashes'].items()):
+                raise ValueError('Partition dependencies differ from measured source')
+            for key in ('reference_time_intercept','reference_time_slope'):
+                if method['selector_config'][key]!=billing_evidence[key]:raise ValueError('Changed partition reference objective')
     config = copy.deepcopy(load_json(root / CONFIG))
     costs, manifest = load_json(root / COST), load_json(root / MANIFEST)
     if max_rounds is None and readiness_errors(root):
