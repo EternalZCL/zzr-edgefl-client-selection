@@ -1,43 +1,32 @@
-# 第19轮实施覆盖状态（2026-11-29）
+# 最新自主研究交接（2026-11-29，第19轮结束）
 
-最新已完成是R18，总222条开发终态（216full、6partial），全部审计通过，R18源dc7722b；high方向一致性对canonical−.002849，不扩种子。下方213条是R17历史检查点。
+目标active，**尚无Macro-F1稳定提高**，继续研究而非宣称完成。用户授权自主决定方向/迭代；全部原实验边界有效，不push、不合并、不晋级Champion，不打开旧确认/测试。稳定判定固定在CONTINUATION.md：候选冻结后两批8个新开发种子，两批均正、总均值≥.005、至少12/16正且配对95%区间下界>0。211…226尚未消费；旧11…99都是开发资料。
 
-当前本地分支codex/zzr-paid-loss-memory，v5完整检查点ee21f73保留在codex/zzr-paid-update-strata。v6仅补充标量缓存选择器的显式预热付费，默认基线路径不变；原训练/数据/预算/系数不动。新策略memory_policy.py在原均匀12人池上改用最近两次RMS均值；last/random同源码同费对照，不能以弱对照宣布成功。
+## 可恢复状态
 
-离线诊断对3个canonical模型与日志精确复现，两次平均的下一次RMS误差下降约8%–12%，尚不能推断F1提高；失败的初次8轮诊断与工程断言均如实保留。完整附加工作实测，固定11原Oort单位=.4246ms/轮，包括5轮预热；没有免费缓存。
+- 当前分支codex/zzr-paid-loss-memory。前19轮237/237正式开发终态complete（231full、6partial）；包括重复桥接/原种子复跑，不能称237个独立试验。ghj372条继承成果全部保留；新增确认/测试0次。
+- v6协议hapt-v6-zzr-paid-warmup-memory，hash 907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72。只为标量缓存策略增加selector_cost_during_warmup计费选择，基线默认False；原数据/模型/SGD/聚合/LR/B/成本系数未改。
+- v5完整222条保留于codex/zzr-paid-update-strata的ee21f73；v4完整153条保留于codex/zzr-paid-gradient-selection的9c1b868；v3原分支codex/zzr-three-round-research至19c0194。不要重置其他分支。
+- 最新性能源4eb2956，对应configs/round19.json、r19-memory-v1，共15full。先6个canonical v5/v6桥接，后two/last/random×11/22/33。全部桥接模型/日志/字节/预算/指标严格相同；前v3/v4/v5桥接也保留。
+- 新策略memory_policy.py：原均匀12人候选池选高RMS的6人，仅把last改为最近两次均值；匹配last/random同源码同费11原Oort单位=.4246ms/轮，预热也收费。two=.899076，对canonical−.002527、1/3正；last=.891922，random=.900875。不扩种子，不扫描记忆窗口长度。
+- R17组批复选−.005785，R18方向共识−.002849；R4/9高RMS9唯一种子−.001141。全部负结果保留，不能从弱匹配控制的低分宣称成功。
 
-第19轮清单configs/round19.json共15full，先六个canonical v5/v6桥接，再two/last/random×三种子。必须提交源码/配置/计费证据后运行。命令：uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round19.json。当前正式结果尚未产生；执行后用reporting/protocol_bridge.py r19-memory-v1 r13-paid-update-v1 --output v6-protocol-bridge.json核验六组，并用analyze.py/continuation_summary.py汇总。稳定目标未达成、211…226尚未消费、不push/merge/Champion；用户课程要求文件完整保留。
+## 机制诊断与下一步
 
----
+两次反馈均值对下一次RMS预测误差在3种子都下降约8%–12%，但未转化为主指标收益。last收费增加使各种子少1轮，训练前缀严格相同；seed33末轮由147轮.901461变146轮.871427。是末轮敏感性证据，不能降低费用、改用最好checkpoint或更改末轮指标。
 
-# 当前续研交接（2026-11-29）
+最新离线梯度诊断源93703ba，只读hook收集既有SGD梯度，3个canonical完整模型/日志精确桥接；新增独立种子0。历史→下次梯度离散度秩相关.670/.612/.642；loss一致性mean/RMS与之仅−.183/−.229/−.188；RMS相关约.735–.762。四步对应不同局部参数，离散度包含模型漂移，不是固定模型的纯噪声。原始观测artifacts/zzr-diagnostics/gradient-noise-v1.json及SHA在evidence/gradient-noise-diagnosis.json，全部保留；reporting/gradient_noise_diagnosis.py复跑改用新replay输出，不覆盖原数据。
 
-用户要求自主迭代直到Macro-F1稳定提高。目标尚未达成；不降低CONTINUATION.md预登记门槛，不push、不合并、不晋级Champion。
+下一方向尚未实现/登记正式矩阵：检验真实局部梯度离散度/校正更新信号与loss代理差异。若实施，先单独协议版本化，保持参数更新完全相同；新增只读梯度统计本地费用须按设备倍率计、真实标量上行字节和服务器处理全部计费，预热也付费；canonical重跑与精确桥接。RMS相关高且低loss已失败，因此不能把低噪声必有效当作已知结论；仅小规模对称控制有依据才扩种子。请先读CONTINUATION.md的所有停止规则，避免重开已否证网格。
 
-## 当前已完成证据与恢复
+## 复现、检查与文件保护
 
-- 前17轮213/213登记终态complete（207full、6partial），新增确认/测试0次。ghj的372条全部保留，不能计为zzr贡献。代码、精确配置、提交与工件SHA见runs/；完整逐轮表见CONTINUATION_RESULTS.md，逻辑链见CONTINUATION.md。
-- 当前独立本地分支codex/zzr-paid-update-strata，协议hapt-v5-zzr-paid-head-update，hash dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf。v4全部153条保留于codex/zzr-paid-gradient-selection的9c1b868，原v3至19c0194。
-- v4/v5只扩展已付费服务器反馈并加收实测附加工作；原数据/模型/SGD/聚合/LR/B/成本文件数值没变。六组canonical SCAFFOLD/Uniform在两个版本桥接中均为模型/日志/指标/字节完全相同，不是新增独立种子。
-- 最后已完成研究源e927cf0（R17）。R13原始头更新和R14方向分层均未赢主对照；R15相对loss离散度−.001334；R16连续复选对匹配控制+.004027，但对canonical−.001093；R17与速度组批结合退化至−.005785。停止复选长度与绝对loss强度搜索。
-- 旧RMS三种子+.001498在六开发种子反转至−.002460，全九唯一种子−.001141。尚未消费211…226；不得将同一开放数据的种子复验称为新数据验证。
-- 新头更新策略原收费109原Oort单位=4.2074ms/轮，预热也扣费。真实缓存工作审计全部均值在原收费内；保留首个候选wall130s/CPU11.39s异常，原因未知，不篡改/删除数据。跨原AMD与本Intel计费的限制见PROTOCOL及CONTINUATION。
-- 共享41项回归已在v5修改后通过；截至R16工作区27项通过，R17另2项通过。全部207条R1–16审计通过；213条的最终审计将在本轮保存时更新。不把正在做的检查提前写成通过。
-- 工件在artifacts/zzr-r*/artifacts.zip，实际模型/日志/配置仅本地，峰值内存未知为null。既有终态不能覆盖。
-
-## 正在准备第18轮
-
-alignment_policy.py用已付费单位头更新与全员平均方向的点积，在均匀12人池中选6人；high/low/random×3种子共9full。新方向有参与偏差且缓存陈旧，须报告CV/覆盖并与canonical比较。不得把降低代理误差当成主目标改善。先完成源码/配置/完整附加工作计费测量及提交，后运行。确切进度以configs/round18.json是否存在、git log及runs/为准。
-
-运行：uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round18.json。
-汇总：analyze.py r18-alignment-v1；reporting/continuation_summary.py r18-alignment-v1；reporting/audit_continuation.py；reporting/progress_report.py（均uv run --locked --exact python前缀）。
-旧轮复现须checkout其清单最后修改的源码提交；当前tree不能直接重跑旧清单。已有记录跳过；新重训用reporting/prepare_replay.py创建新ID，先提交，不能冒称新增种子。
-
-## 用户文件与交付
-
-保持docs/course-requirements.md未提交，SHA256=3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c；备份artifacts/zzr-three-rounds/course-requirements.preserved.md。只stage个人文件和同步脚本产生的三个派生视图。不要覆盖ghj或Champion。
-
-MIDTERM_OUTLINE.md保留HAPT筛选/数据整理、48维公式、训练和实际进展；RESULTS.md是原三轮历史报告，保持不重写。RESEARCH.md是个人日志入口；更完整的新轮次见CONTINUATION.md。远端main/草稿PR1/CI状态只是开工时核验快照，没有上传本轮本地分支。
+- 全部237条通过reporting/audit_continuation.py，check_repo --require-ready、sync_leaderboard --check通过；v6后共享41项、个人33项测试通过。日志artifacts/zzr-three-rounds/v6-shared-regression.txt与continuation-workspace-tests-v6.txt。无活动训练进程。
+- uv0.12.23、CPython3.11.17、既有.venv/锁文件不变。源提交checkout后：uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round19.json。已有终态跳过；新重训用reporting/prepare_replay.py生成新ID、先提交。当前源码不能直接运行旧源码清单。
+- 汇总：analyze.py r19-memory-v1、reporting/continuation_summary.py r19-memory-v1、reporting/progress_report.py。详细轨迹/权重/config/成本在各run的本地artifact_uri，ZIP SHA均审计；峰值内存未知为null。未上传工件。
+- 用户docs/course-requirements.md必须保持未提交，SHA256=3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c，备份artifacts/zzr-three-rounds/course-requirements.preserved.md；不得顺手stage。只提交个人工作与明确版本化核心/脚本生成派生视图。
+- 最初三轮报告RESULTS.md保持历史不重写；完整续研假设/实现/设置/结果/结论/下轮依据CONTINUATION.md；表CONTINUATION_RESULTS.md；个人日志RESEARCH.md；HAPT/48维公式/训练与研究进展MIDTERM_OUTLINE.md。
+- 最初远端main/PR1/Windows与Ubuntu CI核验是开工时快照；本轮没有远端写入。研发源提交和实际结果不应当作远端已合并。
 
 下面原交接仅描述最初60次。
 

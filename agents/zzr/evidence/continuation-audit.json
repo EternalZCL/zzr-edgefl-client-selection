@@ -1,5 +1,5 @@
 {
-  "completed_verified": 222,
+  "completed_verified": 237,
   "checks": [
     {
       "run_id": "zzr-r1-diagnosis-v1-001",
@@ -796,6 +796,111 @@
       "run_id": "zzr-r18-alignment-v1-009",
       "code_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
       "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-001",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-002",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-003",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-004",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-005",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-006",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-007",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-008",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-009",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-010",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-011",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-012",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-013",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-014",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
+      "commit_precedes_run": true,
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-015",
+      "code_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "protocol_hash": "907317a0a7382ea8e40f88b8dd3371e88ac592fd65be9ae6efe95da0312d4f72",
       "commit_precedes_run": true,
       "hash_budget_steps_valid": true
     },

@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3];sys.path.insert(0,str(ROOT))
 from flbench.environment import configure_cpu_runtime
-from flbench.repository import load_json
+from flbench.repository import load_json,file_hash
 from flbench.research import write_json
 from baselines.uniform import UniformPolicy
 
@@ -66,9 +66,16 @@ def main():
             'mean_sample_variance':float(np.mean(variances)),
             'mean_corrected_signal_squared':float(np.mean([x['corrected_mean_squared_norm'] for x in later])),
             'observations':observations})
-    write_json(ROOT/'agents/zzr/evidence/gradient-noise-diagnosis.json',{'kind':'offline_training_gradient_diagnostic',
+    output={'kind':'offline_training_gradient_diagnostic',
         'independent_seeds_added':0,'not_free_policy_feedback':True,'cost_not_performance_evidence':True,
-        'limitation':'Four successive local iterates; sample dispersion includes model drift. Future candidates must measure/pay extra client compute and serialized feedback.', 'rows':rows})
+        'limitation':'Four successive local iterates; sample dispersion includes model drift. Future candidates must measure/pay extra client compute and serialized feedback.', 'rows':rows}
+    raw=ROOT/'artifacts/zzr-diagnostics/gradient-noise-v1-replay.json'
+    if raw.exists():raise FileExistsError('Use a new diagnostic output path; preserve raw observations')
+    write_json(raw,output)
+    brief={k:v for k,v in output.items() if k!='rows'}
+    brief['raw_artifact_uri']=raw.relative_to(ROOT).as_posix();brief['raw_artifact_sha256']=file_hash(raw)
+    brief['rows']=[{k:v for k,v in r.items() if k!='observations'} for r in rows]
+    write_json(ROOT/'agents/zzr/evidence/gradient-noise-diagnosis-replay.json',brief)
     print([{k:v for k,v in x.items() if k!='observations'} for x in rows])
 
 if __name__=='__main__':main()
