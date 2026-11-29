@@ -40,6 +40,9 @@ def load_policy(root, method, seed):
     if kind == "zzr_history_choice":
         from agents.zzr.feedback_policy import Policy
         return Policy(seed=seed, **settings)
+    if kind == "zzr_loss_stratified":
+        from agents.zzr.stratified_policy import Policy
+        return Policy(seed=seed, **settings)
     if kind == "zzr_balanced_batch":
         from agents.zzr.policy import Policy
         return Policy(seed=seed, **settings)
@@ -98,7 +101,8 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
         raise ValueError("Method configuration differs from its immutable commit.")
     billing_evidence = None
     personal_sources = {"zzr_balanced_batch": "agents/zzr/policy.py",
-                        "zzr_history_choice": "agents/zzr/feedback_policy.py"}
+                        "zzr_history_choice": "agents/zzr/feedback_policy.py",
+                        "zzr_loss_stratified": "agents/zzr/stratified_policy.py"}
     if method["selector"] in personal_sources:
         evidence_path = root / method["billing_evidence"]
         billing_evidence = load_json(evidence_path)

@@ -1,0 +1,707 @@
+{
+  "evaluation_scope": "search_validation",
+  "rows": [
+    {
+      "run_id": "zzr-r4-history-v1-001",
+      "status": "complete",
+      "method": "zzr_scaffold_history_mean",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "2b2aa1265fc06142694ae16655688080ef729f086dc0c45b0129c77ec7d7741b",
+      "git_commit": "35078b8050eb8a81c9ec216c8fa91d038fe59f92",
+      "f1": 0.9053614984641201,
+      "rounds": 145,
+      "sim_seconds": 9.780895550093112,
+      "wall_seconds": 11.20501210000657,
+      "cpu_seconds": 10.46875,
+      "training_steps": 3480,
+      "tail_f1": 0.6768148926237162,
+      "up_bytes": 27238830,
+      "down_bytes": 27238830,
+      "min_participations": 4,
+      "max_participations": 60,
+      "participation_cv": 0.6281164868448952,
+      "tier_mean_participations": {
+        "1": 31.8,
+        "4": 30.4,
+        "16": 24.8
+      },
+      "post_warmup_mean_max_speed": 14.714285714285714,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.50711280035648,
+      "max_wait_seconds": 5.247066420050228,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8802741747503827
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 73,
+          "f1": 0.9009908584850536
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 109,
+          "f1": 0.8993280725266019
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 145,
+          "f1": 0.9053614984641201
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r4-history-v1-002",
+      "status": "complete",
+      "method": "zzr_scaffold_history_mean",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "2b2aa1265fc06142694ae16655688080ef729f086dc0c45b0129c77ec7d7741b",
+      "git_commit": "35078b8050eb8a81c9ec216c8fa91d038fe59f92",
+      "f1": 0.8992730839422016,
+      "rounds": 143,
+      "sim_seconds": 9.77880557009679,
+      "wall_seconds": 11.610647800000152,
+      "cpu_seconds": 11.0,
+      "training_steps": 3432,
+      "tail_f1": 0.6768148926237162,
+      "up_bytes": 26863122,
+      "down_bytes": 26863122,
+      "min_participations": 5,
+      "max_participations": 65,
+      "participation_cv": 0.689830986946879,
+      "tier_mean_participations": {
+        "1": 36.8,
+        "4": 20.5,
+        "16": 28.5
+      },
+      "post_warmup_mean_max_speed": 15.456521739130435,
+      "homogeneous_round_fraction": 0.007246376811594203,
+      "synchronization_wait_seconds": 9.755868000365808,
+      "max_wait_seconds": 4.162374990041499,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 35,
+          "f1": 0.8854982830350477
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 71,
+          "f1": 0.8881909204916172
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.9040865030938561
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 143,
+          "f1": 0.8992730839422016
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r4-history-v1-003",
+      "status": "complete",
+      "method": "zzr_scaffold_history_mean",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "2b2aa1265fc06142694ae16655688080ef729f086dc0c45b0129c77ec7d7741b",
+      "git_commit": "35078b8050eb8a81c9ec216c8fa91d038fe59f92",
+      "f1": 0.8964375861067039,
+      "rounds": 146,
+      "sim_seconds": 9.818865140092656,
+      "wall_seconds": 11.978252700006124,
+      "cpu_seconds": 11.390625,
+      "training_steps": 3504,
+      "tail_f1": 0.6754052048169695,
+      "up_bytes": 27426684,
+      "down_bytes": 27426684,
+      "min_participations": 6,
+      "max_participations": 59,
+      "participation_cv": 0.6277127280101831,
+      "tier_mean_participations": {
+        "1": 32.3,
+        "4": 32.4,
+        "16": 22.9
+      },
+      "post_warmup_mean_max_speed": 14.638297872340425,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.728660400364788,
+      "max_wait_seconds": 5.74606155005579,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8787527551710989
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 73,
+          "f1": 0.8797407385642678
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 109,
+          "f1": 0.8813116777300213
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 146,
+          "f1": 0.8964375861067039
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r4-history-v1-004",
+      "status": "complete",
+      "method": "zzr_scaffold_history_rms",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "22b0cac334738f3a7a78200fbff472615ec31f8301cd3c1343814150060fb8cb",
+      "git_commit": "35078b8050eb8a81c9ec216c8fa91d038fe59f92",
+      "f1": 0.904108338556868,
+      "rounds": 145,
+      "sim_seconds": 9.811989950094278,
+      "wall_seconds": 11.965686399998958,
+      "cpu_seconds": 11.0,
+      "training_steps": 3480,
+      "tail_f1": 0.6716931216931217,
+      "up_bytes": 27238830,
+      "down_bytes": 27238830,
+      "min_participations": 4,
+      "max_participations": 59,
+      "participation_cv": 0.6234930306385592,
+      "tier_mean_participations": {
+        "1": 30.9,
+        "4": 30.7,
+        "16": 25.4
+      },
+      "post_warmup_mean_max_speed": 14.885714285714286,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.565414800358667,
+      "max_wait_seconds": 5.485352790053528,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8731138854209759
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 73,
+          "f1": 0.8937068871904483
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 109,
+          "f1": 0.9049696994182288
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 145,
+          "f1": 0.904108338556868
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r4-history-v1-005",
+      "status": "complete",
+      "method": "zzr_scaffold_history_rms",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "22b0cac334738f3a7a78200fbff472615ec31f8301cd3c1343814150060fb8cb",
+      "git_commit": "35078b8050eb8a81c9ec216c8fa91d038fe59f92",
+      "f1": 0.9037360175227821,
+      "rounds": 144,
+      "sim_seconds": 9.816775160096334,
+      "wall_seconds": 11.896700299999793,
+      "cpu_seconds": 11.171875,
+      "training_steps": 3456,
+      "tail_f1": 0.6593841751929986,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 5,
+      "max_participations": 66,
+      "participation_cv": 0.6665943247786922,
+      "tier_mean_participations": {
+        "1": 35.6,
+        "4": 23.5,
+        "16": 27.3
+      },
+      "post_warmup_mean_max_speed": 15.287769784172662,
+      "homogeneous_round_fraction": 0.007194244604316547,
+      "synchronization_wait_seconds": 9.802509600367557,
+      "max_wait_seconds": 5.28982122005183,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 35,
+          "f1": 0.8861019621590526
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 71,
+          "f1": 0.8879425006108443
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.9032555829247005
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.9037360175227821
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r4-history-v1-006",
+      "status": "complete",
+      "method": "zzr_scaffold_history_rms",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "22b0cac334738f3a7a78200fbff472615ec31f8301cd3c1343814150060fb8cb",
+      "git_commit": "35078b8050eb8a81c9ec216c8fa91d038fe59f92",
+      "f1": 0.9014609777477425,
+      "rounds": 147,
+      "sim_seconds": 9.79464593008987,
+      "wall_seconds": 11.864092499992694,
+      "cpu_seconds": 11.296875,
+      "training_steps": 3528,
+      "tail_f1": 0.6647842897842897,
+      "up_bytes": 27614538,
+      "down_bytes": 27614538,
+      "min_participations": 5,
+      "max_participations": 60,
+      "participation_cv": 0.5872052731853488,
+      "tier_mean_participations": {
+        "1": 32.7,
+        "4": 33.8,
+        "16": 21.7
+      },
+      "post_warmup_mean_max_speed": 14.140845070422536,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.464358000354878,
+      "max_wait_seconds": 6.581704620062707,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8690510081164105
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 73,
+          "f1": 0.8860949317566964
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 109,
+          "f1": 0.8903104316707257
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 147,
+          "f1": 0.9014609777477425
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r4-history-v1-007",
+      "status": "complete",
+      "method": "zzr_scaffold_history_none",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "828f83f0e4caf4688d8d5c51a44dda2f5c1592ad55b1ba6c0d8b741ef1c22699",
+      "git_commit": "35078b8050eb8a81c9ec216c8fa91d038fe59f92",
+      "f1": 0.9031208528544139,
+      "rounds": 144,
+      "sim_seconds": 9.805114760095897,
+      "wall_seconds": 11.668104700002004,
+      "cpu_seconds": 11.234375,
+      "training_steps": 3456,
+      "tail_f1": 0.6826675395754342,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 21,
+      "max_participations": 43,
+      "participation_cv": 0.17160882400787628,
+      "tier_mean_participations": {
+        "1": 28.9,
+        "4": 28.3,
+        "16": 29.2
+      },
+      "post_warmup_mean_max_speed": 15.223021582733812,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.176734800344093,
+      "max_wait_seconds": 1.8025039300166146,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8757090788985223
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.897743317412435
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.9012073920375003
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.9031208528544139
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r4-history-v1-008",
+      "status": "complete",
+      "method": "zzr_scaffold_history_none",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "828f83f0e4caf4688d8d5c51a44dda2f5c1592ad55b1ba6c0d8b741ef1c22699",
+      "git_commit": "35078b8050eb8a81c9ec216c8fa91d038fe59f92",
+      "f1": 0.8988162191247231,
+      "rounds": 144,
+      "sim_seconds": 9.789567560095314,
+      "wall_seconds": 11.63005149998935,
+      "cpu_seconds": 11.015625,
+      "training_steps": 3456,
+      "tail_f1": 0.6502902598490833,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 19,
+      "max_participations": 37,
+      "participation_cv": 0.14577820827623877,
+      "tier_mean_participations": {
+        "1": 29.6,
+        "4": 29.3,
+        "16": 27.5
+      },
+      "post_warmup_mean_max_speed": 15.136690647482014,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.374961600351526,
+      "max_wait_seconds": 2.4396620400238467,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 35,
+          "f1": 0.8827674589716082
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 71,
+          "f1": 0.897650601032954
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.9001540004113533
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.8988162191247231
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r4-history-v1-009",
+      "status": "complete",
+      "method": "zzr_scaffold_history_none",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "828f83f0e4caf4688d8d5c51a44dda2f5c1592ad55b1ba6c0d8b741ef1c22699",
+      "git_commit": "35078b8050eb8a81c9ec216c8fa91d038fe59f92",
+      "f1": 0.8923723811591457,
+      "rounds": 144,
+      "sim_seconds": 9.789567560095314,
+      "wall_seconds": 11.39474620000692,
+      "cpu_seconds": 10.484375,
+      "training_steps": 3456,
+      "tail_f1": 0.6533575221075221,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 17,
+      "max_participations": 43,
+      "participation_cv": 0.1875,
+      "tier_mean_participations": {
+        "1": 28.6,
+        "4": 28.6,
+        "16": 29.2
+      },
+      "post_warmup_mean_max_speed": 15.223021582733812,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.071791200340158,
+      "max_wait_seconds": 2.248017270022302,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8667876165515483
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8854171142038789
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.9027099180184219
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.8923723811591457
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r4-history-v1-010",
+      "status": "complete",
+      "method": "zzr_scaffold_oort_original",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "b56f29908c84dbdc0da3e18c0780df7a0826beda95f4040bca03ee906068bdd9",
+      "git_commit": "35078b8050eb8a81c9ec216c8fa91d038fe59f92",
+      "f1": 0.9075594625962273,
+      "rounds": 147,
+      "sim_seconds": 9.810193130090452,
+      "wall_seconds": 12.067470000009052,
+      "cpu_seconds": 11.109375,
+      "training_steps": 3528,
+      "tail_f1": 0.6716931216931217,
+      "up_bytes": 27614538,
+      "down_bytes": 27614538,
+      "min_participations": 12,
+      "max_participations": 51,
+      "participation_cv": 0.3366716998270742,
+      "tier_mean_participations": {
+        "1": 32.9,
+        "4": 30.4,
+        "16": 24.9
+      },
+      "post_warmup_mean_max_speed": 14.140845070422536,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.067904400340012,
+      "max_wait_seconds": 1.8180861300174431,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 38,
+          "f1": 0.8693206402674367
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 74,
+          "f1": 0.8991680732121908
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 110,
+          "f1": 0.8915458928326576
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 147,
+          "f1": 0.9075594625962273
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r4-history-v1-011",
+      "status": "complete",
+      "method": "zzr_scaffold_oort_original",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "b56f29908c84dbdc0da3e18c0780df7a0826beda95f4040bca03ee906068bdd9",
+      "git_commit": "35078b8050eb8a81c9ec216c8fa91d038fe59f92",
+      "f1": 0.8962490286898854,
+      "rounds": 146,
+      "sim_seconds": 9.803317940092073,
+      "wall_seconds": 11.262037699998473,
+      "cpu_seconds": 11.0625,
+      "training_steps": 3504,
+      "tail_f1": 0.6737186968804616,
+      "up_bytes": 27426684,
+      "down_bytes": 27426684,
+      "min_participations": 15,
+      "max_participations": 46,
+      "participation_cv": 0.3075080583982453,
+      "tier_mean_participations": {
+        "1": 33.3,
+        "4": 27.6,
+        "16": 26.7
+      },
+      "post_warmup_mean_max_speed": 14.46808510638298,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.083451600340595,
+      "max_wait_seconds": 1.7645693400173332,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 37,
+          "f1": 0.8952369191552627
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 74,
+          "f1": 0.8925119515560691
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 110,
+          "f1": 0.8969840657708306
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 146,
+          "f1": 0.8962490286898854
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r4-history-v1-012",
+      "status": "complete",
+      "method": "zzr_scaffold_oort_original",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "b56f29908c84dbdc0da3e18c0780df7a0826beda95f4040bca03ee906068bdd9",
+      "git_commit": "35078b8050eb8a81c9ec216c8fa91d038fe59f92",
+      "f1": 0.9043679319046966,
+      "rounds": 146,
+      "sim_seconds": 9.818865140092656,
+      "wall_seconds": 11.71362819999922,
+      "cpu_seconds": 11.375,
+      "training_steps": 3504,
+      "tail_f1": 0.6601546601546602,
+      "up_bytes": 27426684,
+      "down_bytes": 27426684,
+      "min_participations": 13,
+      "max_participations": 44,
+      "participation_cv": 0.26826241133652245,
+      "tier_mean_participations": {
+        "1": 31.3,
+        "4": 31.8,
+        "16": 24.5
+      },
+      "post_warmup_mean_max_speed": 14.638297872340425,
+      "homogeneous_round_fraction": 0.0070921985815602835,
+      "synchronization_wait_seconds": 9.441037200354003,
+      "max_wait_seconds": 1.9026973200187554,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 37,
+          "f1": 0.8719954703106876
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 73,
+          "f1": 0.8799594126863948
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 109,
+          "f1": 0.9023153330873919
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 146,
+          "f1": 0.9043679319046966
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "method": "zzr_scaffold_history_mean",
+      "config_hash": "2b2aa1265fc06142694ae16655688080ef729f086dc0c45b0129c77ec7d7741b",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.9003573895043419,
+      "sd": 0.004559697561766296,
+      "rounds_mean": 144.66666666666666,
+      "participation_cv_mean": 0.6485534006006525
+    },
+    {
+      "method": "zzr_scaffold_history_none",
+      "config_hash": "828f83f0e4caf4688d8d5c51a44dda2f5c1592ad55b1ba6c0d8b741ef1c22699",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.8981031510460943,
+      "sd": 0.005409598923170254,
+      "rounds_mean": 144,
+      "participation_cv_mean": 0.16829567742803836
+    },
+    {
+      "method": "zzr_scaffold_history_rms",
+      "config_hash": "22b0cac334738f3a7a78200fbff472615ec31f8301cd3c1343814150060fb8cb",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.9031017779424642,
+      "sd": 0.0014331171261815349,
+      "rounds_mean": 145.33333333333334,
+      "participation_cv_mean": 0.6257642095342001
+    },
+    {
+      "method": "zzr_scaffold_oort_original",
+      "config_hash": "b56f29908c84dbdc0da3e18c0780df7a0826beda95f4040bca03ee906068bdd9",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.9027254743969364,
+      "sd": 0.005831357370804014,
+      "rounds_mean": 146.33333333333334,
+      "participation_cv_mean": 0.3041473898539473
+    }
+  ]
+}
