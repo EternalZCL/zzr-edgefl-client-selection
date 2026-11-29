@@ -2,7 +2,7 @@
 
 目标仍为相同B下客户端等权Macro-F1稳定提高。尚无策略通过CONTINUATION.md预登记的新16开发种子稳定性检查；所有数字仅来自训练/开放验证。
 
-当前已登记终态237条，complete=237，其他=0；包括最初三轮60条。ghj原372条全部属于继承成果，不计个人新增。
+当前已登记终态276条，complete=276，其他=0；包括最初三轮60条。ghj原372条全部属于继承成果，不计个人新增。
 
 相对差均为同协议/成本/数据/场景/B/种子的canonical SCAFFOLD配对；不同协议不混榜。旧三种子的重复运行不是新增独立样本；同一开放数据上的种子复验不是新数据确认。
 
@@ -27,6 +27,9 @@
 | round17 | 6/6 | e927cf0 |
 | round18 | 9/9 | dc7722b |
 | round19 | 15/15 | 4eb2956 |
+| round20 | 15/15 | 3d6ec4e |
+| round21 | 12/12 | 63bca9c |
+| round22 | 12/12 | 723c777 |
 
 ## 全部配置的已完成结果
 
@@ -108,6 +111,19 @@
 | round19 | zzr_scaffold_memory_two | natural_heterogeneous/full | 3 | 0.899076 | -0.002527 | 1/3 |
 | round19 | zzr_scaffold_memory_last | natural_heterogeneous/full | 3 | 0.891922 | -0.009682 | 0/3 |
 | round19 | zzr_scaffold_memory_random | natural_heterogeneous/full | 3 | 0.900875 | -0.000729 | 1/3 |
+| round20 | scaffold_uniform | natural_heterogeneous/full | 3 | 0.901604 | +0.000000 | 0/3 |
+| round20 | fedavg_u_uniform | natural_heterogeneous/full | 3 | 0.889707 | -0.011897 | 0/3 |
+| round20 | zzr_scaffold_gradient_moments_high | natural_heterogeneous/full | 3 | 0.892594 | -0.009010 | 0/3 |
+| round20 | zzr_scaffold_gradient_moments_low | natural_heterogeneous/full | 3 | 0.867270 | -0.034334 | 0/3 |
+| round20 | zzr_scaffold_gradient_moments_random | natural_heterogeneous/full | 3 | 0.902972 | +0.001368 | 1/3 |
+| round21 | zzr_scaffold_pure_tier_speed | natural_heterogeneous/full | 3 | 0.901244 | -0.000360 | 1/3 |
+| round21 | zzr_scaffold_pure_tier_random | natural_heterogeneous/full | 3 | 0.902938 | +0.001334 | 2/3 |
+| round21 | zzr_fedavg_pure_tier_speed | natural_heterogeneous/full | 3 | 0.897695 | -0.003908 | 1/3 |
+| round21 | zzr_fedavg_pure_tier_random | natural_heterogeneous/full | 3 | 0.889294 | -0.012310 | 0/3 |
+| round22 | zzr_scaffold_tier_balance_g1_c1 | natural_heterogeneous/full | 3 | 0.898508 | -0.003096 | 2/3 |
+| round22 | zzr_scaffold_tier_balance_g1_c0 | natural_heterogeneous/full | 3 | 0.899890 | -0.001713 | 1/3 |
+| round22 | zzr_scaffold_tier_balance_g0_c1 | natural_heterogeneous/full | 3 | 0.900209 | -0.001395 | 1/3 |
+| round22 | zzr_scaffold_tier_balance_g0_c0 | natural_heterogeneous/full | 3 | 0.900423 | -0.001180 | 0/3 |
 
 ## 证据与复现
 

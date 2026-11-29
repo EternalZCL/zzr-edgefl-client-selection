@@ -10,8 +10,12 @@
 | 2 | zzr_scaffold_pure_tier_random | zzr | 0.902938 | 0.001732 | 63bca9c91ded / b6db12deb9d1 | zzr-r21-pure-tier-v1-004, zzr-r21-pure-tier-v1-005, zzr-r21-pure-tier-v1-006 |
 | 3 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 3d6ec4e252cf / 84ec4b4fa018 | zzr-r20-gradient-moments-v1-001, zzr-r20-gradient-moments-v1-002, zzr-r20-gradient-moments-v1-003 |
 | 4 | zzr_scaffold_pure_tier_speed | zzr | 0.901244 | 0.003561 | 63bca9c91ded / 715b7ca7a00f | zzr-r21-pure-tier-v1-001, zzr-r21-pure-tier-v1-002, zzr-r21-pure-tier-v1-003 |
-| 5 | zzr_fedavg_pure_tier_speed | zzr | 0.897695 | 0.005213 | 63bca9c91ded / 22dc90376a3e | zzr-r21-pure-tier-v1-007, zzr-r21-pure-tier-v1-008, zzr-r21-pure-tier-v1-009 |
-| 6 | zzr_scaffold_gradient_moments_high | zzr | 0.892594 | 0.004728 | 3d6ec4e252cf / 8a02c0a9d8df | zzr-r20-gradient-moments-v1-007, zzr-r20-gradient-moments-v1-008, zzr-r20-gradient-moments-v1-009 |
-| 7 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 3d6ec4e252cf / 421924c74107 | zzr-r20-gradient-moments-v1-004, zzr-r20-gradient-moments-v1-005, zzr-r20-gradient-moments-v1-006 |
-| 8 | zzr_fedavg_pure_tier_random | zzr | 0.889294 | 0.010045 | 63bca9c91ded / 57a9f58e1fb1 | zzr-r21-pure-tier-v1-010, zzr-r21-pure-tier-v1-011, zzr-r21-pure-tier-v1-012 |
-| 9 | zzr_scaffold_gradient_moments_low | zzr | 0.867270 | 0.018962 | 3d6ec4e252cf / fff53096f28c | zzr-r20-gradient-moments-v1-010, zzr-r20-gradient-moments-v1-011, zzr-r20-gradient-moments-v1-012 |
+| 5 | zzr_scaffold_tier_balance_g0_c0 | zzr | 0.900423 | 0.001947 | 723c777327b1 / ce4cf6ade628 | zzr-r22-tier-balance-v1-010, zzr-r22-tier-balance-v1-011, zzr-r22-tier-balance-v1-012 |
+| 6 | zzr_scaffold_tier_balance_g0_c1 | zzr | 0.900209 | 0.003368 | 723c777327b1 / 68ad8ab82d74 | zzr-r22-tier-balance-v1-007, zzr-r22-tier-balance-v1-008, zzr-r22-tier-balance-v1-009 |
+| 7 | zzr_scaffold_tier_balance_g1_c0 | zzr | 0.899890 | 0.003415 | 723c777327b1 / 081b8c248748 | zzr-r22-tier-balance-v1-004, zzr-r22-tier-balance-v1-005, zzr-r22-tier-balance-v1-006 |
+| 8 | zzr_scaffold_tier_balance_g1_c1 | zzr | 0.898508 | 0.013048 | 723c777327b1 / 42420f41c972 | zzr-r22-tier-balance-v1-001, zzr-r22-tier-balance-v1-002, zzr-r22-tier-balance-v1-003 |
+| 9 | zzr_fedavg_pure_tier_speed | zzr | 0.897695 | 0.005213 | 63bca9c91ded / 22dc90376a3e | zzr-r21-pure-tier-v1-007, zzr-r21-pure-tier-v1-008, zzr-r21-pure-tier-v1-009 |
+| 10 | zzr_scaffold_gradient_moments_high | zzr | 0.892594 | 0.004728 | 3d6ec4e252cf / 8a02c0a9d8df | zzr-r20-gradient-moments-v1-007, zzr-r20-gradient-moments-v1-008, zzr-r20-gradient-moments-v1-009 |
+| 11 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 3d6ec4e252cf / 421924c74107 | zzr-r20-gradient-moments-v1-004, zzr-r20-gradient-moments-v1-005, zzr-r20-gradient-moments-v1-006 |
+| 12 | zzr_fedavg_pure_tier_random | zzr | 0.889294 | 0.010045 | 63bca9c91ded / 57a9f58e1fb1 | zzr-r21-pure-tier-v1-010, zzr-r21-pure-tier-v1-011, zzr-r21-pure-tier-v1-012 |
+| 13 | zzr_scaffold_gradient_moments_low | zzr | 0.867270 | 0.018962 | 3d6ec4e252cf / fff53096f28c | zzr-r20-gradient-moments-v1-010, zzr-r20-gradient-moments-v1-011, zzr-r20-gradient-moments-v1-012 |
