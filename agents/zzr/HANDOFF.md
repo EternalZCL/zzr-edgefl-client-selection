@@ -1,3 +1,40 @@
+# 最新检查点：第26轮结束（2026-11-29）
+
+**尚未稳定提高Macro-F1，goal仍active。** 当前分支codex/zzr-paid-head-forecast，v8 hash bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605。321/321开发记录complete（315full、6partial），正式失败0/未完成0；包含桥接/重复种子，不是321个独立重复。ghj372条（含175正式矩阵）完整继承，个人新增不混计。只训练/开放验证，新增确认/测试0，211…226未用；仅本地提交，无push/merge/Champion。
+
+## 本轮源码与结论
+
+- R25源3369be8，round25.json，15full。已付费预测下次4×16 minibatch的四步输出头变化，主训练/RNG不变；server233单位8.9938ms，local19单位.7334ms×每选中设备倍率，真实新增上行11112bytes/轮，预热同费。主antithetic .899647216，对canonical .901603804差−.001956589、1/3正；random_pairs .898741463；recursive .897161131。主109.333轮对canonical144.333，未扩种子。6个v7/v8模型/轨迹/字节/预算桥接精确。
+- R26源38e7495，round26.json，12full。5个六人组联合优化预测方差×参考轮时，均匀取一组，每人条件概率1/5；60个真实cache/tie组合的Gram优化与原full-vector分组完全一致。新完整server费355单位13.703ms（不低于233），local19和真实字节不变；优化目标保留R25参考截距，但实际账单按355。
+- 主joint .900762374、canonical差−.000841430、1/3正、110.667轮，未过扩种子门槛。variance_only .902608866、+.001005062、2/3；speed_only .903706441、+.002102637、1/3；random .896184208、−.005419596、1/3。不能把消融改成预注册主候选，也不能用其较弱分数替代canonical。
+- 9个R25和12个R26候选所有轮的真实费用重建误差0。R26主预测方差约.001354对random .009100，最大设备倍率平均12.248对variance_only15.437；50次交换上限从未触发。机制存在但F1仍未稳定提高。
+
+## 诊断与失败均保留
+
+静态class_mean288、单次forward预测、速度档内预测配对都未通过预先门槛；不继续这些参数网格。四步head预测通过，但全程部署的实际F1为负。v8昂贵原型447/34单位保留，Tensor/NumPy优化后233/19，90例数值等价检查通过，真实主训练精确不变。
+
+forecast_phase_diagnosis.py（b900fc5）复用旧观测：早期6–50 MSE/zero=.605/.560/.704，均已<.8，拒绝“早期预测不准所以延迟”的解释。forecast_trajectory_diagnosis.py首尝试9a9819d误用共享默认8轮，被日志桥接assert拦截；仅8轮诊断前缀、探测0、正式记录0，失败记在CONTINUATION.md。
+
+修正源1d48470显式max_rounds=None：3条R26主轨迹精确重放，固定25/50/75/100轮共360次离线local/1440步，72个实际选中更新逐字匹配；12点真实full方差比.381–.736、实际variance×time比.482–.933，全部优于同状态均匀基线。原模型/日志/曲线/末F1/私有RNG精确，原工件SHA不变。三条重放重复既有开放评价，不能算新独立性能证据。原始artifacts/zzr-diagnostics/forecast-trajectory-v1.npz及SHA在对应evidence。
+
+## 下一步：阶段化计算，尚未实现
+
+固定前B/2低开销uniform，之后5个六人覆盖组收集真实付费预测，再用原joint；机制是早期推进真实训练与后期抑制噪声之间的计算分配，不是早期预测精度失效。当前观察的均匀噪声/人口平均更新模方第25轮.807/1.338/.895，第100轮5.550/3.361/2.485，仅探索性支持；尚无阶段策略F1结果。不扫阶段位置。
+
+这需要新本地v9分支/协议：当前v8全321条保留；逐轮动态请求决定是否真实执行辅助预测、上传metadata、本地费用，早期真正不执行才不计相应费。完整测新cheap/paid服务器工作，原费用系数/local19不降低。严格测试动态切换、预热、真实bytes、预算拒绝全状态回滚、恢复。legacy默认保持。最小15full：SCAFFOLD/Uniform各3与旧R26 always-joint3共9桥接，phased-joint/phased-random各3。详细实现边界在CONTINUATION.md末尾。
+
+## 检查与恢复
+
+- 321条全量审计通过；v8共享41项先前通过，最新个人51项通过（96.639s），check_repo --require-ready与sync --check通过。无需无故重复已通过测试；共享修改后须重跑。无新增Ubuntu CI。
+- 原数据、实际模型/SGD/LR/聚合/B=9.836224400345905/原成本/环境/ghj/Champion不变。原AMD参考与Intel附加成本测量限制继续披露。R26测量启动与等价检查退出可能短暂重叠，原时序保留，没有重测降费。未知内存null。
+- 用户docs/course-requirements.md保持未stage，SHA3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c，备份artifacts/zzr-three-rounds/course-requirements.preserved.md。
+- 复现必须先切对应源提交：uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round26.json。原ID跳过；实际重训用reporting/prepare_replay.py新ID并先提交。所有runs不可变，大工件在本地artifacts并校验SHA。
+- 完整表CONTINUATION_RESULTS.md；全部假设链CONTINUATION.md；八页中期提纲MIDTERM_OUTLINE.md；原三轮RESULTS.md。远端main/PR1/旧Windows+Ubuntu CI仅开工时已核验快照，未宣称新远端状态。
+
+以下为历史交接快照。
+
+---
+
 # 最新检查点：第25轮结束（2026-11-29）
 
 尚未稳定提高Macro-F1，目标继续active。当前分支codex/zzr-paid-head-forecast、v8，hash bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605。累计309条开发终态，303full+6partial，全部complete；包含重复桥接，不能称309个独立重复。旧v7完整状态保留于4a85523。继承ghj372条/175正式矩阵不变。
