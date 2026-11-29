@@ -1,0 +1,166 @@
+{
+  "status": "development_only_not_independent_data_validation",
+  "groups": [
+    {
+      "campaign": "r23-size-choice-v1",
+      "method": "zzr_scaffold_size_choice_high",
+      "config_hash": "d365fa7fad1e2aeb88b823d1c68ac9b49e028c5ee0a5155ed46f4244dd5107a2",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.9013722331488293,
+      "sd": 0.003780583222213809,
+      "paired_mean_delta": -0.0002315710897787815,
+      "paired_sd": 0.006214351673716234,
+      "paired_95pct_t_interval": [
+        -0.01566887643653606,
+        0.015205734256978496
+      ],
+      "wins": 1,
+      "rounds_mean": 142,
+      "rows": [
+        {
+          "run_id": "zzr-r23-size-choice-v1-004",
+          "seed": 11,
+          "score": 0.9014538081438909,
+          "baseline_run": "zzr-r20-gradient-moments-v1-001",
+          "delta": -0.0021630774215241066,
+          "rounds": 142,
+          "tail_f1": 0.6544143521310704,
+          "sim_seconds": 9.814257779841682,
+          "wall_seconds": 11.800914999999804
+        },
+        {
+          "run_id": "zzr-r23-size-choice-v1-005",
+          "seed": 22,
+          "score": 0.8975515225515226,
+          "baseline_run": "zzr-r20-gradient-moments-v1-002",
+          "delta": -0.005250809919927546,
+          "rounds": 142,
+          "tail_f1": 0.63195751008251,
+          "sim_seconds": 9.7987105798411,
+          "wall_seconds": 11.782534199999645
+        },
+        {
+          "run_id": "zzr-r23-size-choice-v1-006",
+          "seed": 33,
+          "score": 0.9051113687510746,
+          "baseline_run": "zzr-r20-gradient-moments-v1-003",
+          "delta": 0.006719174072115308,
+          "rounds": 142,
+          "tail_f1": 0.6796418994948407,
+          "sim_seconds": 9.814257779841682,
+          "wall_seconds": 11.949760800009244
+        }
+      ]
+    },
+    {
+      "campaign": "r23-size-choice-v1",
+      "method": "zzr_scaffold_size_choice_low",
+      "config_hash": "9d1ef6552ae18f948c6b397f5b0a8d72ddf260404738d92878dbe640086ecb7c",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.8953270753393302,
+      "sd": 0.007583167035934509,
+      "paired_mean_delta": -0.006276728899277884,
+      "paired_sd": 0.004874819387590738,
+      "paired_95pct_t_interval": [
+        -0.018386451577963685,
+        0.005832993779407918
+      ],
+      "wins": 0,
+      "rounds_mean": 141.33333333333334,
+      "rows": [
+        {
+          "run_id": "zzr-r23-size-choice-v1-001",
+          "seed": 11,
+          "score": 0.9021034289784289,
+          "baseline_run": "zzr-r20-gradient-moments-v1-001",
+          "delta": -0.001513456586986095,
+          "rounds": 142,
+          "tail_f1": 0.654532967032967,
+          "sim_seconds": 9.81425777984168,
+          "wall_seconds": 11.24997699999949
+        },
+        {
+          "run_id": "zzr-r23-size-choice-v1-002",
+          "seed": 22,
+          "score": 0.8967415223665224,
+          "baseline_run": "zzr-r20-gradient-moments-v1-002",
+          "delta": -0.006060810104927761,
+          "rounds": 141,
+          "tail_f1": 0.6643849206349206,
+          "sim_seconds": 9.775361789843931,
+          "wall_seconds": 11.595818900008453
+        },
+        {
+          "run_id": "zzr-r23-size-choice-v1-003",
+          "seed": 33,
+          "score": 0.8871362746730395,
+          "baseline_run": "zzr-r20-gradient-moments-v1-003",
+          "delta": -0.011255920005919795,
+          "rounds": 141,
+          "tail_f1": 0.6482744107744107,
+          "sim_seconds": 9.790908989844514,
+          "wall_seconds": 11.432021400003578
+        }
+      ]
+    },
+    {
+      "campaign": "r23-size-choice-v1",
+      "method": "zzr_scaffold_size_choice_random",
+      "config_hash": "e4697874474a0f9393e69481923ce75d9bd3bd415984e644ed87ad72ed13d9f5",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.8977841910459299,
+      "sd": 0.00026473730604051533,
+      "paired_mean_delta": -0.003819613192678243,
+      "paired_sd": 0.003075401332792301,
+      "paired_95pct_t_interval": [
+        -0.011459333622234825,
+        0.003820107236878339
+      ],
+      "wins": 0,
+      "rounds_mean": 142,
+      "rows": [
+        {
+          "run_id": "zzr-r23-size-choice-v1-007",
+          "seed": 11,
+          "score": 0.8976074271875355,
+          "baseline_run": "zzr-r20-gradient-moments-v1-001",
+          "delta": -0.006009458377879473,
+          "rounds": 142,
+          "tail_f1": 0.6544143521310704,
+          "sim_seconds": 9.7987105798411,
+          "wall_seconds": 11.247711499992874
+        },
+        {
+          "run_id": "zzr-r23-size-choice-v1-008",
+          "seed": 22,
+          "score": 0.8976565828249263,
+          "baseline_run": "zzr-r20-gradient-moments-v1-002",
+          "delta": -0.005145749646523812,
+          "rounds": 142,
+          "tail_f1": 0.6435041974709157,
+          "sim_seconds": 9.783163379840516,
+          "wall_seconds": 11.454567699998734
+        },
+        {
+          "run_id": "zzr-r23-size-choice-v1-009",
+          "seed": 33,
+          "score": 0.8980885631253278,
+          "baseline_run": "zzr-r20-gradient-moments-v1-003",
+          "delta": -0.0003036315536314449,
+          "rounds": 142,
+          "tail_f1": 0.6630977818477818,
+          "sim_seconds": 9.798710579841098,
+          "wall_seconds": 11.888879299993278
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "baseline_reproductions_not_new_independent_seeds": {}
+}
