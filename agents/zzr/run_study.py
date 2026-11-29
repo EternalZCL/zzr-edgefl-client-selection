@@ -37,6 +37,9 @@ def load_policy(root, method, seed):
     settings = method.get("selector_config", {})
     classes = {"uniform": UniformPolicy, "round_robin": RoundRobinPolicy,
                "fast_random": FastRandomPolicy, "oort": OortPolicy}
+    if kind == "zzr_history_choice":
+        from agents.zzr.feedback_policy import Policy
+        return Policy(seed=seed, **settings)
     if kind == "zzr_balanced_batch":
         from agents.zzr.policy import Policy
         return Policy(seed=seed, **settings)
@@ -94,13 +97,15 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
     if committed.replace(b"\r\n", b"\n") != method_path.read_bytes().replace(b"\r\n", b"\n"):
         raise ValueError("Method configuration differs from its immutable commit.")
     billing_evidence = None
-    if method["selector"] == "zzr_balanced_batch":
+    personal_sources = {"zzr_balanced_batch": "agents/zzr/policy.py",
+                        "zzr_history_choice": "agents/zzr/feedback_policy.py"}
+    if method["selector"] in personal_sources:
         evidence_path = root / method["billing_evidence"]
         billing_evidence = load_json(evidence_path)
         prior = subprocess.check_output(["git", "show", f"{commit}:{method['billing_evidence']}"], cwd=root)
         if prior.replace(b"\r\n", b"\n") != evidence_path.read_bytes().replace(b"\r\n", b"\n"):
             raise ValueError("Commit selector timing evidence before experiments")
-        if (not billing_evidence["pass"] or billing_evidence["policy_sha256"] != file_hash(root / "agents/zzr/policy.py")
+        if (not billing_evidence["pass"] or billing_evidence["policy_sha256"] != file_hash(root / personal_sources[method["selector"]])
                 or billing_evidence["cost_hash"] != file_hash(root / COST)
                 or billing_evidence["charged_seconds"] != load_json(root / COST)["selector_seconds"]["oort"]):
             raise ValueError("Selector billing envelope is not supported by immutable measurements")

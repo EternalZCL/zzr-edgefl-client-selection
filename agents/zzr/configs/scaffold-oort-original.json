@@ -1,0 +1,13 @@
+{
+  "method_id": "zzr_scaffold_oort_original",
+  "selector": "oort",
+  "selector_config": {
+    "exploration": 0.3,
+    "pacer_window": 5,
+    "utility": "original"
+  },
+  "scaffold": true,
+  "server_learning_rate": 1,
+  "parent_method": "scaffold_uniform",
+  "hypothesis_id": "zzr-h004"
+}
