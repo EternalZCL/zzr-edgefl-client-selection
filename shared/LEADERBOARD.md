@@ -4,4 +4,11 @@
 
 仅展示当前冻结协议下主场景、完整 B 与完整开发种子的结果；不自动晋级。
 
-暂无可入榜的真实完整实验。
+| 排名 | 方法 | 工作区 | 平均 Macro-F1 | 标准差 | 实现 commit / 配置 | run IDs |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | scaffold_uniform | zzr | 0.901604 | 0.002811 | ec78500af1fd / 84ec4b4fa018 | zzr-r13-paid-update-v1-001, zzr-r13-paid-update-v1-002, zzr-r13-paid-update-v1-003 |
+| 2 | zzr_scaffold_update_recursive | zzr | 0.900079 | 0.002278 | ec78500af1fd / fe7fbdeb24d0 | zzr-r13-paid-update-v1-013, zzr-r13-paid-update-v1-014, zzr-r13-paid-update-v1-015 |
+| 3 | zzr_scaffold_update_random | zzr | 0.900069 | 0.002290 | ec78500af1fd / 1f32ce174eec | zzr-r13-paid-update-v1-016, zzr-r13-paid-update-v1-017, zzr-r13-paid-update-v1-018 |
+| 4 | zzr_fedavg_update_random | zzr | 0.898239 | 0.004939 | ec78500af1fd / bd32c56179ef | zzr-r13-paid-update-v1-010, zzr-r13-paid-update-v1-011, zzr-r13-paid-update-v1-012 |
+| 5 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | ec78500af1fd / 421924c74107 | zzr-r13-paid-update-v1-004, zzr-r13-paid-update-v1-005, zzr-r13-paid-update-v1-006 |
+| 6 | zzr_fedavg_update_recursive | zzr | 0.887145 | 0.006040 | ec78500af1fd / ccf0ec65a231 | zzr-r13-paid-update-v1-007, zzr-r13-paid-update-v1-008, zzr-r13-paid-update-v1-009 |
