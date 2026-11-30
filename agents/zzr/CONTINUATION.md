@@ -942,3 +942,16 @@ R23只使用总train_examples，旧6D控制是历史梯度，不是训练标签�
 预登记gate：3seed各池化joint真实variance×time/unpaid uniform≤.9，且/joint对speed-only≤.95；至少9/12状态优于uniform。此处故意省略新摘要/编码/构造/每轮开销，连这个乐观界也不通过则立即停止，不扫标签幂次、分组seed、组大小或抽样模式。通过才设计一次性付费协议、实测全部成本并重新复核，不直接启动正式F1。
 
 提交后 `uv run --locked --exact python agents/zzr/reporting/static_label_cohort_diagnosis.py`；保存完整比例/分组NPZ、每状态结果、源/输入SHA及wall/CPU，新增SGD和数据前向0，保留全部负结果。
+
+
+静态标签cohort诊断完成（源0e9967e）：即使省略所有新增工作，主joint真实full variance×time/uniform=.998234/1.028098/.932126，相对speed-only=1.171186/1.148715/1.118921，未过任何seed的双条件主gate。停止该固定标签互补方向，不部署付费标签摘要、不扫描seed/标签变换。新增训练/数据前向0，仅计数2748训练标签；完整分组/阶段结果与SHA保留。标签代理变小不能替代真实校正更新或F1收益。
+
+## 按历史模型位置运输控制估计（运行前登记）
+
+完整创新的固定噪声回归失败，说明不能忽略模型变化。下一假设只考察一个由原4步规则唯一决定的历史线性近似：每次已选参与后，将control视为该次平均局部梯度，锚点取w_before−(K−1)/(2K)*(w_before−w_after)，K4对应3/8；这是常更新方向下4个梯度评价位置的平均近似，不声称非线性SGD严格成立。
+
+由同一用户最近两个已完成(anchor,control)对计算非负标量最小二乘斜率λ=max(0, Δcontrol·Δanchor/||Δanchor||²)，首访问或零位移置0。下一次局部路径的自洽近似是d=λ*(w_current−anchor−β*(server_control+d))，β=(K−1)η/2=.15，解析解d=λ/(1+βλ)*(w_current−anchor−β*server_control)。预测模型更新为Kη*(server_control+d)。没有系数/正则/阶段网格；标量各向同性正曲率是假设，可能被噪声或非凸性推翻。
+
+只精确重放3canonical来收集原已选上传/控制历史，在原12状态×8独立流评价full3526条件均值。主为上述自洽预测；不校正下一局部路径的λ*(w_current−anchor)仅作机制消融，不可换主。gate：3seed各池化主MSE/zero≤.8且/uncorrected≤.9，12状态主/zero均<1，池化MC-only近似95%改善下界>0。模型/server/client control的快照及完整最终模型/log/curve/control/RNG/F1须原工件逐字一致。额外local探测/辅助训练0，费用未知null，所有未来策略接口/状态处理必须实测收费。
+
+源码先提交，运行 `uv run --locked --exact python agents/zzr/reporting/secant_control_transport_diagnosis.py`；完整斜率（含未截断值）、锚点、预测、gate/MC修正/工作计数/raw/source SHA保留。失败不加维度/阶数或调clip/系数追信号。
