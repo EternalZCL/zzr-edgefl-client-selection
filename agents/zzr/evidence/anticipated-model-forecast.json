@@ -1,0 +1,250 @@
+{
+  "pass": false,
+  "source_commit": "98f143356784cfda00254a929fc5998a9817b62f",
+  "rows": [
+    {
+      "seed": 11,
+      "round": 25,
+      "zero_mse": 0.022682285416550697,
+      "metrics": {
+        "anticipated": {
+          "centered_mse": 0.009560435221828568,
+          "mse_to_zero": 0.42149347150232747
+        },
+        "stale": {
+          "centered_mse": 0.007402889392455546,
+          "mse_to_zero": 0.32637316992113335
+        }
+      },
+      "anticipated_to_stale_mse": 1.2914464494865785,
+      "anticipated_to_stale_model_position_mse": 0.6582448683315386
+    },
+    {
+      "seed": 11,
+      "round": 50,
+      "zero_mse": 0.016961922308839347,
+      "metrics": {
+        "anticipated": {
+          "centered_mse": 0.0039071209141551145,
+          "mse_to_zero": 0.23034658707987365
+        },
+        "stale": {
+          "centered_mse": 0.002030855385770217,
+          "mse_to_zero": 0.11973026103956858
+        }
+      },
+      "anticipated_to_stale_mse": 1.9238794359911109,
+      "anticipated_to_stale_model_position_mse": 0.6512204619590394
+    },
+    {
+      "seed": 11,
+      "round": 75,
+      "zero_mse": 0.022250778333145992,
+      "metrics": {
+        "anticipated": {
+          "centered_mse": 0.006004789451452442,
+          "mse_to_zero": 0.2698687372435586
+        },
+        "stale": {
+          "centered_mse": 0.002423030521188522,
+          "mse_to_zero": 0.10889643880812212
+        }
+      },
+      "anticipated_to_stale_mse": 2.4782145329754366,
+      "anticipated_to_stale_model_position_mse": 1.066034383242694
+    },
+    {
+      "seed": 11,
+      "round": 100,
+      "zero_mse": 0.02303047449707375,
+      "metrics": {
+        "anticipated": {
+          "centered_mse": 0.010001201413577666,
+          "mse_to_zero": 0.43425945978005875
+        },
+        "stale": {
+          "centered_mse": 0.004762523088476096,
+          "mse_to_zero": 0.20679222606035413
+        }
+      },
+      "anticipated_to_stale_mse": 2.099979617479993,
+      "anticipated_to_stale_model_position_mse": 1.23981071636721
+    },
+    {
+      "seed": 22,
+      "round": 25,
+      "zero_mse": 0.03237665893056029,
+      "metrics": {
+        "anticipated": {
+          "centered_mse": 0.020487055760617687,
+          "mse_to_zero": 0.6327723871866217
+        },
+        "stale": {
+          "centered_mse": 0.012278398358405959,
+          "mse_to_zero": 0.37923611527489615
+        }
+      },
+      "anticipated_to_stale_mse": 1.668544639341496,
+      "anticipated_to_stale_model_position_mse": 0.8089567448221485
+    },
+    {
+      "seed": 22,
+      "round": 50,
+      "zero_mse": 0.025423891140024225,
+      "metrics": {
+        "anticipated": {
+          "centered_mse": 0.006306898477974862,
+          "mse_to_zero": 0.24806975624773905
+        },
+        "stale": {
+          "centered_mse": 0.003113125392865649,
+          "mse_to_zero": 0.12244881696982764
+        }
+      },
+      "anticipated_to_stale_mse": 2.0259056999208527,
+      "anticipated_to_stale_model_position_mse": 0.6320311447891013
+    },
+    {
+      "seed": 22,
+      "round": 75,
+      "zero_mse": 0.016459922248955282,
+      "metrics": {
+        "anticipated": {
+          "centered_mse": 0.006324863976541964,
+          "mse_to_zero": 0.3842584357859531
+        },
+        "stale": {
+          "centered_mse": 0.0022794151784787486,
+          "mse_to_zero": 0.1384827427494941
+        }
+      },
+      "anticipated_to_stale_mse": 2.7747748792140157,
+      "anticipated_to_stale_model_position_mse": 0.7754406966504084
+    },
+    {
+      "seed": 22,
+      "round": 100,
+      "zero_mse": 0.02528701436568321,
+      "metrics": {
+        "anticipated": {
+          "centered_mse": 0.002943555578002741,
+          "mse_to_zero": 0.1164058174458672
+        },
+        "stale": {
+          "centered_mse": 0.0015714249289772969,
+          "mse_to_zero": 0.06214355345603252
+        }
+      },
+      "anticipated_to_stale_mse": 1.8731760733352016,
+      "anticipated_to_stale_model_position_mse": 0.9698939082446436
+    },
+    {
+      "seed": 33,
+      "round": 25,
+      "zero_mse": 0.027741783562037936,
+      "metrics": {
+        "anticipated": {
+          "centered_mse": 0.013573485140952165,
+          "mse_to_zero": 0.48927946938228667
+        },
+        "stale": {
+          "centered_mse": 0.012213573650055144,
+          "mse_to_zero": 0.4402591355650359
+        }
+      },
+      "anticipated_to_stale_mse": 1.1113442739906745,
+      "anticipated_to_stale_model_position_mse": 0.737534883657065
+    },
+    {
+      "seed": 33,
+      "round": 50,
+      "zero_mse": 0.014139435091747789,
+      "metrics": {
+        "anticipated": {
+          "centered_mse": 0.007776822947837047,
+          "mse_to_zero": 0.5500094521015088
+        },
+        "stale": {
+          "centered_mse": 0.002868630074069283,
+          "mse_to_zero": 0.20288151934326598
+        }
+      },
+      "anticipated_to_stale_mse": 2.710988432469882,
+      "anticipated_to_stale_model_position_mse": 0.7514589027723036
+    },
+    {
+      "seed": 33,
+      "round": 75,
+      "zero_mse": 0.01982180379647947,
+      "metrics": {
+        "anticipated": {
+          "centered_mse": 0.005067288766503007,
+          "mse_to_zero": 0.2556421614567188
+        },
+        "stale": {
+          "centered_mse": 0.0020597764188700204,
+          "mse_to_zero": 0.10391468102594452
+        }
+      },
+      "anticipated_to_stale_mse": 2.460115923301466,
+      "anticipated_to_stale_model_position_mse": 0.8554918860655683
+    },
+    {
+      "seed": 33,
+      "round": 100,
+      "zero_mse": 0.019117568200691496,
+      "metrics": {
+        "anticipated": {
+          "centered_mse": 0.005810310639605397,
+          "mse_to_zero": 0.30392519480564656
+        },
+        "stale": {
+          "centered_mse": 0.001974256840963033,
+          "mse_to_zero": 0.10326924534740892
+        }
+      },
+      "anticipated_to_stale_mse": 2.943036852677768,
+      "anticipated_to_stale_model_position_mse": 1.0393092983318344
+    }
+  ],
+  "summary": [
+    {
+      "seed": 11,
+      "anticipated_mse_to_zero": 0.34705195365663405,
+      "anticipated_to_stale": 1.7734531454402211
+    },
+    {
+      "seed": 22,
+      "anticipated_mse_to_zero": 0.36226302636016644,
+      "anticipated_to_stale": 1.8741134955090586
+    },
+    {
+      "seed": 33,
+      "anticipated_mse_to_zero": 0.3987586237037248,
+      "anticipated_to_stale": 1.6858918165716177
+    }
+  ],
+  "raw_artifact_uri": "artifacts/zzr-diagnostics/anticipated-model-forecast-v1.npz",
+  "raw_artifact_sha256": "1d2315341d4ce468b4f20b734a3d3a4f05b4d569a2faf4fd49cc4ce64c33f10b",
+  "inputs": [
+    {
+      "uri": "artifacts/zzr-diagnostics/forecast-drift-components-v1.npz",
+      "sha256": "d09cba23be735e4517e98e23ab927f2690fa9c7af8ae19916fedc030d39a7eb5"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/covariance-path-v1.npz",
+      "sha256": "8eb1642aeaef047d9243aa4a17291e8227bd23df89f769ee9049bf61cd0b9685"
+    }
+  ],
+  "horizon_N_over_k": 5.0,
+  "anticipated_global_displacement_scale": 2.0,
+  "additional_real_minibatch_shadow_calls": 720,
+  "additional_shadow_sgd_steps": 2880,
+  "fresh_exact_cross_artifact_checks": 360,
+  "new_independent_performance_runs": 0,
+  "new_validation_forwards": 0,
+  "wall_seconds": 17.023943500011228,
+  "cpu_seconds": 16.296875,
+  "gate": "All3 pooled centered full3526 anticipated MSE<=.5 zero and<=.8 stale;>=9/12 points improve stale and all12 MSE/zero<1. Fixed horizonN/k and original eta/K, no horizon/phase/damping search.",
+  "limitations": "Forecast available locally after selection uses old received model/server control, new local control, and cloned next private minibatches. It assumes future global drift approximately follows the old server control; N/k is a participation-scale heuristic, not the known next arrival. Fresh oracle only checks cross-artifact identity. Auxiliary full-network SGD and real telemetry require measured fees; prior58-unit exploratory full-shadow cost is not lowered or counted as paid head19. No real model/data/SGD changes and no Macro-F1 claim."
+}

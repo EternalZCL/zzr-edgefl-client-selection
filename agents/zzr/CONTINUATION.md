@@ -808,3 +808,18 @@ reporting/full_forecast_numpy_feasibility.py仅为个人离线原型，不导入
 先复用上一诊断12状态的old model/server/private RNG，以及独立covariance工件的精确current controls。主full3526预测gate：3seed池化MSE/zero≤.5且/stale≤.8，至少9/12点优于stale，全部12点MSE/zero<1。实际global位置误差另作解释，不调系数。360 anticipated shadow+360 fresh交叉工件身份核对=720调用/2880SGD；fresh必须与原真实更新逐字相同，不新增FL轨迹/验证forward/正式seed。
 
 源提交后 `uv run --locked --exact python agents/zzr/reporting/anticipated_model_forecast.py`。通过才检验全阶段、完整收费及固定选人机制；旧fullshadow58单位成本不降为19，费用未知仍不能免费。失败停止此固定N/k外推，不扫时距/系数，也不重开旧同费或阶段gate。
+
+
+固定N/k模型外推完成（源98f1433）：3seed MSE/zero=.347052/.362263/.398759，但对原stale=1.773453/1.874113/1.685892，12/12点都更差，gate失败。部分模型位置欧氏误差减小并未改善局部路径预测，不能用位置指标替换更新预测。720shadow/2880步及360跨工件fresh精确核对完成，新FL/验证forward0。停止固定N/k外推，不扫时距/衰减/阶段。
+
+## 跨五轮的全客户端herding排序（运行前登记）
+
+从单轮方差转向连续前缀误差的独立机制：先对30个已付费历史head-forecast向量中心化，均匀随机首客户端，其后逐一选择使累计向量范数最小的剩余客户端，形成30人排列，按相邻6人组成五轮。每周期每人恰好参与一次，但每轮条件边际不一定均匀，B截断周期可能不完整。与旧方案先固定五组再重排不同，这里连组的组成也由累计误差目标形成；不改变数据、真正SGD/minibatch顺序、模型或等权聚合。
+
+借鉴Lu/Guo/De Sa NeurIPS2022的offline greedy herding框架，来源 https://proceedings.neurips.cc/paper_files/paper/2022/file/3acb49252187efa352a1ae0e4b066ced-Paper-Conference.pdf 。原文也说明greedy排序可能失败；本适配不是GraB online balancing，不移用其集中SGD收敛保证到异构FL。原已失败fixed-group循环排序仍失败。
+
+第一步只读R26原12快照forecast/真实full3526更新，训练/推理新增0。完整积分30个可能首client，不能按真实更新挑首client；简单随机控制每anchor128排列共3840，并用有限总体公式核对unweighted prefix energy的精确随机期望。五组joint控制枚举120组序；同herding组打乱顺序控制也枚举120，用以区分顺序与组的组成。主要指标是前1…4轮的真实full累计更新偏差平方和（固定模型的诊断代理，不是F1）。每步Gram选择与直接向量norm交叉检查。
+
+预登记机制gate：3seed各池化herding/random≤.8且/herding对原joint≤.9，至少2seed herding/shuffled同组≤.9，至少9/12点优于joint。费用另完整报告：先按继承355server/19local和真实消息字节，算前缀误差持续到下一轮完成的时间积分；355仅参考，不冒充新算法已实测费用，正式herding服务器费为null。若机制通过，测量完整新selector/observe/状态复制/预热及真实编码，费用计入后再决定是否登记正式F1。若失败不改anchor/目标/周期长度搜索。新16seed仍保留。
+
+源码提交后 `uv run --locked --exact python agents/zzr/reporting/forecast_herding_diagnosis.py`；输出evidence/forecast-herding-diagnosis.json与rawNPZ全部排列/误差/轮时，不覆盖旧结果。
