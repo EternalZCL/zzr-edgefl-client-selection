@@ -929,3 +929,16 @@ R31完成12/12 full（正式源39e06b4），累计390=384full+6partial。主comp
 预登记主gate：3seed各池化full observed MSE/zero≤.8，12状态每个<1，池化MSE减少的MC-only近似95%下界>0。8流引入的均值MC误差作无偏二阶修正另外报告，不能挑修正/未修正中较好的口径。固定head390与bias6零填充到full空间为解释消融，negative full control为参照，均不能替换full主目标。每次删除一流的MSE差恒等式验证MC influence；失败不改门槛或维度挑信号。
 
 源码提交后 `uv run --locked --exact python agents/zzr/reporting/full_control_innovation_diagnosis.py`，保存完整JSON及last_delta/full_prediction/current_control NPZ，全部输入和源SHA、真实wall/CPU和工作计数保留，不覆盖历史结果。先通过预测gate再检查实际分组/完整费用可行性，不直接大规模正式F1。
+
+
+完整control创新诊断完成（源92b26cb）：full MSE/zero=1.019287/.965491/.876088，6/12状态反而>1；未通过完整主gate，不部署、调系数或转挑head/bias。池化MC-only下界+.001661不能补足幅度与跨状态失败。12状态全模型/server/client control精确匹配原MC上下文，3canonical模型/log/curve/control/RNG/F1全状态桥接通过；新增counterfactual探测和辅助SGD均0，重放433轮/10392原真实SGD单独记录。
+
+## 一次性静态标签分布分组（运行前登记）
+
+R23只使用总train_examples，旧6D控制是历史梯度，不是训练标签分布。新机制假设：仅收集一次每用户6类训练频率，固定五个六人cohort，使类比例互补并减少最慢设备等待；它不随模型变陈旧。每轮等概率取一组保持所有人条件边际1/5，真实局部训练/聚合不变。仅训练频率，绝不用开放验证用户身份/标签作为分组输入。
+
+先做最乐观可行性反证：计数现有2748训练标签，按等客户端归一化p(y|client)；每seed仅用Random(seed)一个固定排列，按原严格下降partition实现构造joint（label variance×原无额外工作轮时）。labels-only、speed-only、random仅为解释控制，不能替换主joint。分组固定后在原12canonical状态×8独立流上核算真实完整更新方差×时间，包含不可消除的minibatch分量和有限MC无偏修正。当前数据只读离线诊断；正式摘要/上传/分组/抽样/快照成本均未知null，不当作免费可部署信息。
+
+预登记gate：3seed各池化joint真实variance×time/unpaid uniform≤.9，且/joint对speed-only≤.95；至少9/12状态优于uniform。此处故意省略新摘要/编码/构造/每轮开销，连这个乐观界也不通过则立即停止，不扫标签幂次、分组seed、组大小或抽样模式。通过才设计一次性付费协议、实测全部成本并重新复核，不直接启动正式F1。
+
+提交后 `uv run --locked --exact python agents/zzr/reporting/static_label_cohort_diagnosis.py`；保存完整比例/分组NPZ、每状态结果、源/输入SHA及wall/CPU，新增SGD和数据前向0，保留全部负结果。
