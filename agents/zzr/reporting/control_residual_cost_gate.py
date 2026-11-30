@@ -36,6 +36,7 @@ if __name__=='__main__':
         for speed in sorted(set(speeds)):
             cumulative=math.comb(int(sum(speeds<=speed)),6)/math.comb(30,6)
             baseline_time+=(cumulative-prior)*duration(speed,False);prior=cumulative;paid_times[speed]=duration(speed,True)
+        baseline_time=float(baseline_time)
         for rnd in (25,50,75,100):
             controls=old[f'control_{seed}_{rnd}'];g=old[f'current_gradient_{seed}_{rnd}'];last=old[f'last_gradient_{seed}_{rnd}'];new=fresh[f'fresh_control_{seed}_{rnd}']
             before=np.square(controls-g).sum(1);after=np.square(new-g).sum(1);gain=before-after
@@ -49,7 +50,7 @@ if __name__=='__main__':
         group=[r for r in rows if r['seed']==seed];high=sum(r['high_reduction_per_second'] for r in group);base=sum(r['uniform_reduction_per_second'] for r in group)
         assert base>0;summaries.append({'seed':seed,'reduction_rate_to_canonical':high/base})
     ratios=[r['reduction_rate_to_canonical'] for r in summaries];passed=all(r>1 for r in ratios) and st.mean(ratios)>=1.1
-    write_json(output,{'pass':passed,'rows':rows,'summaries':summaries,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+    write_json(output,{'pass':bool(passed),'rows':rows,'summaries':summaries,'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         'billing_evidence_sha256':file_hash(ROOT/'agents/zzr/evidence/control-residual-cost-v1.json'),
         'gate':'At actual new server/local/byte fees, aggregate four fixed snapshot control-error reduction rates: all3 candidate/canonical ratios>1 and mean>=1.1.',
         'new_local_calls':0,'new_performance_runs':0,'limitations':'Conditional control-error reduction per time is an implementation feasibility heuristic, not a convergence or F1 claim. Negative snapshot gains retained. Exact finite-pool cohort probabilities; scalar precision and future trajectories still require actual experiments.'})
