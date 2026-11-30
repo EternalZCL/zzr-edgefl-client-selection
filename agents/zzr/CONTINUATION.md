@@ -997,3 +997,14 @@ R23只使用总train_examples，旧6D控制是历史梯度，不是训练标签�
 复用完整control创新raw的12状态历史变化、原8独立局部流target Var(u)/(.4²)，历史年龄与独立age工件核对；全部16个toy独立样本对验证1/2公式。沿用同一校准gate：每seed池化以及12状态proxy/target均在[.5,2]，每seed平均跨用户Spearman≥.5。不得挑排名相关性代替幅度或扫系数/年龄/阶段/维度。0新SGD/数据前向/独立性能行。若通过也只是估计器依据，还需无偏选择机制和完整服务器费用研究，不直接正式跑；失败则停止固定二阶proxy。
 
 先提交再执行 `uv run --locked --exact python agents/zzr/reporting/control_difference_noise_calibration.py`。保存每用户数据、source/input SHA、wall/CPU；formal反馈成本未知null，原负结果完整保留。
+
+
+相邻完整control二阶校准完成（源e0859d8）：三seed proxy/实际条件噪声=1.040287/1.033825/1.021500，平均Spearman=.637820/.524917/.566852，12状态范围.600272–1.786438，全部通过原校准gate。只支持该固定二阶量的粗粒度噪声幅度/排名信息，不改变旧均值预测失败，也不证明其选择收益。新增SGD/前向/独立F1均0。前七项完整source/raw/input SHA、不变生产/共享/正式记录/用户文档检查通过historical-feedback-diagnostic-integrity.json。
+
+## 控制噪声的公平分层可行性（运行前登记）
+
+新可证伪假设：按上次半平方control变化排序，连续6层×5人，每层均匀取1人，可能通过代表性降低完整更新方差；每人条件边际严格1/5。沿用R5的固定层数，R5历史RMS作为相关简单机制控制，固定随机分层作描述控制。不是通过偏选低噪声用户改变训练目标。
+
+必须先正视恒等式：边际1/5、k6时，所选平均更新的期望局部噪声为Σ_i Var(u_i)/(30*6)，与分组完全无关。任何收益只能来自条件均值代表性或轮时，不可把校准通过直接等同降噪。用原12状态×8流计算全3526更新方差并保留未截断MC修正，精确枚举每分组5^6种选择验证速度轮时；小分布枚举验证inclusion/噪声不变。
+
+最乐观收费只继承canonical原费，省略全部新增control norm提取/缓存/排序/复制开销（实际未知null）。主gate：3seed池化noise variance×time/uniform≤.9且/RMS≤.95，至少9/12优于uniform。失败则停止该固定分层，不改层数/系数/排序，不用“免费”诊断宣称部署提升。通过才实现完整反馈和实测收费，再登记正式比较。仅复用历史训练侧数据，0新增SGD/前向/F1。源码先提交后执行 `uv run --locked --exact python agents/zzr/reporting/control_noise_strata_diagnosis.py`。
