@@ -1,0 +1,131 @@
+{
+  "all_equal": true,
+  "checks": [
+    {
+      "new": "zzr-r29-control-residual-v1-001",
+      "prior": "zzr-r27-phased-forecast-v1-001",
+      "equal": {
+        "data_hash": true,
+        "cost_hash": true,
+        "budget_sim_seconds": true,
+        "j_dev": true,
+        "completed_rounds": true,
+        "sim_seconds_used": true,
+        "up_bytes": true,
+        "down_bytes": true,
+        "model": true,
+        "logs": true,
+        "client_rng": true,
+        "server_control": true,
+        "client_controls": true,
+        "curve": true,
+        "policy": true
+      }
+    },
+    {
+      "new": "zzr-r29-control-residual-v1-002",
+      "prior": "zzr-r27-phased-forecast-v1-002",
+      "equal": {
+        "data_hash": true,
+        "cost_hash": true,
+        "budget_sim_seconds": true,
+        "j_dev": true,
+        "completed_rounds": true,
+        "sim_seconds_used": true,
+        "up_bytes": true,
+        "down_bytes": true,
+        "model": true,
+        "logs": true,
+        "client_rng": true,
+        "server_control": true,
+        "client_controls": true,
+        "curve": true,
+        "policy": true
+      }
+    },
+    {
+      "new": "zzr-r29-control-residual-v1-003",
+      "prior": "zzr-r27-phased-forecast-v1-003",
+      "equal": {
+        "data_hash": true,
+        "cost_hash": true,
+        "budget_sim_seconds": true,
+        "j_dev": true,
+        "completed_rounds": true,
+        "sim_seconds_used": true,
+        "up_bytes": true,
+        "down_bytes": true,
+        "model": true,
+        "logs": true,
+        "client_rng": true,
+        "server_control": true,
+        "client_controls": true,
+        "curve": true,
+        "policy": true
+      }
+    },
+    {
+      "new": "zzr-r29-control-residual-v1-004",
+      "prior": "zzr-r27-phased-forecast-v1-004",
+      "equal": {
+        "data_hash": true,
+        "cost_hash": true,
+        "budget_sim_seconds": true,
+        "j_dev": true,
+        "completed_rounds": true,
+        "sim_seconds_used": true,
+        "up_bytes": true,
+        "down_bytes": true,
+        "model": true,
+        "logs": true,
+        "client_rng": true,
+        "server_control": true,
+        "client_controls": true,
+        "curve": true,
+        "policy": true
+      }
+    },
+    {
+      "new": "zzr-r29-control-residual-v1-005",
+      "prior": "zzr-r27-phased-forecast-v1-005",
+      "equal": {
+        "data_hash": true,
+        "cost_hash": true,
+        "budget_sim_seconds": true,
+        "j_dev": true,
+        "completed_rounds": true,
+        "sim_seconds_used": true,
+        "up_bytes": true,
+        "down_bytes": true,
+        "model": true,
+        "logs": true,
+        "client_rng": true,
+        "server_control": true,
+        "client_controls": true,
+        "curve": true,
+        "policy": true
+      }
+    },
+    {
+      "new": "zzr-r29-control-residual-v1-006",
+      "prior": "zzr-r27-phased-forecast-v1-006",
+      "equal": {
+        "data_hash": true,
+        "cost_hash": true,
+        "budget_sim_seconds": true,
+        "j_dev": true,
+        "completed_rounds": true,
+        "sim_seconds_used": true,
+        "up_bytes": true,
+        "down_bytes": true,
+        "model": true,
+        "logs": true,
+        "client_rng": true,
+        "server_control": true,
+        "client_controls": true,
+        "curve": true,
+        "policy": true
+      }
+    }
+  ]
+}

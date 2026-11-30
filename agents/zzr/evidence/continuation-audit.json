@@ -1,5 +1,5 @@
 {
-  "completed_verified": 348,
+  "completed_verified": 366,
   "checks": [
     {
       "run_id": "zzr-r1-diagnosis-v1-001",
@@ -2013,6 +2013,150 @@
       "run_id": "zzr-r28-block-forecast-v1-012",
       "code_commit": "e91e3c03c00522a89f23deb8b42be3de86529dc4",
       "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-001",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-002",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-003",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-004",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-005",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-006",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-007",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-008",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-009",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-010",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-011",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-012",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-013",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-014",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-015",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-016",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-017",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r29-control-residual-v1-018",
+      "code_commit": "643a26f666a0b8272dbb2a2eb99b94f93e0181a6",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
       "commit_precedes_run": true,
       "config_bytes_match": "git_blob",
       "hash_budget_steps_valid": true

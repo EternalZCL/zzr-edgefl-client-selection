@@ -4,4 +4,11 @@
 
 仅展示当前冻结协议下主场景、完整 B 与完整开发种子的结果；不自动晋级。
 
-暂无可入榜的真实完整实验。
+| 排名 | 方法 | 工作区 | 平均 Macro-F1 | 标准差 | 实现 commit / 配置 | run IDs |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 643a26f666a0 / 84ec4b4fa018 | zzr-r29-control-residual-v1-001, zzr-r29-control-residual-v1-002, zzr-r29-control-residual-v1-003 |
+| 2 | zzr_scaffold_control_residual_age | zzr | 0.901169 | 0.001861 | 643a26f666a0 / 2edb473e5f09 | zzr-r29-control-residual-v1-013, zzr-r29-control-residual-v1-014, zzr-r29-control-residual-v1-015 |
+| 3 | zzr_scaffold_control_residual_high | zzr | 0.900178 | 0.005211 | 643a26f666a0 / 2e3eae33c3d7 | zzr-r29-control-residual-v1-007, zzr-r29-control-residual-v1-008, zzr-r29-control-residual-v1-009 |
+| 4 | zzr_scaffold_control_residual_random | zzr | 0.899751 | 0.006161 | 643a26f666a0 / 7826e81b7d5b | zzr-r29-control-residual-v1-016, zzr-r29-control-residual-v1-017, zzr-r29-control-residual-v1-018 |
+| 5 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 643a26f666a0 / 421924c74107 | zzr-r29-control-residual-v1-004, zzr-r29-control-residual-v1-005, zzr-r29-control-residual-v1-006 |
+| 6 | zzr_scaffold_control_residual_low | zzr | 0.888726 | 0.006520 | 643a26f666a0 / 5be0107be2f0 | zzr-r29-control-residual-v1-010, zzr-r29-control-residual-v1-011, zzr-r29-control-residual-v1-012 |
