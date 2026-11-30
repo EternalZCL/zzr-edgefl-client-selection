@@ -1,0 +1,65 @@
+{
+  "kind": "post_r29_diagnostic_integrity",
+  "rows": [
+    {
+      "diagnostic": "control-noise-calibration-diagnosis",
+      "source": "bd4938f468b1a0be40feba0ad1356ddb61c740c0",
+      "pass": false,
+      "code_matches_source": true,
+      "raw_hashes_verified": [
+        "artifacts\\zzr-diagnostics\\control-noise-calibration-v1.npz"
+      ]
+    },
+    {
+      "diagnostic": "forecast-error-memory-diagnosis",
+      "source": "f6f532dbf5cdd965fa2931d4168b31951fb94513",
+      "pass": false,
+      "code_matches_source": true,
+      "raw_hashes_verified": [
+        "artifacts\\zzr-diagnostics\\lookahead-path-v1.npz"
+      ]
+    },
+    {
+      "diagnostic": "forecast-curvature-diagnosis",
+      "source": "b200df78f4423db3f0e6a8f57276f848c6bdf038",
+      "pass": false,
+      "code_matches_source": true,
+      "raw_hashes_verified": [
+        "artifacts\\zzr-diagnostics\\forecast-curvature-v1.npz",
+        "artifacts\\zzr-diagnostics\\forecast-trajectory-v1.npz"
+      ]
+    },
+    {
+      "diagnostic": "forecast-mean-matching-diagnosis",
+      "source": "8ed2d82febe803d59923ba131122ddbd929aa3ef",
+      "pass": false,
+      "code_matches_source": true,
+      "raw_hashes_verified": [
+        "artifacts\\zzr-diagnostics\\forecast-mean-matching-v1.npz",
+        "artifacts\\zzr-diagnostics\\forecast-trajectory-v1.npz"
+      ]
+    },
+    {
+      "diagnostic": "forecast-complement-pool-diagnosis",
+      "source": "b4b4ab7595e70dafce2602e015e2b55b3526ada3",
+      "pass": false,
+      "code_matches_source": true,
+      "raw_hashes_verified": [
+        "artifacts\\zzr-diagnostics\\forecast-complement-pool-v1.npz",
+        "artifacts\\zzr-diagnostics\\forecast-trajectory-v1.npz"
+      ]
+    },
+    {
+      "diagnostic": "full-forecast-numpy-feasibility",
+      "source": "49ba5875ab61f29b4892950af630ba344b8301f8",
+      "pass": false,
+      "code_matches_source": true,
+      "raw_hashes_verified": [
+        "artifacts\\zzr-diagnostics\\full-forecast-numpy-feasibility-v1.json.gz"
+      ]
+    }
+  ],
+  "formal_records": 366,
+  "course_document_sha256": "3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c",
+  "source_commit": "49ba5875ab61f29b4892950af630ba344b8301f8"
+}

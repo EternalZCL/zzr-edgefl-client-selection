@@ -1,0 +1,98 @@
+{
+  "campaign_id": "r13-paid-update-v1",
+  "stage": "development",
+  "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+  "decision_rule": "Rerun canonical SCAFFOLD/Uniform bridges first, then 2 existing optimizers x recursive/random paid 390-dimensional model-update strata. 18 full-budget paired runs; all extra work charged including warmup.",
+  "runs": [
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "configs/baselines/presets/uniform.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "configs/baselines/presets/uniform.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "configs/baselines/presets/uniform.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/update-strata-fedavg-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/update-strata-fedavg-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/update-strata-fedavg-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/update-strata-fedavg-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/update-strata-fedavg-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/update-strata-fedavg-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/update-strata-scaffold-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/update-strata-scaffold-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/update-strata-scaffold-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/update-strata-scaffold-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/update-strata-scaffold-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/update-strata-scaffold-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    }
+  ]
+}

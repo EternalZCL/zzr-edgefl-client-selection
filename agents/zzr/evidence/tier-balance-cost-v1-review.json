@@ -1,0 +1,6 @@
+{
+  "kind": "pre_experiment_billing_review",
+  "status": "v1_superseded_do_not_use_for_formal_runs",
+  "reason": "Second RNG state incurs extra copies during warmup, despite no new training feedback. Original v1 rule annotation assumed uniform warmup fee. New policy explicitly pays complete fee during warmup; timing rerun as v2, all v1 raw measurements retained and fee floor 56 retained.",
+  "formal_runs_with_v1": 0
+}

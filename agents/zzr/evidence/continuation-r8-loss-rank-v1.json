@@ -1,0 +1,166 @@
+{
+  "status": "development_only_not_independent_data_validation",
+  "groups": [
+    {
+      "campaign": "r8-loss-rank-v1",
+      "method": "zzr_scaffold_loss_rank_high",
+      "config_hash": "e4492c3cfda86d632819a88fbcfec83dde2cd3676cdea712d69d4d27246b8a4e",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.9031017779424642,
+      "sd": 0.0014331171261815349,
+      "paired_mean_delta": 0.0014979737038560703,
+      "paired_sd": 0.0013782140052993645,
+      "paired_95pct_t_interval": [
+        -0.0019256996815705503,
+        0.004921647089282691
+      ],
+      "wins": 3,
+      "rounds_mean": 145.33333333333334,
+      "rows": [
+        {
+          "run_id": "zzr-r8-loss-rank-v1-004",
+          "seed": 11,
+          "score": 0.904108338556868,
+          "baseline_run": "zzr-r6-class-gradient-v1-010",
+          "delta": 0.0004914529914530341,
+          "rounds": 145,
+          "tail_f1": 0.6716931216931217,
+          "sim_seconds": 9.811989950094278,
+          "wall_seconds": 11.199192699990817
+        },
+        {
+          "run_id": "zzr-r8-loss-rank-v1-005",
+          "seed": 22,
+          "score": 0.9037360175227821,
+          "baseline_run": "zzr-r6-class-gradient-v1-011",
+          "delta": 0.0009336850513319561,
+          "rounds": 144,
+          "tail_f1": 0.6593841751929986,
+          "sim_seconds": 9.816775160096334,
+          "wall_seconds": 11.54283609999402
+        },
+        {
+          "run_id": "zzr-r8-loss-rank-v1-006",
+          "seed": 33,
+          "score": 0.9014609777477425,
+          "baseline_run": "zzr-r6-class-gradient-v1-012",
+          "delta": 0.0030687830687832207,
+          "rounds": 147,
+          "tail_f1": 0.6647842897842897,
+          "sim_seconds": 9.79464593008987,
+          "wall_seconds": 11.771976399992127
+        }
+      ]
+    },
+    {
+      "campaign": "r8-loss-rank-v1",
+      "method": "zzr_scaffold_loss_rank_low",
+      "config_hash": "2de1f363942d2c28b25747d72e0a2ec49a098c7bcff42d466ae3581b21476745",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.8860523286099126,
+      "sd": 0.007532560415629412,
+      "paired_mean_delta": -0.015551475628695521,
+      "paired_sd": 0.010310501416166636,
+      "paired_95pct_t_interval": [
+        -0.04116418102365024,
+        0.010061229766259203
+      ],
+      "wins": 0,
+      "rounds_mean": 143.66666666666666,
+      "rows": [
+        {
+          "run_id": "zzr-r8-loss-rank-v1-001",
+          "seed": 11,
+          "score": 0.881965113573927,
+          "baseline_run": "zzr-r6-class-gradient-v1-010",
+          "delta": -0.021651771991487934,
+          "rounds": 145,
+          "tail_f1": 0.6930072786690433,
+          "sim_seconds": 9.82753715009486,
+          "wall_seconds": 11.909548299998278
+        },
+        {
+          "run_id": "zzr-r8-loss-rank-v1-002",
+          "seed": 22,
+          "score": 0.8814468405990145,
+          "baseline_run": "zzr-r6-class-gradient-v1-011",
+          "delta": -0.021355491872435683,
+          "rounds": 142,
+          "tail_f1": 0.6712836319453968,
+          "sim_seconds": 9.79136438009914,
+          "wall_seconds": 11.428603499996825
+        },
+        {
+          "run_id": "zzr-r8-loss-rank-v1-003",
+          "seed": 33,
+          "score": 0.8947450316567963,
+          "baseline_run": "zzr-r6-class-gradient-v1-012",
+          "delta": -0.003647163022162947,
+          "rounds": 144,
+          "tail_f1": 0.6583854802604802,
+          "sim_seconds": 9.82066196009648,
+          "wall_seconds": 11.796630199998617
+        }
+      ]
+    },
+    {
+      "campaign": "r8-loss-rank-v1",
+      "method": "zzr_scaffold_loss_rank_random",
+      "config_hash": "136592fb9a51079b31cc629306de31df375674a870d4a08d358f7b4eb1b62a2c",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.8981031510460943,
+      "sd": 0.005409598923170254,
+      "paired_mean_delta": -0.003500653192513877,
+      "paired_sd": 0.0027937058322142043,
+      "paired_95pct_t_interval": [
+        -0.010440603205854023,
+        0.003439296820826268
+      ],
+      "wins": 0,
+      "rounds_mean": 144,
+      "rows": [
+        {
+          "run_id": "zzr-r8-loss-rank-v1-007",
+          "seed": 11,
+          "score": 0.9031208528544139,
+          "baseline_run": "zzr-r6-class-gradient-v1-010",
+          "delta": -0.0004960327110010709,
+          "rounds": 144,
+          "tail_f1": 0.6826675395754342,
+          "sim_seconds": 9.805114760095897,
+          "wall_seconds": 11.795144700008677
+        },
+        {
+          "run_id": "zzr-r8-loss-rank-v1-008",
+          "seed": 22,
+          "score": 0.8988162191247231,
+          "baseline_run": "zzr-r6-class-gradient-v1-011",
+          "delta": -0.003986113346727049,
+          "rounds": 144,
+          "tail_f1": 0.6502902598490833,
+          "sim_seconds": 9.789567560095314,
+          "wall_seconds": 11.924774700004491
+        },
+        {
+          "run_id": "zzr-r8-loss-rank-v1-009",
+          "seed": 33,
+          "score": 0.8923723811591457,
+          "baseline_run": "zzr-r6-class-gradient-v1-012",
+          "delta": -0.0060198135198135105,
+          "rounds": 144,
+          "tail_f1": 0.6533575221075221,
+          "sim_seconds": 9.789567560095314,
+          "wall_seconds": 11.757197400002042
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "baseline_reproductions_not_new_independent_seeds": {}
+}

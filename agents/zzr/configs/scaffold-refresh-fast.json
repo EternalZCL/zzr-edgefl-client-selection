@@ -1,0 +1,10 @@
+{
+  "method_id": "zzr_scaffold_refresh_fast",
+  "selector": "zzr_refresh_fast",
+  "selector_config": {},
+  "scaffold": true,
+  "server_learning_rate": 1,
+  "parent_method": "scaffold_uniform",
+  "hypothesis_id": "zzr-h007",
+  "billing_evidence": "agents/zzr/evidence/refresh-cost-v1.json"
+}

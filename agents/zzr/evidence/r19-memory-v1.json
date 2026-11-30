@@ -1,0 +1,882 @@
+{
+  "evaluation_scope": "search_validation",
+  "rows": [
+    {
+      "run_id": "zzr-r19-memory-v1-001",
+      "status": "complete",
+      "method": "scaffold_uniform",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "84ec4b4fa0188291b8cf4adec54c27f311ea9ab7c54cc91841284f7cd717975b",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.903616885565415,
+      "rounds": 145,
+      "sim_seconds": 9.8070899500589,
+      "wall_seconds": 3.2078936000034446,
+      "cpu_seconds": 3.15625,
+      "training_steps": 3480,
+      "tail_f1": 0.6742724867724869,
+      "up_bytes": 27238830,
+      "down_bytes": 27238830,
+      "min_participations": 20,
+      "max_participations": 45,
+      "participation_cv": 0.17009940904538784,
+      "tier_mean_participations": {
+        "1": 29.2,
+        "4": 30,
+        "16": 27.8
+      },
+      "post_warmup_mean_max_speed": 14.885714285714286,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.126206400342198,
+      "max_wait_seconds": 2.1467388800123364,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.87957435792634
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 73,
+          "f1": 0.8913665812259163
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 109,
+          "f1": 0.8894656071339508
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 145,
+          "f1": 0.903616885565415
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-002",
+      "status": "complete",
+      "method": "scaffold_uniform",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "84ec4b4fa0188291b8cf4adec54c27f311ea9ab7c54cc91841284f7cd717975b",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.9028023324714501,
+      "rounds": 144,
+      "sim_seconds": 9.831344160061938,
+      "wall_seconds": 3.2613125999923795,
+      "cpu_seconds": 3.140625,
+      "training_steps": 3456,
+      "tail_f1": 0.669089067250832,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 22,
+      "max_participations": 38,
+      "participation_cv": 0.14958791130929178,
+      "tier_mean_participations": {
+        "1": 28.1,
+        "4": 29,
+        "16": 29.3
+      },
+      "post_warmup_mean_max_speed": 15.39568345323741,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.31665960034934,
+      "max_wait_seconds": 2.3158912600144212,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8881700629036239
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8867474532548062
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.8942338882451111
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.9028023324714501
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-003",
+      "status": "complete",
+      "method": "scaffold_uniform",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "84ec4b4fa0188291b8cf4adec54c27f311ea9ab7c54cc91841284f7cd717975b",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.8983921946789593,
+      "rounds": 144,
+      "sim_seconds": 9.815796960061355,
+      "wall_seconds": 3.167384900007164,
+      "cpu_seconds": 3.046875,
+      "training_steps": 3456,
+      "tail_f1": 0.6647842897842897,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 18,
+      "max_participations": 35,
+      "participation_cv": 0.15065870458586092,
+      "tier_mean_participations": {
+        "1": 29.2,
+        "4": 27.8,
+        "16": 29.4
+      },
+      "post_warmup_mean_max_speed": 15.39568345323741,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.250584000346862,
+      "max_wait_seconds": 2.039775300012587,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8815333167235341
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8886586594520031
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.9050726901094548
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.8983921946789593
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-004",
+      "status": "complete",
+      "method": "fedavg_u_uniform",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "421924c74107d4546ea9390cd8ea8afe8ef91e0605da2ea73a726d0e940ca769",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.883671406208171,
+      "rounds": 201,
+      "sim_seconds": 9.813121590340277,
+      "wall_seconds": 3.514521200006129,
+      "cpu_seconds": 3.421875,
+      "training_steps": 4824,
+      "tail_f1": 0.6381123506123506,
+      "up_bytes": 19794078,
+      "down_bytes": 19716894,
+      "min_participations": 32,
+      "max_participations": 55,
+      "participation_cv": 0.12142429524368475,
+      "tier_mean_participations": {
+        "1": 39.7,
+        "4": 42.1,
+        "16": 38.8
+      },
+      "post_warmup_mean_max_speed": 14.89795918367347,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 11.853246601206592,
+      "max_wait_seconds": 1.5456732800524782,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 50,
+          "f1": 0.8726150623486234
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 101,
+          "f1": 0.8829246331297416
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 151,
+          "f1": 0.8964888235689319
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 201,
+          "f1": 0.883671406208171
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-005",
+      "status": "complete",
+      "method": "fedavg_u_uniform",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "421924c74107d4546ea9390cd8ea8afe8ef91e0605da2ea73a726d0e940ca769",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.8876445735636912,
+      "rounds": 199,
+      "sim_seconds": 9.80073841034557,
+      "wall_seconds": 3.5825318999995943,
+      "cpu_seconds": 3.484375,
+      "training_steps": 4776,
+      "tail_f1": 0.6555028849146496,
+      "up_bytes": 19597122,
+      "down_bytes": 19520706,
+      "min_participations": 32,
+      "max_participations": 54,
+      "participation_cv": 0.1436635285922383,
+      "tier_mean_participations": {
+        "1": 38.9,
+        "4": 39.5,
+        "16": 41
+      },
+      "post_warmup_mean_max_speed": 15.257731958762887,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 11.853246601206592,
+      "max_wait_seconds": 1.6752340600591162,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 49,
+          "f1": 0.8882230351347997
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 100,
+          "f1": 0.8766371977390452
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 149,
+          "f1": 0.8944335136235964
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 199,
+          "f1": 0.8876445735636912
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-006",
+      "status": "complete",
+      "method": "fedavg_u_uniform",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "421924c74107d4546ea9390cd8ea8afe8ef91e0605da2ea73a726d0e940ca769",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.8978035240902887,
+      "rounds": 198,
+      "sim_seconds": 9.794546820348216,
+      "wall_seconds": 3.4835326000029454,
+      "cpu_seconds": 3.4375,
+      "training_steps": 4752,
+      "tail_f1": 0.644789701039701,
+      "up_bytes": 19498644,
+      "down_bytes": 19422612,
+      "min_participations": 30,
+      "max_participations": 48,
+      "participation_cv": 0.13163648351733745,
+      "tier_mean_participations": {
+        "1": 39.8,
+        "4": 38.5,
+        "16": 40.5
+      },
+      "post_warmup_mean_max_speed": 15.50259067357513,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 12.135205201235294,
+      "max_wait_seconds": 1.8904140200679151,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 51,
+          "f1": 0.8801782045441187
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 100,
+          "f1": 0.8938924398328423
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 149,
+          "f1": 0.9023284898652545
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 198,
+          "f1": 0.8978035240902887
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-007",
+      "status": "complete",
+      "method": "zzr_scaffold_memory_two",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "3a7dc5437d0a6b780235ba38273199760b9682936e85f742bd8b1d6735b8dc05",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.898455996832545,
+      "rounds": 144,
+      "sim_seconds": 9.76759055998607,
+      "wall_seconds": 3.2566740000038408,
+      "cpu_seconds": 3.203125,
+      "training_steps": 3456,
+      "tail_f1": 0.6806275287892936,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 5,
+      "max_participations": 60,
+      "participation_cv": 0.664420405548055,
+      "tier_mean_participations": {
+        "1": 30.5,
+        "4": 31.6,
+        "16": 24.3
+      },
+      "post_warmup_mean_max_speed": 14.70503597122302,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.441037200354003,
+      "max_wait_seconds": 4.282066169994232,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8689278848746813
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8907867286452898
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.8969335136235964
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.898455996832545
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-008",
+      "status": "complete",
+      "method": "zzr_scaffold_memory_two",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "3a7dc5437d0a6b780235ba38273199760b9682936e85f742bd8b1d6735b8dc05",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.9000633053718092,
+      "rounds": 143,
+      "sim_seconds": 9.787536969989457,
+      "wall_seconds": 3.237015499995323,
+      "cpu_seconds": 3.21875,
+      "training_steps": 3432,
+      "tail_f1": 0.6502902598490833,
+      "up_bytes": 26863122,
+      "down_bytes": 26863122,
+      "min_participations": 6,
+      "max_participations": 67,
+      "participation_cv": 0.659385310146154,
+      "tier_mean_participations": {
+        "1": 34.6,
+        "4": 24.6,
+        "16": 26.6
+      },
+      "post_warmup_mean_max_speed": 15.195652173913043,
+      "homogeneous_round_fraction": 0.007246376811594203,
+      "synchronization_wait_seconds": 9.685905600363185,
+      "max_wait_seconds": 5.636084769992211,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 35,
+          "f1": 0.892704535961115
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 71,
+          "f1": 0.8919746286135606
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 107,
+          "f1": 0.9014159410850586
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 143,
+          "f1": 0.9000633053718092
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-009",
+      "status": "complete",
+      "method": "zzr_scaffold_memory_two",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "3a7dc5437d0a6b780235ba38273199760b9682936e85f742bd8b1d6735b8dc05",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.8987097474965122,
+      "rounds": 146,
+      "sim_seconds": 9.828754539983082,
+      "wall_seconds": 3.2329643000120996,
+      "cpu_seconds": 3.140625,
+      "training_steps": 3504,
+      "tail_f1": 0.6647842897842897,
+      "up_bytes": 27426684,
+      "down_bytes": 27426684,
+      "min_participations": 5,
+      "max_participations": 58,
+      "participation_cv": 0.6051348220638194,
+      "tier_mean_participations": {
+        "1": 33.3,
+        "4": 32.5,
+        "16": 21.8
+      },
+      "post_warmup_mean_max_speed": 14.382978723404255,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.658698000362165,
+      "max_wait_seconds": 6.326185459989048,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8794245153281531
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8792576949194597
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.8980788193288193
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 146,
+          "f1": 0.8987097474965122
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-010",
+      "status": "complete",
+      "method": "zzr_scaffold_memory_last",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "82768cc9ffac61b23e2a2972475317b29fb31649bf6c3ce8c36fcd56904c57ab",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.9028061181146219,
+      "rounds": 144,
+      "sim_seconds": 9.798684959987234,
+      "wall_seconds": 3.2863495999918086,
+      "cpu_seconds": 3.203125,
+      "training_steps": 3456,
+      "tail_f1": 0.654532967032967,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 4,
+      "max_participations": 59,
+      "participation_cv": 0.6253471258251514,
+      "tier_mean_participations": {
+        "1": 30.6,
+        "4": 30.6,
+        "16": 25.2
+      },
+      "post_warmup_mean_max_speed": 14.877697841726619,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.491565600355898,
+      "max_wait_seconds": 5.447168799993041,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8731138854209759
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8951883547110026
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.8959331292632375
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.9028061181146219
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-011",
+      "status": "complete",
+      "method": "zzr_scaffold_memory_last",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "82768cc9ffac61b23e2a2972475317b29fb31649bf6c3ce8c36fcd56904c57ab",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.9015319824511001,
+      "rounds": 143,
+      "sim_seconds": 9.803084169990042,
+      "wall_seconds": 3.2205179000011412,
+      "cpu_seconds": 3.140625,
+      "training_steps": 3432,
+      "tail_f1": 0.6699060607148842,
+      "up_bytes": 26863122,
+      "down_bytes": 26863122,
+      "min_participations": 5,
+      "max_participations": 65,
+      "participation_cv": 0.6632674518254197,
+      "tier_mean_participations": {
+        "1": 35.3,
+        "4": 23.5,
+        "16": 27
+      },
+      "post_warmup_mean_max_speed": 15.282608695652174,
+      "homogeneous_round_fraction": 0.007246376811594203,
+      "synchronization_wait_seconds": 9.744207600365371,
+      "max_wait_seconds": 5.250479229993587,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 35,
+          "f1": 0.8861019621590526
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 71,
+          "f1": 0.8879425006108443
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 107,
+          "f1": 0.9010226306917483
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 143,
+          "f1": 0.9015319824511001
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-012",
+      "status": "complete",
+      "method": "zzr_scaffold_memory_last",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "82768cc9ffac61b23e2a2972475317b29fb31649bf6c3ce8c36fcd56904c57ab",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.8714274464642113,
+      "rounds": 146,
+      "sim_seconds": 9.797660139981916,
+      "wall_seconds": 3.2900167999905534,
+      "cpu_seconds": 3.203125,
+      "training_steps": 3504,
+      "tail_f1": 0.6185966810966811,
+      "up_bytes": 27426684,
+      "down_bytes": 27426684,
+      "min_participations": 5,
+      "max_participations": 59,
+      "participation_cv": 0.5818828081555357,
+      "tier_mean_participations": {
+        "1": 32.3,
+        "4": 33.6,
+        "16": 21.7
+      },
+      "post_warmup_mean_max_speed": 14.212765957446809,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.448810800354295,
+      "max_wait_seconds": 6.619532619989483,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8690510081164105
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8805645434231046
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 109,
+          "f1": 0.8903104316707257
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 146,
+          "f1": 0.8714274464642113
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-013",
+      "status": "complete",
+      "method": "zzr_scaffold_memory_random",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "e9694ca73762a3d3d767fab87be0245b902d17e03422967041988966e6bebf31",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.9013924765608202,
+      "rounds": 143,
+      "sim_seconds": 9.791423769989603,
+      "wall_seconds": 3.2124786999920616,
+      "cpu_seconds": 3.171875,
+      "training_steps": 3432,
+      "tail_f1": 0.6581279587858535,
+      "up_bytes": 26863122,
+      "down_bytes": 26863122,
+      "min_participations": 21,
+      "max_participations": 43,
+      "participation_cv": 0.17543018855223105,
+      "tier_mean_participations": {
+        "1": 28.8,
+        "4": 28.1,
+        "16": 28.9
+      },
+      "post_warmup_mean_max_speed": 15.217391304347826,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.126206400342198,
+      "max_wait_seconds": 1.8129609299966933,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8757090788985223
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.897743317412435
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 107,
+          "f1": 0.9012073920375003
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 143,
+          "f1": 0.9013924765608202
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-014",
+      "status": "complete",
+      "method": "zzr_scaffold_memory_random",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "e9694ca73762a3d3d767fab87be0245b902d17e03422967041988966e6bebf31",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.900112896303753,
+      "rounds": 143,
+      "sim_seconds": 9.77587656998902,
+      "wall_seconds": 3.229975399997784,
+      "cpu_seconds": 3.140625,
+      "training_steps": 3432,
+      "tail_f1": 0.669089067250832,
+      "up_bytes": 26863122,
+      "down_bytes": 26863122,
+      "min_participations": 19,
+      "max_participations": 37,
+      "participation_cv": 0.1476833012723278,
+      "tier_mean_participations": {
+        "1": 29.5,
+        "4": 29.2,
+        "16": 27.1
+      },
+      "post_warmup_mean_max_speed": 15.130434782608695,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.339980400350214,
+      "max_wait_seconds": 2.453558039996948,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 35,
+          "f1": 0.8827674589716082
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 71,
+          "f1": 0.897650601032954
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.9001540004113533
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 143,
+          "f1": 0.900112896303753
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r19-memory-v1-015",
+      "status": "complete",
+      "method": "zzr_scaffold_memory_random",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "e9694ca73762a3d3d767fab87be0245b902d17e03422967041988966e6bebf31",
+      "git_commit": "4eb29563e30a61ea329c77bee804c3204938dbeb",
+      "f1": 0.901120161156926,
+      "rounds": 143,
+      "sim_seconds": 9.791423769989603,
+      "wall_seconds": 3.326120899990201,
+      "cpu_seconds": 3.265625,
+      "training_steps": 3432,
+      "tail_f1": 0.6700066137566137,
+      "up_bytes": 26863122,
+      "down_bytes": 26863122,
+      "min_participations": 17,
+      "max_participations": 43,
+      "participation_cv": 0.18907001167266818,
+      "tier_mean_participations": {
+        "1": 28.4,
+        "4": 28.2,
+        "16": 29.2
+      },
+      "post_warmup_mean_max_speed": 15.304347826086957,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.064017600339866,
+      "max_wait_seconds": 2.2607552699976448,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8667876165515483
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8854171142038789
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 107,
+          "f1": 0.9021716559584206
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 143,
+          "f1": 0.901120161156926
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "method": "fedavg_u_uniform",
+      "config_hash": "421924c74107d4546ea9390cd8ea8afe8ef91e0605da2ea73a726d0e940ca769",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.8897065012873836,
+      "sd": 0.007288199257142796,
+      "rounds_mean": 199.33333333333334,
+      "participation_cv_mean": 0.13224143578442016
+    },
+    {
+      "method": "scaffold_uniform",
+      "config_hash": "84ec4b4fa0188291b8cf4adec54c27f311ea9ab7c54cc91841284f7cd717975b",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.9016038042386081,
+      "sd": 0.0028109964707275815,
+      "rounds_mean": 144.33333333333334,
+      "participation_cv_mean": 0.15678200831351352
+    },
+    {
+      "method": "zzr_scaffold_memory_last",
+      "config_hash": "82768cc9ffac61b23e2a2972475317b29fb31649bf6c3ce8c36fcd56904c57ab",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.8919218490099777,
+      "sd": 0.01776010296150343,
+      "rounds_mean": 144.33333333333334,
+      "participation_cv_mean": 0.6234991286020356
+    },
+    {
+      "method": "zzr_scaffold_memory_random",
+      "config_hash": "e9694ca73762a3d3d767fab87be0245b902d17e03422967041988966e6bebf31",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.9008751780071664,
+      "sd": 0.0006740504182319195,
+      "rounds_mean": 143,
+      "participation_cv_mean": 0.170727833832409
+    },
+    {
+      "method": "zzr_scaffold_memory_two",
+      "config_hash": "3a7dc5437d0a6b780235ba38273199760b9682936e85f742bd8b1d6735b8dc05",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.8990763499002888,
+      "sd": 0.0008640938472984507,
+      "rounds_mean": 144.33333333333334,
+      "participation_cv_mean": 0.6429801792526761
+    }
+  ]
+}

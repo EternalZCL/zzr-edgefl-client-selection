@@ -1,0 +1,98 @@
+{
+  "campaign_id": "r29-control-residual-v1",
+  "stage": "development",
+  "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+  "decision_rule": "Primary pool12 high past control residual; low/age/random matched paid controls. Six canonical v9/v10 exact bridges. Server93/local42 actual costs plus real scalar bytes, warmup fully paid. True SGD/model/data/B unchanged. Extend primary only if mean canonical delta>=.003 with3/3 wins or>=.005 with>=2/3. Final stable16-seed gate unchanged. No pool/phase search or posthoc primary switch.",
+  "runs": [
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "configs/baselines/presets/uniform.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "configs/baselines/presets/uniform.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "configs/baselines/presets/uniform.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/control-residual-high.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/control-residual-high.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/control-residual-high.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/control-residual-low.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/control-residual-low.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/control-residual-low.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/control-residual-age.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/control-residual-age.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/control-residual-age.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/control-residual-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/control-residual-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/control-residual-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    }
+  ]
+}

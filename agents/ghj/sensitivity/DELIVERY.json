@@ -1,0 +1,89 @@
+{
+  "status": "delivered_as_draft",
+  "verified_at_utc": "2026-11-30T05:39:12.860257+00:00",
+  "bundle_source_commit": "327b5904a903127e8473a0a614806664053501e3",
+  "frozen_execution_commit": "4d83c00375d26be5967910831a2536278a31a46d",
+  "pr_url": "https://github.com/EternalZCL/zzr-edgefl-client-selection/pull/1",
+  "release_id": 462958169,
+  "release_tag": "ghj-sensitivity-2026-11-30",
+  "release_visibility": "draft_for_authorized_collaborators",
+  "release_url": "https://github.com/EternalZCL/zzr-edgefl-client-selection/releases/tag/untagged-a137381edc08e5b26599",
+  "assets": [
+    {
+      "name": "ghj-sensitivity-complete.zip",
+      "asset_id": 811306617,
+      "bytes": 20892926,
+      "sha256": "abf5c9c6b6532e44d9268068056fe6e473136619443e97fbc54cb4cf855602fc",
+      "api_url": "https://api.github.com/repos/EternalZCL/zzr-edgefl-client-selection/releases/assets/811306617",
+      "browser_download_url": "https://github.com/EternalZCL/zzr-edgefl-client-selection/releases/download/untagged-a137381edc08e5b26599/ghj-sensitivity-complete.zip"
+    },
+    {
+      "name": "manifest.json",
+      "asset_id": 811306863,
+      "bytes": 30939,
+      "sha256": "69beee9203b24c09a9156ea30c4437de779531365809b47be4e1fb7231064c28",
+      "api_url": "https://api.github.com/repos/EternalZCL/zzr-edgefl-client-selection/releases/assets/811306863",
+      "browser_download_url": "https://github.com/EternalZCL/zzr-edgefl-client-selection/releases/download/untagged-a137381edc08e5b26599/manifest.json"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "asset_id": 811306924,
+      "bytes": 781,
+      "sha256": "40517f7961d4b5f7806715a919cbc1b727023bb32a40d6be2829be29b0b1634a",
+      "api_url": "https://api.github.com/repos/EternalZCL/zzr-edgefl-client-selection/releases/assets/811306924",
+      "browser_download_url": "https://github.com/EternalZCL/zzr-edgefl-client-selection/releases/download/untagged-a137381edc08e5b26599/SHA256SUMS.txt"
+    },
+    {
+      "name": "results.csv",
+      "asset_id": 811307091,
+      "bytes": 11817,
+      "sha256": "3e2bd1215c4506e7fe778214981978f312065d0ec883f90c316d0dc3649e8bbc",
+      "api_url": "https://api.github.com/repos/EternalZCL/zzr-edgefl-client-selection/releases/assets/811307091",
+      "browser_download_url": "https://github.com/EternalZCL/zzr-edgefl-client-selection/releases/download/untagged-a137381edc08e5b26599/results.csv"
+    },
+    {
+      "name": "results.json",
+      "asset_id": 811307132,
+      "bytes": 35588,
+      "sha256": "86693fba629001e227e38867df8c25bea27b42d59d7d6598d45d150f6dae6907",
+      "api_url": "https://api.github.com/repos/EternalZCL/zzr-edgefl-client-selection/releases/assets/811307132",
+      "browser_download_url": "https://github.com/EternalZCL/zzr-edgefl-client-selection/releases/download/untagged-a137381edc08e5b26599/results.json"
+    },
+    {
+      "name": "sensitivity-overview.png",
+      "asset_id": 811307221,
+      "bytes": 153638,
+      "sha256": "05ff70829fd77ab06a97ff829a04e739e7432c71f43abcc4f0b3593b89ba9114",
+      "api_url": "https://api.github.com/repos/EternalZCL/zzr-edgefl-client-selection/releases/assets/811307221",
+      "browser_download_url": "https://github.com/EternalZCL/zzr-edgefl-client-selection/releases/download/untagged-a137381edc08e5b26599/sensitivity-overview.png"
+    },
+    {
+      "name": "recovery-validation.json",
+      "asset_id": 811307354,
+      "bytes": 911,
+      "sha256": "0469cf0c4c202c8d5ecf6c0e8ef75cc0f17fe0a0a56b2c2800067227f8a2ce2f",
+      "api_url": "https://api.github.com/repos/EternalZCL/zzr-edgefl-client-selection/releases/assets/811307354",
+      "browser_download_url": "https://github.com/EternalZCL/zzr-edgefl-client-selection/releases/download/untagged-a137381edc08e5b26599/recovery-validation.json"
+    }
+  ],
+  "fresh_restore": {
+    "status": "passed",
+    "payload_files_verified": 162,
+    "git_history_restored": true,
+    "pinned_environment": "passed",
+    "repository_ready": "passed",
+    "generated_views": "passed",
+    "artifact_checksums_verified": 60,
+    "reexported_results_identical": true
+  },
+  "team_review": "pending",
+  "main_merged": false,
+  "champion_promoted": false,
+  "ci": {
+    "validated_source_commit": "327b5904a903127e8473a0a614806664053501e3",
+    "linux": "success",
+    "windows": "success",
+    "push_run_url": "https://github.com/EternalZCL/zzr-edgefl-client-selection/actions/runs/46360697263",
+    "pr_run_url": "https://github.com/EternalZCL/zzr-edgefl-client-selection/actions/runs/46360703150"
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "status": "development_only_not_independent_data_validation",
+  "groups": [
+    {
+      "campaign": "r31-compact-forecast-v1",
+      "method": "scaffold_uniform",
+      "config_hash": "84ec4b4fa0188291b8cf4adec54c27f311ea9ab7c54cc91841284f7cd717975b",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.9016038042386081,
+      "sd": 0.0028109964707275815,
+      "paired_mean_delta": 0.0,
+      "paired_sd": 0.0,
+      "paired_95pct_t_interval": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "rounds_mean": 144.33333333333334,
+      "rows": [
+        {
+          "run_id": "zzr-r31-compact-forecast-v1-001",
+          "seed": 11,
+          "score": 0.903616885565415,
+          "baseline_run": "zzr-r29-control-residual-v1-001",
+          "delta": 0.0,
+          "rounds": 145,
+          "tail_f1": 0.6742724867724869,
+          "sim_seconds": 9.8070899500589,
+          "wall_seconds": 12.445903000014368
+        },
+        {
+          "run_id": "zzr-r31-compact-forecast-v1-002",
+          "seed": 22,
+          "score": 0.9028023324714501,
+          "baseline_run": "zzr-r29-control-residual-v1-002",
+          "delta": 0.0,
+          "rounds": 144,
+          "tail_f1": 0.669089067250832,
+          "sim_seconds": 9.831344160061938,
+          "wall_seconds": 12.218773200002033
+        },
+        {
+          "run_id": "zzr-r31-compact-forecast-v1-003",
+          "seed": 33,
+          "score": 0.8983921946789593,
+          "baseline_run": "zzr-r29-control-residual-v1-003",
+          "delta": 0.0,
+          "rounds": 144,
+          "tail_f1": 0.6647842897842897,
+          "sim_seconds": 9.815796960061355,
+          "wall_seconds": 11.821472899988294
+        }
+      ]
+    },
+    {
+      "campaign": "r31-compact-forecast-v1",
+      "method": "zzr_scaffold_compact_forecast_joint",
+      "config_hash": "1b916765838226ac4277a89a2e123029571f12463ef7a3fa701da1a535c9629f",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.9014035143127215,
+      "sd": 0.0014708784353372497,
+      "paired_mean_delta": -0.0002002899258866838,
+      "paired_sd": 0.003992774015339503,
+      "paired_95pct_t_interval": [
+        -0.010118890431888334,
+        0.009718310580114966
+      ],
+      "wins": 1,
+      "rounds_mean": 117.33333333333333,
+      "rows": [
+        {
+          "run_id": "zzr-r31-compact-forecast-v1-004",
+          "seed": 11,
+          "score": 0.9015921428789075,
+          "baseline_run": "zzr-r29-control-residual-v1-001",
+          "delta": -0.0020247426865074303,
+          "rounds": 118,
+          "tail_f1": 0.6700066137566137,
+          "sim_seconds": 9.817754416027423,
+          "wall_seconds": 10.91030290001072
+        },
+        {
+          "run_id": "zzr-r31-compact-forecast-v1-005",
+          "seed": 22,
+          "score": 0.8998474210382778,
+          "baseline_run": "zzr-r29-control-residual-v1-002",
+          "delta": -0.0029549114331723914,
+          "rounds": 116,
+          "tail_f1": 0.669089067250832,
+          "sim_seconds": 9.787845036002523,
+          "wall_seconds": 10.87650610000128
+        },
+        {
+          "run_id": "zzr-r31-compact-forecast-v1-006",
+          "seed": 33,
+          "score": 0.902770979020979,
+          "baseline_run": "zzr-r29-control-residual-v1-003",
+          "delta": 0.00437878434201977,
+          "rounds": 118,
+          "tail_f1": 0.6580547924297924,
+          "sim_seconds": 9.799493416039763,
+          "wall_seconds": 11.261813599994639
+        }
+      ]
+    },
+    {
+      "campaign": "r31-compact-forecast-v1",
+      "method": "zzr_scaffold_compact_forecast_joint_original_fee",
+      "config_hash": "47725e21ee65db091dc580ac6460d57728fadf9180e91e797570e7096490134b",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.9007623744265901,
+      "sd": 0.002137859403417891,
+      "paired_mean_delta": -0.0008414298120179575,
+      "paired_sd": 0.0007668496834646853,
+      "paired_95pct_t_interval": [
+        -0.002746390029956386,
+        0.0010635304059204709
+      ],
+      "wins": 1,
+      "rounds_mean": 110.66666666666667,
+      "rows": [
+        {
+          "run_id": "zzr-r31-compact-forecast-v1-010",
+          "seed": 11,
+          "score": 0.9025655676023323,
+          "baseline_run": "zzr-r29-control-residual-v1-001",
+          "delta": -0.0010513179630826652,
+          "rounds": 111,
+          "tail_f1": 0.6716931216931217,
+          "sim_seconds": 9.797647285197511,
+          "wall_seconds": 10.555490400001872
+        },
+        {
+          "run_id": "zzr-r31-compact-forecast-v1-011",
+          "seed": 22,
+          "score": 0.9013208509899687,
+          "baseline_run": "zzr-r29-control-residual-v1-002",
+          "delta": -0.001481481481481417,
+          "rounds": 109,
+          "tail_f1": 0.669089067250832,
+          "sim_seconds": 9.788368505171023,
+          "wall_seconds": 10.078428300010273
+        },
+        {
+          "run_id": "zzr-r31-compact-forecast-v1-012",
+          "seed": 33,
+          "score": 0.8984007046874695,
+          "baseline_run": "zzr-r29-control-residual-v1-003",
+          "delta": 8.510008510209666e-06,
+          "rounds": 112,
+          "tail_f1": 0.6647842897842897,
+          "sim_seconds": 9.826634675194303,
+          "wall_seconds": 10.451038599974709
+        }
+      ]
+    },
+    {
+      "campaign": "r31-compact-forecast-v1",
+      "method": "zzr_scaffold_compact_forecast_random",
+      "config_hash": "f7b51c091f3cd3c0b313ea4061f6535e2e3cd7e0303e6a87d124d9d414d1bd8a",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.8993031353076727,
+      "sd": 0.001014982798019936,
+      "paired_mean_delta": -0.00230066893093539,
+      "paired_sd": 0.0021944290582224845,
+      "paired_95pct_t_interval": [
+        -0.0077519329102266245,
+        0.0031505950483558445
+      ],
+      "wins": 0,
+      "rounds_mean": 110,
+      "rows": [
+        {
+          "run_id": "zzr-r31-compact-forecast-v1-007",
+          "seed": 11,
+          "score": 0.8991907933808762,
+          "baseline_run": "zzr-r29-control-residual-v1-001",
+          "delta": -0.004426092184538821,
+          "rounds": 111,
+          "tail_f1": 0.6544143521310704,
+          "sim_seconds": 9.807420085876513,
+          "wall_seconds": 10.49276630001259
+        },
+        {
+          "run_id": "zzr-r31-compact-forecast-v1-008",
+          "seed": 22,
+          "score": 0.9003696154063802,
+          "baseline_run": "zzr-r29-control-residual-v1-002",
+          "delta": -0.002432717065069978,
+          "rounds": 110,
+          "tail_f1": 0.6519767677855912,
+          "sim_seconds": 9.819856895845554,
+          "wall_seconds": 10.578923799999757
+        },
+        {
+          "run_id": "zzr-r31-compact-forecast-v1-009",
+          "seed": 33,
+          "score": 0.8983489971357619,
+          "baseline_run": "zzr-r29-control-residual-v1-003",
+          "delta": -4.319754319737079e-05,
+          "rounds": 109,
+          "tail_f1": 0.6647842897842897,
+          "sim_seconds": 9.777510705851613,
+          "wall_seconds": 10.459030799975153
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "baseline_reproductions_not_new_independent_seeds": {
+    "('natural_heterogeneous', 11, '07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf', '716297de38d863e65e0caa41717c433aff9d7d4ee9e286587844e6eda7be3ed8', 'f3382a029de9e2179f545bc5e8d2f1b87a2ea798dd06e2b473cf6bcc7f6d9702', 9.836224400345905)": [
+      "zzr-r29-control-residual-v1-001",
+      "zzr-r30-flipflop-v1-001",
+      "zzr-r31-compact-forecast-v1-001"
+    ],
+    "('natural_heterogeneous', 22, '07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf', '716297de38d863e65e0caa41717c433aff9d7d4ee9e286587844e6eda7be3ed8', 'f3382a029de9e2179f545bc5e8d2f1b87a2ea798dd06e2b473cf6bcc7f6d9702', 9.836224400345905)": [
+      "zzr-r29-control-residual-v1-002",
+      "zzr-r30-flipflop-v1-002",
+      "zzr-r31-compact-forecast-v1-002"
+    ],
+    "('natural_heterogeneous', 33, '07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf', '716297de38d863e65e0caa41717c433aff9d7d4ee9e286587844e6eda7be3ed8', 'f3382a029de9e2179f545bc5e8d2f1b87a2ea798dd06e2b473cf6bcc7f6d9702', 9.836224400345905)": [
+      "zzr-r29-control-residual-v1-003",
+      "zzr-r30-flipflop-v1-003",
+      "zzr-r31-compact-forecast-v1-003"
+    ]
+  }
+}

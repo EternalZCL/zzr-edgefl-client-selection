@@ -1,0 +1,194 @@
+{
+  "source_commit": "2c13dee17b8b1363bf98090826f74677f251ca2f",
+  "pass": true,
+  "gate": "Primary joint partition: all3 true variance*time ratios<1, mean<.9, and each lower than R25 global pairs. Same provisional full233/19 costs; new implementation needs fresh complete fee measurement.",
+  "input_raw_sha256": "e77c6b44b9d2476677af79914871343363df85fdc6f3690871fbd0b1d6c584c3",
+  "formal_performance_runs_added": 0,
+  "additional_local_calls": 0,
+  "rows": [
+    {
+      "seed": 11,
+      "metrics": {
+        "joint": {
+          "true_next_update_variance_to_uniform": 0.41273291212652885,
+          "expected_round_seconds": 0.0766263899705338,
+          "variance_times_time_to_unpaid_uniform": 0.4650045643180369,
+          "max_speeds": [
+            4.0,
+            4.0,
+            4.0,
+            16.0,
+            16.0
+          ],
+          "swaps": 7,
+          "reached_cap": false,
+          "objective_trace": [
+            0.001016818161479129,
+            0.0004365115929959853,
+            0.0002826100048733415,
+            0.00020440370711431057,
+            0.00018659470733556983,
+            0.00017121998215125284,
+            0.00016428744889241369,
+            0.00015918886956216082
+          ]
+        },
+        "variance_only": {
+          "true_next_update_variance_to_uniform": 0.4129779781146835,
+          "expected_round_seconds": 0.08636558996395267,
+          "variance_times_time_to_unpaid_uniform": 0.5244177541031437,
+          "max_speeds": [
+            4.0,
+            16.0,
+            16.0,
+            16.0,
+            16.0
+          ],
+          "swaps": 15,
+          "reached_cap": false,
+          "objective_trace": [
+            0.013608515999139295,
+            0.009167189722174642,
+            0.00683610559120306,
+            0.004870129845021632,
+            0.003889296695377483,
+            0.0030687561240328887,
+            0.002660700000613466,
+            0.0024911541954963446,
+            0.002402414365284851,
+            0.0022907243792745797,
+            0.002229653254086485,
+            0.0021924794943422557,
+            0.0021241182064075537,
+            0.0020972893589868893,
+            0.002046159940866673,
+            0.0020447241479697315
+          ]
+        }
+      },
+      "global_pairs_product_ratio": 1.079756718349581
+    },
+    {
+      "seed": 22,
+      "metrics": {
+        "joint": {
+          "true_next_update_variance_to_uniform": 0.5200566855044364,
+          "expected_round_seconds": 0.08636558996395267,
+          "variance_times_time_to_unpaid_uniform": 0.6603910461850958,
+          "max_speeds": [
+            16.0,
+            16.0,
+            4.0,
+            16.0,
+            16.0
+          ],
+          "swaps": 9,
+          "reached_cap": false,
+          "objective_trace": [
+            0.000393852907217917,
+            0.00021914464751136205,
+            0.00014471378218012957,
+            0.00010602619897889771,
+            8.65534647290426e-05,
+            7.660733562993372e-05,
+            7.4323483441214e-05,
+            7.180623884920168e-05,
+            7.171494452771532e-05,
+            7.074084715881081e-05
+          ]
+        },
+        "variance_only": {
+          "true_next_update_variance_to_uniform": 0.6151105302850759,
+          "expected_round_seconds": 0.09123518996066211,
+          "variance_times_time_to_unpaid_uniform": 0.8251355357325899,
+          "max_speeds": [
+            16.0,
+            16.0,
+            16.0,
+            16.0,
+            16.0
+          ],
+          "swaps": 12,
+          "reached_cap": false,
+          "objective_trace": [
+            0.009097945910375419,
+            0.004993039492565746,
+            0.002320427429736982,
+            0.0016819775307358022,
+            0.0013790278594346856,
+            0.0011585444543824924,
+            0.001039888630790981,
+            0.0009472165685116021,
+            0.0008603106773407246,
+            0.0008103505346123864,
+            0.0007435058223440074,
+            0.0007407162020361756,
+            0.0007379370987737135
+          ]
+        }
+      },
+      "global_pairs_product_ratio": 0.9576781701679535
+    },
+    {
+      "seed": 33,
+      "metrics": {
+        "joint": {
+          "true_next_update_variance_to_uniform": 0.5790562369603023,
+          "expected_round_seconds": 0.08636558996395267,
+          "variance_times_time_to_unpaid_uniform": 0.7353112935281295,
+          "max_speeds": [
+            16.0,
+            4.0,
+            16.0,
+            16.0,
+            16.0
+          ],
+          "swaps": 9,
+          "reached_cap": false,
+          "objective_trace": [
+            0.000542070640584468,
+            0.00032253939997243646,
+            0.0002105283240140545,
+            0.0001719445169665638,
+            0.00013992011569291746,
+            0.00011795008200383175,
+            0.00010856598534882199,
+            0.00010598185795333717,
+            0.00010341043418094968,
+            0.00010037704235016221
+          ]
+        },
+        "variance_only": {
+          "true_next_update_variance_to_uniform": 0.6152877484347711,
+          "expected_round_seconds": 0.09123518996066211,
+          "variance_times_time_to_unpaid_uniform": 0.8253732637273009,
+          "max_speeds": [
+            16.0,
+            16.0,
+            16.0,
+            16.0,
+            16.0
+          ],
+          "swaps": 11,
+          "reached_cap": false,
+          "objective_trace": [
+            0.004818814915086529,
+            0.0017748728256572748,
+            0.001443601351568634,
+            0.001314242484178362,
+            0.0012362216526670034,
+            0.001060528238245111,
+            0.0010033669212283975,
+            0.0009216766814615729,
+            0.0009011314840211468,
+            0.0008883106921041127,
+            0.000851806762761441,
+            0.0008444227781148361
+          ]
+        }
+      },
+      "global_pairs_product_ratio": 0.8441318957062421
+    }
+  ],
+  "limitations": "Adaptive development diagnosis after the tier failure, not independent confirmation. Only three R25 primary terminal states and one frozen tie order per seed. Product objective is a proxy, not a convergence/F1 claim. All true next updates used only for evaluation, never to construct groups."
+}

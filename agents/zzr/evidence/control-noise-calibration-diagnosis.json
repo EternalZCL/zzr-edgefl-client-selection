@@ -1,0 +1,64 @@
+{
+  "pass": false,
+  "rows": [
+    {
+      "seed": 11,
+      "centered_error_before": 1.0967339946005816,
+      "expected_centered_after": {
+        "raw": 1.1034470046913252,
+        "excess": 1.0290959442847227,
+        "uniform": 1.0904070790240412
+      },
+      "excess_to_raw_after": 0.932619273884022,
+      "raw_minus_excess_after": 0.07435106040660244,
+      "approx_mc_standard_error_of_difference": 0.011134227660582295,
+      "exact_original_model_log_curve_controls_policy_rng_f1": true,
+      "checkpoint_sha256": "3a09421a0543bfaafbc3a1816fb4c589d407a8e3017ed973012c32ab1ef2ac22",
+      "replayed_rounds": 104
+    },
+    {
+      "seed": 22,
+      "centered_error_before": 2.3943856345664805,
+      "expected_centered_after": {
+        "raw": 2.279208071748128,
+        "excess": 2.308230032502349,
+        "uniform": 2.2914887512892905
+      },
+      "excess_to_raw_after": 1.0127333529193592,
+      "raw_minus_excess_after": -0.02902196075422081,
+      "approx_mc_standard_error_of_difference": 0.014697476089981986,
+      "exact_original_model_log_curve_controls_policy_rng_f1": true,
+      "checkpoint_sha256": "0f1faea45d0516fe84511bad87035182bfc586c326814ab3aaab18e092567957",
+      "replayed_rounds": 103
+    },
+    {
+      "seed": 33,
+      "centered_error_before": 2.9804311744542122,
+      "expected_centered_after": {
+        "raw": 2.687464704679686,
+        "excess": 2.700175328794937,
+        "uniform": 2.8816932127068133
+      },
+      "excess_to_raw_after": 1.0047295966689787,
+      "raw_minus_excess_after": -0.012710624115250813,
+      "approx_mc_standard_error_of_difference": 0.030843585354916228,
+      "exact_original_model_log_curve_controls_policy_rng_f1": true,
+      "checkpoint_sha256": "de36153346cd6ff26ca5d52e94b417010f488e3bd32a34ad5ec81f918a6d85c9",
+      "replayed_rounds": 105
+    }
+  ],
+  "source_commit": "bd4938f468b1a0be40feba0ad1356ddb61c740c0",
+  "pooled_mc_difference_lower95": -0.03781383433643569,
+  "raw_artifact_uri": "artifacts/zzr-diagnostics/control-noise-calibration-v1.npz",
+  "raw_artifact_sha256": "1869dcca2364af1533d853ffea8a54d00faf229ecf74199456fca6830675e4a8",
+  "additional_local_probes": 720,
+  "additional_probe_sgd_steps": 2880,
+  "extra_full_training_gradient_inferences": 1962,
+  "extra_training_forward_examples": 179028,
+  "diagnostic_replays": 3,
+  "new_independent_performance_runs": 0,
+  "wall_seconds": 39.30917920000502,
+  "cpu_seconds": 35.75,
+  "gate": "All3 excess-score expected centered after errors lower than raw score and old state; mean excess/raw<=.97; pooled approximate MC-only lower95 of raw-minus-excess>0. Fixed8 future replicates/client and pool12.",
+  "limitations": "Noise formula is exact for fixed-model i.i.d. head minibatch gradients; actual four-step paths move parameters and controls. Extra statistic is not yet a deployable paid interface. Eight sequential nonoverlapping private RNG blocks are conditional MC, not new FL seeds. Only training inputs, deterministic replay of old open evaluations, no future probe feedback to policy. Approximate MC bound is not data/seed generalization."
+}

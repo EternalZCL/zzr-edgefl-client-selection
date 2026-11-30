@@ -1,0 +1,68 @@
+{
+  "campaign_id": "r31-compact-forecast-v1",
+  "stage": "development",
+  "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+  "decision_rule": "Primary compact joint versus canonical SCAFFOLD. Complete new measured228 server units, unchanged local19 and realTensor wire; all warmup charged. Matched compact random at228 and identical compact joint atoriginal355 as mechanism controls. Same true4x16SGD/model/aggregation/data/B; exact old-fee bridge verified. Extend sole primary only if paired mean>=.003 with3/3wins or>=.005 with>=2/3; then old6 and frozen new16 stable gate unchanged. No selection parameter, fee grid, primary switching or old-record repricing. Retain all negative results. Any positive further study must include conservative-cost sensitivity before stable claim.",
+  "runs": [
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/compact-forecast-joint.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/compact-forecast-joint.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/compact-forecast-joint.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/compact-forecast-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/compact-forecast-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/compact-forecast-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/compact-forecast-joint-original-fee.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/compact-forecast-joint-original-fee.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/compact-forecast-joint-original-fee.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "pass": true,
+  "rows": [
+    {
+      "seed": 11,
+      "round": 25,
+      "metrics": {
+        "residual": {
+          "spearman": 0.5546162402669632,
+          "expected_error_capture_to_uniform": 1.49627173790909
+        },
+        "age": {
+          "spearman": 0.343661509763483,
+          "expected_error_capture_to_uniform": 1.2587633607703825
+        },
+        "low_residual": {
+          "spearman": -0.5546162402669632,
+          "expected_error_capture_to_uniform": 0.5037282620909104
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "round": 50,
+      "metrics": {
+        "residual": {
+          "spearman": 0.6262513904338153,
+          "expected_error_capture_to_uniform": 1.3607132164793212
+        },
+        "age": {
+          "spearman": -0.01505865902133131,
+          "expected_error_capture_to_uniform": 1.0312949566262246
+        },
+        "low_residual": {
+          "spearman": -0.6262513904338153,
+          "expected_error_capture_to_uniform": 0.6392867835206788
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "round": 75,
+      "metrics": {
+        "residual": {
+          "spearman": 0.5510567296996662,
+          "expected_error_capture_to_uniform": 1.5312176225765324
+        },
+        "age": {
+          "spearman": 0.24046173330284165,
+          "expected_error_capture_to_uniform": 1.1469417714297654
+        },
+        "low_residual": {
+          "spearman": -0.5510567296996662,
+          "expected_error_capture_to_uniform": 0.46878237742346757
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "round": 100,
+      "metrics": {
+        "residual": {
+          "spearman": 0.4553948832035596,
+          "expected_error_capture_to_uniform": 1.497593996259747
+        },
+        "age": {
+          "spearman": 0.1641662961893036,
+          "expected_error_capture_to_uniform": 0.9579158368970548
+        },
+        "low_residual": {
+          "spearman": -0.4553948832035596,
+          "expected_error_capture_to_uniform": 0.5024060037402539
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "round": 25,
+      "metrics": {
+        "residual": {
+          "spearman": 0.6173526140155728,
+          "expected_error_capture_to_uniform": 1.633533853666304
+        },
+        "age": {
+          "spearman": 0.38848920337415116,
+          "expected_error_capture_to_uniform": 1.282676014576871
+        },
+        "low_residual": {
+          "spearman": -0.6173526140155728,
+          "expected_error_capture_to_uniform": 0.36646614633369606
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "round": 50,
+      "metrics": {
+        "residual": {
+          "spearman": 0.4602892102335928,
+          "expected_error_capture_to_uniform": 1.2984514338108872
+        },
+        "age": {
+          "spearman": -0.32878532549968975,
+          "expected_error_capture_to_uniform": 0.8482008961635047
+        },
+        "low_residual": {
+          "spearman": -0.4602892102335928,
+          "expected_error_capture_to_uniform": 0.7015485661891128
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "round": 75,
+      "metrics": {
+        "residual": {
+          "spearman": 0.44249165739710794,
+          "expected_error_capture_to_uniform": 1.505243729136984
+        },
+        "age": {
+          "spearman": 0.20217985624031087,
+          "expected_error_capture_to_uniform": 1.231080419819801
+        },
+        "low_residual": {
+          "spearman": -0.44249165739710794,
+          "expected_error_capture_to_uniform": 0.49475627086301627
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "round": 100,
+      "metrics": {
+        "residual": {
+          "spearman": 0.5270300333704115,
+          "expected_error_capture_to_uniform": 1.5926738508930305
+        },
+        "age": {
+          "spearman": 0.055159261870630694,
+          "expected_error_capture_to_uniform": 0.7997414713082646
+        },
+        "low_residual": {
+          "spearman": -0.5270300333704115,
+          "expected_error_capture_to_uniform": 0.40732614910697007
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "round": 25,
+      "metrics": {
+        "residual": {
+          "spearman": 0.7365962180200223,
+          "expected_error_capture_to_uniform": 1.654555616019659
+        },
+        "age": {
+          "spearman": 0.16849057889775093,
+          "expected_error_capture_to_uniform": 1.165960263762617
+        },
+        "low_residual": {
+          "spearman": -0.7365962180200223,
+          "expected_error_capture_to_uniform": 0.3454443839803413
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "round": 50,
+      "metrics": {
+        "residual": {
+          "spearman": 0.3904338153503893,
+          "expected_error_capture_to_uniform": 1.2814797267824494
+        },
+        "age": {
+          "spearman": 0.10764595350659924,
+          "expected_error_capture_to_uniform": 1.1171857883251073
+        },
+        "low_residual": {
+          "spearman": -0.3904338153503893,
+          "expected_error_capture_to_uniform": 0.7185202732175507
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "round": 75,
+      "metrics": {
+        "residual": {
+          "spearman": 0.6952169076751946,
+          "expected_error_capture_to_uniform": 1.5840378927789271
+        },
+        "age": {
+          "spearman": 0.27700827347515783,
+          "expected_error_capture_to_uniform": 1.2526466579904778
+        },
+        "low_residual": {
+          "spearman": -0.6952169076751946,
+          "expected_error_capture_to_uniform": 0.41596210722107335
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "round": 100,
+      "metrics": {
+        "residual": {
+          "spearman": 0.7770856507230256,
+          "expected_error_capture_to_uniform": 1.772388847201532
+        },
+        "age": {
+          "spearman": 0.22766267010306493,
+          "expected_error_capture_to_uniform": 1.3797888647259053
+        },
+        "low_residual": {
+          "spearman": -0.7770856507230256,
+          "expected_error_capture_to_uniform": 0.2276111527984678
+        }
+      }
+    }
+  ],
+  "summaries": [
+    {
+      "seed": 11,
+      "mean_residual_correlation": 0.546829810901001,
+      "residual_capture": 1.4714491433061727,
+      "age_capture": 1.098728981430857,
+      "low_residual_capture": 0.5285508566938276
+    },
+    {
+      "seed": 22,
+      "mean_residual_correlation": 0.5117908787541713,
+      "residual_capture": 1.5074757168768014,
+      "age_capture": 1.0404247004671103,
+      "low_residual_capture": 0.4925242831231988
+    },
+    {
+      "seed": 33,
+      "mean_residual_correlation": 0.649833147942158,
+      "residual_capture": 1.5731155206956418,
+      "age_capture": 1.228895393701027,
+      "low_residual_capture": 0.4268844793043583
+    }
+  ],
+  "source_commit": "e4acd62d5611c1ae8ee60dc3af6c875040b5d645",
+  "raw_input_uri": "artifacts/zzr-diagnostics/control-staleness-v1.npz",
+  "raw_input_sha256": "ba6cc9421e0fa1db8fccc3dfc3a7f64ef2b3457d9ac54c0c9ed10bb9365e6eab",
+  "new_training_forward_examples": 0,
+  "new_sgd_calls": 0,
+  "new_performance_runs": 0,
+  "gate": "Across fixed four snapshots in each of3 seeds: mean past-residual/current-error rho>=.5; pool12 top6 error capture>=1.2 uniform and greater than age in every seed.",
+  "limitations": "Past residual uses complete local-training head gradient at the last received model and the subsequently updated control; it includes stochastic estimation and local-path effects, not pure noise. Target current full-gradient error is offline-only. Any deployment requires paid selected-only full-training forward and scalar upload. Refresh can replace old error with new random error; no F1 conclusion or automatic deployment."
+}

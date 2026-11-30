@@ -1,0 +1,130 @@
+{
+  "rows": [
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-010",
+      "mode": "joint",
+      "seed": 11,
+      "early_rounds": 71,
+      "collection_rounds": 5,
+      "late_rounds": 50,
+      "rounds": 126,
+      "activation_seconds": 4.9189362897752735,
+      "auxiliary_head_steps": 1320,
+      "actual_real_sgd_steps": 3024,
+      "max_cost_reconstruction_error": 0.0,
+      "early_auxiliary_steps_and_bytes_absent": true,
+      "late_proxy_variance_mean": 0.001941056425245517,
+      "late_matching_error_mean": 0.0018004483890985525,
+      "participation_cv": 0.1588623787936765,
+      "cap_count": 0
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-011",
+      "mode": "joint",
+      "seed": 22,
+      "early_rounds": 71,
+      "collection_rounds": 5,
+      "late_rounds": 49,
+      "rounds": 125,
+      "activation_seconds": 4.981125089777605,
+      "auxiliary_head_steps": 1296,
+      "actual_real_sgd_steps": 3000,
+      "max_cost_reconstruction_error": 0.0,
+      "early_auxiliary_steps_and_bytes_absent": true,
+      "late_proxy_variance_mean": 0.0008656007516821398,
+      "late_matching_error_mean": 0.0008677600524487499,
+      "participation_cv": 0.16589153082662175,
+      "cap_count": 0
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-012",
+      "mode": "joint",
+      "seed": 33,
+      "early_rounds": 71,
+      "collection_rounds": 5,
+      "late_rounds": 50,
+      "rounds": 126,
+      "activation_seconds": 4.9344834897758565,
+      "auxiliary_head_steps": 1320,
+      "actual_real_sgd_steps": 3024,
+      "max_cost_reconstruction_error": 0.0,
+      "early_auxiliary_steps_and_bytes_absent": true,
+      "late_proxy_variance_mean": 0.0007332386301741746,
+      "late_matching_error_mean": 0.0007635169282234934,
+      "participation_cv": 0.13137258220037182,
+      "cap_count": 0
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-013",
+      "mode": "random",
+      "seed": 11,
+      "early_rounds": 71,
+      "collection_rounds": 5,
+      "late_rounds": 47,
+      "rounds": 123,
+      "activation_seconds": 4.9189362897752735,
+      "auxiliary_head_steps": 1248,
+      "actual_real_sgd_steps": 2952,
+      "max_cost_reconstruction_error": 0.0,
+      "early_auxiliary_steps_and_bytes_absent": true,
+      "late_proxy_variance_mean": 0.009607337400148795,
+      "late_matching_error_mean": 0.009868736790486355,
+      "participation_cv": 0.14066058831827621,
+      "cap_count": 0
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-014",
+      "mode": "random",
+      "seed": 22,
+      "early_rounds": 71,
+      "collection_rounds": 5,
+      "late_rounds": 45,
+      "rounds": 121,
+      "activation_seconds": 4.981125089777605,
+      "auxiliary_head_steps": 1200,
+      "actual_real_sgd_steps": 2904,
+      "max_cost_reconstruction_error": 0.0,
+      "early_auxiliary_steps_and_bytes_absent": true,
+      "late_proxy_variance_mean": 0.00836365587283512,
+      "late_matching_error_mean": 0.00866169997428439,
+      "participation_cv": 0.17961348002978555,
+      "cap_count": 0
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-015",
+      "mode": "random",
+      "seed": 33,
+      "early_rounds": 71,
+      "collection_rounds": 5,
+      "late_rounds": 46,
+      "rounds": 122,
+      "activation_seconds": 4.9344834897758565,
+      "auxiliary_head_steps": 1224,
+      "actual_real_sgd_steps": 2928,
+      "max_cost_reconstruction_error": 0.0,
+      "early_auxiliary_steps_and_bytes_absent": true,
+      "late_proxy_variance_mean": 0.00786304755291532,
+      "late_matching_error_mean": 0.006314333473166974,
+      "participation_cv": 0.14837348614628923,
+      "cap_count": 0
+    }
+  ],
+  "matched_prefixes": [
+    {
+      "seed": 11,
+      "early_and_collection_logs_exact": true,
+      "rounds": 76
+    },
+    {
+      "seed": 22,
+      "early_and_collection_logs_exact": true,
+      "rounds": 76
+    },
+    {
+      "seed": 33,
+      "early_and_collection_logs_exact": true,
+      "rounds": 76
+    }
+  ],
+  "limitations": "Early and late draws have k/N conditional marginals; the five-round collection sweep guarantees one visit each and is not conditionally uniform given prior sweep choices. Forecast proxies do not establish F1 gains."
+}

@@ -1,0 +1,68 @@
+{
+  "campaign_id": "r30-flipflop-v1",
+  "stage": "development",
+  "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+  "decision_rule": "Primary reverse adjacent five-round coverage cycles; matched repeat-same-order and fresh-random-cycle controls. Canonical3 strict same-v10 baseline bridges. All3 ordering arms charge26 originalOort server units including warmup; no local extra work or messages. Same model, true4x16 SGD, equal aggregation, B/data. Extend only reverse mean canonical delta>=.003 with3/3 wins or>=.005 with>=2/3. Old6 then frozen new16-seed stable gate unchanged; no mode/period/phase search or primary switching. All failures/negative results retained.",
+  "runs": [
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/flipflop-reverse.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/flipflop-reverse.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/flipflop-reverse.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/flipflop-repeat.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/flipflop-repeat.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/flipflop-repeat.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/flipflop-fresh.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/flipflop-fresh.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/flipflop-fresh.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    }
+  ]
+}

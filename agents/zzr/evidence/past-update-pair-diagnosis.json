@@ -1,0 +1,93 @@
+{
+  "kind": "fixed_model_separated_observation_prediction",
+  "raw_sha256": "984c46a181ced1658a89062c2c0afc38e14f39fde24c1a9f2718657de473b673",
+  "pass_fedavg": false,
+  "gate": "Head390 draw0 pairing yields full3526 total variance <90% uniform and <95% recursive in all3 FedAvg fixed-state ensembles. No representation/algorithm grid.",
+  "rows": [
+    {
+      "seed": 11,
+      "mode": "scaffold",
+      "uniform_variance": 0.003914079956048179,
+      "paired_variance": 0.003587887093999687,
+      "recursive_variance": 0.003778336441767569,
+      "estimated_between_components": {
+        "uniform": 0.0015942556914241561,
+        "paired": 0.0012680628293756642,
+        "recursive": 0.0014585121771435465
+      },
+      "pair_over_uniform": 0.9166616763808192,
+      "pair_over_recursive": 0.9495943914198423
+    },
+    {
+      "seed": 11,
+      "mode": "fedavg",
+      "uniform_variance": 0.004276303429019746,
+      "paired_variance": 0.002623307047150138,
+      "recursive_variance": 0.0031688495997305765,
+      "estimated_between_components": {
+        "uniform": 0.003114978170870249,
+        "paired": 0.0014619817890006406,
+        "recursive": 0.002007524341581079
+      },
+      "pair_over_uniform": 0.6134520364827051,
+      "pair_over_recursive": 0.8278420810420217
+    },
+    {
+      "seed": 22,
+      "mode": "scaffold",
+      "uniform_variance": 0.003125108309692817,
+      "paired_variance": 0.0030351081400728985,
+      "recursive_variance": 0.003103210209861203,
+      "estimated_between_components": {
+        "uniform": 0.0007998438795072386,
+        "paired": 0.0007098437098873199,
+        "recursive": 0.0007779457796756243
+      },
+      "pair_over_uniform": 0.9712009438710413,
+      "pair_over_recursive": 0.9780543162780615
+    },
+    {
+      "seed": 22,
+      "mode": "fedavg",
+      "uniform_variance": 0.0037968694795375135,
+      "paired_variance": 0.0026878309341401016,
+      "recursive_variance": 0.0027260043569625175,
+      "estimated_between_components": {
+        "uniform": 0.0027579426202390712,
+        "paired": 0.0016489040748416592,
+        "recursive": 0.001687077497664075
+      },
+      "pair_over_uniform": 0.7079071189108926,
+      "pair_over_recursive": 0.9859965657336839
+    },
+    {
+      "seed": 33,
+      "mode": "scaffold",
+      "uniform_variance": 0.003310378548809498,
+      "paired_variance": 0.003078080375495844,
+      "recursive_variance": 0.0032059859787151625,
+      "estimated_between_components": {
+        "uniform": 0.0007513518218150005,
+        "paired": 0.0005190536485013468,
+        "recursive": 0.0006469592517206648
+      },
+      "pair_over_uniform": 0.9298273083006792,
+      "pair_over_recursive": 0.9601041289423923
+    },
+    {
+      "seed": 33,
+      "mode": "fedavg",
+      "uniform_variance": 0.004415966229356086,
+      "paired_variance": 0.002716526428846967,
+      "recursive_variance": 0.003173015298612762,
+      "estimated_between_components": {
+        "uniform": 0.0030403447024383084,
+        "paired": 0.0013409049019291895,
+        "recursive": 0.0017973937716949846
+      },
+      "pair_over_uniform": 0.6151601456524448,
+      "pair_over_recursive": 0.8561340470166118
+    }
+  ],
+  "limitations": "Eight offline local-update repeats at three canonical SCAFFOLD terminal models. Draw0 is one historical-like observation, not actual stale history. Seven held-out repeats estimate conditional variance with limited precision; not F1 or new independent seeds. Negative between estimates are retained, not clamped."
+}

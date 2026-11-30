@@ -1,0 +1,53 @@
+{
+  "campaign_id": "r24-antithetic-v1",
+  "stage": "development",
+  "protocol_hash": "e7880564d35f448398d28d02042a73b8dca89fe73abb09291fcd13ef1f9ba388",
+  "decision_rule": "Primary antithetic; preserve exact conditional client inclusion1/5. Matched random_pairs and recursive, all59 server units including warmup, no new local work. Extend primary only mean delta >=.003 with3/3 positive or >=.005 with>=2/3. Compare canonical v7 SCAFFOLD. No grouping/geometry grid.",
+  "runs": [
+    {
+      "config": "agents/zzr/configs/pair-antithetic.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/pair-antithetic.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/pair-antithetic.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/pair-random_pairs.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/pair-random_pairs.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/pair-random_pairs.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/pair-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/pair-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/pair-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    }
+  ]
+}

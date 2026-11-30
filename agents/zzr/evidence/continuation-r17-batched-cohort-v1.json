@@ -1,0 +1,113 @@
+{
+  "status": "development_only_not_independent_data_validation",
+  "groups": [
+    {
+      "campaign": "r17-batched-cohort-v1",
+      "method": "zzr_scaffold_batched_cohort_1",
+      "config_hash": "bf468fa81c4e41fd6d485b9c3939ec3ac3a2eecb888d8afd2fdf4a42720b34c2",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.9026461673568451,
+      "sd": 0.0034514292403621796,
+      "paired_mean_delta": 0.0010423631182370219,
+      "paired_sd": 0.005960199349461185,
+      "paired_95pct_t_interval": [
+        -0.013763592855309292,
+        0.015848319091783337
+      ],
+      "wins": 1,
+      "rounds_mean": 162.66666666666666,
+      "rows": [
+        {
+          "run_id": "zzr-r17-batched-cohort-v1-004",
+          "seed": 11,
+          "score": 0.9024799627884666,
+          "baseline_run": "zzr-r13-paid-update-v1-001",
+          "delta": -0.0011369227769483237,
+          "rounds": 163,
+          "tail_f1": 0.6700066137566137,
+          "sim_seconds": 9.826912970061024,
+          "wall_seconds": 3.680927800000063
+        },
+        {
+          "run_id": "zzr-r17-batched-cohort-v1-005",
+          "seed": 22,
+          "score": 0.8992808430676078,
+          "baseline_run": "zzr-r13-paid-update-v1-002",
+          "delta": -0.0035214894038423372,
+          "rounds": 162,
+          "tail_f1": 0.6618287213875448,
+          "sim_seconds": 9.804490580062062,
+          "wall_seconds": 3.605078099993989
+        },
+        {
+          "run_id": "zzr-r17-batched-cohort-v1-006",
+          "seed": 33,
+          "score": 0.906177696214461,
+          "baseline_run": "zzr-r13-paid-update-v1-003",
+          "delta": 0.0077855015355017265,
+          "rounds": 163,
+          "tail_f1": 0.6647842897842897,
+          "sim_seconds": 9.826912970061024,
+          "wall_seconds": 3.6526116999884835
+        }
+      ]
+    },
+    {
+      "campaign": "r17-batched-cohort-v1",
+      "method": "zzr_scaffold_batched_cohort_2",
+      "config_hash": "7c544b8230a5e4c655bf897bb0dfc7154fe0a369b84ebb723dc808e1502bbdbf",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.8958188512261235,
+      "sd": 0.007475248510643073,
+      "paired_mean_delta": -0.00578495301248468,
+      "paired_sd": 0.008524399697370358,
+      "paired_95pct_t_interval": [
+        -0.026960735770755483,
+        0.015390829745786126
+      ],
+      "wins": 1,
+      "rounds_mean": 162.33333333333334,
+      "rows": [
+        {
+          "run_id": "zzr-r17-batched-cohort-v1-001",
+          "seed": 11,
+          "score": 0.9013051695036989,
+          "baseline_run": "zzr-r13-paid-update-v1-001",
+          "delta": -0.002311716061716096,
+          "rounds": 163,
+          "tail_f1": 0.6700066137566137,
+          "sim_seconds": 9.826912970061024,
+          "wall_seconds": 3.600174400009564
+        },
+        {
+          "run_id": "zzr-r17-batched-cohort-v1-002",
+          "seed": 22,
+          "score": 0.887304680554361,
+          "baseline_run": "zzr-r13-paid-update-v1-002",
+          "delta": -0.015497651917089184,
+          "rounds": 162,
+          "tail_f1": 0.6806275287892936,
+          "sim_seconds": 9.812264180062353,
+          "wall_seconds": 3.6441706999903545
+        },
+        {
+          "run_id": "zzr-r17-batched-cohort-v1-003",
+          "seed": 33,
+          "score": 0.8988467036203105,
+          "baseline_run": "zzr-r13-paid-update-v1-003",
+          "delta": 0.0004545089413512393,
+          "rounds": 162,
+          "tail_f1": 0.6766849163907988,
+          "sim_seconds": 9.781169780061187,
+          "wall_seconds": 3.6105065000010654
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "baseline_reproductions_not_new_independent_seeds": {}
+}

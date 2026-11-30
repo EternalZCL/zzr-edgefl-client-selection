@@ -1,0 +1,38 @@
+{
+  "pass_integrity": true,
+  "checks": [
+    {
+      "evidence": "agents/zzr/evidence/disjoint-control-noise-calibration.json",
+      "evidence_sha256": "26b1ec0c14f4f2be6c927245219d4ac1ed1b449ca3ea0a2c6849aa59db6c186d",
+      "source_commit": "e356cdbeecd4e254b7082012960a0e113deb0896",
+      "source_blob_verified": true,
+      "raw_and_inputs_verified": true,
+      "full_bridge_checkpoint_hashes_verified": 3
+    },
+    {
+      "evidence": "agents/zzr/evidence/empirical-gradient-transport-diagnosis.json",
+      "evidence_sha256": "7d0523b1ef2d20daaf4ba877da0153f7de486aaaf9bf23d0d3c37546d7333351",
+      "source_commit": "42be3a4c3a12565b9792ca7f0cf56ce0307a1bd2",
+      "source_blob_verified": true,
+      "raw_and_inputs_verified": true,
+      "full_bridge_checkpoint_hashes_verified": 3
+    },
+    {
+      "evidence": "agents/zzr/evidence/local-gain-utility-diagnosis.json",
+      "evidence_sha256": "8ef08da297349afb8a4d0982f56275a45d70a25bfa9531a523d0614d08039f8b",
+      "source_commit": "4f2d675a148031a095f961fccdcb457a3b12eba3",
+      "source_blob_verified": true,
+      "raw_and_inputs_verified": true,
+      "full_bridge_checkpoint_hashes_verified": 3
+    }
+  ],
+  "disjoint_endpoint_reconstructions": 346,
+  "prediction_and_mse_reconstructions": 12,
+  "utility_draw_and_ranking_reconstructions": 12,
+  "formal_records": 390,
+  "new_formal_runs": 0,
+  "production_and_shared_unchanged_since": "3bf0941",
+  "user_document_sha256": "3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c",
+  "user_document_unstaged": true,
+  "audit_source_commit": "38ea861919aac559a7c699dc32ac974045e9ffdf"
+}

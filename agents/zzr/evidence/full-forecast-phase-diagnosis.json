@@ -1,0 +1,60 @@
+{
+  "pass": false,
+  "rows": [
+    {
+      "seed": 11,
+      "phase": "early",
+      "rounds": 45,
+      "full_mse_to_zero": 0.46528211809714715,
+      "head_mse_to_zero": 0.604763479257027,
+      "full_mse_to_head": 0.7693621292554941
+    },
+    {
+      "seed": 11,
+      "phase": "late",
+      "rounds": 95,
+      "full_mse_to_zero": 0.13505972156638624,
+      "head_mse_to_zero": 0.5974056737325061,
+      "full_mse_to_head": 0.22607706539268738
+    },
+    {
+      "seed": 22,
+      "phase": "early",
+      "rounds": 45,
+      "full_mse_to_zero": 0.4229662982841666,
+      "head_mse_to_zero": 0.559643349052212,
+      "full_mse_to_head": 0.755778298804916
+    },
+    {
+      "seed": 22,
+      "phase": "late",
+      "rounds": 94,
+      "full_mse_to_zero": 0.13985474024716785,
+      "head_mse_to_zero": 0.6215645519326903,
+      "full_mse_to_head": 0.2250043697188073
+    },
+    {
+      "seed": 33,
+      "phase": "early",
+      "rounds": 45,
+      "full_mse_to_zero": 0.5551103782030011,
+      "head_mse_to_zero": 0.703729251555595,
+      "full_mse_to_head": 0.7888124260515369
+    },
+    {
+      "seed": 33,
+      "phase": "late",
+      "rounds": 94,
+      "full_mse_to_zero": 0.12854450448338195,
+      "head_mse_to_zero": 0.6755854282576899,
+      "full_mse_to_head": 0.19027128044323502
+    }
+  ],
+  "source_commit": "7b51f3cf7e8efaf0e649c693e178db5f445bc6d6",
+  "gate": "Each seed in early6..50 and late51..end: full shadow centered head MSE<=.5 zero and <=.5 head-only forecast. No phase tuning.",
+  "raw_input_uri": "artifacts/zzr-diagnostics/lookahead-path-v1.npz",
+  "raw_input_sha256": "139430e2bf3c95d48a2cbc479b3ce353fba59491efaf44627a5913ee919ed945",
+  "additional_local_calls": 0,
+  "new_performance_runs": 0,
+  "limitations": "Reuse of prior costly diagnostic shadow calls only. Does not permit free auxiliary training. Full-network manual numerical kernel, all local/server/byte costs, trajectory grouping feasibility and a new protocol are required before any performance run."
+}

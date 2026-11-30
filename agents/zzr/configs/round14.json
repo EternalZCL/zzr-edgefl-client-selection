@@ -1,0 +1,68 @@
+{
+  "campaign_id": "r14-direction-v1",
+  "stage": "development",
+  "protocol_hash": "dd9be9568985b828bbac358e80ec6c6c1755d9f18eeedc879e9ad07504dcb4cf",
+  "decision_rule": "Normalize selection embeddings only; actual local updates/aggregation unchanged. Same 109-unit charge as raw R13 controls; 2 optimizers x direction strata/random x 3 seeds, all full budget. No hyperparameter grid.",
+  "runs": [
+    {
+      "config": "agents/zzr/configs/direction-fedavg-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/direction-fedavg-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/direction-fedavg-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/direction-fedavg-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/direction-fedavg-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/direction-fedavg-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/direction-scaffold-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/direction-scaffold-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/direction-scaffold-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/direction-scaffold-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/direction-scaffold-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/direction-scaffold-random.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    }
+  ]
+}

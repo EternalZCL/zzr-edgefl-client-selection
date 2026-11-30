@@ -1,0 +1,13 @@
+{
+  "method_id": "zzr_fedavg_pure_tier_speed",
+  "selector": "zzr_pure_tier",
+  "selector_config": {
+    "group_by_speed": true,
+    "cost_units": 39
+  },
+  "scaffold": false,
+  "server_learning_rate": 1,
+  "parent_method": "fedavg_u_uniform",
+  "hypothesis_id": "zzr-h021",
+  "billing_evidence": "agents/zzr/evidence/pure-tier-cost-v1.json"
+}

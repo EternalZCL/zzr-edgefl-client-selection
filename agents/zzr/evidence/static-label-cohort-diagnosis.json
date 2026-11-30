@@ -1,0 +1,1330 @@
+{
+  "pass": false,
+  "source_commit": "0e9967e1ee84080971b1b4091a4a995cc8e9ea67",
+  "sources": {
+    "agents/zzr/reporting/static_label_cohort_diagnosis.py": "e46f54e9bffb087b1ce654b60afbc609ad632373c418fbced27298a54f6844ce",
+    "agents/zzr/compact_forecast_policy.py": "609863b7dba69afd096203d7a340cb0c46b91946b4bf22db334efac92ef62058",
+    "agents/zzr/reporting/prototype_noise_floor_diagnosis.py": "1e11712f1d90255c9260995b3bf2037e5c6331b34305064eb0d45f2d8b6d5d6d"
+  },
+  "rows": [
+    {
+      "seed": 11,
+      "round": 25,
+      "metrics": {
+        "uniform": {
+          "between_variance": 0.0016250646162196385,
+          "within_variance_per_client": 0.012939316726401653,
+          "within_cohort_component": 0.0021565527877336088,
+          "total_variance": 0.0037816174039532473,
+          "seconds": 0.06801273687423613,
+          "variance_times_seconds": 0.00025719814945410413
+        },
+        "joint": {
+          "between_variance": 0.0014482854919006364,
+          "within_variance_per_client": 0.012939316726401653,
+          "within_cohort_component": 0.0021565527877336088,
+          "total_variance": 0.0036048382796342454,
+          "seconds": 0.0659195500003418,
+          "variance_times_seconds": 0.00023762931721749576
+        },
+        "labels_only": {
+          "between_variance": 0.001312840157190295,
+          "within_variance_per_client": 0.012939316726401653,
+          "within_cohort_component": 0.0021565527877336088,
+          "total_variance": 0.003469392944923904,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00023948869090281306
+        },
+        "speed_only": {
+          "between_variance": 0.001466919197681457,
+          "within_variance_per_client": 0.012939316726401653,
+          "within_cohort_component": 0.0021565527877336088,
+          "total_variance": 0.003623471985415066,
+          "seconds": 0.058923310000079464,
+          "variance_times_seconds": 0.00021350696307321536
+        },
+        "random": {
+          "between_variance": 0.0014749162396283464,
+          "within_variance_per_client": 0.012939316726401653,
+          "within_cohort_component": 0.0021565527877336088,
+          "total_variance": 0.003631469027361955,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00025067663917674275
+        }
+      },
+      "joint_to_uniform": 0.923915345899095,
+      "joint_to_speed_only": 1.1129815805398742
+    },
+    {
+      "seed": 11,
+      "round": 50,
+      "metrics": {
+        "uniform": {
+          "between_variance": 0.0009820010134535624,
+          "within_variance_per_client": 0.013365429588658318,
+          "within_cohort_component": 0.0022275715981097195,
+          "total_variance": 0.0032095726115632817,
+          "seconds": 0.06801273687423613,
+          "variance_times_seconds": 0.00021829181750900837
+        },
+        "joint": {
+          "between_variance": 0.0012038537876455893,
+          "within_variance_per_client": 0.013365429588658318,
+          "within_cohort_component": 0.0022275715981097195,
+          "total_variance": 0.003431425385755309,
+          "seconds": 0.0659195500003418,
+          "variance_times_seconds": 0.00022619801728873925
+        },
+        "labels_only": {
+          "between_variance": 0.0007931940873572401,
+          "within_variance_per_client": 0.013365429588658318,
+          "within_cohort_component": 0.0022275715981097195,
+          "total_variance": 0.0030207656854669596,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.0002085204042958266
+        },
+        "speed_only": {
+          "between_variance": 0.0011145270948143052,
+          "within_variance_per_client": 0.013365429588658318,
+          "within_cohort_component": 0.0022275715981097195,
+          "total_variance": 0.0033420986929240245,
+          "seconds": 0.058923310000079464,
+          "variance_times_seconds": 0.0001969275173340227
+        },
+        "random": {
+          "between_variance": 0.0005988619780556956,
+          "within_variance_per_client": 0.013365429588658318,
+          "within_cohort_component": 0.0022275715981097195,
+          "total_variance": 0.002826433576165415,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.0001951058550660823
+        }
+      },
+      "joint_to_uniform": 1.0362184889472763,
+      "joint_to_speed_only": 1.1486359059971736
+    },
+    {
+      "seed": 11,
+      "round": 75,
+      "metrics": {
+        "uniform": {
+          "between_variance": 0.0006888746492857453,
+          "within_variance_per_client": 0.013107069511771813,
+          "within_cohort_component": 0.0021845115852953023,
+          "total_variance": 0.0028733862345810476,
+          "seconds": 0.06801273687423613,
+          "variance_times_seconds": 0.00019542686191061293
+        },
+        "joint": {
+          "between_variance": 0.0007272639988838584,
+          "within_variance_per_client": 0.013107069511771813,
+          "within_cohort_component": 0.0021845115852953023,
+          "total_variance": 0.002911775584179161,
+          "seconds": 0.0659195500003418,
+          "variance_times_seconds": 0.00019194293621107266
+        },
+        "labels_only": {
+          "between_variance": 0.0005762037871024747,
+          "within_variance_per_client": 0.013107069511771813,
+          "within_cohort_component": 0.0021845115852953023,
+          "total_variance": 0.002760715372397777,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00019056939383535793
+        },
+        "speed_only": {
+          "between_variance": 0.0007261728545785937,
+          "within_variance_per_client": 0.013107069511771813,
+          "within_cohort_component": 0.0021845115852953023,
+          "total_variance": 0.002910684439873896,
+          "seconds": 0.058923310000079464,
+          "variance_times_seconds": 0.00017150716156309723
+        },
+        "random": {
+          "between_variance": 0.00047704690330175453,
+          "within_variance_per_client": 0.013107069511771813,
+          "within_cohort_component": 0.0021845115852953023,
+          "total_variance": 0.002661558488597057,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00018372469429500142
+        }
+      },
+      "joint_to_uniform": 0.9821727388677315,
+      "joint_to_speed_only": 1.119154060167086
+    },
+    {
+      "seed": 11,
+      "round": 100,
+      "metrics": {
+        "uniform": {
+          "between_variance": 0.0008097043778058559,
+          "within_variance_per_client": 0.011107038965180368,
+          "within_cohort_component": 0.0018511731608633947,
+          "total_variance": 0.0026608775386692506,
+          "seconds": 0.06801273687423613,
+          "variance_times_seconds": 0.00018097356389207682
+        },
+        "joint": {
+          "between_variance": 0.0011011421733864676,
+          "within_variance_per_client": 0.011107038965180368,
+          "within_cohort_component": 0.0018511731608633947,
+          "total_variance": 0.0029523153342498622,
+          "seconds": 0.0659195500003418,
+          "variance_times_seconds": 0.00019461529829285963
+        },
+        "labels_only": {
+          "between_variance": 0.0009310684963291741,
+          "within_variance_per_client": 0.011107038965180368,
+          "within_cohort_component": 0.0018511731608633947,
+          "total_variance": 0.002782241657192569,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00019205533153320465
+        },
+        "speed_only": {
+          "between_variance": 0.0005951869643723538,
+          "within_variance_per_client": 0.011107038965180368,
+          "within_cohort_component": 0.0018511731608633947,
+          "total_variance": 0.0024463601252357487,
+          "seconds": 0.058923310000079464,
+          "variance_times_seconds": 0.00014414763603109925
+        },
+        "random": {
+          "between_variance": 0.0007081757500421228,
+          "within_variance_per_client": 0.011107038965180368,
+          "within_cohort_component": 0.0018511731608633947,
+          "total_variance": 0.0025593489109055176,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00017666927037858105
+        }
+      },
+      "joint_to_uniform": 1.0753797079938041,
+      "joint_to_speed_only": 1.350110925515783
+    },
+    {
+      "seed": 22,
+      "round": 25,
+      "metrics": {
+        "uniform": {
+          "between_variance": 0.0021029253768364044,
+          "within_variance_per_client": 0.013286778394405861,
+          "within_cohort_component": 0.00221446306573431,
+          "total_variance": 0.004317388442570715,
+          "seconds": 0.06801273687423613,
+          "variance_times_seconds": 0.0002936374041284301
+        },
+        "joint": {
+          "between_variance": 0.002100131505074093,
+          "within_variance_per_client": 0.013286778394405861,
+          "within_cohort_component": 0.00221446306573431,
+          "total_variance": 0.004314594570808404,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.0002978321054843654
+        },
+        "labels_only": {
+          "between_variance": 0.0018965033556887633,
+          "within_variance_per_client": 0.013286778394405861,
+          "within_cohort_component": 0.00221446306573431,
+          "total_variance": 0.004110966421423073,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.0002837758599966336
+        },
+        "speed_only": {
+          "between_variance": 0.0021132038503543582,
+          "within_variance_per_client": 0.013286778394405861,
+          "within_cohort_component": 0.00221446306573431,
+          "total_variance": 0.0043276669160886684,
+          "seconds": 0.058923310000079464,
+          "variance_times_seconds": 0.0002550004592737805
+        },
+        "random": {
+          "between_variance": 0.0021929987126908025,
+          "within_variance_per_client": 0.013286778394405861,
+          "within_cohort_component": 0.00221446306573431,
+          "total_variance": 0.004407461778425112,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.0003042426350303097
+        }
+      },
+      "joint_to_uniform": 1.0142853100352998,
+      "joint_to_speed_only": 1.1679669375206843
+    },
+    {
+      "seed": 22,
+      "round": 50,
+      "metrics": {
+        "uniform": {
+          "between_variance": 0.001476490481346451,
+          "within_variance_per_client": 0.011758035012310843,
+          "within_cohort_component": 0.0019596725020518072,
+          "total_variance": 0.003436162983398258,
+          "seconds": 0.06801273687423613,
+          "variance_times_seconds": 0.00023370284884685594
+        },
+        "joint": {
+          "between_variance": 0.0018637031240637193,
+          "within_variance_per_client": 0.011758035012310843,
+          "within_cohort_component": 0.0019596725020518072,
+          "total_variance": 0.0038233756261155266,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00026392375786312507
+        },
+        "labels_only": {
+          "between_variance": 0.0018467205126363176,
+          "within_variance_per_client": 0.011758035012310843,
+          "within_cohort_component": 0.0019596725020518072,
+          "total_variance": 0.0038063930146881248,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00026275146534872123
+        },
+        "speed_only": {
+          "between_variance": 0.0013744574816974432,
+          "within_variance_per_client": 0.011758035012310843,
+          "within_cohort_component": 0.0019596725020518072,
+          "total_variance": 0.0033341299837492504,
+          "seconds": 0.058923310000079464,
+          "variance_times_seconds": 0.00019645797461301698
+        },
+        "random": {
+          "between_variance": 0.0015882505599565007,
+          "within_variance_per_client": 0.011758035012310843,
+          "within_cohort_component": 0.0019596725020518072,
+          "total_variance": 0.003547923062008308,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00024490954556976723
+        }
+      },
+      "joint_to_uniform": 1.1293133959016166,
+      "joint_to_speed_only": 1.3434107644803028
+    },
+    {
+      "seed": 22,
+      "round": 75,
+      "metrics": {
+        "uniform": {
+          "between_variance": 0.0009221600246698285,
+          "within_variance_per_client": 0.013418001957724522,
+          "within_cohort_component": 0.0022363336596207535,
+          "total_variance": 0.0031584936842905817,
+          "seconds": 0.06801273687423613,
+          "variance_times_seconds": 0.00021481779986859197
+        },
+        "joint": {
+          "between_variance": 0.0010362387446480872,
+          "within_variance_per_client": 0.013418001957724522,
+          "within_cohort_component": 0.0022363336596207535,
+          "total_variance": 0.0032725724042688407,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.0002259023677700499
+        },
+        "labels_only": {
+          "between_variance": 0.0008097339118904882,
+          "within_variance_per_client": 0.013418001957724522,
+          "within_cohort_component": 0.0022363336596207535,
+          "total_variance": 0.0030460675715112415,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00021026696793457008
+        },
+        "speed_only": {
+          "between_variance": 0.0012468130737955676,
+          "within_variance_per_client": 0.013418001957724522,
+          "within_cohort_component": 0.0022363336596207535,
+          "total_variance": 0.003483146733416321,
+          "seconds": 0.058923310000079464,
+          "variance_times_seconds": 0.00020523853474885403
+        },
+        "random": {
+          "between_variance": 0.001192485156410982,
+          "within_variance_per_client": 0.013418001957724522,
+          "within_cohort_component": 0.0022363336596207535,
+          "total_variance": 0.0034288188160317354,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00023668789976523825
+        }
+      },
+      "joint_to_uniform": 1.051599857685157,
+      "joint_to_speed_only": 1.100682033451865
+    },
+    {
+      "seed": 22,
+      "round": 100,
+      "metrics": {
+        "uniform": {
+          "between_variance": 0.0010467476212922162,
+          "within_variance_per_client": 0.012977270259936367,
+          "within_cohort_component": 0.002162878376656061,
+          "total_variance": 0.003209625997948277,
+          "seconds": 0.06801273687423613,
+          "variance_times_seconds": 0.00021829544846316374
+        },
+        "joint": {
+          "between_variance": 0.0007313046817760416,
+          "within_variance_per_client": 0.012977270259936367,
+          "within_cohort_component": 0.002162878376656061,
+          "total_variance": 0.0028941830584321027,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00019978253340000572
+        },
+        "labels_only": {
+          "between_variance": 0.0016838412029398517,
+          "within_variance_per_client": 0.012977270259936367,
+          "within_cohort_component": 0.002162878376656061,
+          "total_variance": 0.0038467195795959127,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.0002655351673944938
+        },
+        "speed_only": {
+          "between_variance": 0.0012807102000257132,
+          "within_variance_per_client": 0.012977270259936367,
+          "within_cohort_component": 0.002162878376656061,
+          "total_variance": 0.0034435885766817744,
+          "seconds": 0.058923310000079464,
+          "variance_times_seconds": 0.0002029076372165526
+        },
+        "random": {
+          "between_variance": 0.0010877858676279783,
+          "within_variance_per_client": 0.012977270259936367,
+          "within_cohort_component": 0.002162878376656061,
+          "total_variance": 0.0032506642442840395,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.0002243900696135306
+        }
+      },
+      "joint_to_uniform": 0.9151933070822501,
+      "joint_to_speed_only": 0.9845983923551797
+    },
+    {
+      "seed": 33,
+      "round": 25,
+      "metrics": {
+        "uniform": {
+          "between_variance": 0.001736954777037743,
+          "within_variance_per_client": 0.013029863261833073,
+          "within_cohort_component": 0.002171643876972179,
+          "total_variance": 0.003908598654009922,
+          "seconds": 0.06801273687423613,
+          "variance_times_seconds": 0.00026583449180217033
+        },
+        "joint": {
+          "between_variance": 0.0014408924792375462,
+          "within_variance_per_client": 0.013029863261833073,
+          "within_cohort_component": 0.002171643876972179,
+          "total_variance": 0.0036125363562097253,
+          "seconds": 0.0659195500003418,
+          "variance_times_seconds": 0.00023813677096121957
+        },
+        "labels_only": {
+          "between_variance": 0.0018991562712228952,
+          "within_variance_per_client": 0.013029863261833073,
+          "within_cohort_component": 0.002171643876972179,
+          "total_variance": 0.004070800148195074,
+          "seconds": 0.0659195500003418,
+          "variance_times_seconds": 0.000268345313910344
+        },
+        "speed_only": {
+          "between_variance": 0.0016373866487037739,
+          "within_variance_per_client": 0.013029863261833073,
+          "within_cohort_component": 0.002171643876972179,
+          "total_variance": 0.003809030525675953,
+          "seconds": 0.058923310000079464,
+          "variance_times_seconds": 0.0002244406864641698
+        },
+        "random": {
+          "between_variance": 0.001753944349921903,
+          "within_variance_per_client": 0.013029863261833073,
+          "within_cohort_component": 0.002171643876972179,
+          "total_variance": 0.003925588226894082,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00027097939046018884
+        }
+      },
+      "joint_to_uniform": 0.8958084007339313,
+      "joint_to_speed_only": 1.0610231803904069
+    },
+    {
+      "seed": 33,
+      "round": 50,
+      "metrics": {
+        "uniform": {
+          "between_variance": 0.0008584781215609708,
+          "within_variance_per_client": 0.014341414971494762,
+          "within_cohort_component": 0.00239023582858246,
+          "total_variance": 0.003248713950143431,
+          "seconds": 0.06801273687423613,
+          "variance_times_seconds": 0.00022095392707076545
+        },
+        "joint": {
+          "between_variance": 0.00076166428065432,
+          "within_variance_per_client": 0.014341414971494762,
+          "within_cohort_component": 0.00239023582858246,
+          "total_variance": 0.0031519001092367802,
+          "seconds": 0.0659195500003418,
+          "variance_times_seconds": 0.00020777183684691673
+        },
+        "labels_only": {
+          "between_variance": 0.0008473267641319866,
+          "within_variance_per_client": 0.014341414971494762,
+          "within_cohort_component": 0.00239023582858246,
+          "total_variance": 0.003237562592714447,
+          "seconds": 0.0659195500003418,
+          "variance_times_seconds": 0.00021341866920967622
+        },
+        "speed_only": {
+          "between_variance": 0.0008094471830069166,
+          "within_variance_per_client": 0.014341414971494762,
+          "within_cohort_component": 0.00239023582858246,
+          "total_variance": 0.0031996830115893766,
+          "seconds": 0.058923310000079464,
+          "variance_times_seconds": 0.0001885359139938687
+        },
+        "random": {
+          "between_variance": 0.001003192992188092,
+          "within_variance_per_client": 0.014341414971494762,
+          "within_cohort_component": 0.00239023582858246,
+          "total_variance": 0.003393428820770552,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00023424496413623777
+        }
+      },
+      "joint_to_uniform": 0.9403400953374915,
+      "joint_to_speed_only": 1.1020278972083462
+    },
+    {
+      "seed": 33,
+      "round": 75,
+      "metrics": {
+        "uniform": {
+          "between_variance": 0.0011019299215807104,
+          "within_variance_per_client": 0.0117243733360907,
+          "within_cohort_component": 0.0019540622226817835,
+          "total_variance": 0.003055992144262494,
+          "seconds": 0.06801273687423613,
+          "variance_times_seconds": 0.00020784638959745765
+        },
+        "joint": {
+          "between_variance": 0.0009212378320530859,
+          "within_variance_per_client": 0.0117243733360907,
+          "within_cohort_component": 0.0019540622226817835,
+          "total_variance": 0.0028753000547348693,
+          "seconds": 0.0659195500003418,
+          "variance_times_seconds": 0.00018953848572408075
+        },
+        "labels_only": {
+          "between_variance": 0.0007146779027240432,
+          "within_variance_per_client": 0.0117243733360907,
+          "within_cohort_component": 0.0019540622226817835,
+          "total_variance": 0.0026687401254058265,
+          "seconds": 0.0659195500003418,
+          "variance_times_seconds": 0.00017592214813460784
+        },
+        "speed_only": {
+          "between_variance": 0.0011708989493572864,
+          "within_variance_per_client": 0.0117243733360907,
+          "within_cohort_component": 0.0019540622226817835,
+          "total_variance": 0.00312496117203907,
+          "seconds": 0.058923310000079464,
+          "variance_times_seconds": 0.00018413305587826976
+        },
+        "random": {
+          "between_variance": 0.0011344117890991243,
+          "within_variance_per_client": 0.0117243733360907,
+          "within_cohort_component": 0.0019540622226817835,
+          "total_variance": 0.0030884740117809078,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.0002131942416758999
+        }
+      },
+      "joint_to_uniform": 0.9119161804598369,
+      "joint_to_speed_only": 1.0293561078429314
+    },
+    {
+      "seed": 33,
+      "round": 100,
+      "metrics": {
+        "uniform": {
+          "between_variance": 0.001095991181524111,
+          "within_variance_per_client": 0.010490160888554808,
+          "within_cohort_component": 0.001748360148092468,
+          "total_variance": 0.002844351329616579,
+          "seconds": 0.06801273687423613,
+          "variance_times_seconds": 0.00019345211855909607
+        },
+        "joint": {
+          "between_variance": 0.0011697750422476946,
+          "within_variance_per_client": 0.010490160888554808,
+          "within_cohort_component": 0.001748360148092468,
+          "total_variance": 0.0029181351903401626,
+          "seconds": 0.0659195500003418,
+          "variance_times_seconds": 0.0001923621585873853
+        },
+        "labels_only": {
+          "between_variance": 0.0012440399478195645,
+          "within_variance_per_client": 0.010490160888554808,
+          "within_cohort_component": 0.001748360148092468,
+          "total_variance": 0.0029924000959120328,
+          "seconds": 0.0659195500003418,
+          "variance_times_seconds": 0.00019725766774350085
+        },
+        "speed_only": {
+          "between_variance": 0.0006737410857711684,
+          "within_variance_per_client": 0.010490160888554808,
+          "within_cohort_component": 0.001748360148092468,
+          "total_variance": 0.002422101233863636,
+          "seconds": 0.058923310000079464,
+          "variance_times_seconds": 0.00014271822185452202
+        },
+        "random": {
+          "between_variance": 0.0013620483638931479,
+          "within_variance_per_client": 0.010490160888554808,
+          "within_cohort_component": 0.001748360148092468,
+          "total_variance": 0.0031104085119856156,
+          "seconds": 0.0690289900004584,
+          "variance_times_seconds": 0.00021470835807119575
+        }
+      },
+      "joint_to_uniform": 0.9943657377348503,
+      "joint_to_speed_only": 1.3478458187593396
+    }
+  ],
+  "summary": [
+    {
+      "seed": 11,
+      "joint_to_uniform": 0.9982335476859303,
+      "joint_to_speed_only": 1.1711859612510174,
+      "joint_to_labels_only": 1.0237791286050422
+    },
+    {
+      "seed": 22,
+      "joint_to_uniform": 1.0280984588777888,
+      "joint_to_speed_only": 1.1487150694575516,
+      "joint_to_labels_only": 0.9658733338919364
+    },
+    {
+      "seed": 33,
+      "joint_to_uniform": 0.9321263796647625,
+      "joint_to_speed_only": 1.1189214093201258,
+      "joint_to_labels_only": 0.9682616016277042
+    }
+  ],
+  "partitions": [
+    {
+      "seed": 11,
+      "uniform_expected_seconds": 0.06801273687423613,
+      "label_metrics": {
+        "joint": {
+          "variance_to_uniform": 0.05697217779492884,
+          "unpaid_expected_seconds": 0.0659195500003418,
+          "groups_client_ids": [
+            [
+              23,
+              3,
+              4,
+              26,
+              18,
+              15
+            ],
+            [
+              20,
+              13,
+              1,
+              19,
+              30,
+              28
+            ],
+            [
+              8,
+              22,
+              9,
+              2,
+              16,
+              6
+            ],
+            [
+              14,
+              12,
+              29,
+              11,
+              27,
+              17
+            ],
+            [
+              10,
+              5,
+              21,
+              24,
+              7,
+              25
+            ]
+          ]
+        },
+        "labels_only": {
+          "variance_to_uniform": 0.031206350068819902,
+          "unpaid_expected_seconds": 0.0690289900004584,
+          "groups_client_ids": [
+            [
+              10,
+              23,
+              3,
+              27,
+              25,
+              18
+            ],
+            [
+              13,
+              29,
+              8,
+              9,
+              17,
+              26
+            ],
+            [
+              12,
+              22,
+              2,
+              4,
+              7,
+              19
+            ],
+            [
+              1,
+              21,
+              16,
+              24,
+              6,
+              30
+            ],
+            [
+              20,
+              14,
+              11,
+              5,
+              28,
+              15
+            ]
+          ]
+        },
+        "speed_only": {
+          "variance_to_uniform": 1.6735065198169348,
+          "unpaid_expected_seconds": 0.058923310000079464,
+          "groups_client_ids": [
+            [
+              13,
+              23,
+              8,
+              1,
+              3,
+              4
+            ],
+            [
+              19,
+              26,
+              30,
+              28,
+              20,
+              14
+            ],
+            [
+              22,
+              9,
+              2,
+              27,
+              16,
+              7
+            ],
+            [
+              25,
+              15,
+              10,
+              12,
+              29,
+              11
+            ],
+            [
+              5,
+              21,
+              24,
+              6,
+              17,
+              18
+            ]
+          ]
+        },
+        "random": {
+          "variance_to_uniform": 0.8688211922208615,
+          "unpaid_expected_seconds": 0.0690289900004584,
+          "groups_client_ids": [
+            [
+              20,
+              10,
+              14,
+              13,
+              23,
+              12
+            ],
+            [
+              29,
+              8,
+              22,
+              1,
+              11,
+              9
+            ],
+            [
+              2,
+              3,
+              5,
+              27,
+              4,
+              21
+            ],
+            [
+              16,
+              24,
+              6,
+              7,
+              19,
+              17
+            ],
+            [
+              26,
+              30,
+              25,
+              18,
+              28,
+              15
+            ]
+          ]
+        }
+      },
+      "partition_stats": {
+        "joint": {
+          "swaps": 8,
+          "reached_cap": false,
+          "objective_trace": [
+            3.700650051712957e-05,
+            1.759536423312674e-05,
+            7.865689659751206e-06,
+            4.634103414724529e-06,
+            2.85194200275018e-06,
+            1.948355448346578e-06,
+            1.6701305383978727e-06,
+            1.4645290543447863e-06,
+            1.4094203229104023e-06
+          ]
+        },
+        "labels_only": {
+          "swaps": 14,
+          "reached_cap": false,
+          "objective_trace": [
+            0.000326057264136615,
+            0.00017067139494383865,
+            0.0001098869566318154,
+            8.591109248447795e-05,
+            6.521634956763917e-05,
+            4.936296042606943e-05,
+            3.434235617990513e-05,
+            2.677721651023061e-05,
+            2.3953231202677543e-05,
+            2.3826047170736093e-05,
+            1.8243962101151607e-05,
+            1.582966583457557e-05,
+            1.3728911832914584e-05,
+            1.2823586396183334e-05,
+            1.1711336254494054e-05
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "uniform_expected_seconds": 0.06801273687423613,
+      "label_metrics": {
+        "joint": {
+          "variance_to_uniform": 0.03182773184457798,
+          "unpaid_expected_seconds": 0.0690289900004584,
+          "groups_client_ids": [
+            [
+              13,
+              29,
+              26,
+              17,
+              9,
+              4
+            ],
+            [
+              18,
+              7,
+              10,
+              28,
+              3,
+              23
+            ],
+            [
+              25,
+              27,
+              11,
+              19,
+              6,
+              5
+            ],
+            [
+              16,
+              24,
+              12,
+              21,
+              1,
+              8
+            ],
+            [
+              14,
+              22,
+              2,
+              15,
+              20,
+              30
+            ]
+          ]
+        },
+        "labels_only": {
+          "variance_to_uniform": 0.02870478977354337,
+          "unpaid_expected_seconds": 0.0690289900004584,
+          "groups_client_ids": [
+            [
+              14,
+              18,
+              22,
+              7,
+              9,
+              15
+            ],
+            [
+              13,
+              26,
+              27,
+              11,
+              17,
+              4
+            ],
+            [
+              19,
+              10,
+              24,
+              2,
+              12,
+              6
+            ],
+            [
+              25,
+              29,
+              28,
+              3,
+              23,
+              5
+            ],
+            [
+              16,
+              21,
+              20,
+              1,
+              8,
+              30
+            ]
+          ]
+        },
+        "speed_only": {
+          "variance_to_uniform": 0.9322525998285002,
+          "unpaid_expected_seconds": 0.058923310000079464,
+          "groups_client_ids": [
+            [
+              14,
+              13,
+              29,
+              26,
+              17,
+              19
+            ],
+            [
+              21,
+              4,
+              23,
+              5,
+              16,
+              22
+            ],
+            [
+              25,
+              27,
+              7,
+              10,
+              3,
+              6
+            ],
+            [
+              1,
+              8,
+              18,
+              11,
+              24,
+              2
+            ],
+            [
+              9,
+              28,
+              12,
+              15,
+              20,
+              30
+            ]
+          ]
+        },
+        "random": {
+          "variance_to_uniform": 0.6659685175484821,
+          "unpaid_expected_seconds": 0.0690289900004584,
+          "groups_client_ids": [
+            [
+              16,
+              14,
+              18,
+              22,
+              25,
+              13
+            ],
+            [
+              29,
+              26,
+              27,
+              7,
+              11,
+              17
+            ],
+            [
+              19,
+              10,
+              24,
+              2,
+              9,
+              28
+            ],
+            [
+              3,
+              12,
+              21,
+              4,
+              23,
+              6
+            ],
+            [
+              15,
+              20,
+              1,
+              8,
+              5,
+              30
+            ]
+          ]
+        }
+      },
+      "partition_stats": {
+        "joint": {
+          "swaps": 11,
+          "reached_cap": false,
+          "objective_trace": [
+            2.0615041476756655e-05,
+            9.517870715520922e-06,
+            4.3047704640795e-06,
+            2.7621368033098256e-06,
+            2.253955877513353e-06,
+            1.74232435510554e-06,
+            1.6184320104850597e-06,
+            1.240038326575947e-06,
+            1.0487046485489122e-06,
+            9.896952477762096e-07,
+            8.66920342749922e-07,
+            8.245190305316427e-07
+          ]
+        },
+        "labels_only": {
+          "swaps": 10,
+          "reached_cap": false,
+          "objective_trace": [
+            0.0002499293005018862,
+            0.00013752800818166145,
+            9.394176182104094e-05,
+            6.302313018051663e-05,
+            4.319088605664043e-05,
+            3.6904707484140483e-05,
+            2.8138698568253215e-05,
+            2.2557061463361996e-05,
+            1.7007065648337086e-05,
+            1.1753602295037353e-05,
+            1.077253329566458e-05
+          ]
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "uniform_expected_seconds": 0.06801273687423613,
+      "label_metrics": {
+        "joint": {
+          "variance_to_uniform": 0.039945281726818896,
+          "unpaid_expected_seconds": 0.0659195500003418,
+          "groups_client_ids": [
+            [
+              1,
+              27,
+              30,
+              20,
+              29,
+              16
+            ],
+            [
+              26,
+              4,
+              5,
+              11,
+              8,
+              21
+            ],
+            [
+              3,
+              10,
+              2,
+              23,
+              18,
+              28
+            ],
+            [
+              24,
+              15,
+              7,
+              14,
+              9,
+              19
+            ],
+            [
+              12,
+              13,
+              25,
+              22,
+              17,
+              6
+            ]
+          ]
+        },
+        "labels_only": {
+          "variance_to_uniform": 0.03868470333359561,
+          "unpaid_expected_seconds": 0.0659195500003418,
+          "groups_client_ids": [
+            [
+              24,
+              4,
+              13,
+              11,
+              17,
+              28
+            ],
+            [
+              12,
+              15,
+              10,
+              14,
+              2,
+              21
+            ],
+            [
+              3,
+              7,
+              23,
+              5,
+              27,
+              22
+            ],
+            [
+              26,
+              1,
+              30,
+              20,
+              29,
+              16
+            ],
+            [
+              25,
+              18,
+              9,
+              8,
+              6,
+              19
+            ]
+          ]
+        },
+        "speed_only": {
+          "variance_to_uniform": 0.9669400077235746,
+          "unpaid_expected_seconds": 0.058923310000079464,
+          "groups_client_ids": [
+            [
+              1,
+              5,
+              30,
+              11,
+              20,
+              29
+            ],
+            [
+              28,
+              9,
+              21,
+              6,
+              26,
+              3
+            ],
+            [
+              4,
+              10,
+              14,
+              2,
+              23,
+              27
+            ],
+            [
+              16,
+              19,
+              12,
+              24,
+              15,
+              7
+            ],
+            [
+              13,
+              25,
+              22,
+              17,
+              18,
+              8
+            ]
+          ]
+        },
+        "random": {
+          "variance_to_uniform": 1.8620443432746763,
+          "unpaid_expected_seconds": 0.0690289900004584,
+          "groups_client_ids": [
+            [
+              26,
+              3,
+              12,
+              24,
+              1,
+              4
+            ],
+            [
+              15,
+              10,
+              7,
+              14,
+              2,
+              13
+            ],
+            [
+              23,
+              5,
+              27,
+              25,
+              30,
+              11
+            ],
+            [
+              22,
+              20,
+              29,
+              17,
+              18,
+              28
+            ],
+            [
+              16,
+              9,
+              8,
+              21,
+              6,
+              19
+            ]
+          ]
+        }
+      },
+      "partition_stats": {
+        "joint": {
+          "swaps": 9,
+          "reached_cap": false,
+          "objective_trace": [
+            2.138208932688837e-05,
+            1.000275748258324e-05,
+            6.143029915358379e-06,
+            3.3392581866117108e-06,
+            2.2256801522380583e-06,
+            1.7616479469277938e-06,
+            1.4198736869956063e-06,
+            1.149094199349955e-06,
+            1.0234334323901008e-06,
+            9.881962397999054e-07
+          ]
+        },
+        "labels_only": {
+          "swaps": 8,
+          "reached_cap": false,
+          "objective_trace": [
+            0.0006988009612395157,
+            0.0003771764185071044,
+            0.0001918398070348289,
+            6.964152701950927e-05,
+            3.704099503042831e-05,
+            2.240396314002906e-05,
+            1.9582636226602136e-05,
+            1.8233433912524187e-05,
+            1.4517864718109129e-05
+          ]
+        }
+      }
+    }
+  ],
+  "raw_artifact_uri": "artifacts/zzr-diagnostics/static-label-cohort-v1.npz",
+  "raw_artifact_sha256": "f7e9781aabf4145c1303ef57cc8b02124404837485da3b7b01830000558a550a",
+  "inputs": [
+    {
+      "uri": "artifacts/zzr-diagnostics/prototype-noise-floor-v1.npz",
+      "sha256": "9a3b5c178b93a7fd464a8c3f340d8ab45acd196293af45e95aaa7c60bf0bf9b1"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-001/summary.json",
+      "sha256": "ca9b313a99c028d96132841d4ffce4c1032efcdcba84a76b67c469ebc7cb2280"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-001/rounds.jsonl",
+      "sha256": "05de51b5b45226569e78175b2dae956aa80dd06b226db504241fd9011f8f16e5"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-002/summary.json",
+      "sha256": "27ea0bead06680ef4aaba8c2fb4fb8df29040d79a13d688dcc2e8e5e3dec4a80"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-002/rounds.jsonl",
+      "sha256": "ef93fe44b3d7e643e044767e222ba02691e9483c067f8190278879c2a604b96d"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-003/summary.json",
+      "sha256": "03b6ce28c57bcd44845c6993967195f7575415303898a4bfcead03b3fce6f453"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-003/rounds.jsonl",
+      "sha256": "488dd5f7bbe1a5a68cce84b91bcf231fa9b6d496e5e826a884bf8c3e89affc6a"
+    }
+  ],
+  "training_labels_counted": 2748,
+  "new_training_steps": 0,
+  "new_data_forwards": 0,
+  "new_independent_performance_runs": 0,
+  "formal_once_only_summary_cost": null,
+  "formal_server_cost": null,
+  "formal_upload_bytes": null,
+  "wall_seconds": 1.3864862999762408,
+  "cpu_seconds": 1.328125,
+  "gate": "Joint fixed static label-proportion cohorts: all3 pooled true full-update variance*time<=.9 unpaid uniform and<=.95 speed-only; >=9/12 points improve uniform. All additional summary/build/draw costs optimistically omitted here; a pass only licenses complete measurement, not a free policy.",
+  "limitations": "Only training labels counted, no model/data changes. Every group draw has conditional marginal1/5; within-client MC noise is included and between-component correction is not clipped. Static labels alone are not equivalent to current corrected-gradient geometry. Scores never use current true updates. Initial warmup collection, real serialization, group construction and all draw/snapshot work would require a versioned paid interface. This optimistic bound is not a budget-fair Macro-F1 experiment or evidence of independent data generalization."
+}

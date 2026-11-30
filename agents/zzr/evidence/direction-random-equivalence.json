@@ -1,0 +1,35 @@
+{
+  "checks": [
+    {
+      "direction": "zzr-r14-direction-v1-004",
+      "raw": "zzr-r13-paid-update-v1-010",
+      "model_logs_accounting_metrics_equal": true
+    },
+    {
+      "direction": "zzr-r14-direction-v1-005",
+      "raw": "zzr-r13-paid-update-v1-011",
+      "model_logs_accounting_metrics_equal": true
+    },
+    {
+      "direction": "zzr-r14-direction-v1-006",
+      "raw": "zzr-r13-paid-update-v1-012",
+      "model_logs_accounting_metrics_equal": true
+    },
+    {
+      "direction": "zzr-r14-direction-v1-010",
+      "raw": "zzr-r13-paid-update-v1-016",
+      "model_logs_accounting_metrics_equal": true
+    },
+    {
+      "direction": "zzr-r14-direction-v1-011",
+      "raw": "zzr-r13-paid-update-v1-017",
+      "model_logs_accounting_metrics_equal": true
+    },
+    {
+      "direction": "zzr-r14-direction-v1-012",
+      "raw": "zzr-r13-paid-update-v1-018",
+      "model_logs_accounting_metrics_equal": true
+    }
+  ],
+  "count_as_new_independent_seeds": false
+}

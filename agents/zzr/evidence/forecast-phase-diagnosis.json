@@ -1,0 +1,134 @@
+{
+  "source_commit": "b900fc538f401bde86ebd484b9d88c02786b4444",
+  "input_raw_sha256": "139430e2bf3c95d48a2cbc479b3ce353fba59491efaf44627a5913ee919ed945",
+  "early_late_calibration_mismatch": false,
+  "rows": [
+    {
+      "seed": 11,
+      "phases": [
+        {
+          "phase": "6_25",
+          "n_rounds": 20,
+          "mse_to_zero": 0.7293699472693074,
+          "centered_cosine": 0.6202928361095315
+        },
+        {
+          "phase": "26_50",
+          "n_rounds": 25,
+          "mse_to_zero": 0.40199387949166276,
+          "centered_cosine": 0.8318638105701055
+        },
+        {
+          "phase": "51_75",
+          "n_rounds": 25,
+          "mse_to_zero": 0.49497376550103744,
+          "centered_cosine": 0.8349094230598658
+        },
+        {
+          "phase": "76_end",
+          "n_rounds": 70,
+          "mse_to_zero": 0.6339240812904465,
+          "centered_cosine": 0.7552950594538155
+        },
+        {
+          "phase": "early6_50",
+          "n_rounds": 45,
+          "mse_to_zero": 0.604763479257027,
+          "centered_cosine": 0.7070150541922842
+        },
+        {
+          "phase": "late51_end",
+          "n_rounds": 95,
+          "mse_to_zero": 0.5974056737325061,
+          "centered_cosine": 0.776830234752172
+        }
+      ]
+    },
+    {
+      "seed": 22,
+      "phases": [
+        {
+          "phase": "6_25",
+          "n_rounds": 20,
+          "mse_to_zero": 0.6488067993706206,
+          "centered_cosine": 0.6470370010165705
+        },
+        {
+          "phase": "26_50",
+          "n_rounds": 25,
+          "mse_to_zero": 0.42619044301621617,
+          "centered_cosine": 0.8185315062141248
+        },
+        {
+          "phase": "51_75",
+          "n_rounds": 25,
+          "mse_to_zero": 0.5695036272807439,
+          "centered_cosine": 0.813052916326287
+        },
+        {
+          "phase": "76_end",
+          "n_rounds": 69,
+          "mse_to_zero": 0.6424098565791223,
+          "centered_cosine": 0.7909488476181332
+        },
+        {
+          "phase": "early6_50",
+          "n_rounds": 45,
+          "mse_to_zero": 0.559643349052212,
+          "centered_cosine": 0.7206174852943537
+        },
+        {
+          "phase": "late51_end",
+          "n_rounds": 94,
+          "mse_to_zero": 0.6215645519326903,
+          "centered_cosine": 0.7972040598527408
+        }
+      ]
+    },
+    {
+      "seed": 33,
+      "phases": [
+        {
+          "phase": "6_25",
+          "n_rounds": 20,
+          "mse_to_zero": 0.7701021456163993,
+          "centered_cosine": 0.5792019147925888
+        },
+        {
+          "phase": "26_50",
+          "n_rounds": 25,
+          "mse_to_zero": 0.5808771916650497,
+          "centered_cosine": 0.7677777217372816
+        },
+        {
+          "phase": "51_75",
+          "n_rounds": 25,
+          "mse_to_zero": 0.5726500570534883,
+          "centered_cosine": 0.8071887096569373
+        },
+        {
+          "phase": "76_end",
+          "n_rounds": 69,
+          "mse_to_zero": 0.7154105085620603,
+          "centered_cosine": 0.7702569794102243
+        },
+        {
+          "phase": "early6_50",
+          "n_rounds": 45,
+          "mse_to_zero": 0.703729251555595,
+          "centered_cosine": 0.651572635935945
+        },
+        {
+          "phase": "late51_end",
+          "n_rounds": 94,
+          "mse_to_zero": 0.6755854282576899,
+          "centered_cosine": 0.780211186748956
+        }
+      ]
+    }
+  ],
+  "new_training_calls": 0,
+  "new_f1_evaluations": 0,
+  "gate": "Only consider an early-phase safeguard if MSE/zero>=.8 over rounds6..50 in all3 canonical seeds while late51..end<.8 in all3; round50 is inherited from the original diagnostic definition, not selected from F1.",
+  "limitations": "Existing canonical trajectories only; within-round centering removes common error. This does not establish conditional cohort-mean error under R26 selection or prove a delayed policy improves F1."
+}

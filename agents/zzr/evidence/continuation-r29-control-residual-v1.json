@@ -1,0 +1,325 @@
+{
+  "status": "development_only_not_independent_data_validation",
+  "groups": [
+    {
+      "campaign": "r29-control-residual-v1",
+      "method": "fedavg_u_uniform",
+      "config_hash": "421924c74107d4546ea9390cd8ea8afe8ef91e0605da2ea73a726d0e940ca769",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.8897065012873836,
+      "sd": 0.007288199257142796,
+      "paired_mean_delta": -0.011897302951224487,
+      "paired_sd": 0.010081886788154122,
+      "paired_95pct_t_interval": [
+        -0.03694209812727555,
+        0.013147492224826578
+      ],
+      "wins": 0,
+      "rounds_mean": 199.33333333333334,
+      "rows": [
+        {
+          "run_id": "zzr-r29-control-residual-v1-004",
+          "seed": 11,
+          "score": 0.883671406208171,
+          "baseline_run": "zzr-r29-control-residual-v1-001",
+          "delta": -0.019945479357244,
+          "rounds": 201,
+          "tail_f1": 0.6381123506123506,
+          "sim_seconds": 9.813121590340277,
+          "wall_seconds": 13.37733279998065
+        },
+        {
+          "run_id": "zzr-r29-control-residual-v1-005",
+          "seed": 22,
+          "score": 0.8876445735636912,
+          "baseline_run": "zzr-r29-control-residual-v1-002",
+          "delta": -0.015157758907758945,
+          "rounds": 199,
+          "tail_f1": 0.6555028849146496,
+          "sim_seconds": 9.80073841034557,
+          "wall_seconds": 13.191386099992087
+        },
+        {
+          "run_id": "zzr-r29-control-residual-v1-006",
+          "seed": 33,
+          "score": 0.8978035240902887,
+          "baseline_run": "zzr-r29-control-residual-v1-003",
+          "delta": -0.0005886705886705146,
+          "rounds": 198,
+          "tail_f1": 0.644789701039701,
+          "sim_seconds": 9.794546820348216,
+          "wall_seconds": 12.802720600011526
+        }
+      ]
+    },
+    {
+      "campaign": "r29-control-residual-v1",
+      "method": "scaffold_uniform",
+      "config_hash": "84ec4b4fa0188291b8cf4adec54c27f311ea9ab7c54cc91841284f7cd717975b",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.9016038042386081,
+      "sd": 0.0028109964707275815,
+      "paired_mean_delta": 0.0,
+      "paired_sd": 0.0,
+      "paired_95pct_t_interval": [
+        0.0,
+        0.0
+      ],
+      "wins": 0,
+      "rounds_mean": 144.33333333333334,
+      "rows": [
+        {
+          "run_id": "zzr-r29-control-residual-v1-001",
+          "seed": 11,
+          "score": 0.903616885565415,
+          "baseline_run": "zzr-r29-control-residual-v1-001",
+          "delta": 0.0,
+          "rounds": 145,
+          "tail_f1": 0.6742724867724869,
+          "sim_seconds": 9.8070899500589,
+          "wall_seconds": 12.092612799984636
+        },
+        {
+          "run_id": "zzr-r29-control-residual-v1-002",
+          "seed": 22,
+          "score": 0.9028023324714501,
+          "baseline_run": "zzr-r29-control-residual-v1-002",
+          "delta": 0.0,
+          "rounds": 144,
+          "tail_f1": 0.669089067250832,
+          "sim_seconds": 9.831344160061938,
+          "wall_seconds": 12.1484551000176
+        },
+        {
+          "run_id": "zzr-r29-control-residual-v1-003",
+          "seed": 33,
+          "score": 0.8983921946789593,
+          "baseline_run": "zzr-r29-control-residual-v1-003",
+          "delta": 0.0,
+          "rounds": 144,
+          "tail_f1": 0.6647842897842897,
+          "sim_seconds": 9.815796960061355,
+          "wall_seconds": 11.968068400019547
+        }
+      ]
+    },
+    {
+      "campaign": "r29-control-residual-v1",
+      "method": "zzr_scaffold_control_residual_age",
+      "config_hash": "2edb473e5f09a57ef9e57eadb7a6986c995b04edc586aca6d6f8974af22eebe3",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.9011694332547016,
+      "sd": 0.001860676443625297,
+      "paired_mean_delta": -0.0004343709839065661,
+      "paired_sd": 0.004583898839577266,
+      "paired_95pct_t_interval": [
+        -0.011821406958149027,
+        0.010952664990335896
+      ],
+      "wins": 1,
+      "rounds_mean": 102,
+      "rows": [
+        {
+          "run_id": "zzr-r29-control-residual-v1-013",
+          "seed": 11,
+          "score": 0.8992891944943029,
+          "baseline_run": "zzr-r29-control-residual-v1-001",
+          "delta": -0.004327691071112083,
+          "rounds": 103,
+          "tail_f1": 0.647463276246171,
+          "sim_seconds": 9.806359764564256,
+          "wall_seconds": 8.563325499999337
+        },
+        {
+          "run_id": "zzr-r29-control-residual-v1-014",
+          "seed": 22,
+          "score": 0.9012091952165481,
+          "baseline_run": "zzr-r29-control-residual-v1-002",
+          "delta": -0.0015931372549020661,
+          "rounds": 101,
+          "tail_f1": 0.6634673741291388,
+          "sim_seconds": 9.784156584491628,
+          "wall_seconds": 8.156793100002687
+        },
+        {
+          "run_id": "zzr-r29-control-residual-v1-015",
+          "seed": 33,
+          "score": 0.9030099100532537,
+          "baseline_run": "zzr-r29-control-residual-v1-003",
+          "delta": 0.004617715374294451,
+          "rounds": 102,
+          "tail_f1": 0.6564274602103549,
+          "sim_seconds": 9.812758974509403,
+          "wall_seconds": 8.323503599996911
+        }
+      ]
+    },
+    {
+      "campaign": "r29-control-residual-v1",
+      "method": "zzr_scaffold_control_residual_high",
+      "config_hash": "2e3eae33c3d74a64e62f964e21d38a33f5191b9c6278d0351a683eb0ba2f6ba7",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.9001776733513284,
+      "sd": 0.0052108507950391104,
+      "paired_mean_delta": -0.0014261308872797567,
+      "paired_sd": 0.002902233452064347,
+      "paired_95pct_t_interval": [
+        -0.008635678453856144,
+        0.0057834166792966315
+      ],
+      "wins": 1,
+      "rounds_mean": 104,
+      "rows": [
+        {
+          "run_id": "zzr-r29-control-residual-v1-007",
+          "seed": 11,
+          "score": 0.9055365820950859,
+          "baseline_run": "zzr-r29-control-residual-v1-001",
+          "delta": 0.0019196965296709445,
+          "rounds": 104,
+          "tail_f1": 0.6716931216931217,
+          "sim_seconds": 9.799960554619107,
+          "wall_seconds": 9.433092199993553
+        },
+        {
+          "run_id": "zzr-r29-control-residual-v1-008",
+          "seed": 22,
+          "score": 0.8998677207868384,
+          "baseline_run": "zzr-r29-control-residual-v1-002",
+          "delta": -0.002934611684611732,
+          "rounds": 103,
+          "tail_f1": 0.6634673741291388,
+          "sim_seconds": 9.806359764564256,
+          "wall_seconds": 9.090208399982657
+        },
+        {
+          "run_id": "zzr-r29-control-residual-v1-009",
+          "seed": 33,
+          "score": 0.8951287171720608,
+          "baseline_run": "zzr-r29-control-residual-v1-003",
+          "delta": -0.0032634775068984823,
+          "rounds": 105,
+          "tail_f1": 0.6407468445297393,
+          "sim_seconds": 9.79356134467396,
+          "wall_seconds": 8.956781399989268
+        }
+      ]
+    },
+    {
+      "campaign": "r29-control-residual-v1",
+      "method": "zzr_scaffold_control_residual_low",
+      "config_hash": "5be0107be2f092e54bc2996da788e57de532fd3f55ada5cc3c35e39c825046e2",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.8887258790868412,
+      "sd": 0.006519887267729865,
+      "paired_mean_delta": -0.012877925151766964,
+      "paired_sd": 0.007577952059858875,
+      "paired_95pct_t_interval": [
+        -0.03170260164149849,
+        0.005946751337964561
+      ],
+      "wins": 0,
+      "rounds_mean": 100,
+      "rows": [
+        {
+          "run_id": "zzr-r29-control-residual-v1-010",
+          "seed": 11,
+          "score": 0.8820357772259946,
+          "baseline_run": "zzr-r29-control-residual-v1-001",
+          "delta": -0.021581108339420396,
+          "rounds": 100,
+          "tail_f1": 0.6392857142857143,
+          "sim_seconds": 9.755554194473852,
+          "wall_seconds": 8.272083699994255
+        },
+        {
+          "run_id": "zzr-r29-control-residual-v1-011",
+          "seed": 22,
+          "score": 0.8950610525569823,
+          "baseline_run": "zzr-r29-control-residual-v1-002",
+          "delta": -0.007741279914467825,
+          "rounds": 100,
+          "tail_f1": 0.6813829853497035,
+          "sim_seconds": 9.825557394399702,
+          "wall_seconds": 8.210548399976688
+        },
+        {
+          "run_id": "zzr-r29-control-residual-v1-012",
+          "seed": 33,
+          "score": 0.8890808074775466,
+          "baseline_run": "zzr-r29-control-residual-v1-003",
+          "delta": -0.009311387201412669,
+          "rounds": 100,
+          "tail_f1": 0.6562385531135531,
+          "sim_seconds": 9.790555794436777,
+          "wall_seconds": 8.508690399990883
+        }
+      ]
+    },
+    {
+      "campaign": "r29-control-residual-v1",
+      "method": "zzr_scaffold_control_residual_random",
+      "config_hash": "7826e81b7d5be663a4be2511f616be87c06bd014c68cf82fb87da3ea41d01298",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "mean": 0.8997512060182563,
+      "sd": 0.0061613875256469235,
+      "paired_mean_delta": -0.0018525982203518125,
+      "paired_sd": 0.00397511415640462,
+      "paired_95pct_t_interval": [
+        -0.011727329204789128,
+        0.008022132764085504
+      ],
+      "wins": 1,
+      "rounds_mean": 101.66666666666667,
+      "rows": [
+        {
+          "run_id": "zzr-r29-control-residual-v1-016",
+          "seed": 11,
+          "score": 0.906353141684024,
+          "baseline_run": "zzr-r29-control-residual-v1-001",
+          "delta": 0.0027362561186090595,
+          "rounds": 102,
+          "tail_f1": 0.6707755751873399,
+          "sim_seconds": 9.812758974509405,
+          "wall_seconds": 8.376711000018986
+        },
+        {
+          "run_id": "zzr-r29-control-residual-v1-017",
+          "seed": 22,
+          "score": 0.8987466550334198,
+          "baseline_run": "zzr-r29-control-residual-v1-002",
+          "delta": -0.0040556774380303695,
+          "rounds": 102,
+          "tail_f1": 0.6553828524416759,
+          "sim_seconds": 9.812758974509403,
+          "wall_seconds": 8.288539600005606
+        },
+        {
+          "run_id": "zzr-r29-control-residual-v1-018",
+          "seed": 33,
+          "score": 0.8941538213373251,
+          "baseline_run": "zzr-r29-control-residual-v1-003",
+          "delta": -0.004238373341634127,
+          "rounds": 101,
+          "tail_f1": 0.64566348003848,
+          "sim_seconds": 9.749154984528705,
+          "wall_seconds": 8.490427099983208
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "baseline_reproductions_not_new_independent_seeds": {}
+}

@@ -1,0 +1,12 @@
+{
+  "method_id": "zzr_fedavg_cohort_2",
+  "selector": "zzr_cohort_repeat",
+  "selector_config": {
+    "repeats": 2
+  },
+  "scaffold": false,
+  "server_learning_rate": 1,
+  "parent_method": "scaffold_uniform",
+  "hypothesis_id": "zzr-h016",
+  "billing_evidence": "agents/zzr/evidence/cohort-cost-v1.json"
+}

@@ -1,0 +1,707 @@
+{
+  "evaluation_scope": "search_validation",
+  "rows": [
+    {
+      "run_id": "zzr-r2-batching-v1-001",
+      "status": "complete",
+      "method": "zzr_fedavg_unbatched",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "ae1b6690e06dfdc6eec372411f4a57465e16d5fbd8a535a2a9642d512adf25f9",
+      "git_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "f1": 0.8890179107079934,
+      "rounds": 202,
+      "sim_seconds": 9.81156098038592,
+      "wall_seconds": 13.374512499998673,
+      "cpu_seconds": 12.75,
+      "training_steps": 4848,
+      "tail_f1": 0.6435041974709157,
+      "up_bytes": 19892556,
+      "down_bytes": 19814988,
+      "min_participations": 40,
+      "max_participations": 41,
+      "participation_cv": 0.012126186845461278,
+      "tier_mean_participations": {
+        "1": 40.3,
+        "4": 40.3,
+        "16": 40.6
+      },
+      "post_warmup_mean_max_speed": 14.65989847715736,
+      "homogeneous_round_fraction": 0.005076142131979695,
+      "synchronization_wait_seconds": 11.347918201155153,
+      "max_wait_seconds": 0.45151371001871254,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 50,
+          "f1": 0.8704573154114648
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 101,
+          "f1": 0.8880774201575286
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 151,
+          "f1": 0.8999959299367866
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 202,
+          "f1": 0.8890179107079934
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-002",
+      "status": "complete",
+      "method": "zzr_fedavg_unbatched",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "ae1b6690e06dfdc6eec372411f4a57465e16d5fbd8a535a2a9642d512adf25f9",
+      "git_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "f1": 0.9042918654827222,
+      "rounds": 199,
+      "sim_seconds": 9.792881210393102,
+      "wall_seconds": 12.444484799998463,
+      "cpu_seconds": 11.75,
+      "training_steps": 4776,
+      "tail_f1": 0.669089067250832,
+      "up_bytes": 19597122,
+      "down_bytes": 19520706,
+      "min_participations": 39,
+      "max_participations": 40,
+      "participation_cv": 0.010050251256281409,
+      "tier_mean_participations": {
+        "1": 39.8,
+        "4": 39.9,
+        "16": 39.7
+      },
+      "post_warmup_mean_max_speed": 15.195876288659793,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 11.988733201220384,
+      "max_wait_seconds": 0.45151371001871254,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 50,
+          "f1": 0.8636997362945505
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 100,
+          "f1": 0.8889582590306947
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 149,
+          "f1": 0.8951742543643372
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 199,
+          "f1": 0.9042918654827222
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-003",
+      "status": "complete",
+      "method": "zzr_fedavg_unbatched",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "ae1b6690e06dfdc6eec372411f4a57465e16d5fbd8a535a2a9642d512adf25f9",
+      "git_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "f1": 0.8971224921592569,
+      "rounds": 198,
+      "sim_seconds": 9.786654620395495,
+      "wall_seconds": 12.053812500002095,
+      "cpu_seconds": 11.59375,
+      "training_steps": 4752,
+      "tail_f1": 0.6601546601546602,
+      "up_bytes": 19498644,
+      "down_bytes": 19422612,
+      "min_participations": 39,
+      "max_participations": 40,
+      "participation_cv": 0.012371160317086757,
+      "tier_mean_participations": {
+        "1": 39.7,
+        "4": 39.6,
+        "16": 39.5
+      },
+      "post_warmup_mean_max_speed": 15.44041450777202,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 12.190132201240885,
+      "max_wait_seconds": 0.45151371001871254,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 50,
+          "f1": 0.8703140069225679
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 99,
+          "f1": 0.8933669386455764
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 149,
+          "f1": 0.8755763944947381
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 198,
+          "f1": 0.8971224921592569
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-004",
+      "status": "complete",
+      "method": "zzr_fedavg_batched",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "04ab3df688a97883e70bb28fe8434ef3cf0f8e1d9ade77dc1fd9c078814ccb45",
+      "git_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "f1": 0.8839417709483499,
+      "rounds": 235,
+      "sim_seconds": 9.819301250286793,
+      "wall_seconds": 14.960452600003919,
+      "cpu_seconds": 14.328125,
+      "training_steps": 5640,
+      "tail_f1": 0.6377721571800519,
+      "up_bytes": 23142330,
+      "down_bytes": 23052090,
+      "min_participations": 47,
+      "max_participations": 47,
+      "participation_cv": 0.0,
+      "tier_mean_participations": {
+        "1": 47,
+        "4": 47,
+        "16": 47
+      },
+      "post_warmup_mean_max_speed": 8.982608695652173,
+      "homogeneous_round_fraction": 0.6,
+      "synchronization_wait_seconds": 3.6691236003734957,
+      "max_wait_seconds": 0.4039103100138668,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 58,
+          "f1": 0.8672281999333084
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 117,
+          "f1": 0.8961443572462049
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 176,
+          "f1": 0.898657025737134
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 235,
+          "f1": 0.8839417709483499
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-005",
+      "status": "complete",
+      "method": "zzr_fedavg_batched",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "04ab3df688a97883e70bb28fe8434ef3cf0f8e1d9ade77dc1fd9c078814ccb45",
+      "git_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "f1": 0.90156483624834,
+      "rounds": 233,
+      "sim_seconds": 9.806848070291581,
+      "wall_seconds": 14.247734300006414,
+      "cpu_seconds": 13.28125,
+      "training_steps": 5592,
+      "tail_f1": 0.6399231963570198,
+      "up_bytes": 22945374,
+      "down_bytes": 22855902,
+      "min_participations": 46,
+      "max_participations": 47,
+      "participation_cv": 0.010512831514090892,
+      "tier_mean_participations": {
+        "1": 47,
+        "4": 46,
+        "16": 46.8
+      },
+      "post_warmup_mean_max_speed": 9.236842105263158,
+      "homogeneous_round_fraction": 0.6008771929824561,
+      "synchronization_wait_seconds": 4.049950800412262,
+      "max_wait_seconds": 0.4039103100138668,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 57,
+          "f1": 0.8834300101057068
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 116,
+          "f1": 0.8960657819848997
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 174,
+          "f1": 0.8903700730384166
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 233,
+          "f1": 0.90156483624834
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-006",
+      "status": "complete",
+      "method": "zzr_fedavg_batched",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "04ab3df688a97883e70bb28fe8434ef3cf0f8e1d9ade77dc1fd9c078814ccb45",
+      "git_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "f1": 0.8988928465611903,
+      "rounds": 235,
+      "sim_seconds": 9.833948450288284,
+      "wall_seconds": 14.75474459999532,
+      "cpu_seconds": 14.109375,
+      "training_steps": 5640,
+      "tail_f1": 0.6435041974709157,
+      "up_bytes": 23142330,
+      "down_bytes": 23052090,
+      "min_participations": 47,
+      "max_participations": 47,
+      "participation_cv": 0.0,
+      "tier_mean_participations": {
+        "1": 47,
+        "4": 47,
+        "16": 47
+      },
+      "post_warmup_mean_max_speed": 9.08695652173913,
+      "homogeneous_round_fraction": 0.6,
+      "synchronization_wait_seconds": 3.7570068003824417,
+      "max_wait_seconds": 0.4039103100138668,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 58,
+          "f1": 0.8678469015878155
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 117,
+          "f1": 0.90022537239449
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 176,
+          "f1": 0.8986108600292037
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 235,
+          "f1": 0.8988928465611903
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-007",
+      "status": "complete",
+      "method": "zzr_scaffold_unbatched",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "git_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "f1": 0.8979572482184711,
+      "rounds": 146,
+      "sim_seconds": 9.83441234009324,
+      "wall_seconds": 11.670279500001925,
+      "cpu_seconds": 10.765625,
+      "training_steps": 3504,
+      "tail_f1": 0.6768148926237162,
+      "up_bytes": 27426684,
+      "down_bytes": 27426684,
+      "min_participations": 29,
+      "max_participations": 30,
+      "participation_cv": 0.013698630136986302,
+      "tier_mean_participations": {
+        "1": 29.3,
+        "4": 29.2,
+        "16": 29.1
+      },
+      "post_warmup_mean_max_speed": 14.638297872340425,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 8.74141320032777,
+      "max_wait_seconds": 0.6215759100064036,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8694671454507066
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 73,
+          "f1": 0.8925570574163924
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 109,
+          "f1": 0.8982718629409806
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 146,
+          "f1": 0.8979572482184711
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-008",
+      "status": "complete",
+      "method": "zzr_scaffold_unbatched",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "git_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "f1": 0.8992475539166715,
+      "rounds": 144,
+      "sim_seconds": 9.789567560095314,
+      "wall_seconds": 11.631823100004112,
+      "cpu_seconds": 10.84375,
+      "training_steps": 3456,
+      "tail_f1": 0.6768148926237162,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 28,
+      "max_participations": 29,
+      "participation_cv": 0.01388888888888889,
+      "tier_mean_participations": {
+        "1": 28.7,
+        "4": 28.8,
+        "16": 28.9
+      },
+      "post_warmup_mean_max_speed": 15.136690647482014,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.122319600342053,
+      "max_wait_seconds": 0.6215759100064036,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8798686512289453
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8899510353767319
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.89588951619802
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.8992475539166715
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-009",
+      "status": "complete",
+      "method": "zzr_scaffold_unbatched",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "git_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "f1": 0.892247552284317,
+      "rounds": 144,
+      "sim_seconds": 9.82066196009648,
+      "wall_seconds": 11.790792799991323,
+      "cpu_seconds": 11.140625,
+      "training_steps": 3456,
+      "tail_f1": 0.6526145559233794,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 28,
+      "max_participations": 29,
+      "participation_cv": 0.01388888888888889,
+      "tier_mean_participations": {
+        "1": 28.8,
+        "4": 28.9,
+        "16": 28.7
+      },
+      "post_warmup_mean_max_speed": 15.39568345323741,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.34386720035036,
+      "max_wait_seconds": 0.6215759100064036,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8783366324451937
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8878638061571499
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.8986551362867152
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.892247552284317
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-010",
+      "status": "complete",
+      "method": "zzr_scaffold_batched",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "git_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "f1": 0.9024799627884666,
+      "rounds": 163,
+      "sim_seconds": 9.826912970061024,
+      "wall_seconds": 13.422950899999705,
+      "cpu_seconds": 12.1875,
+      "training_steps": 3912,
+      "tail_f1": 0.6700066137566137,
+      "up_bytes": 30620202,
+      "down_bytes": 30620202,
+      "min_participations": 32,
+      "max_participations": 33,
+      "participation_cv": 0.015027544434252625,
+      "tier_mean_participations": {
+        "1": 33,
+        "4": 32,
+        "16": 32.8
+      },
+      "post_warmup_mean_max_speed": 9.012658227848101,
+      "homogeneous_round_fraction": 0.6012658227848101,
+      "synchronization_wait_seconds": 2.8062696001052245,
+      "max_wait_seconds": 0.5710475100045085,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 40,
+          "f1": 0.8640325378469813
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 81,
+          "f1": 0.8955188947457422
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 122,
+          "f1": 0.9042827513847336
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 163,
+          "f1": 0.9024799627884666
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-011",
+      "status": "complete",
+      "method": "zzr_scaffold_batched",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "git_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "f1": 0.8992808430676078,
+      "rounds": 162,
+      "sim_seconds": 9.804490580062062,
+      "wall_seconds": 12.974087299997336,
+      "cpu_seconds": 12.171875,
+      "training_steps": 3888,
+      "tail_f1": 0.6618287213875448,
+      "up_bytes": 30432348,
+      "down_bytes": 30432348,
+      "min_participations": 32,
+      "max_participations": 33,
+      "participation_cv": 0.01512030705421715,
+      "tier_mean_participations": {
+        "1": 33,
+        "4": 32,
+        "16": 32.2
+      },
+      "post_warmup_mean_max_speed": 9.197452229299364,
+      "homogeneous_round_fraction": 0.5987261146496815,
+      "synchronization_wait_seconds": 3.086119200115718,
+      "max_wait_seconds": 0.5671607100043632,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 40,
+          "f1": 0.8724882770022088
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 80,
+          "f1": 0.8990129736820913
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 121,
+          "f1": 0.8886388694593869
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 162,
+          "f1": 0.8992808430676078
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-012",
+      "status": "complete",
+      "method": "zzr_scaffold_batched",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "git_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "f1": 0.906177696214461,
+      "rounds": 163,
+      "sim_seconds": 9.826912970061024,
+      "wall_seconds": 13.16669759999786,
+      "cpu_seconds": 12.09375,
+      "training_steps": 3912,
+      "tail_f1": 0.6647842897842897,
+      "up_bytes": 30620202,
+      "down_bytes": 30620202,
+      "min_participations": 32,
+      "max_participations": 33,
+      "participation_cv": 0.015027544434252625,
+      "tier_mean_participations": {
+        "1": 33,
+        "4": 32,
+        "16": 32.8
+      },
+      "post_warmup_mean_max_speed": 9.08860759493671,
+      "homogeneous_round_fraction": 0.6012658227848101,
+      "synchronization_wait_seconds": 2.8062696001052245,
+      "max_wait_seconds": 0.5553603100029113,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 40,
+          "f1": 0.8783366324451937
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 81,
+          "f1": 0.8829584738104558
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 121,
+          "f1": 0.9013124375624375
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 163,
+          "f1": 0.906177696214461
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "method": "zzr_fedavg_batched",
+      "config_hash": "04ab3df688a97883e70bb28fe8434ef3cf0f8e1d9ade77dc1fd9c078814ccb45",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.8947998179192934,
+      "sd": 0.009497777120962052,
+      "rounds_mean": 234.33333333333334,
+      "participation_cv_mean": 0.0035042771713636304
+    },
+    {
+      "method": "zzr_fedavg_unbatched",
+      "config_hash": "ae1b6690e06dfdc6eec372411f4a57465e16d5fbd8a535a2a9642d512adf25f9",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.8968107561166575,
+      "sd": 0.007641747714712056,
+      "rounds_mean": 199.66666666666666,
+      "participation_cv_mean": 0.011515866139609815
+    },
+    {
+      "method": "zzr_scaffold_batched",
+      "config_hash": "aacd65bb78b9f547e07e296571600f0ead19550463e24862b8354573b0a993a0",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.9026461673568451,
+      "sd": 0.0034514292403621796,
+      "rounds_mean": 162.66666666666666,
+      "participation_cv_mean": 0.015058465307574133
+    },
+    {
+      "method": "zzr_scaffold_unbatched",
+      "config_hash": "5e7b46c7dd0e719cc1fbca2b9262fcb843b28f21fd817d1e7ce16f41f7e1a848",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.8964841181398199,
+      "sd": 0.0037252637335780663,
+      "rounds_mean": 144.66666666666666,
+      "participation_cv_mean": 0.01382546930492136
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "kind": "analytic_metadata_only_prediction_not_training_result",
+  "equal_size_tiers": 3,
+  "clients_per_tier": 10,
+  "clients_per_round": 6,
+  "conditional_client_inclusion_probability": 0.2,
+  "uniform_expected_max_multiplier": 15.215611974232665,
+  "balanced_batch_expected_max_multiplier": 9.0,
+  "pure_tier_expected_max_multiplier": 7.0,
+  "old_tier_orders": [
+    {
+      "tier_order": [
+        1,
+        4,
+        16
+      ],
+      "mean_max_multiplier": 8.2
+    },
+    {
+      "tier_order": [
+        1,
+        16,
+        4
+      ],
+      "mean_max_multiplier": 10.6
+    },
+    {
+      "tier_order": [
+        4,
+        1,
+        16
+      ],
+      "mean_max_multiplier": 8.2
+    },
+    {
+      "tier_order": [
+        4,
+        16,
+        1
+      ],
+      "mean_max_multiplier": 10.6
+    },
+    {
+      "tier_order": [
+        16,
+        1,
+        4
+      ],
+      "mean_max_multiplier": 8.2
+    },
+    {
+      "tier_order": [
+        16,
+        4,
+        1
+      ],
+      "mean_max_multiplier": 8.2
+    }
+  ],
+  "expected_round_seconds": {
+    "uniform": 0.06801273687423612,
+    "old_balanced_batch": 0.05999479000037102,
+    "pure_tier": 0.05740359000027386
+  },
+  "scope": "Each round independently choose one of three equal-sized tiers, then six distinct clients uniformly. Every client has probability 1/5 given history; within-tier selections are correlated. Speeds are assigned independently of data by the frozen benchmark.",
+  "limits": "Not a predicted F1 gain or exact stopping-time round count. Fixed packet size is from canonical six-client SCAFFOLD round. Do not change data, quotas, budget or training. The matched random-partition control must have three fixed groups of ten and identical random draws."
+}

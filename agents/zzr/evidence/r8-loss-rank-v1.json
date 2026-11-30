@@ -1,0 +1,532 @@
+{
+  "evaluation_scope": "search_validation",
+  "rows": [
+    {
+      "run_id": "zzr-r8-loss-rank-v1-001",
+      "status": "complete",
+      "method": "zzr_scaffold_loss_rank_low",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "2de1f363942d2c28b25747d72e0a2ec49a098c7bcff42d466ae3581b21476745",
+      "git_commit": "11fc0cc4c8c8245b793e3a4fb594a8af72451441",
+      "f1": 0.881965113573927,
+      "rounds": 145,
+      "sim_seconds": 9.82753715009486,
+      "wall_seconds": 11.909548299998278,
+      "cpu_seconds": 11.203125,
+      "training_steps": 3480,
+      "tail_f1": 0.6930072786690433,
+      "up_bytes": 27238830,
+      "down_bytes": 27238830,
+      "min_participations": 2,
+      "max_participations": 65,
+      "participation_cv": 0.6078493043945619,
+      "tier_mean_participations": {
+        "1": 33.1,
+        "4": 31.1,
+        "16": 22.8
+      },
+      "post_warmup_mean_max_speed": 14.971428571428572,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 10.148434800380528,
+      "max_wait_seconds": 9.205996240088718,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8210122254959211
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8929991575276102
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.8957808849933462
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 145,
+          "f1": 0.881965113573927
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r8-loss-rank-v1-002",
+      "status": "complete",
+      "method": "zzr_scaffold_loss_rank_low",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "2de1f363942d2c28b25747d72e0a2ec49a098c7bcff42d466ae3581b21476745",
+      "git_commit": "11fc0cc4c8c8245b793e3a4fb594a8af72451441",
+      "f1": 0.8814468405990145,
+      "rounds": 142,
+      "sim_seconds": 9.79136438009914,
+      "wall_seconds": 11.428603499996825,
+      "cpu_seconds": 10.875,
+      "training_steps": 3408,
+      "tail_f1": 0.6712836319453968,
+      "up_bytes": 26675268,
+      "down_bytes": 26675268,
+      "min_participations": 4,
+      "max_participations": 61,
+      "participation_cv": 0.5739616633600849,
+      "tier_mean_participations": {
+        "1": 24,
+        "4": 28.8,
+        "16": 32.4
+      },
+      "post_warmup_mean_max_speed": 15.912408759124087,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.048470400339284,
+      "max_wait_seconds": 7.597038900078232,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 35,
+          "f1": 0.8749543227097407
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 71,
+          "f1": 0.8987062616319582
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 107,
+          "f1": 0.898576046087269
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 142,
+          "f1": 0.8814468405990145
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r8-loss-rank-v1-003",
+      "status": "complete",
+      "method": "zzr_scaffold_loss_rank_low",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "2de1f363942d2c28b25747d72e0a2ec49a098c7bcff42d466ae3581b21476745",
+      "git_commit": "11fc0cc4c8c8245b793e3a4fb594a8af72451441",
+      "f1": 0.8947450316567963,
+      "rounds": 144,
+      "sim_seconds": 9.82066196009648,
+      "wall_seconds": 11.796630199998617,
+      "cpu_seconds": 10.8125,
+      "training_steps": 3456,
+      "tail_f1": 0.6583854802604802,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 3,
+      "max_participations": 67,
+      "participation_cv": 0.6254113872421744,
+      "tier_mean_participations": {
+        "1": 32.6,
+        "4": 24,
+        "16": 29.8
+      },
+      "post_warmup_mean_max_speed": 15.39568345323741,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.320546400349485,
+      "max_wait_seconds": 7.918139640079,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8702959845452105
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8991296738264701
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.8956251338817129
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.8947450316567963
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r8-loss-rank-v1-004",
+      "status": "complete",
+      "method": "zzr_scaffold_loss_rank_high",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "e4492c3cfda86d632819a88fbcfec83dde2cd3676cdea712d69d4d27246b8a4e",
+      "git_commit": "11fc0cc4c8c8245b793e3a4fb594a8af72451441",
+      "f1": 0.904108338556868,
+      "rounds": 145,
+      "sim_seconds": 9.811989950094278,
+      "wall_seconds": 11.199192699990817,
+      "cpu_seconds": 10.453125,
+      "training_steps": 3480,
+      "tail_f1": 0.6716931216931217,
+      "up_bytes": 27238830,
+      "down_bytes": 27238830,
+      "min_participations": 4,
+      "max_participations": 59,
+      "participation_cv": 0.6234930306385592,
+      "tier_mean_participations": {
+        "1": 30.9,
+        "4": 30.7,
+        "16": 25.4
+      },
+      "post_warmup_mean_max_speed": 14.885714285714286,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.565414800358667,
+      "max_wait_seconds": 5.485352790053528,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8731138854209759
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 73,
+          "f1": 0.8937068871904483
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 109,
+          "f1": 0.9049696994182288
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 145,
+          "f1": 0.904108338556868
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r8-loss-rank-v1-005",
+      "status": "complete",
+      "method": "zzr_scaffold_loss_rank_high",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "e4492c3cfda86d632819a88fbcfec83dde2cd3676cdea712d69d4d27246b8a4e",
+      "git_commit": "11fc0cc4c8c8245b793e3a4fb594a8af72451441",
+      "f1": 0.9037360175227821,
+      "rounds": 144,
+      "sim_seconds": 9.816775160096334,
+      "wall_seconds": 11.54283609999402,
+      "cpu_seconds": 10.703125,
+      "training_steps": 3456,
+      "tail_f1": 0.6593841751929986,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 5,
+      "max_participations": 66,
+      "participation_cv": 0.6665943247786922,
+      "tier_mean_participations": {
+        "1": 35.6,
+        "4": 23.5,
+        "16": 27.3
+      },
+      "post_warmup_mean_max_speed": 15.287769784172662,
+      "homogeneous_round_fraction": 0.007194244604316547,
+      "synchronization_wait_seconds": 9.802509600367557,
+      "max_wait_seconds": 5.28982122005183,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 35,
+          "f1": 0.8861019621590526
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 71,
+          "f1": 0.8879425006108443
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.9032555829247005
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.9037360175227821
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r8-loss-rank-v1-006",
+      "status": "complete",
+      "method": "zzr_scaffold_loss_rank_high",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "e4492c3cfda86d632819a88fbcfec83dde2cd3676cdea712d69d4d27246b8a4e",
+      "git_commit": "11fc0cc4c8c8245b793e3a4fb594a8af72451441",
+      "f1": 0.9014609777477425,
+      "rounds": 147,
+      "sim_seconds": 9.79464593008987,
+      "wall_seconds": 11.771976399992127,
+      "cpu_seconds": 11.0,
+      "training_steps": 3528,
+      "tail_f1": 0.6647842897842897,
+      "up_bytes": 27614538,
+      "down_bytes": 27614538,
+      "min_participations": 5,
+      "max_participations": 60,
+      "participation_cv": 0.5872052731853488,
+      "tier_mean_participations": {
+        "1": 32.7,
+        "4": 33.8,
+        "16": 21.7
+      },
+      "post_warmup_mean_max_speed": 14.140845070422536,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.464358000354878,
+      "max_wait_seconds": 6.581704620062707,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8690510081164105
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 73,
+          "f1": 0.8860949317566964
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 109,
+          "f1": 0.8903104316707257
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 147,
+          "f1": 0.9014609777477425
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r8-loss-rank-v1-007",
+      "status": "complete",
+      "method": "zzr_scaffold_loss_rank_random",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "136592fb9a51079b31cc629306de31df375674a870d4a08d358f7b4eb1b62a2c",
+      "git_commit": "11fc0cc4c8c8245b793e3a4fb594a8af72451441",
+      "f1": 0.9031208528544139,
+      "rounds": 144,
+      "sim_seconds": 9.805114760095897,
+      "wall_seconds": 11.795144700008677,
+      "cpu_seconds": 10.828125,
+      "training_steps": 3456,
+      "tail_f1": 0.6826675395754342,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 21,
+      "max_participations": 43,
+      "participation_cv": 0.17160882400787628,
+      "tier_mean_participations": {
+        "1": 28.9,
+        "4": 28.3,
+        "16": 29.2
+      },
+      "post_warmup_mean_max_speed": 15.223021582733812,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.176734800344093,
+      "max_wait_seconds": 1.8025039300166146,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8757090788985223
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.897743317412435
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.9012073920375003
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.9031208528544139
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r8-loss-rank-v1-008",
+      "status": "complete",
+      "method": "zzr_scaffold_loss_rank_random",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "136592fb9a51079b31cc629306de31df375674a870d4a08d358f7b4eb1b62a2c",
+      "git_commit": "11fc0cc4c8c8245b793e3a4fb594a8af72451441",
+      "f1": 0.8988162191247231,
+      "rounds": 144,
+      "sim_seconds": 9.789567560095314,
+      "wall_seconds": 11.924774700004491,
+      "cpu_seconds": 10.734375,
+      "training_steps": 3456,
+      "tail_f1": 0.6502902598490833,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 19,
+      "max_participations": 37,
+      "participation_cv": 0.14577820827623877,
+      "tier_mean_participations": {
+        "1": 29.6,
+        "4": 29.3,
+        "16": 27.5
+      },
+      "post_warmup_mean_max_speed": 15.136690647482014,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.374961600351526,
+      "max_wait_seconds": 2.4396620400238467,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 35,
+          "f1": 0.8827674589716082
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 71,
+          "f1": 0.897650601032954
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.9001540004113533
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.8988162191247231
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r8-loss-rank-v1-009",
+      "status": "complete",
+      "method": "zzr_scaffold_loss_rank_random",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "136592fb9a51079b31cc629306de31df375674a870d4a08d358f7b4eb1b62a2c",
+      "git_commit": "11fc0cc4c8c8245b793e3a4fb594a8af72451441",
+      "f1": 0.8923723811591457,
+      "rounds": 144,
+      "sim_seconds": 9.789567560095314,
+      "wall_seconds": 11.757197400002042,
+      "cpu_seconds": 10.8125,
+      "training_steps": 3456,
+      "tail_f1": 0.6533575221075221,
+      "up_bytes": 27050976,
+      "down_bytes": 27050976,
+      "min_participations": 17,
+      "max_participations": 43,
+      "participation_cv": 0.1875,
+      "tier_mean_participations": {
+        "1": 28.6,
+        "4": 28.6,
+        "16": 29.2
+      },
+      "post_warmup_mean_max_speed": 15.223021582733812,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.071791200340158,
+      "max_wait_seconds": 2.248017270022302,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 36,
+          "f1": 0.8667876165515483
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 72,
+          "f1": 0.8854171142038789
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 108,
+          "f1": 0.9027099180184219
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 144,
+          "f1": 0.8923723811591457
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "method": "zzr_scaffold_loss_rank_high",
+      "config_hash": "e4492c3cfda86d632819a88fbcfec83dde2cd3676cdea712d69d4d27246b8a4e",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.9031017779424642,
+      "sd": 0.0014331171261815349,
+      "rounds_mean": 145.33333333333334,
+      "participation_cv_mean": 0.6257642095342001
+    },
+    {
+      "method": "zzr_scaffold_loss_rank_low",
+      "config_hash": "2de1f363942d2c28b25747d72e0a2ec49a098c7bcff42d466ae3581b21476745",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.8860523286099126,
+      "sd": 0.007532560415629412,
+      "rounds_mean": 143.66666666666666,
+      "participation_cv_mean": 0.602407451665607
+    },
+    {
+      "method": "zzr_scaffold_loss_rank_random",
+      "config_hash": "136592fb9a51079b31cc629306de31df375674a870d4a08d358f7b4eb1b62a2c",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.8981031510460943,
+      "sd": 0.005409598923170254,
+      "rounds_mean": 144,
+      "participation_cv_mean": 0.16829567742803836
+    }
+  ]
+}

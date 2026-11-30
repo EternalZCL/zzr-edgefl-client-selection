@@ -1,0 +1,346 @@
+{
+  "pass_metric_aligned_transfer": false,
+  "source_commit": "17a96eb9cd3bb25c8a6c5aed4e562b9e838e16f7",
+  "source_sha256": "d3deb3beb82a2d33e583e5c23cdead9fa374d052a89bdbf479146c950e95855e",
+  "inputs": [
+    {
+      "uri": "agents/zzr/evidence/prototype-noise-floor-diagnosis.json",
+      "sha256": "26ece5731137a6eb2433eae46f96f5a006d681e58b9cc9de45c631ecde3fbcb8"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/prototype-noise-floor-v1.npz",
+      "sha256": "9a3b5c178b93a7fd464a8c3f340d8ab45acd196293af45e95aaa7c60bf0bf9b1"
+    },
+    {
+      "uri": "agents/zzr/evidence/covariance-path-diagnosis.json",
+      "sha256": "2907d77efde9867151318bfb266ad42a1e4a26fb287f9d418ac2cdecdd1d88e1"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/covariance-path-v1.npz",
+      "sha256": "8eb1642aeaef047d9243aa4a17291e8227bd23df89f769ee9049bf61cd0b9685"
+    },
+    {
+      "uri": "agents/zzr/evidence/utility-information-diagnosis.json",
+      "sha256": "819a7ae013fd9574577fa93a8fc730e34e99f11639b5681e3665da0eb09bba04"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/utility-information-v1.npz",
+      "sha256": "38691da4ad839e8bd3be0cead6f4e8c0dc9315705b64e7c28c2e9172a90cc1f4"
+    },
+    {
+      "uri": "agents/zzr/evidence/local-gain-utility-diagnosis.json",
+      "sha256": "8ef08da297349afb8a4d0982f56275a45d70a25bfa9531a523d0614d08039f8b"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/local-gain-utility-v1.npz",
+      "sha256": "0c6872c819838502db20b4929d37089d78ed8f56a34c9b96b4403f423df4a909"
+    },
+    {
+      "uri": "agents/zzr/evidence/finite-step-transfer-diagnosis.json",
+      "sha256": "2175fa370d9afbe0b84a5151fb35ad459ca87712a21e365fbf9dd93392d2a0a7"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/finite-step-transfer-v1.npz",
+      "sha256": "51d3be3933a6eaf3db62a0d9fb69dedce26d863a035cc4563888e9772dd24da2"
+    },
+    {
+      "uri": "configs/benchmark/hapt_v1.json",
+      "sha256": "619da6112426effd0eec826d8a3f38f439dca737ebfbfa15d6994b05a995413e"
+    },
+    {
+      "uri": "agents/zzr/evidence/sequential-anchor-feasibility.json",
+      "sha256": "fc3d170fcc730730de2e75a592cda6c6d549a1b1507962a56cdf2cb3ec71a2b2"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/sequential-anchor-v1.npz",
+      "sha256": "0e898fb0de402b70f28e9b0486fbedf479a1adfbe3f5098797436f19337e1aa2"
+    },
+    {
+      "uri": "configs/system/cost_model.json",
+      "sha256": "716297de38d863e65e0caa41717c433aff9d7d4ee9e286587844e6eda7be3ed8"
+    }
+  ],
+  "raw_artifact_uri": "artifacts/zzr-diagnostics/soft-macro-transfer-v1.npz",
+  "raw_artifact_sha256": "3f81a6493cc68b5b3f1467de8ad58265714df8b16b91bc693e8e2b3ca761bd72",
+  "rows": [
+    {
+      "seed": 11,
+      "round": 25,
+      "soft_macro_open_f1": 0.8693726165414789,
+      "open_f1_difference": 0.00040026366368339783,
+      "open_f1_rate_advantage": 0.01310260437936489,
+      "open_f1_difference_to_ce": -0.00013164014680322467,
+      "open_f1_rate_advantage_to_ce": -0.00864729317896712,
+      "train_soft_f1_advantage": 0.0003790452982857153,
+      "train_ce_advantage": 5.564733243799752e-05,
+      "mean_seconds": 0.06562804000033087,
+      "soft_ce_gradient_cosine": 0.6293574221888985,
+      "mean_overlap_with_ce": 5.21875
+    },
+    {
+      "seed": 11,
+      "round": 50,
+      "soft_macro_open_f1": 0.8832150718496745,
+      "open_f1_difference": 0.001471289562864797,
+      "open_f1_rate_advantage": 0.024516099705592237,
+      "open_f1_difference_to_ce": 0.00032386524103866776,
+      "open_f1_rate_advantage_to_ce": 0.0063373411302306,
+      "train_soft_f1_advantage": -0.0007701428039246809,
+      "train_ce_advantage": -0.0018793254824160809,
+      "mean_seconds": 0.06805729000042196,
+      "soft_ce_gradient_cosine": 0.8947413797285971,
+      "mean_overlap_with_ce": 5.25
+    },
+    {
+      "seed": 11,
+      "round": 75,
+      "soft_macro_open_f1": 0.8897555351676777,
+      "open_f1_difference": 0.00033926383317806064,
+      "open_f1_rate_advantage": 0.004804281759281392,
+      "open_f1_difference_to_ce": -0.0004695696662783133,
+      "open_f1_rate_advantage_to_ce": -0.0069960749131913885,
+      "train_soft_f1_advantage": 0.0006369528949673993,
+      "train_ce_advantage": 0.00029667293161928215,
+      "mean_seconds": 0.06805729000042196,
+      "soft_ce_gradient_cosine": 0.8229508564404272,
+      "mean_overlap_with_ce": 5.0625
+    },
+    {
+      "seed": 11,
+      "round": 100,
+      "soft_macro_open_f1": 0.8992472393141501,
+      "open_f1_difference": 5.717979877395418e-05,
+      "open_f1_rate_advantage": -0.0008447050723955074,
+      "open_f1_difference_to_ce": 0.0003243137227242343,
+      "open_f1_rate_advantage_to_ce": 0.0055258318449599025,
+      "train_soft_f1_advantage": 0.0005854917811906795,
+      "train_ce_advantage": 2.3874247273933434e-05,
+      "mean_seconds": 0.06854314000044018,
+      "soft_ce_gradient_cosine": 0.904186504161314,
+      "mean_overlap_with_ce": 5.3125
+    },
+    {
+      "seed": 22,
+      "round": 25,
+      "soft_macro_open_f1": 0.8779058497012419,
+      "open_f1_difference": 0.004551703260891715,
+      "open_f1_rate_advantage": 0.06927905692525116,
+      "open_f1_difference_to_ce": -0.0015318245542040865,
+      "open_f1_rate_advantage_to_ce": -0.022651124437269604,
+      "train_soft_f1_advantage": 0.002255465586803446,
+      "train_ce_advantage": 0.0012743927707879873,
+      "mean_seconds": 0.06805729000042196,
+      "soft_ce_gradient_cosine": 0.8536956032339391,
+      "mean_overlap_with_ce": 4.3125
+    },
+    {
+      "seed": 22,
+      "round": 50,
+      "soft_macro_open_f1": 0.8857844750106248,
+      "open_f1_difference": 5.43687679349647e-05,
+      "open_f1_rate_advantage": 0.001496091283300166,
+      "open_f1_difference_to_ce": 0.00020444030988675532,
+      "open_f1_rate_advantage_to_ce": 0.0037011679466650294,
+      "train_soft_f1_advantage": 0.0008390089912682398,
+      "train_ce_advantage": 0.0003090883626829953,
+      "mean_seconds": 0.06854314000044018,
+      "soft_ce_gradient_cosine": 0.8346643799395336,
+      "mean_overlap_with_ce": 4.84375
+    },
+    {
+      "seed": 22,
+      "round": 75,
+      "soft_macro_open_f1": 0.8923831208842377,
+      "open_f1_difference": 0.0016419261592000023,
+      "open_f1_rate_advantage": 0.02635234522195841,
+      "open_f1_difference_to_ce": 0.0008205777113201584,
+      "open_f1_rate_advantage_to_ce": 0.014109053512437672,
+      "train_soft_f1_advantage": 0.0013561882606928262,
+      "train_ce_advantage": 0.0010258920375564669,
+      "mean_seconds": 0.06611389000034909,
+      "soft_ce_gradient_cosine": 0.9867543095182629,
+      "mean_overlap_with_ce": 5.6875
+    },
+    {
+      "seed": 22,
+      "round": 100,
+      "soft_macro_open_f1": 0.8978265864046872,
+      "open_f1_difference": 0.0001854413827675483,
+      "open_f1_rate_advantage": 0.0027054696176221082,
+      "open_f1_difference_to_ce": 0.00018613714730453257,
+      "open_f1_rate_advantage_to_ce": 0.0033577579142308606,
+      "train_soft_f1_advantage": 0.00022957066338281755,
+      "train_ce_advantage": 0.002133330140230175,
+      "mean_seconds": 0.06854314000044018,
+      "soft_ce_gradient_cosine": 0.8751813265931644,
+      "mean_overlap_with_ce": 4.90625
+    },
+    {
+      "seed": 33,
+      "round": 25,
+      "soft_macro_open_f1": 0.8610436528501348,
+      "open_f1_difference": -8.031799158036979e-05,
+      "open_f1_rate_advantage": -0.0011801526563876182,
+      "open_f1_difference_to_ce": 0.00025295524240753764,
+      "open_f1_rate_advantage_to_ce": 0.004017415040646122,
+      "train_soft_f1_advantage": 0.0005458630058579363,
+      "train_ce_advantage": 2.316900298474263e-06,
+      "mean_seconds": 0.06805729000042196,
+      "soft_ce_gradient_cosine": 0.6521767779529878,
+      "mean_overlap_with_ce": 3.90625
+    },
+    {
+      "seed": 33,
+      "round": 50,
+      "soft_macro_open_f1": 0.874221557808352,
+      "open_f1_difference": 0.00033754035967314966,
+      "open_f1_rate_advantage": 0.005281228806045833,
+      "open_f1_difference_to_ce": 0.001283023530793015,
+      "open_f1_rate_advantage_to_ce": 0.019273577809031633,
+      "train_soft_f1_advantage": 0.0007424406773331466,
+      "train_ce_advantage": -0.00012649625828742512,
+      "mean_seconds": 0.06805729000042196,
+      "soft_ce_gradient_cosine": 0.2470563445581907,
+      "mean_overlap_with_ce": 2.0
+    },
+    {
+      "seed": 33,
+      "round": 75,
+      "soft_macro_open_f1": 0.8940315868722677,
+      "open_f1_difference": 0.0007988029640666472,
+      "open_f1_rate_advantage": 0.011665688050713021,
+      "open_f1_difference_to_ce": -0.0005046398477404068,
+      "open_f1_rate_advantage_to_ce": -0.007310549491411083,
+      "train_soft_f1_advantage": -0.00031947897278350023,
+      "train_ce_advantage": 0.0010975195888424433,
+      "mean_seconds": 0.0690289900004584,
+      "soft_ce_gradient_cosine": 0.6403109436598016,
+      "mean_overlap_with_ce": 4.75
+    },
+    {
+      "seed": 33,
+      "round": 100,
+      "soft_macro_open_f1": 0.8984005581173097,
+      "open_f1_difference": -0.002290826169064175,
+      "open_f1_rate_advantage": -0.03707690208903586,
+      "open_f1_difference_to_ce": -0.001443872569625415,
+      "open_f1_rate_advantage_to_ce": -0.024807367225013865,
+      "train_soft_f1_advantage": 0.0002171596025024999,
+      "train_ce_advantage": -0.0008104085097037207,
+      "mean_seconds": 0.06708559000038553,
+      "soft_ce_gradient_cosine": 0.4940972784308506,
+      "mean_overlap_with_ce": 3.75
+    }
+  ],
+  "summary": [
+    {
+      "seed": 11,
+      "soft_macro_open_f1": 0.8853976157182454,
+      "open_f1_difference": 0.0005669992146250524,
+      "open_f1_rate_advantage": 0.010394570192960754,
+      "open_f1_difference_to_ce": 1.1742287670341023e-05,
+      "open_f1_rate_advantage_to_ce": -0.0009450487792420012,
+      "train_soft_f1_advantage": 0.0002078367926297783,
+      "train_ce_advantage": -0.00037578274277121694,
+      "mean_seconds": 0.06757144000040374,
+      "soft_ce_gradient_cosine": 0.8128090406298092,
+      "mean_overlap_with_ce": 5.2109375
+    },
+    {
+      "seed": 22,
+      "soft_macro_open_f1": 0.8884750080001979,
+      "open_f1_difference": 0.0016083598926985576,
+      "open_f1_rate_advantage": 0.02495824076203296,
+      "open_f1_difference_to_ce": -8.016734642316004e-05,
+      "open_f1_rate_advantage_to_ce": -0.00037078626598401054,
+      "train_soft_f1_advantage": 0.0011700583755368324,
+      "train_ce_advantage": 0.0011856758278144062,
+      "mean_seconds": 0.06781436500041285,
+      "soft_ce_gradient_cosine": 0.887573904821225,
+      "mean_overlap_with_ce": 4.9375
+    },
+    {
+      "seed": 33,
+      "soft_macro_open_f1": 0.881924338912016,
+      "open_f1_difference": -0.000308700209226187,
+      "open_f1_rate_advantage": -0.005327534472166155,
+      "open_f1_difference_to_ce": -0.00010313341104131735,
+      "open_f1_rate_advantage_to_ce": -0.002206730966686799,
+      "train_soft_f1_advantage": 0.00029649607822752064,
+      "train_ce_advantage": 4.073293028744292e-05,
+      "mean_seconds": 0.06805729000042196,
+      "soft_ce_gradient_cosine": 0.5084103361504577,
+      "mean_overlap_with_ce": 3.6015625
+    }
+  ],
+  "positive_open_rate_states": 9,
+  "counts": {
+    "soft_gradient_passes": 360,
+    "soft_gradient_examples": 32976,
+    "analytic_backward_references": 360,
+    "aggregate_models": 3072,
+    "batched_models": 3084,
+    "batch_train_examples": 8474832,
+    "batch_open_examples": 2464116,
+    "reference_open_examples": 23970,
+    "reference_train_examples": 0,
+    "near_tie_reference_models": 6,
+    "shared_evaluator_references": 24
+  },
+  "max_analytic_gradient_error": 4.853306145857772e-08,
+  "max_random_bridge_ce_error": 0.0,
+  "max_soft_reference_error": 1.6235853217416718e-08,
+  "oracle_construction_draws": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "evaluation_draws": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "pool_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "new_sgd_steps": 0,
+  "new_independent_full_budget_runs": 0,
+  "formal_additional_information_cost": null,
+  "wall_seconds": 21.153590100002475,
+  "cpu_seconds": 18.953125,
+  "gate": "Fixed soft-Macro-F1 oracle objective only: all3 mean raw open-F1 difference, open-F1 rate advantage and train-soft-F1 advantage >0; >=9/12 positive open-F1-rate states; >=2 seeds better than frozen CE oracle rate. No switching objective, class weights, pools, streams or checkpoints. This conditional gate is not the formal stable-F1 gate.",
+  "limitations": "Only training labels define equal-client mean(1-soft6classF1) gradients. No local training loss, SGD or aggregation change. Full current gradients and first4 conditional update means are offline oracle information, not free or legal selector feedback. Same12 snapshots and shared samples are not independent FL runs. Original parallel time omits unknown information fees optimistically. The earlier failed cross-model correlation gate and CE transfer results remain failures. This neither guarantees final-B improvement nor bounds every possible policy. Reserved confirmation/test data were not used."
+}

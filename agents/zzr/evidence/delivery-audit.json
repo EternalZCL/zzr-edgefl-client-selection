@@ -1,0 +1,378 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "run_id": "zzr-r1-diagnosis-v1-001",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-002",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-003",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-004",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-005",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-006",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-007",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-008",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-009",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-010",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-011",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-012",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-013",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-014",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-015",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-016",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-017",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r1-diagnosis-v1-018",
+      "source_commit": "f1733bc9add29c610c7d1436459dad142457726f",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-001",
+      "source_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-002",
+      "source_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-003",
+      "source_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-004",
+      "source_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-005",
+      "source_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-006",
+      "source_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-007",
+      "source_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-008",
+      "source_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-009",
+      "source_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-010",
+      "source_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-011",
+      "source_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r2-batching-v1-012",
+      "source_commit": "acfeaa980d2c02ebeb76fd23dcefde5c703584e0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-001",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-002",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-003",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-004",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-005",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-006",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-007",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-008",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-009",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-010",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-011",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-012",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-013",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-014",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-015",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-016",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-017",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-018",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-019",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-020",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-021",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-022",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-023",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-024",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-025",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-026",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-027",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-028",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-029",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r3-replication-v1-030",
+      "source_commit": "222c5b488ba54251754560f8255747b690b48cf0",
+      "code_committed_before_run": true,
+      "hashes_budget_and_steps_valid": true
+    }
+  ],
+  "shared_protocol_and_ghj_and_champions_unchanged": true,
+  "user_document_preserved_sha256": "3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c",
+  "engineering_checks": {
+    "shared_test_cases": 41,
+    "workspace_test_cases": 6,
+    "shared_suite_runs": 2,
+    "workspace_suite_runs": 1,
+    "transient_check": "check_repo during the active campaign reported stale generated views; final sync/check must pass after completion."
+  },
+  "peak_memory_bytes": null,
+  "independent_confirmation_runs": 0,
+  "test_runs": 0,
+  "artifacts_local_only": true
+}

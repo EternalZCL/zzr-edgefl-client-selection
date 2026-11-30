@@ -1,0 +1,152 @@
+{
+  "kind": "audit_failure_explanation_no_record_rewrite",
+  "initial_failure": "audit_continuation assertion assumed raw checkout bytes equal LF Git blobs",
+  "cause": "R23/R24 Path.write_text default Windows CRLF, Git normalized committed blobs to LF. Runner intentionally accepts equivalent LF/CRLF source text; immutable record hashes actual original CRLF file.",
+  "resolution": "Verify exact Git blob or exactly its CRLF checkout bytes and also parsed archived method against committed JSON. No changes to source semantics, immutable record/config hashes, result bytes or costs. Future config writers specify newline LF explicitly.",
+  "rows": [
+    {
+      "run_id": "zzr-r23-size-choice-v1-001",
+      "record_config_hash": "9d1ef6552ae18f948c6b397f5b0a8d72ddf260404738d92878dbe640086ecb7c",
+      "git_blob_sha256": "eb0ac33644d2e066cbce32b9cbb7b1348c1c503590e9224567b6ce085e92db72",
+      "windows_checkout_sha256": "9d1ef6552ae18f948c6b397f5b0a8d72ddf260404738d92878dbe640086ecb7c",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r23-size-choice-v1-002",
+      "record_config_hash": "9d1ef6552ae18f948c6b397f5b0a8d72ddf260404738d92878dbe640086ecb7c",
+      "git_blob_sha256": "eb0ac33644d2e066cbce32b9cbb7b1348c1c503590e9224567b6ce085e92db72",
+      "windows_checkout_sha256": "9d1ef6552ae18f948c6b397f5b0a8d72ddf260404738d92878dbe640086ecb7c",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r23-size-choice-v1-003",
+      "record_config_hash": "9d1ef6552ae18f948c6b397f5b0a8d72ddf260404738d92878dbe640086ecb7c",
+      "git_blob_sha256": "eb0ac33644d2e066cbce32b9cbb7b1348c1c503590e9224567b6ce085e92db72",
+      "windows_checkout_sha256": "9d1ef6552ae18f948c6b397f5b0a8d72ddf260404738d92878dbe640086ecb7c",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r23-size-choice-v1-004",
+      "record_config_hash": "d365fa7fad1e2aeb88b823d1c68ac9b49e028c5ee0a5155ed46f4244dd5107a2",
+      "git_blob_sha256": "ad043fb28d109abd73bc0f8d322a9184c9da545891e31212318e59f12d1d8c1c",
+      "windows_checkout_sha256": "d365fa7fad1e2aeb88b823d1c68ac9b49e028c5ee0a5155ed46f4244dd5107a2",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r23-size-choice-v1-005",
+      "record_config_hash": "d365fa7fad1e2aeb88b823d1c68ac9b49e028c5ee0a5155ed46f4244dd5107a2",
+      "git_blob_sha256": "ad043fb28d109abd73bc0f8d322a9184c9da545891e31212318e59f12d1d8c1c",
+      "windows_checkout_sha256": "d365fa7fad1e2aeb88b823d1c68ac9b49e028c5ee0a5155ed46f4244dd5107a2",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r23-size-choice-v1-006",
+      "record_config_hash": "d365fa7fad1e2aeb88b823d1c68ac9b49e028c5ee0a5155ed46f4244dd5107a2",
+      "git_blob_sha256": "ad043fb28d109abd73bc0f8d322a9184c9da545891e31212318e59f12d1d8c1c",
+      "windows_checkout_sha256": "d365fa7fad1e2aeb88b823d1c68ac9b49e028c5ee0a5155ed46f4244dd5107a2",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r23-size-choice-v1-007",
+      "record_config_hash": "e4697874474a0f9393e69481923ce75d9bd3bd415984e644ed87ad72ed13d9f5",
+      "git_blob_sha256": "1ae8470bb46193590a33e4385410f5f42fc6e799550c2de6e09b9a17dee4b11c",
+      "windows_checkout_sha256": "e4697874474a0f9393e69481923ce75d9bd3bd415984e644ed87ad72ed13d9f5",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r23-size-choice-v1-008",
+      "record_config_hash": "e4697874474a0f9393e69481923ce75d9bd3bd415984e644ed87ad72ed13d9f5",
+      "git_blob_sha256": "1ae8470bb46193590a33e4385410f5f42fc6e799550c2de6e09b9a17dee4b11c",
+      "windows_checkout_sha256": "e4697874474a0f9393e69481923ce75d9bd3bd415984e644ed87ad72ed13d9f5",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r23-size-choice-v1-009",
+      "record_config_hash": "e4697874474a0f9393e69481923ce75d9bd3bd415984e644ed87ad72ed13d9f5",
+      "git_blob_sha256": "1ae8470bb46193590a33e4385410f5f42fc6e799550c2de6e09b9a17dee4b11c",
+      "windows_checkout_sha256": "e4697874474a0f9393e69481923ce75d9bd3bd415984e644ed87ad72ed13d9f5",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-001",
+      "record_config_hash": "fbf785a32b19d1d94f67002f92cb8f1a23a73594b676dee1acc2e935b726d6b6",
+      "git_blob_sha256": "dc65116cc6011d1da8d461d13ee17288457ef0a07f1c5dc326e009dc39d86811",
+      "windows_checkout_sha256": "fbf785a32b19d1d94f67002f92cb8f1a23a73594b676dee1acc2e935b726d6b6",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-002",
+      "record_config_hash": "fbf785a32b19d1d94f67002f92cb8f1a23a73594b676dee1acc2e935b726d6b6",
+      "git_blob_sha256": "dc65116cc6011d1da8d461d13ee17288457ef0a07f1c5dc326e009dc39d86811",
+      "windows_checkout_sha256": "fbf785a32b19d1d94f67002f92cb8f1a23a73594b676dee1acc2e935b726d6b6",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-003",
+      "record_config_hash": "fbf785a32b19d1d94f67002f92cb8f1a23a73594b676dee1acc2e935b726d6b6",
+      "git_blob_sha256": "dc65116cc6011d1da8d461d13ee17288457ef0a07f1c5dc326e009dc39d86811",
+      "windows_checkout_sha256": "fbf785a32b19d1d94f67002f92cb8f1a23a73594b676dee1acc2e935b726d6b6",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-004",
+      "record_config_hash": "301638217cebcecb666aeb83bc88dab29625e7ad76a34e975ff53faa885ab797",
+      "git_blob_sha256": "3fabc8aa97f322feeaab64c79a8fbd401f978fadb93e13d835a23515b7dbf4fc",
+      "windows_checkout_sha256": "301638217cebcecb666aeb83bc88dab29625e7ad76a34e975ff53faa885ab797",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-005",
+      "record_config_hash": "301638217cebcecb666aeb83bc88dab29625e7ad76a34e975ff53faa885ab797",
+      "git_blob_sha256": "3fabc8aa97f322feeaab64c79a8fbd401f978fadb93e13d835a23515b7dbf4fc",
+      "windows_checkout_sha256": "301638217cebcecb666aeb83bc88dab29625e7ad76a34e975ff53faa885ab797",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-006",
+      "record_config_hash": "301638217cebcecb666aeb83bc88dab29625e7ad76a34e975ff53faa885ab797",
+      "git_blob_sha256": "3fabc8aa97f322feeaab64c79a8fbd401f978fadb93e13d835a23515b7dbf4fc",
+      "windows_checkout_sha256": "301638217cebcecb666aeb83bc88dab29625e7ad76a34e975ff53faa885ab797",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-007",
+      "record_config_hash": "e6cb2e54242bf18f39dff001421f3d1c24df1df7d3a59f45f295776c2b7150d7",
+      "git_blob_sha256": "1337ca9ebfa904ccede80a64eec543a1f70977584c3204f755897f007c485ae1",
+      "windows_checkout_sha256": "e6cb2e54242bf18f39dff001421f3d1c24df1df7d3a59f45f295776c2b7150d7",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-008",
+      "record_config_hash": "e6cb2e54242bf18f39dff001421f3d1c24df1df7d3a59f45f295776c2b7150d7",
+      "git_blob_sha256": "1337ca9ebfa904ccede80a64eec543a1f70977584c3204f755897f007c485ae1",
+      "windows_checkout_sha256": "e6cb2e54242bf18f39dff001421f3d1c24df1df7d3a59f45f295776c2b7150d7",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    },
+    {
+      "run_id": "zzr-r24-antithetic-v1-009",
+      "record_config_hash": "e6cb2e54242bf18f39dff001421f3d1c24df1df7d3a59f45f295776c2b7150d7",
+      "git_blob_sha256": "1337ca9ebfa904ccede80a64eec543a1f70977584c3204f755897f007c485ae1",
+      "windows_checkout_sha256": "e6cb2e54242bf18f39dff001421f3d1c24df1df7d3a59f45f295776c2b7150d7",
+      "matches_crlf": true,
+      "archived_method_matches_committed_json": true
+    }
+  ]
+}

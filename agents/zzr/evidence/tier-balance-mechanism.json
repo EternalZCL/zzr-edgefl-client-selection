@@ -1,0 +1,205 @@
+{
+  "all_pass": true,
+  "rows": [
+    {
+      "run_id": "zzr-r22-tier-balance-v1-001",
+      "balance_groups": true,
+      "balance_clients": true,
+      "full_15_round_epochs_checked": 10,
+      "postwarmup_tier_rounds": {
+        "1": 53,
+        "16": 52,
+        "4": 53
+      },
+      "postwarmup_client_min": 31,
+      "postwarmup_client_max": 32,
+      "counts_match_checkpoint": true
+    },
+    {
+      "run_id": "zzr-r22-tier-balance-v1-002",
+      "balance_groups": true,
+      "balance_clients": true,
+      "full_15_round_epochs_checked": 10,
+      "postwarmup_tier_rounds": {
+        "1": 53,
+        "4": 53,
+        "16": 52
+      },
+      "postwarmup_client_min": 31,
+      "postwarmup_client_max": 32,
+      "counts_match_checkpoint": true
+    },
+    {
+      "run_id": "zzr-r22-tier-balance-v1-003",
+      "balance_groups": true,
+      "balance_clients": true,
+      "full_15_round_epochs_checked": 10,
+      "postwarmup_tier_rounds": {
+        "4": 52,
+        "16": 53,
+        "1": 53
+      },
+      "postwarmup_client_min": 31,
+      "postwarmup_client_max": 32,
+      "counts_match_checkpoint": true
+    },
+    {
+      "run_id": "zzr-r22-tier-balance-v1-004",
+      "balance_groups": true,
+      "balance_clients": false,
+      "full_15_round_epochs_checked": 0,
+      "postwarmup_tier_rounds": {
+        "1": 53,
+        "16": 52,
+        "4": 53
+      },
+      "postwarmup_client_min": 24,
+      "postwarmup_client_max": 41,
+      "counts_match_checkpoint": true
+    },
+    {
+      "run_id": "zzr-r22-tier-balance-v1-005",
+      "balance_groups": true,
+      "balance_clients": false,
+      "full_15_round_epochs_checked": 0,
+      "postwarmup_tier_rounds": {
+        "1": 53,
+        "4": 53,
+        "16": 52
+      },
+      "postwarmup_client_min": 26,
+      "postwarmup_client_max": 37,
+      "counts_match_checkpoint": true
+    },
+    {
+      "run_id": "zzr-r22-tier-balance-v1-006",
+      "balance_groups": true,
+      "balance_clients": false,
+      "full_15_round_epochs_checked": 0,
+      "postwarmup_tier_rounds": {
+        "4": 52,
+        "16": 53,
+        "1": 53
+      },
+      "postwarmup_client_min": 24,
+      "postwarmup_client_max": 38,
+      "counts_match_checkpoint": true
+    },
+    {
+      "run_id": "zzr-r22-tier-balance-v1-007",
+      "balance_groups": false,
+      "balance_clients": true,
+      "full_15_round_epochs_checked": 0,
+      "postwarmup_tier_rounds": {
+        "1": 68,
+        "4": 48,
+        "16": 45
+      },
+      "postwarmup_client_min": 27,
+      "postwarmup_client_max": 41,
+      "counts_match_checkpoint": true
+    },
+    {
+      "run_id": "zzr-r22-tier-balance-v1-008",
+      "balance_groups": false,
+      "balance_clients": true,
+      "full_15_round_epochs_checked": 0,
+      "postwarmup_tier_rounds": {
+        "16": 59,
+        "4": 58,
+        "1": 38
+      },
+      "postwarmup_client_min": 22,
+      "postwarmup_client_max": 36,
+      "counts_match_checkpoint": true
+    },
+    {
+      "run_id": "zzr-r22-tier-balance-v1-009",
+      "balance_groups": false,
+      "balance_clients": true,
+      "full_15_round_epochs_checked": 0,
+      "postwarmup_tier_rounds": {
+        "1": 44,
+        "4": 58,
+        "16": 55
+      },
+      "postwarmup_client_min": 26,
+      "postwarmup_client_max": 35,
+      "counts_match_checkpoint": true
+    },
+    {
+      "run_id": "zzr-r22-tier-balance-v1-010",
+      "balance_groups": false,
+      "balance_clients": false,
+      "full_15_round_epochs_checked": 0,
+      "postwarmup_tier_rounds": {
+        "1": 68,
+        "4": 48,
+        "16": 45
+      },
+      "postwarmup_client_min": 22,
+      "postwarmup_client_max": 50,
+      "counts_match_checkpoint": true
+    },
+    {
+      "run_id": "zzr-r22-tier-balance-v1-011",
+      "balance_groups": false,
+      "balance_clients": false,
+      "full_15_round_epochs_checked": 0,
+      "postwarmup_tier_rounds": {
+        "16": 59,
+        "4": 58,
+        "1": 38
+      },
+      "postwarmup_client_min": 19,
+      "postwarmup_client_max": 40,
+      "counts_match_checkpoint": true
+    },
+    {
+      "run_id": "zzr-r22-tier-balance-v1-012",
+      "balance_groups": false,
+      "balance_clients": false,
+      "full_15_round_epochs_checked": 0,
+      "postwarmup_tier_rounds": {
+        "1": 44,
+        "4": 58,
+        "16": 55
+      },
+      "postwarmup_client_min": 22,
+      "postwarmup_client_max": 40,
+      "counts_match_checkpoint": true
+    }
+  ],
+  "matches": [
+    {
+      "without_client_balance": "zzr-r22-tier-balance-v1-010",
+      "with_client_balance": "zzr-r22-tier-balance-v1-007",
+      "identical_tier_and_cost_trajectory": true
+    },
+    {
+      "without_client_balance": "zzr-r22-tier-balance-v1-004",
+      "with_client_balance": "zzr-r22-tier-balance-v1-001",
+      "identical_tier_and_cost_trajectory": true
+    },
+    {
+      "without_client_balance": "zzr-r22-tier-balance-v1-011",
+      "with_client_balance": "zzr-r22-tier-balance-v1-008",
+      "identical_tier_and_cost_trajectory": true
+    },
+    {
+      "without_client_balance": "zzr-r22-tier-balance-v1-005",
+      "with_client_balance": "zzr-r22-tier-balance-v1-002",
+      "identical_tier_and_cost_trajectory": true
+    },
+    {
+      "without_client_balance": "zzr-r22-tier-balance-v1-012",
+      "with_client_balance": "zzr-r22-tier-balance-v1-009",
+      "identical_tier_and_cost_trajectory": true
+    },
+    {
+      "without_client_balance": "zzr-r22-tier-balance-v1-006",
+      "with_client_balance": "zzr-r22-tier-balance-v1-003",
+      "identical_tier_and_cost_trajectory": true
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "campaign_id": "r25-head-forecast-v1",
+  "stage": "development",
+  "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+  "decision_rule": "Six canonical v7/v8 bridges. Primary antithetic of paid next-visit four-step head forecasts; matched random_pairs/recursive. All3 modes233 server units plus19 once-per-client local units scaled by device; warmup fully paid, real tensor bytes. Extend only primary delta>=.003 with3/3 positives or>=.005 with>=2/3. Do not count offline shadow diagnostics as performance runs.",
+  "runs": [
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "configs/baselines/presets/scaffold-1.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "configs/baselines/presets/uniform.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "configs/baselines/presets/uniform.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "configs/baselines/presets/uniform.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/head-forecast-antithetic.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/head-forecast-antithetic.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/head-forecast-antithetic.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/head-forecast-random_pairs.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/head-forecast-random_pairs.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/head-forecast-random_pairs.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    },
+    {
+      "config": "agents/zzr/configs/head-forecast-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 11
+    },
+    {
+      "config": "agents/zzr/configs/head-forecast-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 22
+    },
+    {
+      "config": "agents/zzr/configs/head-forecast-recursive.json",
+      "scenario": "natural_heterogeneous",
+      "seed": 33
+    }
+  ]
+}

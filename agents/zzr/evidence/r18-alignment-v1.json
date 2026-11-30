@@ -1,0 +1,532 @@
+{
+  "evaluation_scope": "search_validation",
+  "rows": [
+    {
+      "run_id": "zzr-r18-alignment-v1-001",
+      "status": "complete",
+      "method": "zzr_scaffold_alignment_high",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "dbc7704697efc7258f5bfeb78cd9722027845edb7d42088b1244519e249f4a46",
+      "git_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "f1": 0.8920409947093383,
+      "rounds": 136,
+      "sim_seconds": 9.804187438993427,
+      "wall_seconds": 3.149428699995042,
+      "cpu_seconds": 3.078125,
+      "training_steps": 3264,
+      "tail_f1": 0.6219777663856612,
+      "up_bytes": 25548144,
+      "down_bytes": 25548144,
+      "min_participations": 6,
+      "max_participations": 40,
+      "participation_cv": 0.31230530267051915,
+      "tier_mean_participations": {
+        "1": 25.6,
+        "4": 27.8,
+        "16": 28.2
+      },
+      "post_warmup_mean_max_speed": 15.083969465648854,
+      "homogeneous_round_fraction": 0.007633587786259542,
+      "synchronization_wait_seconds": 8.364393600313633,
+      "max_wait_seconds": 3.4529851196444623,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 33,
+          "f1": 0.8845490775850682
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 68,
+          "f1": 0.8868834643312198
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 102,
+          "f1": 0.8934267887485852
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 136,
+          "f1": 0.8920409947093383
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-002",
+      "status": "complete",
+      "method": "zzr_scaffold_alignment_high",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "dbc7704697efc7258f5bfeb78cd9722027845edb7d42088b1244519e249f4a46",
+      "git_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "f1": 0.9016944044517574,
+      "rounds": 135,
+      "sim_seconds": 9.777596249002535,
+      "wall_seconds": 3.124079700006405,
+      "cpu_seconds": 3.046875,
+      "training_steps": 3240,
+      "tail_f1": 0.6651538820656467,
+      "up_bytes": 25360290,
+      "down_bytes": 25360290,
+      "min_participations": 4,
+      "max_participations": 45,
+      "participation_cv": 0.32877542253588365,
+      "tier_mean_participations": {
+        "1": 26.8,
+        "4": 28.2,
+        "16": 26
+      },
+      "post_warmup_mean_max_speed": 15.353846153846154,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 8.939640000335203,
+      "max_wait_seconds": 3.672683489622389,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 34,
+          "f1": 0.878167900497622
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 68,
+          "f1": 0.8959431532214712
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 102,
+          "f1": 0.902397783316901
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 135,
+          "f1": 0.9016944044517574
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-003",
+      "status": "complete",
+      "method": "zzr_scaffold_alignment_high",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "dbc7704697efc7258f5bfeb78cd9722027845edb7d42088b1244519e249f4a46",
+      "git_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "f1": 0.9025276888144536,
+      "rounds": 135,
+      "sim_seconds": 9.777596249002535,
+      "wall_seconds": 3.059919600011199,
+      "cpu_seconds": 3.03125,
+      "training_steps": 3240,
+      "tail_f1": 0.6580146705146704,
+      "up_bytes": 25360290,
+      "down_bytes": 25360290,
+      "min_participations": 12,
+      "max_participations": 39,
+      "participation_cv": 0.26980322725230094,
+      "tier_mean_participations": {
+        "1": 28.2,
+        "4": 22.4,
+        "16": 30.4
+      },
+      "post_warmup_mean_max_speed": 15.446153846153846,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 8.309978400311593,
+      "max_wait_seconds": 3.8081050796173614,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 33,
+          "f1": 0.8652671381193052
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 67,
+          "f1": 0.8885382132717743
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 101,
+          "f1": 0.8855188594372031
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 135,
+          "f1": 0.9025276888144536
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-004",
+      "status": "complete",
+      "method": "zzr_scaffold_alignment_low",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "f89b266324698c22ee121f9ac6336580f0332f780efdf9d83407223bc030c31a",
+      "git_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "f1": 0.9047326175411214,
+      "rounds": 139,
+      "sim_seconds": 9.775130608962025,
+      "wall_seconds": 3.190980200000922,
+      "cpu_seconds": 3.109375,
+      "training_steps": 3336,
+      "tail_f1": 0.679129707438531,
+      "up_bytes": 26111706,
+      "down_bytes": 26111706,
+      "min_participations": 1,
+      "max_participations": 52,
+      "participation_cv": 0.5772905020808539,
+      "tier_mean_participations": {
+        "1": 34.4,
+        "4": 30.9,
+        "16": 18.1
+      },
+      "post_warmup_mean_max_speed": 13.671641791044776,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.064017600339866,
+      "max_wait_seconds": 9.408966658998818,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 34,
+          "f1": 0.8818883668361224
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 70,
+          "f1": 0.8937386228839486
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 104,
+          "f1": 0.8812920677104114
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 139,
+          "f1": 0.9047326175411214
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-005",
+      "status": "complete",
+      "method": "zzr_scaffold_alignment_low",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "f89b266324698c22ee121f9ac6336580f0332f780efdf9d83407223bc030c31a",
+      "git_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "f1": 0.8802514656539424,
+      "rounds": 138,
+      "sim_seconds": 9.810728218973463,
+      "wall_seconds": 3.149609000000055,
+      "cpu_seconds": 3.109375,
+      "training_steps": 3312,
+      "tail_f1": 0.6430507157674339,
+      "up_bytes": 25923852,
+      "down_bytes": 25923852,
+      "min_participations": 1,
+      "max_participations": 57,
+      "participation_cv": 0.657093628554539,
+      "tier_mean_participations": {
+        "1": 31.2,
+        "4": 29,
+        "16": 22.6
+      },
+      "post_warmup_mean_max_speed": 14.285714285714286,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 8.799715200329956,
+      "max_wait_seconds": 9.591029848995538,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 35,
+          "f1": 0.8843738932922369
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 70,
+          "f1": 0.9007376221559656
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 104,
+          "f1": 0.8930180489731573
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 138,
+          "f1": 0.8802514656539424
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-006",
+      "status": "complete",
+      "method": "zzr_scaffold_alignment_low",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "f89b266324698c22ee121f9ac6336580f0332f780efdf9d83407223bc030c31a",
+      "git_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "f1": 0.8993977853445816,
+      "rounds": 138,
+      "sim_seconds": 9.826275418974046,
+      "wall_seconds": 3.1762864000047557,
+      "cpu_seconds": 3.09375,
+      "training_steps": 3312,
+      "tail_f1": 0.6552700528029475,
+      "up_bytes": 25923852,
+      "down_bytes": 25923852,
+      "min_participations": 1,
+      "max_participations": 54,
+      "participation_cv": 0.5959823714234667,
+      "tier_mean_participations": {
+        "1": 24.2,
+        "4": 36.3,
+        "16": 22.3
+      },
+      "post_warmup_mean_max_speed": 14.466165413533835,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 8.667564000325001,
+      "max_wait_seconds": 9.622124248996704,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 34,
+          "f1": 0.8625430580055193
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 69,
+          "f1": 0.8741100257185866
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 103,
+          "f1": 0.8924778957712395
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 138,
+          "f1": 0.8993977853445816
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-007",
+      "status": "complete",
+      "method": "zzr_scaffold_alignment_random",
+      "seed": 11,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "8089cc760261871c1d405782f6751386218392a72b26a7458e0c8342c10b4d41",
+      "git_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "f1": 0.893153559618343,
+      "rounds": 136,
+      "sim_seconds": 9.81973463899401,
+      "wall_seconds": 3.5210075000068173,
+      "cpu_seconds": 3.375,
+      "training_steps": 3264,
+      "tail_f1": 0.6707755751873399,
+      "up_bytes": 25548144,
+      "down_bytes": 25548144,
+      "min_participations": 18,
+      "max_participations": 36,
+      "participation_cv": 0.1383447626634322,
+      "tier_mean_participations": {
+        "1": 27.5,
+        "4": 26.2,
+        "16": 27.9
+      },
+      "post_warmup_mean_max_speed": 15.17557251908397,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 8.578167600321649,
+      "max_wait_seconds": 2.45882045974866,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 33,
+          "f1": 0.887808283764166
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 67,
+          "f1": 0.8955076084333051
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 101,
+          "f1": 0.898942813663082
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 136,
+          "f1": 0.893153559618343
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-008",
+      "status": "complete",
+      "method": "zzr_scaffold_alignment_random",
+      "seed": 22,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "8089cc760261871c1d405782f6751386218392a72b26a7458e0c8342c10b4d41",
+      "git_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "f1": 0.9013571028644558,
+      "rounds": 136,
+      "sim_seconds": 9.788640238992844,
+      "wall_seconds": 3.2398889000032796,
+      "cpu_seconds": 3.203125,
+      "training_steps": 3264,
+      "tail_f1": 0.6634673741291388,
+      "up_bytes": 25548144,
+      "down_bytes": 25548144,
+      "min_participations": 18,
+      "max_participations": 34,
+      "participation_cv": 0.16008486071380326,
+      "tier_mean_participations": {
+        "1": 29.2,
+        "4": 28.4,
+        "16": 24
+      },
+      "post_warmup_mean_max_speed": 14.992366412213741,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 9.064017600339866,
+      "max_wait_seconds": 2.3123548797633546,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 34,
+          "f1": 0.8883830323013759
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 68,
+          "f1": 0.8574591060098026
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 102,
+          "f1": 0.8970207991899167
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 136,
+          "f1": 0.9013571028644558
+        }
+      ]
+    },
+    {
+      "run_id": "zzr-r18-alignment-v1-009",
+      "status": "complete",
+      "method": "zzr_scaffold_alignment_random",
+      "seed": 33,
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "config_hash": "8089cc760261871c1d405782f6751386218392a72b26a7458e0c8342c10b4d41",
+      "git_commit": "dc7722b404fff725bfb113c23e0ad5a3151c3982",
+      "f1": 0.902770979020979,
+      "rounds": 136,
+      "sim_seconds": 9.788640238992844,
+      "wall_seconds": 3.1408132999931695,
+      "cpu_seconds": 3.03125,
+      "training_steps": 3264,
+      "tail_f1": 0.6580547924297924,
+      "up_bytes": 25548144,
+      "down_bytes": 25548144,
+      "min_participations": 16,
+      "max_participations": 36,
+      "participation_cv": 0.1911293305380579,
+      "tier_mean_participations": {
+        "1": 28.6,
+        "4": 24.7,
+        "16": 28.3
+      },
+      "post_warmup_mean_max_speed": 15.083969465648854,
+      "homogeneous_round_fraction": 0,
+      "synchronization_wait_seconds": 8.372167200313925,
+      "max_wait_seconds": 2.427726059747476,
+      "curve": [
+        {
+          "fraction": 0.25,
+          "rounds": 34,
+          "f1": 0.871000512287277
+        },
+        {
+          "fraction": 0.5,
+          "rounds": 68,
+          "f1": 0.8865428286597018
+        },
+        {
+          "fraction": 0.75,
+          "rounds": 102,
+          "f1": 0.8855280339983025
+        },
+        {
+          "fraction": 1.0,
+          "rounds": 136,
+          "f1": 0.902770979020979
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "method": "zzr_scaffold_alignment_high",
+      "config_hash": "dbc7704697efc7258f5bfeb78cd9722027845edb7d42088b1244519e249f4a46",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.8987543626585164,
+      "sd": 0.0058288568881958,
+      "rounds_mean": 135.33333333333334,
+      "participation_cv_mean": 0.30362798415290126
+    },
+    {
+      "method": "zzr_scaffold_alignment_low",
+      "config_hash": "f89b266324698c22ee121f9ac6336580f0332f780efdf9d83407223bc030c31a",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.8947939561798818,
+      "sd": 0.012873543865777113,
+      "rounds_mean": 138.33333333333334,
+      "participation_cv_mean": 0.6101221673529532
+    },
+    {
+      "method": "zzr_scaffold_alignment_random",
+      "config_hash": "8089cc760261871c1d405782f6751386218392a72b26a7458e0c8342c10b4d41",
+      "scenario": "natural_heterogeneous",
+      "fidelity": "full",
+      "n": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "mean": 0.8990938805012593,
+      "sd": 0.005192814322744921,
+      "rounds_mean": 136,
+      "participation_cv_mean": 0.16318631797176444
+    }
+  ]
+}

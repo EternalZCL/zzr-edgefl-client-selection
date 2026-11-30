@@ -1,0 +1,239 @@
+{
+  "kind": "optimistic_conditional_mean_variance_cost_envelope",
+  "source_commit": "9e74b2c98c6cddb315b69b827964a680e92a5f10",
+  "input_uri": "artifacts/zzr-diagnostics/prototype-noise-floor-v1.npz",
+  "input_sha256": "9a3b5c178b93a7fd464a8c3f340d8ab45acd196293af45e95aaa7c60bf0bf9b1",
+  "rows": [
+    {
+      "seed": 11,
+      "round": 25,
+      "uniform_variance": 0.0037816174039532473,
+      "within_floor": 0.0021565527877336088,
+      "uniform_seconds": 0.06801273687423613,
+      "intercept_seconds": 0.048299389999681114,
+      "best_unpaid_tier_seconds": 0.057368590000021175,
+      "ideal_no_overhead_variance_times_time_ratio": 0.4810236502691832,
+      "jackknife_mc_se_ratio": 0.020366066738202373,
+      "max_reference_local_extra_seconds_for_ratio_point8": {
+        "0": 0.005434607578819599,
+        "390": 0.005256321864533885,
+        "3526": 0.003822721864533885
+      }
+    },
+    {
+      "seed": 11,
+      "round": 50,
+      "uniform_variance": 0.0032095726115632817,
+      "within_floor": 0.0022275715981097195,
+      "uniform_seconds": 0.06801273687423613,
+      "intercept_seconds": 0.048299389999681114,
+      "best_unpaid_tier_seconds": 0.057368590000021175,
+      "ideal_no_overhead_variance_times_time_ratio": 0.5854211264807246,
+      "jackknife_mc_se_ratio": 0.04473080378663821,
+      "max_reference_local_extra_seconds_for_ratio_point8": {
+        "0": 0.0030039638770313565,
+        "390": 0.0028256781627456424,
+        "3526": 0.0013920781627456422
+      }
+    },
+    {
+      "seed": 11,
+      "round": 75,
+      "uniform_variance": 0.0028733862345810476,
+      "within_floor": 0.0021845115852953023,
+      "uniform_seconds": 0.06801273687423613,
+      "intercept_seconds": 0.048299389999681114,
+      "best_unpaid_tier_seconds": 0.057368590000021175,
+      "ideal_no_overhead_variance_times_time_ratio": 0.6412749417448261,
+      "jackknife_mc_se_ratio": 0.04650090816061456,
+      "max_reference_local_extra_seconds_for_ratio_point8": {
+        "0": 0.002028510972442037,
+        "390": 0.0018502252581563228,
+        "3526": 0.0004166252581563226
+      }
+    },
+    {
+      "seed": 11,
+      "round": 100,
+      "uniform_variance": 0.0026608775386692506,
+      "within_floor": 0.0018511731608633947,
+      "uniform_seconds": 0.06801273687423613,
+      "intercept_seconds": 0.048299389999681114,
+      "best_unpaid_tier_seconds": 0.057368590000021175,
+      "ideal_no_overhead_variance_times_time_ratio": 0.5868215876433035,
+      "jackknife_mc_se_ratio": 0.03150683909055353,
+      "max_reference_local_extra_seconds_for_ratio_point8": {
+        "0": 0.0029772361074030963,
+        "390": 0.002798950393117382,
+        "3526": 0.0013653503931173824
+      }
+    },
+    {
+      "seed": 22,
+      "round": 25,
+      "uniform_variance": 0.004317388442570715,
+      "within_floor": 0.00221446306573431,
+      "uniform_seconds": 0.06801273687423613,
+      "intercept_seconds": 0.048299389999681114,
+      "best_unpaid_tier_seconds": 0.057368590000021175,
+      "ideal_no_overhead_variance_times_time_ratio": 0.43264455380056754,
+      "jackknife_mc_se_ratio": 0.013121025205503518,
+      "max_reference_local_extra_seconds_for_ratio_point8": {
+        "0": 0.006958752296828434,
+        "390": 0.0067804665825427195,
+        "3526": 0.005346866582542719
+      }
+    },
+    {
+      "seed": 22,
+      "round": 50,
+      "uniform_variance": 0.003436162983398258,
+      "within_floor": 0.0019596725020518072,
+      "uniform_seconds": 0.06801273687423613,
+      "intercept_seconds": 0.048299389999681114,
+      "best_unpaid_tier_seconds": 0.057368590000021175,
+      "ideal_no_overhead_variance_times_time_ratio": 0.48105382052144474,
+      "jackknife_mc_se_ratio": 0.04445804920294718,
+      "max_reference_local_extra_seconds_for_ratio_point8": {
+        "0": 0.005433752738561886,
+        "390": 0.005255467024276172,
+        "3526": 0.003821867024276172
+      }
+    },
+    {
+      "seed": 22,
+      "round": 75,
+      "uniform_variance": 0.0031584936842905817,
+      "within_floor": 0.0022363336596207535,
+      "uniform_seconds": 0.06801273687423613,
+      "intercept_seconds": 0.048299389999681114,
+      "best_unpaid_tier_seconds": 0.057368590000021175,
+      "ideal_no_overhead_variance_times_time_ratio": 0.5972284833962108,
+      "jackknife_mc_se_ratio": 0.02573004875544877,
+      "max_reference_local_extra_seconds_for_ratio_point8": {
+        "0": 0.0027825474129083844,
+        "390": 0.00260426169862267,
+        "3526": 0.00117066169862267
+      }
+    },
+    {
+      "seed": 22,
+      "round": 100,
+      "uniform_variance": 0.003209625997948277,
+      "within_floor": 0.002162878376656061,
+      "uniform_seconds": 0.06801273687423613,
+      "intercept_seconds": 0.048299389999681114,
+      "best_unpaid_tier_seconds": 0.057368590000021175,
+      "ideal_no_overhead_variance_times_time_ratio": 0.5684098485966878,
+      "jackknife_mc_se_ratio": 0.045561824924018834,
+      "max_reference_local_extra_seconds_for_ratio_point8": {
+        "0": 0.0033391400027639644,
+        "390": 0.0031608542884782502,
+        "3526": 0.0017272542884782497
+      }
+    },
+    {
+      "seed": 33,
+      "round": 25,
+      "uniform_variance": 0.003908598654009922,
+      "within_floor": 0.002171643876972179,
+      "uniform_seconds": 0.06801273687423613,
+      "intercept_seconds": 0.048299389999681114,
+      "best_unpaid_tier_seconds": 0.057368590000021175,
+      "ideal_no_overhead_variance_times_time_ratio": 0.46865305686813147,
+      "jackknife_mc_se_ratio": 0.02852926678334048,
+      "max_reference_local_extra_seconds_for_ratio_point8": {
+        "0": 0.005794389032177619,
+        "390": 0.0056161033178919045,
+        "3526": 0.004182503317891904
+      }
+    },
+    {
+      "seed": 33,
+      "round": 50,
+      "uniform_variance": 0.003248713950143431,
+      "within_floor": 0.00239023582858246,
+      "uniform_seconds": 0.06801273687423613,
+      "intercept_seconds": 0.048299389999681114,
+      "best_unpaid_tier_seconds": 0.057368590000021175,
+      "ideal_no_overhead_variance_times_time_ratio": 0.6206020461876238,
+      "jackknife_mc_se_ratio": 0.03887889678385435,
+      "max_reference_local_extra_seconds_for_ratio_point8": {
+        "0": 0.002369083772840954,
+        "390": 0.00219079805855524,
+        "3526": 0.0007571980585552398
+      }
+    },
+    {
+      "seed": 33,
+      "round": 75,
+      "uniform_variance": 0.003055992144262494,
+      "within_floor": 0.0019540622226817835,
+      "uniform_seconds": 0.06801273687423613,
+      "intercept_seconds": 0.048299389999681114,
+      "best_unpaid_tier_seconds": 0.057368590000021175,
+      "ideal_no_overhead_variance_times_time_ratio": 0.5393492506878383,
+      "jackknife_mc_se_ratio": 0.03275635852390656,
+      "max_reference_local_extra_seconds_for_ratio_point8": {
+        "0": 0.0039606369425529975,
+        "390": 0.0037823512282672833,
+        "3526": 0.002348751228267283
+      }
+    },
+    {
+      "seed": 33,
+      "round": 100,
+      "uniform_variance": 0.002844351329616579,
+      "within_floor": 0.001748360148092468,
+      "uniform_seconds": 0.06801273687423613,
+      "intercept_seconds": 0.048299389999681114,
+      "best_unpaid_tier_seconds": 0.057368590000021175,
+      "ideal_no_overhead_variance_times_time_ratio": 0.5184794938167245,
+      "jackknife_mc_se_ratio": 0.039584546178706374,
+      "max_reference_local_extra_seconds_for_ratio_point8": {
+        "0": 0.004449944415334616,
+        "390": 0.0042716587010489014,
+        "3526": 0.0028380587010489013
+      }
+    }
+  ],
+  "summary": [
+    {
+      "seed": 11,
+      "ideal_ratio": 0.5670125899694838,
+      "maximum_local_reference_seconds_at_point8": {
+        "0": 0.003367564227385108,
+        "390": 0.003189278513099394,
+        "3526": 0.0017556785130993938
+      }
+    },
+    {
+      "seed": 22,
+      "ideal_ratio": 0.5120923219664713,
+      "maximum_local_reference_seconds_at_point8": {
+        "0": 0.004607667359537744,
+        "390": 0.00442938164525203,
+        "3526": 0.00299578164525203
+      }
+    },
+    {
+      "seed": 33,
+      "ideal_ratio": 0.5338569266401245,
+      "maximum_local_reference_seconds_at_point8": {
+        "0": 0.004085699502465242,
+        "390": 0.003907413788179528,
+        "3526": 0.0024738137881795278
+      }
+    }
+  ],
+  "uniform_expected_maximum_speed": 15.215611974232665,
+  "optimistic_minimum_expected_maximum_speed": 7.0,
+  "payload_only_upload_seconds": {
+    "0": 0.0,
+    "390": 0.001248,
+    "3526": 0.0112832
+  },
+  "new_training_or_inference": 0,
+  "new_performance_runs": 0,
+  "limitations": "Conditional on current state, independent future local minibatches, exactly k clients, uniform marginals. Does not apply to future-minibatch-aware selectors, biased selection or altered training. Variances are estimated from8 existing diagnostic draws, not known population values; MC-only jackknife SE is not independent FL-seed confidence. Perfect cancellation of between-client means and perfect tier-pure speed are optimistic simultaneously and may be incompatible. Server overhead=0 is an explicitly optimistic mathematical envelope, not an unmeasured fee entered as zero. Payload-only lower transfer costs omit real serialization. No repeated cost measurement, no changes to frozen fees. Ratios concern the training-update variance*time proxy, not a bound on attainable Macro-F1. Failed previous gates remain failed."
+}
