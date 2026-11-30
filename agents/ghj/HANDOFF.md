@@ -43,4 +43,17 @@
 
 本地交付含八部分中文PDF/HTML/Markdown、六组PNG/SVG/PDF、CSV/JSON、全部逐轮工件和检查点、处理后缓存、完整Git bundle、源码ZIP及安全恢复脚本。仓库docs/ghj-study保留可审阅的报告/PNG；大工件不入Git。报告命令要求先取回全部artifacts：uv run --locked --exact python scripts/report_research.py --output artifacts/report。
 
-可选235次增强、第二独立数据集和其他成员独立科研会话未执行，也不冒称完成。完成数量与证据摘要见COMPLETION.json。
+原规划中的60次可选增强已于2026-11-30作为核心测试后的独立补充批次完成；第二独立数据集和其他成员独立科研会话未执行。完成数量与证据摘要见COMPLETION.json。
+
+## 2026-11-30：稳健性扩展完成
+
+- 冻结补充实现与60行清单的commit为4d83c00375d26be5967910831a2536278a31a46d，运行前已推送GitHub。
+- 60/60成功，工件SHA-256逐份校验；原372份核心终态与175行矩阵均未改写，补充摘要在sensitivity/runs单独保存。
+- 条件为训练标签散度高的用户更慢/更快、Dirichlet(.3)训练重分配、1/2/4耗时倍率；三方法固定为Uniform、原开发预选SCAFFOLD、原等待覆盖候选。
+- 候选减SCAFFOLD的配对均值依次为-.019311、+.007492、-.022859、-.005310。没有稳定优势；仅5个配对，保留全部负结果，不做测试后调参或Champion晋级。
+- v1计划在执行前发现Windows/Git换行会导致字节哈希不一致，未执行；v2规范文本哈希并保留旧计划，未改方法/参数/种子/矩阵。
+- 回归47项、真实HAPT流程16项通过；补充SCAFFOLD第70轮恢复至144轮，模型/控制变量/全部RNG/轨迹与原连续运行完全一致。
+- 报告、CSV、图表、机器结果及恢复证据见sensitivity/。补充活动使用原HAPT测试窗口，明确标为post-core exploratory sensitivity，不构成第二独立确认。
+- 恢复/校验命令：uv tool run --from uv==0.12.23 uv run --locked --exact python agents/ghj/sensitivity.py run；导出末尾将run换为report。已完成终态只校验并跳过。
+- 补充包约20MB，已在新目录恢复并重导出相同统计；草稿Release为ghj-sensitivity-2026-11-30，7个远端文件的服务器SHA-256均与本地一致。远端资产和恢复验收见sensitivity/DELIVERY.json。
+- 包内源码为327b590，Windows/Linux的push与PR CI均通过；后续仅补充交付元数据。团队人工评审仍待真实成员处理。

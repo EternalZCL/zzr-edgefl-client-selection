@@ -1,10 +1,26 @@
 # EdgeFL Client Selection
 
-面向异构云边感知的联邦学习客户端选择课程研究项目。成员为 `zzr / zzw / ghj / xyk`，各自独立工作区；本分支是 **ghj 的完整研究与基础设施补齐成果**，不代表其他成员已开展实验。
+面向异构云边感知的联邦学习客户端选择课程研究项目。成员为 `zzr / zzw / ghj / xyk`，各自独立工作区；本次整合 ghj 与 zzr 已发布成果，完整保留各自的提交、实验记录和负结果。
 
-共享实现已包含真实 HAPT 数据审计、完整基线、实测成本校准、全预算开发/确认/正式矩阵、等更新数诊断、不可变记录和检查点恢复。实际完成数量、冻结候选、结论和远端协作状态以 [ghj 交接](agents/ghj/HANDOFF.md)、[研究日志](agents/ghj/RESEARCH.md) 与生成的共享状态为准。
+共享实现已包含真实 HAPT 数据审计、完整基线、实测成本校准、全预算开发/确认/正式矩阵、等更新数诊断、不可变记录和检查点恢复。实际完成数量与结论分别见 [zzr 成果入口](agents/zzr/README.md)、[ghj 交接](agents/ghj/HANDOFF.md) 和生成的共享状态。
 
 本次核心正式矩阵已完成175/175次；[中文报告与六类图表](docs/ghj-study/研究报告.md)、[机器完成摘要](agents/ghj/COMPLETION.json)、[完整交付与恢复说明](docs/ghj-delivery.md)可直接审阅。主条件候选相对预选SCAFFOLD的配对差为-.006987，未证实优势；完整负结果保留。远端上传及团队审阅状态单独记录，不等同本地完成。
+
+2026-11-30继续完成了[60次稳健性补充实验](agents/ghj/sensitivity/README.md)，含双向速度映射、Dirichlet标签偏斜和另一组设备倍率。
+[全部结果与逐种子配对比较](agents/ghj/sensitivity/报告.md)、[图表](agents/ghj/sensitivity/sensitivity-overview.png)与[CSV](agents/ghj/sensitivity/results.csv)已保存。
+补充分析沿用冻结候选及原测试窗口，属于核心测试完成后的探索性验证，不能称为235次均在首次测试前预注册；原175次核心结果、原协议与开发排行榜保留。
+
+## 团队成果与协议边界
+
+| 工作区 | 已保存的工作 | 入口 |
+| --- | --- | --- |
+| zzr | 31轮、390条终态（384完整预算+6等轮数诊断），含基线重放；研究保持暂停，尚无稳定提升 | [结果总表](agents/zzr/CONTINUATION_RESULTS.md)、[中期提纲](agents/zzr/MIDTERM_OUTLINE.md) |
+| ghj | 372条历史终态（含175次核心正式矩阵），另有60次探索性稳健性补充；尚无稳定优势 | [核心报告](docs/ghj-study/研究报告.md)、[补充报告](agents/ghj/sensitivity/报告.md) |
+| zzw / xyk | 当前合入内容仍为个人工作区模板，无已发布个人实验记录 | 各自agents目录 |
+
+当前共享执行协议为 `hapt-v10-zzr-control-residual`；ghj历史研究冻结于v3，zzr各轮也有对应的协议版本。**代码合并不会把历史记录升级到当前协议，也不会将不同划分或协议的成绩混榜。** 重跑旧活动应使用记录中的冻结提交，详见[整合与复现说明](docs/research-integration.md)。
+
+两位成员的源码与摘要已整合；模型检查点等大工件仍按各自交付说明取得。共享主榜汇总762条普通终态；ghj补充60条在独立目录保存，不纳入开发主榜。合并不代表Champion晋级，也不恢复已暂停的zzr研究。
 
 ## 开始与复现
 
@@ -22,7 +38,7 @@ uv run --locked --exact python -m unittest discover -s tests -v
 uv run --locked --exact python scripts/sync_leaderboard.py --check
 ```
 
-正式矩阵的一条复现命令：
+ghj历史正式矩阵须在独立、干净checkout检出 `80810c2`（v3及完整交付）后执行；不能直接用当前main的v10重跑旧清单。该历史版本中的命令为：
 
 ```powershell
 uv run --locked --exact python scripts/research.py campaign configs/final/core-final-v2.json
@@ -67,7 +83,7 @@ PDF导出脚本 `scripts/export_report_pdf.py` 使用独立的 reportlab 环境�
 
 ## 协作与目录
 
-个人策略/配置只改 `agents/ghj/`；本分支在bootstrap补齐共享核心，需团队审阅后集成。没有修改其他成员的策略与交接。共享派生文件由 `scripts/sync_leaderboard.py` 生成。
+个人策略/配置在各自 `agents/<name>/` 维护；共享核心修改需协议审计和配对验证，通过PR整合。共享派生文件由 `scripts/sync_leaderboard.py` 生成，不手工拼接不同版本成绩。
 
 - [共同目标](shared/OBJECTIVE.md)、[全局状态](shared/GLOBAL_STATUS.md)、[开发榜](shared/LEADERBOARD.md)
 - [贡献规范](CONTRIBUTING.md)、[协作](docs/collaboration.md)、[环境](docs/environment.md)、[记录](docs/experiments.md)
