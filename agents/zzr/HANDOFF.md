@@ -1,3 +1,41 @@
+# 最新检查点（2026-11-30：三项反馈迁移诊断完成）
+
+**目标active，仍未获得稳定Macro-F1提升；所有作业已终态，无挂起进程。** 当前codex/zzr-control-residual/v10，正式390=384full+6partial不变，211…226未用。上轮为实质进展：新增3个预登记脚本、实际训练重放/额外训练侧测量和完整证据，不是状态复述；没有外部阻塞。会话38688、79355、35129、26365均正常exit0，不重启已终态输出。
+
+| 本批诊断 | 源提交 | 三seed关键结果 | 结论 |
+| --- | --- | --- | --- |
+| 不重叠control对估计噪声 | e356cdb | 幅度比1.186724/1.028211/1.160624；rho .490952/.288386/.299614；两个早期比>2 | 校准失败，不扫lag或用于旧secant修正 |
+| 历史完整经验梯度的标量运输 | 42be3a4 | full MSE/zero=1.690927/1.685147/2.151145；12/12更差；比无运输也更差 | 停止标量secant运输 |
+| 单次配对局部CE学习收益 | 4f2d675 | rho −.004894/.020912/−.090434；归一进展率差+.019589/−.039037/−.002860 | 乐观免费也失败，不换符号/归一/阶段 |
+
+不重叠噪声历史每状态至少25/30可用；14个无足够4次参与的用户状态按null保存，不能把初始化零control当实测。失败来自幅度/排序，不是缺失覆盖gate。非重叠端点也不代表FL误差统计独立。
+
+确定性经验梯度是额外已选客户端完整训练backward，不是免费输入；它避免原同一局部更新造成的control/path-anchor噪声耦合，却仍不能支持标量路径预测。原所有control创新/噪声分层失败保持，不因使用更昂贵信息而宣称已修复。
+
+局部gain用同一完整训练集的before−after CE，原4×16训练不变；它与下一次全局等客户端CE一阶贡献几乎无相关。512池随机anchor+top5有非零参与下界但不等权无偏；7/12进展为正，方向cos最小.802122、合计MC-only下界−.092736，不能解释为稳定优化收益。所有新增收费乐观省略也未过gate，未部署两次额外forward。
+
+## 实际工作、验证与复现
+
+- 三诊断各精确重放canonical11/22/33，共9条重复轨迹、31176实际SGD步，均非新增独立F1。每项模型/log/curve/server/client controls/真实RNG/policy及末成绩与原checkpoint逐字一致；12个中间完整状态也精确匹配。
+- 经验梯度额外2598次完整训练backward，238080样本；辅助SGD0。局部gain额外5196次完整训练forward，476160样本，另12个等客户端全训练梯度backward、32976样本。噪声校准无额外训练侧梯度/forward。
+- evidence/feedback-transfer-integrity.json（审计源38ea861）通过：3个源码Git blob/raw/input SHA、9个checkpoint hash、346个不重叠历史端点重构、12个运输预测/MSE重建、12个utility/池选择重建。原未知费用保持null。
+- 生产/共享/协议/成本/环境/ghj/390正式记录相对3bf0941未变，不声称本批重跑既有3专项/41共享回归或新Ubuntu CI。
+- 最终git diff --check、check_repo.py --require-ready、sync_leaderboard.py --check均通过；仓库检查不代替训练或效果证据。
+
+各表内源提交执行统一环境：`uv run --locked --exact python agents/zzr/reporting/disjoint_control_noise_calibration.py`、`.../empirical_gradient_transport_diagnosis.py`、`.../local_gain_utility_diagnosis.py`；完整验证脚本`.../feedback_transfer_integrity.py`。已有结果一律拒绝覆盖；raw路径与SHA见同名JSON，模型/数据仍原锁定环境。
+
+## 下一独立问题：效用排序的信息瓶颈
+
+尚未实现/预登记完整gate。利用现有三个训练侧raw做固定2×2对照，主信息只能是已选历史完整梯度−当前ci与当前server control方向；分别替换成当前训练全局梯度、真实条件更新的组合仅作oracle解释。这不同于旧head-only utility与本批局部gain，不改旧结论，不把oracle当选择器。
+
+必须分离oracle构造和评价：原8个独立流前4个只能构造oracle更新，后4个评价全部四格；不能用同一8流选人再报其收益。已选历史梯度与server方向也是未部署/未测完整费用的信息接口；即使训练侧gate通过，仍须完整费用与新协议/基线桥接，不能直接宣称正式收益。暂不启动第32轮，先确定何种信息真正不足，避免继续堆单标量评分。
+
+稳定主标准与canonical最强基线不变：原3seed→旧6seed→冻结211…226两批8，要求两批正、总均差≥.005、≥12/16正、配对95%t下界>0及完整成本/机制复核。旧确认/测试不重用作独立验证。仅本地提交，无push/merge/Champion。用户docs/course-requirements.md仍未stage，SHA3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c；原课程要求文件完整保留。
+
+以下为历史检查点。
+
+---
+
 # 最新检查点（2026-11-30：八项历史反馈机制诊断全部结束）
 
 **目标active，仍未获得稳定Macro-F1提高；无运行进程。** 当前codex/zzr-control-residual/v10。正式仍390=384full+6partial，全complete；第31轮后没有新增正式F1，211…226仍未用。本批八项均先提交代码/gate后执行，全部负结果保留。已退出会话23469、53974、29055，不要重启已终态脚本。
