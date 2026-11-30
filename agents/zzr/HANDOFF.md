@@ -1,3 +1,19 @@
+# 最新检查点：第29轮完成，366条审计通过（2026-11-30）
+
+仍未稳定提高Macro-F1，goal active。当前codex/zzr-control-residual/v10；R29源643a26f，18/18完成。累计366=360full+6partial，全量审计通过，新增确认/测试0、新16种子211…226未用，无push/merge/Champion。ghj372条完整继承，用户课程文档仍未stage、SHA不变。
+
+R29主high均值.900177673，对canonical .901603804差−.001426131、1/3、104轮；low−.012877925、age−.000434371、random−.001852598。高残差相对同费random仅+.000426467，不能替代canonical。6基线完整轨迹/controls/RNG精确桥接，12候选逐轮费用重建误差0，四臂预热5轮一致；主CV .483819对random .199913，真实训练轮数104对canonical144.333。server93/local42/真实额外384bytes/轮均保持，0辅助SGD。
+
+中心化控制误差审计源d10c0f8：canonical反事实方向仍改善，但候选自己末状态high/random中心化误差=.5143/1.3499/1.5572，两seed更差，拒绝为该版本重新测费优化。450额外完整训练梯度推理/41220训练前向、SGD0、无新开放推理。已有62个人/41共享测试通过，未有新Ubuntu CI。
+
+下一步已登记control_noise_calibration_diagnosis.py：重放原R29 high三轨迹，离线采集上次已选时固定模型梯度噪声，用excess=残差−方差/(4×16)；每末状态30人×8真实未来随机流块，共720离线local/2880步，评价刷新后中心化误差。严格gate见CONTINUATION.md；尚未执行/没有新策略或F1结果。任何新统计将来都必须真实收费并新协议，不改变当前原费用。
+
+复现源643a26f：uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round29.json。旧ID不覆盖，新重训用prepare_replay.py登记新ID并提交。完整表CONTINUATION_RESULTS.md，逐轮日志CONTINUATION.md，原三轮RESULTS.md，中期提纲MIDTERM_OUTLINE.md。
+
+以下为历史快照。
+
+---
+
 # 最新执行点：第29轮18行待启动（2026-11-30）
 
 当前codex/zzr-control-residual，v10 hash07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf；旧v9完整348条留f7f5d45。新残差反馈/四模式已实现，真实训练不变。90例数值最大绝对差1.3181e−7，主训练/梯度/RNG精确不变；完整共享41项、个人62项通过。
