@@ -1,0 +1,352 @@
+{
+  "pass": true,
+  "rows": [
+    {
+      "seed": 11,
+      "round": 25,
+      "old_error": 5.415985509110232,
+      "metrics": {
+        "uniform": {
+          "expected_error_after": 4.887888296398773,
+          "expected_reduction": 0.5280972127114588
+        },
+        "high_residual": {
+          "expected_error_after": 4.577992378503051,
+          "expected_reduction": 0.8379931306071807
+        },
+        "low_residual": {
+          "expected_error_after": 5.197784214294495,
+          "expected_reduction": 0.2182012948157368
+        },
+        "age": {
+          "expected_error_after": 4.611616081136357,
+          "expected_reduction": 0.804369427973875
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "round": 50,
+      "old_error": 4.420455447717823,
+      "metrics": {
+        "uniform": {
+          "expected_error_after": 4.041026340450366,
+          "expected_reduction": 0.37942910726745727
+        },
+        "high_residual": {
+          "expected_error_after": 3.8580666837192688,
+          "expected_reduction": 0.5623887639985546
+        },
+        "low_residual": {
+          "expected_error_after": 4.2239859971814635,
+          "expected_reduction": 0.19646945053635992
+        },
+        "age": {
+          "expected_error_after": 4.16367547470688,
+          "expected_reduction": 0.2567799730109434
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "round": 75,
+      "old_error": 1.8669895981096594,
+      "metrics": {
+        "uniform": {
+          "expected_error_after": 1.8745435328977007,
+          "expected_reduction": -0.007553934788041417
+        },
+        "high_residual": {
+          "expected_error_after": 1.9214190706811123,
+          "expected_reduction": -0.05442947257145286
+        },
+        "low_residual": {
+          "expected_error_after": 1.8276679951142893,
+          "expected_reduction": 0.03932160299536999
+        },
+        "age": {
+          "expected_error_after": 1.932380654643016,
+          "expected_reduction": -0.0653910565333566
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "round": 100,
+      "old_error": 2.451138224498039,
+      "metrics": {
+        "uniform": {
+          "expected_error_after": 2.317256033323781,
+          "expected_reduction": 0.13388219117425804
+        },
+        "high_residual": {
+          "expected_error_after": 2.2588311722439878,
+          "expected_reduction": 0.19230705225405129
+        },
+        "low_residual": {
+          "expected_error_after": 2.3756808944035743,
+          "expected_reduction": 0.07545733009446473
+        },
+        "age": {
+          "expected_error_after": 2.3835304684481944,
+          "expected_reduction": 0.06760775604984479
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "round": 25,
+      "old_error": 5.648493471167987,
+      "metrics": {
+        "uniform": {
+          "expected_error_after": 5.060962214730172,
+          "expected_reduction": 0.5875312564378147
+        },
+        "high_residual": {
+          "expected_error_after": 4.558092528878884,
+          "expected_reduction": 1.090400942289103
+        },
+        "low_residual": {
+          "expected_error_after": 5.5638319005814605,
+          "expected_reduction": 0.08466157058652644
+        },
+        "age": {
+          "expected_error_after": 4.704380896079792,
+          "expected_reduction": 0.9441125750881941
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "round": 50,
+      "old_error": 4.977709708984423,
+      "metrics": {
+        "uniform": {
+          "expected_error_after": 4.516765525343342,
+          "expected_reduction": 0.4609441836410817
+        },
+        "high_residual": {
+          "expected_error_after": 4.445170373347285,
+          "expected_reduction": 0.5325393356371381
+        },
+        "low_residual": {
+          "expected_error_after": 4.588360677339398,
+          "expected_reduction": 0.38934903164502527
+        },
+        "age": {
+          "expected_error_after": 4.720735899370873,
+          "expected_reduction": 0.2569738096135499
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "round": 75,
+      "old_error": 3.560178751607522,
+      "metrics": {
+        "uniform": {
+          "expected_error_after": 3.307741570712578,
+          "expected_reduction": 0.25243718089494377
+        },
+        "high_residual": {
+          "expected_error_after": 3.171606835405658,
+          "expected_reduction": 0.3885719162018637
+        },
+        "low_residual": {
+          "expected_error_after": 3.443876306019498,
+          "expected_reduction": 0.11630244558802388
+        },
+        "age": {
+          "expected_error_after": 3.1635584015774154,
+          "expected_reduction": 0.3966203500301067
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "round": 100,
+      "old_error": 3.1380142500833115,
+      "metrics": {
+        "uniform": {
+          "expected_error_after": 2.8582507004783286,
+          "expected_reduction": 0.27976354960498284
+        },
+        "high_residual": {
+          "expected_error_after": 2.578289605082324,
+          "expected_reduction": 0.5597246450009875
+        },
+        "low_residual": {
+          "expected_error_after": 3.138211795874333,
+          "expected_reduction": -0.0001975457910217773
+        },
+        "age": {
+          "expected_error_after": 2.9791665053006318,
+          "expected_reduction": 0.1588477447826799
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "round": 25,
+      "old_error": 4.040004164490418,
+      "metrics": {
+        "uniform": {
+          "expected_error_after": 3.6492109818744725,
+          "expected_reduction": 0.3907931826159458
+        },
+        "high_residual": {
+          "expected_error_after": 3.2483037481136146,
+          "expected_reduction": 0.7917004163768037
+        },
+        "low_residual": {
+          "expected_error_after": 4.05011821563533,
+          "expected_reduction": -0.01011405114491203
+        },
+        "age": {
+          "expected_error_after": 3.4488281718921514,
+          "expected_reduction": 0.591175992598267
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "round": 50,
+      "old_error": 2.3567936731595625,
+      "metrics": {
+        "uniform": {
+          "expected_error_after": 2.1819347309114048,
+          "expected_reduction": 0.17485894224815748
+        },
+        "high_residual": {
+          "expected_error_after": 2.1282248369195624,
+          "expected_reduction": 0.22856883624000005
+        },
+        "low_residual": {
+          "expected_error_after": 2.2356446249032476,
+          "expected_reduction": 0.121149048256315
+        },
+        "age": {
+          "expected_error_after": 2.1608896577326573,
+          "expected_reduction": 0.195904015426905
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "round": 75,
+      "old_error": 2.788121656410737,
+      "metrics": {
+        "uniform": {
+          "expected_error_after": 2.6221200288423496,
+          "expected_reduction": 0.16600162756838768
+        },
+        "high_residual": {
+          "expected_error_after": 2.5349962792185976,
+          "expected_reduction": 0.25312537719213957
+        },
+        "low_residual": {
+          "expected_error_after": 2.7092437784661016,
+          "expected_reduction": 0.07887787794463573
+        },
+        "age": {
+          "expected_error_after": 2.636432648266329,
+          "expected_reduction": 0.15168900814440808
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "round": 100,
+      "old_error": 2.36284581013914,
+      "metrics": {
+        "uniform": {
+          "expected_error_after": 2.094863299356578,
+          "expected_reduction": 0.2679825107825621
+        },
+        "high_residual": {
+          "expected_error_after": 1.8639080744053844,
+          "expected_reduction": 0.4989377357337553
+        },
+        "low_residual": {
+          "expected_error_after": 2.325818524307771,
+          "expected_reduction": 0.037027285831368946
+        },
+        "age": {
+          "expected_error_after": 1.9420474467065154,
+          "expected_reduction": 0.4207983634326244
+        }
+      }
+    }
+  ],
+  "summaries": [
+    {
+      "seed": 11,
+      "high_after_to_old": 0.8913241725510443,
+      "high_after_to_uniform": 0.9615565974445847,
+      "high_after_to_age": 0.9637242363872959,
+      "all_after_to_old": {
+        "high_residual": 0.8913241725510443,
+        "low_residual": 0.9625951389482712,
+        "age": 0.9248747088610565,
+        "uniform": 0.9269596557496577
+      }
+    },
+    {
+      "seed": 22,
+      "high_after_to_old": 0.8515828885381954,
+      "high_after_to_uniform": 0.9370821719490987,
+      "high_after_to_age": 0.9476688949443326,
+      "all_after_to_old": {
+        "high_residual": 0.8515828885381954,
+        "low_residual": 0.9659373119943412,
+        "age": 0.8986080402989469,
+        "uniform": 0.9087601002662682
+      }
+    },
+    {
+      "seed": 33,
+      "high_after_to_old": 0.846521615320835,
+      "high_after_to_uniform": 0.9267456722111256,
+      "high_after_to_age": 0.9594859670968949,
+      "all_after_to_old": {
+        "high_residual": 0.846521615320835,
+        "low_residual": 0.9803476988915879,
+        "age": 0.882265759323344,
+        "uniform": 0.9134346571062115
+      }
+    }
+  ],
+  "bridges": [
+    {
+      "seed": 11,
+      "model_log_curve_controls_policy_rng_f1_exact": true,
+      "actual_selected_next_control_checks": 24,
+      "checkpoint_sha256": "8d0e669f873c672b81ffd7bcdc7f036451830c7e0d60fcb0a36dfe90f2537c5d"
+    },
+    {
+      "seed": 22,
+      "model_log_curve_controls_policy_rng_f1_exact": true,
+      "actual_selected_next_control_checks": 24,
+      "checkpoint_sha256": "469ab8f9d318067d2167b6de5b3c3df6acdac6d56847f926510f8812688291ed"
+    },
+    {
+      "seed": 33,
+      "model_log_curve_controls_policy_rng_f1_exact": true,
+      "actual_selected_next_control_checks": 24,
+      "checkpoint_sha256": "f269363867e482056a8e23b1322e0655f70327f11e70164f8e0eb281e904a43f"
+    }
+  ],
+  "source_commit": "c8f28677e4aca09ae50632017604e8ff22312a6f",
+  "raw_input_uri": "artifacts/zzr-diagnostics/control-staleness-v1.npz",
+  "raw_input_sha256": "ba6cc9421e0fa1db8fccc3dfc3a7f64ef2b3457d9ac54c0c9ed10bb9365e6eab",
+  "raw_output_uri": "artifacts/zzr-diagnostics/control-residual-refresh-v1.npz",
+  "raw_output_sha256": "99af7dc439f5f29bb13e09ec074e04352ef8c97a0ed763973751cb40a0144ba0",
+  "additional_local_probes": 360,
+  "additional_probe_sgd_steps": 1440,
+  "new_independent_performance_runs": 0,
+  "diagnostic_replays": 3,
+  "wall_seconds": 42.7251588999934,
+  "cpu_seconds": 39.25,
+  "gate": "High residual after-refresh error below old and below uniform for all3 seeds; mean ratio to uniform<=.95; beats age in>=2 seeds. Four existing snapshots and actual next private minibatches, no seed/phase search.",
+  "limitations": "One actual next minibatch stream per client/state, evaluated offline only. Refresh control quality is not an F1 or convergence claim; no future training outcomes/validation influence selection. Repeated canonical open evaluations are deterministic reproductions. New telemetry costs and shared protocol remain unimplemented."
+}
