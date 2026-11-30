@@ -1,0 +1,195 @@
+{
+  "source_commit": "ba483c6bac13d8c19794dc56d9e4b002fdf83dd5",
+  "sources": {
+    "agents/zzr/reporting/forecast_overhead_diagnosis.py": "2934e2131de78b2a0d4d48c6fe373c7251bc7582e2de1c9b1e2d9e6d93e4796d",
+    "agents/zzr/forecast_partition.py": "82e972b9fd3cd85ab22db54dee2664d788892c8741dc5b111987c2144ff204fd",
+    "agents/zzr/forecast_partition_policy.py": "b49e26a47a30f14f592ddd4024633b0db8d6ccdd214424699eeb23b9a6311c8b",
+    "agents/zzr/block_forecast_policy.py": "a9f6e5ca555baa05105d960853afe55b6c94e54f3737436c16e8da3928aaec72",
+    "agents/zzr/head_forecast_policy.py": "75c50975bbdfbbaa84a3ecb292b99a26d8d8fd302086bd5c3537faf6bafe4a0d",
+    "agents/zzr/update_strata_policy.py": "759dc15803fc242d4bfcdf579a394eeabc95ed72e7a20ccbd044a9bee6cec0d1",
+    "benchmark/accounting.py": "ffe24476245ea56d33166c6b0689076d8790ce0faec01fd673d5367c91a6f167",
+    "benchmark/simulator.py": "94daf1a3fd5c33b31d7c97911b979e6ac6b16e7b7311fda55d80758109a5fdbf"
+  },
+  "inputs": {
+    "artifacts/zzr-r27-phased-forecast-v1-010/checkpoint.pt": "3356807dab8679e022f72652dfd55d9037032836c6fb11199c264735a5530f03",
+    "artifacts/zzr-r27-phased-forecast-v1-010/summary.json": "f3bebbce3a4f3ed15b87688afc1bee796c5cf80a687495165453e8e58b9b4e21",
+    "artifacts/zzr-r27-phased-forecast-v1-011/checkpoint.pt": "72184a53799fa6f8286a042525907065314e9d00314d3ab5e6c5d4c451173ffb",
+    "artifacts/zzr-r27-phased-forecast-v1-011/summary.json": "70b0775e6c46f90abe7ed9ece96be94f52aca91c5d86b1d4d85d1f8672f128df",
+    "artifacts/zzr-r27-phased-forecast-v1-012/checkpoint.pt": "d2470be3df5c8fa9229d936c6464bd2e490a9ef06027c60e2aad644c22556917",
+    "artifacts/zzr-r27-phased-forecast-v1-012/summary.json": "610f4fd8c615ec9ea3c518ebc2d255fedfe46cccb66fa9765723a6c404e18fb3"
+  },
+  "rows": [
+    {
+      "seed": 11,
+      "operation": "every",
+      "component_means_seconds": {
+        "copy_before": 0.0005429125806451613,
+        "request": 9.893548387096773e-07,
+        "select": 0.0038802212903225808,
+        "observe": 0.00042919193548387097,
+        "copy_after": 0.0006587006451612903
+      },
+      "complete_mean_seconds": 0.005535478709677419,
+      "complete_max_batch_mean_seconds": 0.00604262,
+      "copy_fraction": 0.21799887155621125,
+      "select_fraction": 0.7039568510999049
+    },
+    {
+      "seed": 11,
+      "operation": "block_build",
+      "component_means_seconds": {
+        "copy_before": 0.0005497974193548387,
+        "request": 3.175225806451613e-05,
+        "select": 0.004023838387096774,
+        "observe": 0.00044145129032258063,
+        "copy_after": 0.0008166722580645161
+      },
+      "complete_mean_seconds": 0.005779154838709677,
+      "complete_max_batch_mean_seconds": 0.00629896,
+      "copy_fraction": 0.23304629846938582,
+      "select_fraction": 0.6862506042014017
+    },
+    {
+      "seed": 11,
+      "operation": "block_reuse",
+      "component_means_seconds": {
+        "copy_before": 0.0006190574193548387,
+        "request": 2.381967741935484e-05,
+        "select": 6.222387096774193e-05,
+        "observe": 0.0002757564516129032,
+        "copy_after": 0.00062702
+      },
+      "complete_mean_seconds": 0.001548767741935484,
+      "complete_max_batch_mean_seconds": 0.0018873800000000001,
+      "copy_fraction": 0.7749828465498493,
+      "select_fraction": 0.03869938729079812
+    },
+    {
+      "seed": 11,
+      "operation": "unchanged_codec",
+      "base_mean_seconds_per_client": 0.0029441314516129033,
+      "forecast_mean_seconds_per_client": 0.0032700066129032258,
+      "increment_mean_seconds_per_round": 0.0019552509677419356,
+      "increment_max_batch_seconds_per_round": 0.00491826,
+      "extra_bytes_per_client": 1852
+    },
+    {
+      "seed": 22,
+      "operation": "every",
+      "component_means_seconds": {
+        "copy_before": 0.0005451029032258064,
+        "request": 9.641935483870967e-07,
+        "select": 0.003910397741935484,
+        "observe": 0.00043070354838709675,
+        "copy_after": 0.0006553790322580645
+      },
+      "complete_mean_seconds": 0.005516129032258064,
+      "complete_max_batch_mean_seconds": 0.00586269,
+      "copy_fraction": 0.21659389530736914,
+      "select_fraction": 0.7055235519104789
+    },
+    {
+      "seed": 22,
+      "operation": "block_build",
+      "component_means_seconds": {
+        "copy_before": 0.0005548874193548387,
+        "request": 3.092709677419355e-05,
+        "select": 0.004124154193548387,
+        "observe": 0.0004418403225806452,
+        "copy_after": 0.0008345677419354839
+      },
+      "complete_mean_seconds": 0.0059465016129032254,
+      "complete_max_batch_mean_seconds": 0.00634463,
+      "copy_fraction": 0.23210285849030982,
+      "select_fraction": 0.68892325844358
+    },
+    {
+      "seed": 22,
+      "operation": "block_reuse",
+      "component_means_seconds": {
+        "copy_before": 0.0006488861290322581,
+        "request": 2.503774193548387e-05,
+        "select": 7.102419354838709e-05,
+        "observe": 0.0002986041935483871,
+        "copy_after": 0.0006501096774193548
+      },
+      "complete_mean_seconds": 0.001635443870967742,
+      "complete_max_batch_mean_seconds": 0.0019058,
+      "copy_fraction": 0.7669746714125072,
+      "select_fraction": 0.0419352835771773
+    },
+    {
+      "seed": 22,
+      "operation": "unchanged_codec",
+      "base_mean_seconds_per_client": 0.0029927179032258064,
+      "forecast_mean_seconds_per_client": 0.003305383387096774,
+      "increment_mean_seconds_per_round": 0.001875992903225807,
+      "increment_max_batch_seconds_per_round": 0.004688579999999998,
+      "extra_bytes_per_client": 1852
+    },
+    {
+      "seed": 33,
+      "operation": "every",
+      "component_means_seconds": {
+        "copy_before": 0.0005579196774193548,
+        "request": 1.1706451612903225e-06,
+        "select": 0.0035367306451612904,
+        "observe": 0.00041570677419354836,
+        "copy_after": 0.0006879325806451613
+      },
+      "complete_mean_seconds": 0.005068015806451613,
+      "complete_max_batch_mean_seconds": 0.00571504,
+      "copy_fraction": 0.2396118406085197,
+      "select_fraction": 0.6802111037950774
+    },
+    {
+      "seed": 33,
+      "operation": "block_build",
+      "component_means_seconds": {
+        "copy_before": 0.0005582338709677419,
+        "request": 3.2710967741935487e-05,
+        "select": 0.00361554,
+        "observe": 0.0004218567741935484,
+        "copy_after": 0.0008089332258064516
+      },
+      "complete_mean_seconds": 0.005383481612903225,
+      "complete_max_batch_mean_seconds": 0.00577254,
+      "copy_fraction": 0.25144344130646096,
+      "select_fraction": 0.6649544316317852
+    },
+    {
+      "seed": 33,
+      "operation": "block_reuse",
+      "component_means_seconds": {
+        "copy_before": 0.000587411935483871,
+        "request": 2.4379354838709676e-05,
+        "select": 6.489e-05,
+        "observe": 0.00026332612903225806,
+        "copy_after": 0.0005968229032258064
+      },
+      "complete_mean_seconds": 0.0015242935483870967,
+      "complete_max_batch_mean_seconds": 0.0018785,
+      "copy_fraction": 0.770569672728158,
+      "select_fraction": 0.042223268923427225
+    },
+    {
+      "seed": 33,
+      "operation": "unchanged_codec",
+      "base_mean_seconds_per_client": 0.002900676129032258,
+      "forecast_mean_seconds_per_client": 0.003216959193548387,
+      "increment_mean_seconds_per_round": 0.001897698387096774,
+      "increment_max_batch_seconds_per_round": 0.00451551,
+      "extra_bytes_per_client": 1852
+    }
+  ],
+  "raw_artifact_uri": "artifacts/zzr-diagnostics/forecast-overhead-v1.json.gz",
+  "raw_artifact_sha256": "6c72be533ce6fb53fc3aa38f743814ff51d4d29141d6a250710fb4f986083e57",
+  "new_training_steps": 0,
+  "new_data_forwards": 0,
+  "new_performance_runs": 0,
+  "new_formal_fee": null,
+  "paired_state_and_rng_checks": 2790,
+  "wall_seconds": 41.408722299995134,
+  "cpu_seconds": 39.125,
+  "limitations": "Component intervals contain timing overhead and are descriptive, not an additive formal fee decomposition. Fixed real-cache fixtures do not cover every evolving training state. No old fees changed or remeasured downward: the unchanged local19 and codec envelope remain frozen for any unchanged implementation. Optimizing an actual component would require new code, exact trajectory checks and complete paired cost measurement before a new experiment."
+}

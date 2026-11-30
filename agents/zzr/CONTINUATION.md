@@ -889,3 +889,18 @@ R26实际12轨迹点已证明真实完整更新方差×时间小于uniform，但
 只读原3个R27真实完整预测缓存和模型，对R26逐轮joint、R28joint的build/reuse分别拆分前state复制、动态请求校验、select、observe、后state复制；每上下文310对相同状态/RNG的分段/完整调用，最终选择及完整policy state精确比对。另31×20成对测现有无预测/有Tensor预测的完整预检编码、真实上传编码、解码，保留负增量和全时序。不新增训练/推理/F1；不据此直接生成新正式费用，local19及原codec包络保持。
 
 结果用途是定位具体可消除的工作，尚无候选或正式费用gate。若实现优化，必须另先登记正确性和完整配对测量门槛，按新实现的全部实际工作收费，原费用/记录不变。源码提交后执行 `uv run --locked --exact python agents/zzr/reporting/forecast_overhead_diagnosis.py`，摘要evidence/forecast-overhead-diagnosis.json，原时序artifacts/zzr-diagnostics/forecast-overhead-v1.json.gz及SHA，拒绝覆盖。
+
+
+开销分解完成（源ba483c6）：每轮joint的select占.680–.706、两份状态复制占.217–.240；完整均值5.068–5.535ms。block reuse的复制占.767–.775；Tensor codec正增量均值约1.876–1.955ms/轮（31批极值另保留，不能直接改旧账单）。2790对选择及完整policy终态精确一致。新训练/推理0。
+
+## 紧凑快照与等价分组优化（实现/测费前登记）
+
+明确改动：新个人compact_forecast_policy.py以5×30矩阵一次求各组最高/次高设备倍率，替代每次交换迭代的逐组Python取索引/排序；Gram公式、运算顺序、候选顺序、tie、50交换上限和阈值不变。Python MT19937状态的625整数改为固定little-endian u32/base64纯文本快照，避免deepcopy逐元素遍历；包含版本/索引/gauss缓存校验，无pickle执行，初始state仍JSON兼容。真实RNG本身、训练、预测kernel、Tensor消息、本地19费不改。旧文件保持，新增类独立。
+
+主研究对象预先固定为R26逐轮joint；其真实12状态方差×时间机制已核验。本轮不从R28有放回消融转挑主。先要求60个真实cache排列/模式的分组及完整objective trace逐字相同；人工ties/zero/单组/截断同样精确；紧凑RNG含Gaussian缓存JSON往返相同；真实joint/random 7→10恢复、预算拒绝和增费不改变模型/消息。按原355/local19完整重放3个R26joint，与原全部模型/controls/RNG/log/curve/F1/预算/语义policy状态精确一致，不计新独立性能行。
+
+正确性通过后，源码冻结并独占配对测3真实缓存、joint/random两模式的完整选择/observe/前后state复制，包括31组真实冷预热和首选；1000逐次及31×100批完整测量、交替旧/新顺序，保留全时序。未变codec正包络3.6738ms和local19原费继承，不通过重测降低。新正式server费按全部新实现均值/批均值/冷启动最大包络加原codec，向上取原Oort单位再加1，所有候选/随机控制及warmup同费。
+
+工程可行gate预先固定：3真实joint缓存各完整新/旧工作均值≤.8，且全部新工作保守server单位≤319（原355至少约10%下降）。未过则不登记正式矩阵、不改门槛重测；通过才冻结R31：canonical3、compact joint3、同新费compact random3、compact joint原355费3用于因果机制核对，共12full。主仍canonical SCAFFOLD同B同seed11/22/33，原扩旧6seed与新16seed门槛不变。费用/配置/源码必须先提交，旧R26收费和负结果不修改。
+
+正确性命令：`uv run --locked --exact python -m unittest agents.zzr.test_compact_forecast -v`；完整桥接：`uv run --locked --exact python agents/zzr/reporting/compact_forecast_bridge.py`。新费用未知保留null，不预言F1。
