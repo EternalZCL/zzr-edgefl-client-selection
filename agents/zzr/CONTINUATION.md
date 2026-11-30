@@ -759,3 +759,14 @@ reporting/full_forecast_numpy_feasibility.py仅为个人离线原型，不导入
 复用covariance raw中精确保存的current model/server/client controls，新增原FL轨迹与验证forward均0。360个NumPy四步与Torch真实完整训练均值CE四步对照maxabs≤5e-6；新辅助fullbatch梯度步1440+1440，明确区别于真实4×16训练步。预登记解释gate：三个seed池化empirical observed centered MSE/zero≤.5且/协方差≤.8；通过仅支持信息丢失机制，不能直接产生付费候选。完整误差按经验预测误差+摘要差平方+有符号cross精确分解，不把负项截零或当正因果贡献比例。若未过，不继续搜更多静态矩摘要。
 
 先提交，再 `uv run --locked --exact python agents/zzr/reporting/empirical_path_diagnosis.py`；JSON/NPZ原始结果不覆盖。模型/数据/主训练/成本/主要F1门槛与211…226保留状态不变。
+
+
+完整经验路径参照完成（源a41ac66）：3seed pooled MSE/zero=.183032/.207296/.189474，对协方差=.184861/.269662/.245629，对线性=.112522/.125117/.117488，通过预登记解释gate。360数值对照通过。新的事实是当前完整经验分布的非线性四步能预测条件平均更新；均值/协方差摘要丢失信息，不能把其失败统称为纯随机SGD噪声。该oracle不是免费选择器、不是正式F1、不能部署原始服务器训练数据访问。旧摘要方向仍停止。
+
+## 只在已选用户上计算的完整经验预测（运行前登记）
+
+为检验可用的信息路径，原canonical每次真实已选训练结束后，仅在该客户端完整训练数据上计算四步全batch辅助预测：起点是收到的旧全局模型，使用旧server control与刚更新本地control；输出预测control增量delta_c=(old-full_path)/(.1*4)-old_server。服务器仅缓存结果，在后续选择前以当前共有server项还原更新预测；不得查询未选者当前数据，不克隆未来随机minibatch。与同状态完整训练当前梯度减updated_ci的线性预测配对，真实SGD始终4×16不变。
+
+固定原12状态、同一8独立诊断流target；预登记3seed pooled full3526 observed centered MSE/zero≤.5且/旧线性≤.8、所有12点MSE/zero<1；三条canonical所有状态/RNG/日志/曲线/F1精确桥接，首次各client共90个四步路径和梯度独立Torch数值maxabs≤5e-6。输出头390误差仅描述，不可在full gate失败后换主表示过关。通过后才设计固定选人规则并测完整费用；失败不调阶段/次数。真实客户端全batch辅助计算与向量上传都要收费，尚未实现接口、无正式性能候选。
+
+先提交，再 `uv run --locked --exact python agents/zzr/reporting/expected_path_staleness_diagnosis.py`。输出与raw NPZ保留不覆盖；不新增真实minibatch探测，仅增加明确计数的辅助完整训练梯度。原扩种子/稳定门槛和预算不改。
