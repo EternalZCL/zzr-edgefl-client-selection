@@ -1,3 +1,26 @@
+# 最新研究检查点（2026-11-30：R30后冷却与噪声诊断）
+
+**目标active，未得到稳定Macro-F1提升；所有作业已完成，无挂起进程。** 当前codex/zzr-control-residual/v10。正式仍378=372full+6partial，全complete；R30本地结果检查点ca15c19。最新正式主reverse平均.899282277，对canonical .901603804，差−.002321527；负结论不变。新开发种子211…226未用。
+
+| 本批新增 | 源提交 | 关键训练侧证据 | 判断 |
+| --- | --- | --- | --- |
+| 排除上一轮六人，在24人中均匀取6 | 1c24a20 | 中心化控制误差比.994612/.996162/.990683；完整更新MSE比1.016080/1.073735/1.084007 | gate失败，不正式跑或扫冷却长度 |
+| 均匀池12按历史低梯度离散度选6 | 90e7c33 | 完整MSE×time比.912135/.811988/.791961；方向进展/秒比.744687/.835837/.870204；4/12方向cosine<.95 | gate失败，不正式跑或挑控制 |
+
+两诊断均先提交源码/gate再执行，只复用已有训练侧12状态×30人×8独立更新和已选历史，无新SGD、数据前向、开放/保留集评分或正式性能行。完整JSON在evidence/one-round-cooldown-diagnosis.json与dispersion-only-diagnosis.json；两源及全部输入SHA核验通过cooldown-dispersion-integrity.json。固定状态代理不是长期轨迹或F1证据。
+
+冷却的96个原float32 option II重建与12个age==1/上一轮集合精确一致；选择概率/随机刷新中心化误差小总体枚举通过。低离散度的有限MC均方误差修正经完整异方差分布枚举验证；134596个非零概率cohort核验rank边际；6条原实测计费逐轮重建。旧50server/4local-per-step费用只作参考，新selector费仍null；不计成已经优化的真实新账单。
+
+复现：在对应源提交执行 `uv run --locked --exact python agents/zzr/reporting/one_round_cooldown_diagnosis.py` 或 `.../dispersion_only_diagnosis.py`，已有输出拒绝覆盖，引用原始输入由JSON SHA定位。全部正式378 audit沿用R30已通过版本，不声称两诊断重跑整个41测试；核心/协议/模型/SGD/预算/旧成本未变。
+
+下一问题（尚未实施/登记完整gate）：完整分析既有预测选择器耗时，寻找能保持同更新次数下精确选择/模型轨迹的实现优化。有明确测量和完整收费、恢复/回滚、精确桥接之后才登记新同B正式对照，不改旧实验账单、不改已失败统计门槛。若不存在足够实测开销空间，保留否定结论而不是虚构降费。
+
+所有代码/记录仅本地提交，无push、merge、Champion晋级或新Ubuntu CI。用户docs/course-requirements.md仍未stage且SHA3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c不变。当前无外部阻塞，下一步可以自主执行。
+
+以下为历史检查点。
+
+---
+
 # 最新研究检查点（2026-11-30：第30轮倒序覆盖调度）
 
 **目标active，仍没有稳定Macro-F1提升；R30的12/12 full已完成，无运行进程。** 当前codex/zzr-control-residual/v10。累计378=372full+6partial，全为complete。原新211…226未用；正式源提交**8dd8742**，费用源4ec609c，所有源码/配置/费用均先提交后运行。

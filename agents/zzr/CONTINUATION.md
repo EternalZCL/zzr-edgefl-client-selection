@@ -873,3 +873,10 @@ R20失败的是历史校正梯度均值模方/离散度之比，尚未直接评�
 预登记gate：主低离散度在3seed分别池化MSE×time/unpaid canonical≤.8，且平均方向进展/秒比≥.95；12状态平均完整更新cosine均≥.95，至少9/12付费MSE×time比<1。通过后才实现/独占测量完整新费，再复核gate及正式F1；失败不扫pool/分数指数/阶段，也不转挑控制。近似方向指标与固定模型MC局限保留，不能冒称Macro-F1。
 
 源码提交后 `uv run --locked --exact python agents/zzr/reporting/dispersion_only_diagnosis.py`；保存所有输入/源码SHA、完整状态结果、实测wall/CPU于evidence/dispersion-only-diagnosis.json，不覆盖既有结果，新增训练/推理0。
+
+
+历史离散度单独排序诊断完成（源90e7c33）：低离散度完整MSE×time/unpaid uniform池化比=.912135/.811988/.791961，平均真实方向进展/秒比=.744687/.835837/.870204；4/12方向cosine低于.95（最小.732433），主gate失败。局部噪声确实下降，但有方向偏差/进展及完整费用代价；不实现新正式策略、不挑反向/consistency控制、不扫分数与pool。精确小型异方差分布枚举验证有限MC修正；rank概率全枚举及6条原真实费用重建通过。无新增训练/数据前向/独立性能行。
+
+上述两诊断完整源码Git blob及全部输入SHA通过cooldown-dispersion-integrity.json核验。正式仍378=372full+6partial，旧all-record audit保持；本批不声称再次重跑41共享测试或有新Ubuntu CI。课程要求SHA不变、始终未stage。
+
+下一研究问题尚未登记gate：对已有预测选择器做完整耗时分解，判断是否有能保持同更新次数下精确选择/模型轨迹的实现优化。只有实测工作减少、冻结完整新费用、恢复/回滚和精确轨迹桥接之后，才可能登记同B的新正式对照；不能直接降低旧实验费用、用新账单改旧结果或重开已失败的统计门槛。现有偏置/覆盖/预测负结果保持。稳定Macro-F1目标仍active，无外部阻塞，新211…226未用。
