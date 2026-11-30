@@ -1,0 +1,65 @@
+{
+  "status": "passed",
+  "main_before": "79240b125fc375b9a48c6ea3cfe3587ae80fd2c9",
+  "research_checkpoint": "89944b4c27d0b54eb39b8bccc02907d0dacf44ef",
+  "research_changed_paths": [
+    "agents/zzr/CONTINUATION.md",
+    "agents/zzr/HANDOFF.md",
+    "agents/zzr/MIDTERM_OUTLINE.md",
+    "agents/zzr/README.md",
+    "agents/zzr/RESEARCH.md",
+    "agents/zzr/evidence/cross-client-recognition-integrity.json",
+    "agents/zzr/evidence/cross-client-recognition-transfer-diagnosis.json",
+    "agents/zzr/reporting/cross_client_recognition_integrity.py",
+    "agents/zzr/reporting/cross_client_recognition_transfer_diagnosis.py"
+  ],
+  "original_record_counts": {
+    "zzr": 390,
+    "ghj": 372,
+    "ghj_sensitivity": 60
+  },
+  "all_original_records_identical": true,
+  "shared_code_protocol_costs_and_champions_identical": true,
+  "all_existing_branch_heads_reachable": true,
+  "existing_branches_checked": [
+    "refs/heads/codex/integrate-research-20261130",
+    "refs/heads/codex/zzr-control-residual",
+    "refs/heads/codex/zzr-cross-client-prototypes",
+    "refs/heads/codex/zzr-paid-gradient-moments",
+    "refs/heads/codex/zzr-paid-gradient-selection",
+    "refs/heads/codex/zzr-paid-head-forecast",
+    "refs/heads/codex/zzr-paid-loss-memory",
+    "refs/heads/codex/zzr-paid-update-strata",
+    "refs/heads/codex/zzr-phased-forecast",
+    "refs/heads/codex/zzr-three-round-research",
+    "refs/heads/main",
+    "refs/heads/setup/collaboration-scaffold",
+    "refs/remotes/origin/HEAD",
+    "refs/remotes/origin/agent/zzr",
+    "refs/remotes/origin/codex/ghj-research-completion",
+    "refs/remotes/origin/codex/integrate-research-20261130",
+    "refs/remotes/origin/main"
+  ],
+  "evidence_and_artifact_hashes_checked": 16,
+  "source_blobs_checked": 2,
+  "existing_diagnostic_integrity_passed": true,
+  "diagnostic_performance_gate_passed": false,
+  "new_formal_experiments": 0,
+  "user_document_sha256": "3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c",
+  "user_document_excluded": true,
+  "note": "Publication audit only. Existing numerical audit is retained, not rerun or overwritten. Remote merge/CI is recorded by the PR.",
+  "validation": {
+    "unittest": {
+      "status": "passed",
+      "count": 47,
+      "seconds": 84.372,
+      "log_uri": "artifacts/integration-20261130/prototype-publication-unittest.log",
+      "log_sha256": "e099ecef4c19519e6ad30c251b1f82b74df1a5c6887e9f664724bbfc7744d21e"
+    },
+    "locked_environment": "passed",
+    "repository_ready": "passed",
+    "generated_views": "passed",
+    "local_full_pipeline_rerun": false,
+    "remote_ci": "See merge PR; not asserted complete by this local report."
+  }
+}
