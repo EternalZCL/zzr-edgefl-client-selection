@@ -748,3 +748,14 @@ reporting/full_forecast_numpy_feasibility.py仅为个人离线原型，不导入
 在原canonical11/22/33的25/50/75/100共12状态，预测完整3526维更新；仅复用已保存8个独立诊断流的真实更新，新增真实local probe为0。原六均值同状态是信息消融，zero是中心更新恒零。预登记预测gate：3种子各自池化observed centered MSE/zero≤.5、/原六均值≤.8，所有12状态MSE/zero<1；360例独立Torch参考最大绝对误差≤5e-6，三canonical完整状态/日志/RNG/曲线/F1精确桥接。MC校正只描述，不裁负、不改gate。
 
 源码先提交，再执行 `uv run --locked --exact python agents/zzr/reporting/covariance_path_diagnosis.py`。输出evidence/covariance-path-diagnosis.json、artifacts/zzr-diagnostics/covariance-path-v1.npz，已有输出拒绝覆盖。通过预测gate后才做完整收费与选人可行性；失败停止此固定二阶信息方案，不调秩/点数。一次性客户端统计/真实上传、server重建与每轮计算目前未知，记null；不得视为免费，部署须新协议和对照桥接。此处不是正式Macro-F1结果，211…226仍不使用。
+
+
+类内协方差预测完成（源cd7fffa）：pooled MSE/zero=.990104/.768725/.771384，对六均值=.854194/.865772/.819345；未达原≤.5和≤.8 gate，停止固定二阶矩方案，不调秩/点数。5136个正权合成点约10.03%的坐标超出对应原类坐标范围；矩匹配成立仍不代表分布近似准确。360数值对照通过，三canonical全状态精确桥接；实际wall48.5634s、CPU45.15625s，新增真实SGD探测0，无新F1行。全部负结果保留。
+
+## 完整经验分布的离线预测参照（运行前登记）
+
+新问题不是调整失败的摘要，而是区分摘要误差和四步随机训练不可预测性。固定原12状态与同一8独立诊断流target，取每个训练用户全部原训练窗口、均匀权重，做四步全batch辅助SCAFFOLD路径；另用4η倍当前完整训练校正梯度作线性参照。完整训练数据的服务器访问仅为离线oracle，不是合法免费选择器输入，不进入正式预算比较，不使用其预测训练全局模型。
+
+复用covariance raw中精确保存的current model/server/client controls，新增原FL轨迹与验证forward均0。360个NumPy四步与Torch真实完整训练均值CE四步对照maxabs≤5e-6；新辅助fullbatch梯度步1440+1440，明确区别于真实4×16训练步。预登记解释gate：三个seed池化empirical observed centered MSE/zero≤.5且/协方差≤.8；通过仅支持信息丢失机制，不能直接产生付费候选。完整误差按经验预测误差+摘要差平方+有符号cross精确分解，不把负项截零或当正因果贡献比例。若未过，不继续搜更多静态矩摘要。
+
+先提交，再 `uv run --locked --exact python agents/zzr/reporting/empirical_path_diagnosis.py`；JSON/NPZ原始结果不覆盖。模型/数据/主训练/成本/主要F1门槛与211…226保留状态不变。
