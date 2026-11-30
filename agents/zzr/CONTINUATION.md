@@ -966,3 +966,12 @@ R23只使用总train_examples，旧6D控制是历史梯度，不是训练标签�
 这不是说跨访问的所有负斜率都由此造成；跨访问还含真漂移、非凸性、噪声依赖和路径偏差，不能相除称“已解释百分比”。固定接收全局锚点在同状态的方差为0，因此斜率不可识别，应null，不能写成0或推荐它为新策略。审计不选择新锚点、不加训练，不利用F1。
 
 先提交 `reporting/secant_anchor_coupling_audit.py` 再运行；输出evidence/secant-anchor-coupling-audit.json，包含360实例、原时序输入SHA和源提交，所有旧负结果保持。
+
+
+锚点耦合审计完成（源7254408）：360个固定模型/用户状态全部得到负噪声协方差；理论表观斜率−6.666666667，原float32重建对公式的最大cov误差9.326e−10、斜率误差8.077e−8。说明锚点与control共享更新噪声会自动制造负相关；不证明原跨访问负斜率的全部来源，也不授权把锚点改成更有利系数重新尝试。原secant策略仍失败，当前接收global锚点在固定状态的斜率不可识别，按null保存。
+
+## 已有梯度离散度能否定量校准control噪声（运行前登记）
+
+在考虑任何测量噪声修正前，先检验既有可付费反馈是否足以识别噪声幅度。固定proxy=上次已完成四步gradient dispersion/K（K4），不拟合比例；目标为原12状态每用户8独立更新的Var(u)/(Kη)²，即optionII新control条件方差。历史取round<snapshot，更新时间与独立staleness工件age逐字核对。4步grad处于不同局部参数且相互依赖，dispersion/K不天然无偏，可能直接被推翻。
+
+预登记gate：3seed各池化和12个状态的总proxy/实际噪声均在[.5,2]，每seed平均跨用户Spearman≥.5。通过只支持进一步估计器研究，不启动正式F1；失败不拟合scale、age权重、阶段或换相关性宣称成功。只重用已有训练侧历史和MC，不新增SGD/前向。源码先提交后运行 `reporting/control_noise_proxy_calibration.py`，结果保存JSON及所有输入SHA，不覆盖旧诊断。

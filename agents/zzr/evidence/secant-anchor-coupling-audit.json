@@ -1,0 +1,3033 @@
+{
+  "pass": true,
+  "kind": "algebraic_failure_mechanism_audit_not_candidate_gate",
+  "source_commit": "7254408baa6ef02c86c71e1b59bb26ce8531f0c1",
+  "source_sha256": "62834884f7470fe29b2e42ce44a8d16df36d7c24fed639d4044bbfdc9a0e4dc7",
+  "inputs": [
+    {
+      "uri": "artifacts/zzr-diagnostics/prototype-noise-floor-v1.npz",
+      "sha256": "9a3b5c178b93a7fd464a8c3f340d8ab45acd196293af45e95aaa7c60bf0bf9b1"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/covariance-path-v1.npz",
+      "sha256": "8eb1642aeaef047d9243aa4a17291e8227bd23df89f769ee9049bf61cd0b9685"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/secant-control-transport-v1.npz",
+      "sha256": "2cf0b01bbae3ecce0efc5bc489d5b1c17456772d4fda516939a34961ba9cbf1f"
+    }
+  ],
+  "expected_noise_only_slope": -6.666666666666666,
+  "covariance_scale": -0.9375,
+  "verified_client_state_cases": 360,
+  "rows": [
+    {
+      "seed": 11,
+      "round": 25,
+      "negative_across_visit_secants": 16,
+      "fixed_context_covariance_formula_max_abs_error": 3.0764330666288586e-10,
+      "fixed_context_slope_formula_max_abs_error": 5.651463741429552e-08,
+      "fixed_context_all30_covariances_negative": true,
+      "clients": [
+        {
+          "client": 1,
+          "update_variance": 0.008558626212589095,
+          "anchor_control_covariance": -0.008023712049304804,
+          "expected_algebraic_covariance": -0.008023712074302277,
+          "apparent_noise_only_slope": -6.666666645897002,
+          "across_visit_raw_slope": -0.051879722104764395
+        },
+        {
+          "client": 2,
+          "update_variance": 0.01586585346020158,
+          "anchor_control_covariance": -0.01487423761208839,
+          "expected_algebraic_covariance": -0.014874237618938982,
+          "apparent_noise_only_slope": -6.666666663596216,
+          "across_visit_raw_slope": 0.0435967613090908
+        },
+        {
+          "client": 3,
+          "update_variance": 0.009848409487985002,
+          "anchor_control_covariance": -0.009232883873448597,
+          "expected_algebraic_covariance": -0.00923288389498594,
+          "apparent_noise_only_slope": -6.666666651115482,
+          "across_visit_raw_slope": -0.18838186055950076
+        },
+        {
+          "client": 4,
+          "update_variance": 0.024108016160538252,
+          "anchor_control_covariance": -0.022601264958909264,
+          "expected_algebraic_covariance": -0.02260126515050461,
+          "apparent_noise_only_slope": -6.666666610152029,
+          "across_visit_raw_slope": -0.6955044069090648
+        },
+        {
+          "client": 5,
+          "update_variance": 0.017987052909485525,
+          "anchor_control_covariance": -0.016862862087017712,
+          "expected_algebraic_covariance": -0.01686286210264268,
+          "apparent_noise_only_slope": -6.666666660489397,
+          "across_visit_raw_slope": 0.05440809609189452
+        },
+        {
+          "client": 6,
+          "update_variance": 0.00933968375073809,
+          "anchor_control_covariance": -0.008755953497309042,
+          "expected_algebraic_covariance": -0.008755953516316958,
+          "apparent_noise_only_slope": -6.666666652194292,
+          "across_visit_raw_slope": 0.11056771543596283
+        },
+        {
+          "client": 7,
+          "update_variance": 0.009827339960826778,
+          "anchor_control_covariance": -0.009213131175573446,
+          "expected_algebraic_covariance": -0.009213131213275105,
+          "apparent_noise_only_slope": -6.666666639385563,
+          "across_visit_raw_slope": -0.7032073666752312
+        },
+        {
+          "client": 8,
+          "update_variance": 0.023745958117157455,
+          "anchor_control_covariance": -0.022261835630089082,
+          "expected_algebraic_covariance": -0.022261835734835114,
+          "apparent_noise_only_slope": -6.666666635298775,
+          "across_visit_raw_slope": -0.28215907579228455
+        },
+        {
+          "client": 9,
+          "update_variance": 0.011544633865517642,
+          "anchor_control_covariance": -0.010823094239899241,
+          "expected_algebraic_covariance": -0.01082309424892279,
+          "apparent_noise_only_slope": -6.666666661108461,
+          "across_visit_raw_slope": -0.04886356909765962
+        },
+        {
+          "client": 10,
+          "update_variance": 0.017671598647329912,
+          "anchor_control_covariance": -0.016567123686231863,
+          "expected_algebraic_covariance": -0.016567123731871792,
+          "apparent_noise_only_slope": -6.666666648301002,
+          "across_visit_raw_slope": 0.10719753049655303
+        },
+        {
+          "client": 11,
+          "update_variance": 0.005521534433069084,
+          "anchor_control_covariance": -0.005176438525598656,
+          "expected_algebraic_covariance": -0.005176438531002266,
+          "apparent_noise_only_slope": -6.666666659707427,
+          "across_visit_raw_slope": 0.1319197867670592
+        },
+        {
+          "client": 12,
+          "update_variance": 0.026272993192202315,
+          "anchor_control_covariance": -0.024630930968129388,
+          "expected_algebraic_covariance": -0.02463093111768967,
+          "apparent_noise_only_slope": -6.6666666261863226,
+          "across_visit_raw_slope": 0.0
+        },
+        {
+          "client": 13,
+          "update_variance": 0.012936024368440926,
+          "anchor_control_covariance": -0.012127522784094942,
+          "expected_algebraic_covariance": -0.012127522845413368,
+          "apparent_noise_only_slope": -6.666666632959081,
+          "across_visit_raw_slope": -2.1680377220455815
+        },
+        {
+          "client": 14,
+          "update_variance": 0.010175050776646499,
+          "anchor_control_covariance": -0.009539110088021675,
+          "expected_algebraic_covariance": -0.009539110103106093,
+          "apparent_noise_only_slope": -6.666666656124512,
+          "across_visit_raw_slope": 0.28614335924714757
+        },
+        {
+          "client": 15,
+          "update_variance": 0.008377813582163404,
+          "anchor_control_covariance": -0.007854200205429242,
+          "expected_algebraic_covariance": -0.00785420023327819,
+          "apparent_noise_only_slope": -6.666666643028401,
+          "across_visit_raw_slope": -0.4714599685387699
+        },
+        {
+          "client": 16,
+          "update_variance": 0.015491045460364113,
+          "anchor_control_covariance": -0.014522855097840789,
+          "expected_algebraic_covariance": -0.014522855119091356,
+          "apparent_noise_only_slope": -6.666666656911667,
+          "across_visit_raw_slope": -0.17988410358805862
+        },
+        {
+          "client": 17,
+          "update_variance": 0.004427717919022419,
+          "anchor_control_covariance": -0.0041509855374252036,
+          "expected_algebraic_covariance": -0.004150985549083518,
+          "apparent_noise_only_slope": -6.666666647942898,
+          "across_visit_raw_slope": -0.17587985461683653
+        },
+        {
+          "client": 18,
+          "update_variance": 0.004368538771151297,
+          "anchor_control_covariance": -0.004095505089981113,
+          "expected_algebraic_covariance": -0.004095505097954341,
+          "apparent_noise_only_slope": -6.666666653687838,
+          "across_visit_raw_slope": 0.1070462238576972
+        },
+        {
+          "client": 19,
+          "update_variance": 0.015113806550572702,
+          "anchor_control_covariance": -0.014169193601544562,
+          "expected_algebraic_covariance": -0.014169193641161908,
+          "apparent_noise_only_slope": -6.666666648026536,
+          "across_visit_raw_slope": 0.09802875853186484
+        },
+        {
+          "client": 20,
+          "update_variance": 0.010986493515979022,
+          "anchor_control_covariance": -0.0102998376300061,
+          "expected_algebraic_covariance": -0.010299837671230333,
+          "apparent_noise_only_slope": -6.6666666399838945,
+          "across_visit_raw_slope": -0.19400652104138932
+        },
+        {
+          "client": 21,
+          "update_variance": 0.014288679744866457,
+          "anchor_control_covariance": -0.013395637213475016,
+          "expected_algebraic_covariance": -0.013395637260812304,
+          "apparent_noise_only_slope": -6.6666666431081065,
+          "across_visit_raw_slope": 0.13764438474474366
+        },
+        {
+          "client": 22,
+          "update_variance": 0.005638138193341308,
+          "anchor_control_covariance": -0.005285754537899689,
+          "expected_algebraic_covariance": -0.005285754556257477,
+          "apparent_noise_only_slope": -6.666666643512879,
+          "across_visit_raw_slope": 0.045779801198367456
+        },
+        {
+          "client": 23,
+          "update_variance": 0.04418122956201153,
+          "anchor_control_covariance": -0.0414199024067425,
+          "expected_algebraic_covariance": -0.04141990271438581,
+          "apparent_noise_only_slope": -6.666666617150488,
+          "across_visit_raw_slope": -0.6929082600635548
+        },
+        {
+          "client": 24,
+          "update_variance": 0.0072822190400175565,
+          "anchor_control_covariance": -0.0068270803179754525,
+          "expected_algebraic_covariance": -0.0068270803500164595,
+          "apparent_noise_only_slope": -6.666666635378518,
+          "across_visit_raw_slope": 0.35023785396743223
+        },
+        {
+          "client": 25,
+          "update_variance": 0.005073593912519783,
+          "anchor_control_covariance": -0.004756494303893047,
+          "expected_algebraic_covariance": -0.004756494292987297,
+          "apparent_noise_only_slope": -6.666666681952084,
+          "across_visit_raw_slope": -0.6050281206134209
+        },
+        {
+          "client": 26,
+          "update_variance": 0.01311259630016701,
+          "anchor_control_covariance": -0.012293059003482962,
+          "expected_algebraic_covariance": -0.012293059031406572,
+          "apparent_noise_only_slope": -6.666666651523373,
+          "across_visit_raw_slope": -0.032561248151241014
+        },
+        {
+          "client": 27,
+          "update_variance": 0.0030928037033392058,
+          "anchor_control_covariance": -0.002899503464302089,
+          "expected_algebraic_covariance": -0.0028995034718805055,
+          "apparent_noise_only_slope": -6.6666666492420354,
+          "across_visit_raw_slope": 0.04930272043935792
+        },
+        {
+          "client": 28,
+          "update_variance": 0.012951686323116426,
+          "anchor_control_covariance": -0.012142205855199456,
+          "expected_algebraic_covariance": -0.012142205927921649,
+          "apparent_noise_only_slope": -6.666666626738616,
+          "across_visit_raw_slope": -0.21240802194814967
+        },
+        {
+          "client": 29,
+          "update_variance": 0.012029406581703333,
+          "anchor_control_covariance": -0.011277568657797032,
+          "expected_algebraic_covariance": -0.011277568670346873,
+          "apparent_noise_only_slope": -6.666666659247903,
+          "across_visit_raw_slope": 0.04671078190292792
+        },
+        {
+          "client": 30,
+          "update_variance": 0.008360957288985936,
+          "anchor_control_covariance": -0.007838397440656593,
+          "expected_algebraic_covariance": -0.007838397458424315,
+          "apparent_noise_only_slope": -6.666666651554972,
+          "across_visit_raw_slope": -0.04264732698647671
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "round": 50,
+      "negative_across_visit_secants": 23,
+      "fixed_context_covariance_formula_max_abs_error": 1.5029418334866484e-10,
+      "fixed_context_slope_formula_max_abs_error": 5.246468415265326e-08,
+      "fixed_context_all30_covariances_negative": true,
+      "clients": [
+        {
+          "client": 1,
+          "update_variance": 0.012528023599585722,
+          "anchor_control_covariance": -0.011745022093597334,
+          "expected_algebraic_covariance": -0.011745022124611615,
+          "apparent_noise_only_slope": -6.666666649062453,
+          "across_visit_raw_slope": 0.0739611547278701
+        },
+        {
+          "client": 2,
+          "update_variance": 0.021581928239522652,
+          "anchor_control_covariance": -0.020233057729627708,
+          "expected_algebraic_covariance": -0.020233057724552486,
+          "apparent_noise_only_slope": -6.666666668338921,
+          "across_visit_raw_slope": -0.34131679917514796
+        },
+        {
+          "client": 3,
+          "update_variance": 0.004156724715404909,
+          "anchor_control_covariance": -0.003896929408969782,
+          "expected_algebraic_covariance": -0.0038969294206921017,
+          "apparent_noise_only_slope": -6.666666646612723,
+          "across_visit_raw_slope": -0.9533678157602629
+        },
+        {
+          "client": 4,
+          "update_variance": 0.010612822566499381,
+          "anchor_control_covariance": -0.009949521128096777,
+          "expected_algebraic_covariance": -0.00994952115609317,
+          "apparent_noise_only_slope": -6.666666647907713,
+          "across_visit_raw_slope": -0.0946718669452675
+        },
+        {
+          "client": 5,
+          "update_variance": 0.009198290693890202,
+          "anchor_control_covariance": -0.00862339754200315,
+          "expected_algebraic_covariance": -0.008623397525522065,
+          "apparent_noise_only_slope": -6.6666666794080385,
+          "across_visit_raw_slope": -2.3780962049224925
+        },
+        {
+          "client": 6,
+          "update_variance": 0.004585802630904764,
+          "anchor_control_covariance": -0.004299189953363262,
+          "expected_algebraic_covariance": -0.004299189966473217,
+          "apparent_noise_only_slope": -6.666666646337327,
+          "across_visit_raw_slope": -0.5101064588096458
+        },
+        {
+          "client": 7,
+          "update_variance": 0.009807439128163743,
+          "anchor_control_covariance": -0.009194474156856302,
+          "expected_algebraic_covariance": -0.00919447418265351,
+          "apparent_noise_only_slope": -6.666666647961804,
+          "across_visit_raw_slope": -0.18997156358682002
+        },
+        {
+          "client": 8,
+          "update_variance": 0.014919465576559696,
+          "anchor_control_covariance": -0.013986998943587303,
+          "expected_algebraic_covariance": -0.013986998978024714,
+          "apparent_noise_only_slope": -6.6666666502526555,
+          "across_visit_raw_slope": -0.44233697915627074
+        },
+        {
+          "client": 9,
+          "update_variance": 0.01220474246837063,
+          "anchor_control_covariance": -0.011441946082118034,
+          "expected_algebraic_covariance": -0.011441946064097465,
+          "apparent_noise_only_slope": -6.666666677166377,
+          "across_visit_raw_slope": -0.5610519577519505
+        },
+        {
+          "client": 10,
+          "update_variance": 0.04162821560832874,
+          "anchor_control_covariance": -0.039026451991008626,
+          "expected_algebraic_covariance": -0.03902645213280819,
+          "apparent_noise_only_slope": -6.666666642443854,
+          "across_visit_raw_slope": -0.897246656112328
+        },
+        {
+          "client": 11,
+          "update_variance": 0.003160086807993699,
+          "anchor_control_covariance": -0.0029625813790636127,
+          "expected_algebraic_covariance": -0.002962581382494093,
+          "apparent_noise_only_slope": -6.666666658947091,
+          "across_visit_raw_slope": 0.06534196454334751
+        },
+        {
+          "client": 12,
+          "update_variance": 0.019379772851359372,
+          "anchor_control_covariance": -0.018168536954310577,
+          "expected_algebraic_covariance": -0.01816853704814941,
+          "apparent_noise_only_slope": -6.666666632233943,
+          "across_visit_raw_slope": -1.7649869552015545
+        },
+        {
+          "client": 13,
+          "update_variance": 0.005483473688344927,
+          "anchor_control_covariance": -0.005140756574543033,
+          "expected_algebraic_covariance": -0.005140756582823369,
+          "apparent_noise_only_slope": -6.666666655928511,
+          "across_visit_raw_slope": 0.3038217015154922
+        },
+        {
+          "client": 14,
+          "update_variance": 0.02895280390664121,
+          "anchor_control_covariance": -0.02714325351218195,
+          "expected_algebraic_covariance": -0.027143253662476132,
+          "apparent_noise_only_slope": -6.666666629752845,
+          "across_visit_raw_slope": -0.4321578274165547
+        },
+        {
+          "client": 15,
+          "update_variance": 0.009017408971462137,
+          "anchor_control_covariance": -0.008453820895554805,
+          "expected_algebraic_covariance": -0.008453820910745754,
+          "apparent_noise_only_slope": -6.666666654687116,
+          "across_visit_raw_slope": -0.42232766862140286
+        },
+        {
+          "client": 16,
+          "update_variance": 0.015053093193704487,
+          "anchor_control_covariance": -0.014112274815082334,
+          "expected_algebraic_covariance": -0.014112274869097956,
+          "apparent_noise_only_slope": -6.66666664114958,
+          "across_visit_raw_slope": -3.905273198896233
+        },
+        {
+          "client": 17,
+          "update_variance": 0.004054983979348617,
+          "anchor_control_covariance": -0.003801547459966533,
+          "expected_algebraic_covariance": -0.0038015474806393284,
+          "apparent_noise_only_slope": -6.666666630413369,
+          "across_visit_raw_slope": 0.015876363862705887
+        },
+        {
+          "client": 18,
+          "update_variance": 0.005785174549415358,
+          "anchor_control_covariance": -0.005423601135573658,
+          "expected_algebraic_covariance": -0.005423601140076898,
+          "apparent_noise_only_slope": -6.666666661131303,
+          "across_visit_raw_slope": 0.04766787357631614
+        },
+        {
+          "client": 19,
+          "update_variance": 0.026115871634617833,
+          "anchor_control_covariance": -0.0244836295272841,
+          "expected_algebraic_covariance": -0.02448362965745422,
+          "apparent_noise_only_slope": -6.666666631222545,
+          "across_visit_raw_slope": -2.6984733917394235
+        },
+        {
+          "client": 20,
+          "update_variance": 0.010192155330293887,
+          "anchor_control_covariance": -0.009555145566123056,
+          "expected_algebraic_covariance": -0.00955514562215052,
+          "apparent_noise_only_slope": -6.666666627576061,
+          "across_visit_raw_slope": -1.5088210000933773
+        },
+        {
+          "client": 21,
+          "update_variance": 0.006217693394854724,
+          "anchor_control_covariance": -0.005829087603549489,
+          "expected_algebraic_covariance": -0.005829087557676304,
+          "apparent_noise_only_slope": -6.66666671913135,
+          "across_visit_raw_slope": -0.14440088603222048
+        },
+        {
+          "client": 22,
+          "update_variance": 0.003664283650684084,
+          "anchor_control_covariance": -0.0034352659167470366,
+          "expected_algebraic_covariance": -0.003435265922516329,
+          "apparent_noise_only_slope": -6.6666666554704594,
+          "across_visit_raw_slope": 0.026982545857364707
+        },
+        {
+          "client": 23,
+          "update_variance": 0.03009848224259621,
+          "anchor_control_covariance": -0.0282173270057199,
+          "expected_algebraic_covariance": -0.028217327102433947,
+          "apparent_noise_only_slope": -6.666666643816865,
+          "across_visit_raw_slope": -0.09060466940428268
+        },
+        {
+          "client": 24,
+          "update_variance": 0.00822792396062316,
+          "anchor_control_covariance": -0.007713678694318272,
+          "expected_algebraic_covariance": -0.007713678713084213,
+          "apparent_noise_only_slope": -6.666666650447912,
+          "across_visit_raw_slope": -0.10378216841486392
+        },
+        {
+          "client": 25,
+          "update_variance": 0.0127145793312141,
+          "anchor_control_covariance": -0.011919918119178977,
+          "expected_algebraic_covariance": -0.01191991812301322,
+          "apparent_noise_only_slope": -6.6666666645222215,
+          "across_visit_raw_slope": -0.00961346357019032
+        },
+        {
+          "client": 26,
+          "update_variance": 0.013479169309248865,
+          "anchor_control_covariance": -0.01263672118115509,
+          "expected_algebraic_covariance": -0.012636721227420811,
+          "apparent_noise_only_slope": -6.666666642258581,
+          "across_visit_raw_slope": -0.026039652965306002
+        },
+        {
+          "client": 27,
+          "update_variance": 0.0014674439679465223,
+          "anchor_control_covariance": -0.001375728718935703,
+          "expected_algebraic_covariance": -0.0013757287199498646,
+          "apparent_noise_only_slope": -6.6666666617521235,
+          "across_visit_raw_slope": 0.1255899880898818
+        },
+        {
+          "client": 28,
+          "update_variance": 0.0282442443610789,
+          "anchor_control_covariance": -0.026478978967645284,
+          "expected_algebraic_covariance": -0.02647897908851147,
+          "apparent_noise_only_slope": -6.666666636235941,
+          "across_visit_raw_slope": -0.5372505643793788
+        },
+        {
+          "client": 29,
+          "update_variance": 0.008852191698715697,
+          "anchor_control_covariance": -0.008298929684841682,
+          "expected_algebraic_covariance": -0.008298929717545965,
+          "apparent_noise_only_slope": -6.666666640394776,
+          "across_visit_raw_slope": -0.08923500884339591
+        },
+        {
+          "client": 30,
+          "update_variance": 0.019578595602375296,
+          "anchor_control_covariance": -0.018354933343858376,
+          "expected_algebraic_covariance": -0.01835493337722684,
+          "apparent_noise_only_slope": -6.666666654546957,
+          "across_visit_raw_slope": -2.8051468241675748
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "round": 75,
+      "negative_across_visit_secants": 22,
+      "fixed_context_covariance_formula_max_abs_error": 3.480158661250954e-10,
+      "fixed_context_slope_formula_max_abs_error": 4.663021790918265e-08,
+      "fixed_context_all30_covariances_negative": true,
+      "clients": [
+        {
+          "client": 1,
+          "update_variance": 0.004031348499785621,
+          "anchor_control_covariance": -0.003779389208594625,
+          "expected_algebraic_covariance": -0.0037793892185490193,
+          "apparent_noise_only_slope": -6.666666649107579,
+          "across_visit_raw_slope": -0.5905553307542698
+        },
+        {
+          "client": 2,
+          "update_variance": 0.017781989497957583,
+          "anchor_control_covariance": -0.016670615120007004,
+          "expected_algebraic_covariance": -0.016670615154335235,
+          "apparent_noise_only_slope": -6.666666652938627,
+          "across_visit_raw_slope": -0.26651996929455357
+        },
+        {
+          "client": 3,
+          "update_variance": 0.00815799746465343,
+          "anchor_control_covariance": -0.007648122608909549,
+          "expected_algebraic_covariance": -0.007648122623112591,
+          "apparent_noise_only_slope": -6.6666666542862485,
+          "across_visit_raw_slope": -0.7250106871577842
+        },
+        {
+          "client": 4,
+          "update_variance": 0.017143584717770218,
+          "anchor_control_covariance": -0.016072110600964057,
+          "expected_algebraic_covariance": -0.01607211067290958,
+          "apparent_noise_only_slope": -6.666666636823864,
+          "across_visit_raw_slope": 0.0029202179663842024
+        },
+        {
+          "client": 5,
+          "update_variance": 0.007129602942648409,
+          "anchor_control_covariance": -0.006684002756898196,
+          "expected_algebraic_covariance": -0.0066840027587328835,
+          "apparent_noise_only_slope": -6.666666664836739,
+          "across_visit_raw_slope": 0.06795010738788011
+        },
+        {
+          "client": 6,
+          "update_variance": 0.006788238191905215,
+          "anchor_control_covariance": -0.006363973282930771,
+          "expected_algebraic_covariance": -0.006363973304911139,
+          "apparent_noise_only_slope": -6.666666643640834,
+          "across_visit_raw_slope": -0.10568583166486022
+        },
+        {
+          "client": 7,
+          "update_variance": 0.016105158509997,
+          "anchor_control_covariance": -0.015098585997514633,
+          "expected_algebraic_covariance": -0.015098586103122189,
+          "apparent_noise_only_slope": -6.666666620036448,
+          "across_visit_raw_slope": -0.3748773045445775
+        },
+        {
+          "client": 8,
+          "update_variance": 0.06922336013929352,
+          "anchor_control_covariance": -0.0648968997825718,
+          "expected_algebraic_covariance": -0.06489690013058767,
+          "apparent_noise_only_slope": -6.666666630916025,
+          "across_visit_raw_slope": -2.5979098049895764
+        },
+        {
+          "client": 9,
+          "update_variance": 0.010017560111012758,
+          "anchor_control_covariance": -0.009391462597653642,
+          "expected_algebraic_covariance": -0.00939146260407446,
+          "apparent_noise_only_slope": -6.666666662108754,
+          "across_visit_raw_slope": -1.6078267471350596
+        },
+        {
+          "client": 10,
+          "update_variance": 0.013791046819462206,
+          "anchor_control_covariance": -0.012929106342690745,
+          "expected_algebraic_covariance": -0.012929106393245819,
+          "apparent_noise_only_slope": -6.666666640598832,
+          "across_visit_raw_slope": -1.4404843719035227
+        },
+        {
+          "client": 11,
+          "update_variance": 0.0023871233824346917,
+          "anchor_control_covariance": -0.0022379281721427295,
+          "expected_algebraic_covariance": -0.0022379281710325234,
+          "apparent_noise_only_slope": -6.666666669973911,
+          "across_visit_raw_slope": 0.1091265794619902
+        },
+        {
+          "client": 12,
+          "update_variance": 0.017557966517960873,
+          "anchor_control_covariance": -0.01646059359824371,
+          "expected_algebraic_covariance": -0.01646059361058832,
+          "apparent_noise_only_slope": -6.666666661667007,
+          "across_visit_raw_slope": -0.9045354723894008
+        },
+        {
+          "client": 13,
+          "update_variance": 0.008029440923708333,
+          "anchor_control_covariance": -0.007527600855062834,
+          "expected_algebraic_covariance": -0.007527600865976562,
+          "apparent_noise_only_slope": -6.666666657001145,
+          "across_visit_raw_slope": -0.7538170318128219
+        },
+        {
+          "client": 14,
+          "update_variance": 0.018304984417649935,
+          "anchor_control_covariance": -0.01716092281506325,
+          "expected_algebraic_covariance": -0.017160922891546814,
+          "apparent_noise_only_slope": -6.66666663695437,
+          "across_visit_raw_slope": -0.9990557785225976
+        },
+        {
+          "client": 15,
+          "update_variance": 0.002389234585838799,
+          "anchor_control_covariance": -0.002239907417066807,
+          "expected_algebraic_covariance": -0.002239907424223874,
+          "apparent_noise_only_slope": -6.666666645364992,
+          "across_visit_raw_slope": 0.36321915960367435
+        },
+        {
+          "client": 16,
+          "update_variance": 0.00819563401087198,
+          "anchor_control_covariance": -0.007683406858226121,
+          "expected_algebraic_covariance": -0.007683406885192482,
+          "apparent_noise_only_slope": -6.666666643268747,
+          "across_visit_raw_slope": -1.2053535120557395
+        },
+        {
+          "client": 17,
+          "update_variance": 0.002303204118159609,
+          "anchor_control_covariance": -0.002159253858347835,
+          "expected_algebraic_covariance": -0.0021592538607746333,
+          "apparent_noise_only_slope": -6.666666659173962,
+          "across_visit_raw_slope": 0.16999289758929895
+        },
+        {
+          "client": 18,
+          "update_variance": 0.006685468815718155,
+          "anchor_control_covariance": -0.0062676269974819,
+          "expected_algebraic_covariance": -0.00626762701473577,
+          "apparent_noise_only_slope": -6.6666666483142984,
+          "across_visit_raw_slope": -0.08370231517010895
+        },
+        {
+          "client": 19,
+          "update_variance": 0.016883722561576463,
+          "anchor_control_covariance": -0.015828489844646486,
+          "expected_algebraic_covariance": -0.015828489901477935,
+          "apparent_noise_only_slope": -6.666666642730314,
+          "across_visit_raw_slope": -0.11802753278763041
+        },
+        {
+          "client": 20,
+          "update_variance": 0.011387257949635349,
+          "anchor_control_covariance": -0.010675554301565329,
+          "expected_algebraic_covariance": -0.01067555432778314,
+          "apparent_noise_only_slope": -6.666666650294175,
+          "across_visit_raw_slope": 0.09679539790677506
+        },
+        {
+          "client": 21,
+          "update_variance": 0.004284123134135671,
+          "anchor_control_covariance": -0.004016365435309157,
+          "expected_algebraic_covariance": -0.0040163654382521915,
+          "apparent_noise_only_slope": -6.666666661781595,
+          "across_visit_raw_slope": -0.1644983616362779
+        },
+        {
+          "client": 22,
+          "update_variance": 0.0136506984041535,
+          "anchor_control_covariance": -0.012797529726468014,
+          "expected_algebraic_covariance": -0.012797529753893906,
+          "apparent_noise_only_slope": -6.6666666523795906,
+          "across_visit_raw_slope": -0.46127395770411705
+        },
+        {
+          "client": 23,
+          "update_variance": 0.020685288817152588,
+          "anchor_control_covariance": -0.01939245817011658,
+          "expected_algebraic_covariance": -0.01939245826608055,
+          "apparent_noise_only_slope": -6.666666633676532,
+          "across_visit_raw_slope": -4.16398671747196
+        },
+        {
+          "client": 24,
+          "update_variance": 0.007326521839481691,
+          "anchor_control_covariance": -0.006868614197714707,
+          "expected_algebraic_covariance": -0.006868614224514085,
+          "apparent_noise_only_slope": -6.66666664065523,
+          "across_visit_raw_slope": -1.5622746142039596
+        },
+        {
+          "client": 25,
+          "update_variance": 0.006326431302469059,
+          "anchor_control_covariance": -0.00593102931479339,
+          "expected_algebraic_covariance": -0.005931029346064743,
+          "apparent_noise_only_slope": -6.666666631516667,
+          "across_visit_raw_slope": 0.28063800677914735
+        },
+        {
+          "client": 26,
+          "update_variance": 0.006555737679532406,
+          "anchor_control_covariance": -0.006146004056659937,
+          "expected_algebraic_covariance": -0.00614600407456163,
+          "apparent_noise_only_slope": -6.666666647248421,
+          "across_visit_raw_slope": -0.18026005600536812
+        },
+        {
+          "client": 27,
+          "update_variance": 0.0017194441371881492,
+          "anchor_control_covariance": -0.0016119788736489193,
+          "expected_algebraic_covariance": -0.0016119788786138898,
+          "apparent_noise_only_slope": -6.666666646133021,
+          "across_visit_raw_slope": 0.2957493460353778
+        },
+        {
+          "client": 28,
+          "update_variance": 0.050493045094431324,
+          "anchor_control_covariance": -0.04733722945709789,
+          "expected_algebraic_covariance": -0.04733722977602937,
+          "apparent_noise_only_slope": -6.666666621750436,
+          "across_visit_raw_slope": -0.3072885021426598
+        },
+        {
+          "client": 29,
+          "update_variance": 0.009614862955299775,
+          "anchor_control_covariance": -0.009013933999400339,
+          "expected_algebraic_covariance": -0.009013934020593539,
+          "apparent_noise_only_slope": -6.666666650992267,
+          "across_visit_raw_slope": -1.426175205996109
+        },
+        {
+          "client": 30,
+          "update_variance": 0.00826200781127005,
+          "anchor_control_covariance": -0.007745632306579565,
+          "expected_algebraic_covariance": -0.007745632323065671,
+          "apparent_noise_only_slope": -6.666666652477073,
+          "across_visit_raw_slope": -4.424800434887835
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "round": 100,
+      "negative_across_visit_secants": 25,
+      "fixed_context_covariance_formula_max_abs_error": 1.893454351642454e-10,
+      "fixed_context_slope_formula_max_abs_error": 4.437308387394978e-08,
+      "fixed_context_all30_covariances_negative": true,
+      "clients": [
+        {
+          "client": 1,
+          "update_variance": 0.003790545378397234,
+          "anchor_control_covariance": -0.0035536362835429667,
+          "expected_algebraic_covariance": -0.0035536362922474066,
+          "apparent_noise_only_slope": -6.666666650337026,
+          "across_visit_raw_slope": 0.0700664363536343
+        },
+        {
+          "client": 2,
+          "update_variance": 0.03034398997865851,
+          "anchor_control_covariance": -0.02844749041564692,
+          "expected_algebraic_covariance": -0.028447490604992354,
+          "apparent_noise_only_slope": -6.666666622293582,
+          "across_visit_raw_slope": -3.6650538162885598
+        },
+        {
+          "client": 3,
+          "update_variance": 0.0042520581913396294,
+          "anchor_control_covariance": -0.00398630454205282,
+          "expected_algebraic_covariance": -0.003986304554380903,
+          "apparent_noise_only_slope": -6.666666646049269,
+          "across_visit_raw_slope": -0.4813128032415925
+        },
+        {
+          "client": 4,
+          "update_variance": 0.01196234125633341,
+          "anchor_control_covariance": -0.011214694911735306,
+          "expected_algebraic_covariance": -0.011214694927812572,
+          "apparent_noise_only_slope": -6.666666657109405,
+          "across_visit_raw_slope": -5.787601960314797
+        },
+        {
+          "client": 5,
+          "update_variance": 0.013702782826961813,
+          "anchor_control_covariance": -0.012846358865959261,
+          "expected_algebraic_covariance": -0.0128463589002767,
+          "apparent_noise_only_slope": -6.666666648857502,
+          "across_visit_raw_slope": -0.10576555106444109
+        },
+        {
+          "client": 6,
+          "update_variance": 0.008862318230625598,
+          "anchor_control_covariance": -0.008308423316858216,
+          "expected_algebraic_covariance": -0.008308423341211497,
+          "apparent_noise_only_slope": -6.66666664712563,
+          "across_visit_raw_slope": 0.003034041319924997
+        },
+        {
+          "client": 7,
+          "update_variance": 0.006219878356938926,
+          "anchor_control_covariance": -0.005831135958041023,
+          "expected_algebraic_covariance": -0.005831135959630244,
+          "apparent_noise_only_slope": -6.66666666484973,
+          "across_visit_raw_slope": -0.6454070327827959
+        },
+        {
+          "client": 8,
+          "update_variance": 0.03140902793711595,
+          "anchor_control_covariance": -0.029445963517261475,
+          "expected_algebraic_covariance": -0.029445963691046205,
+          "apparent_noise_only_slope": -6.666666627321211,
+          "across_visit_raw_slope": -1.416411463677292
+        },
+        {
+          "client": 9,
+          "update_variance": 0.009109442854073486,
+          "anchor_control_covariance": -0.008540102659470526,
+          "expected_algebraic_covariance": -0.008540102675693894,
+          "apparent_noise_only_slope": -6.666666654002208,
+          "across_visit_raw_slope": 0.5498780720281832
+        },
+        {
+          "client": 10,
+          "update_variance": 0.014724878818976536,
+          "anchor_control_covariance": -0.013804573847963781,
+          "expected_algebraic_covariance": -0.013804573892790502,
+          "apparent_noise_only_slope": -6.66666664501842,
+          "across_visit_raw_slope": -0.8476712739317771
+        },
+        {
+          "client": 11,
+          "update_variance": 0.0012712091858895684,
+          "anchor_control_covariance": -0.001191758611369226,
+          "expected_algebraic_covariance": -0.0011917586117714703,
+          "apparent_noise_only_slope": -6.666666664416522,
+          "across_visit_raw_slope": -0.013816613950917662
+        },
+        {
+          "client": 12,
+          "update_variance": 0.020256998497735084,
+          "anchor_control_covariance": -0.01899093601637918,
+          "expected_algebraic_covariance": -0.01899093609162664,
+          "apparent_noise_only_slope": -6.666666640251447,
+          "across_visit_raw_slope": -0.6825061568052077
+        },
+        {
+          "client": 13,
+          "update_variance": 0.009688912992535962,
+          "anchor_control_covariance": -0.00908335592076433,
+          "expected_algebraic_covariance": -0.009083355930502465,
+          "apparent_noise_only_slope": -6.66666665951943,
+          "across_visit_raw_slope": -0.908937958058136
+        },
+        {
+          "client": 14,
+          "update_variance": 0.01643417598907539,
+          "anchor_control_covariance": -0.015407039937290534,
+          "expected_algebraic_covariance": -0.015407039989758177,
+          "apparent_noise_only_slope": -6.66666664396378,
+          "across_visit_raw_slope": -4.368677053360203
+        },
+        {
+          "client": 15,
+          "update_variance": 0.0018397817530249887,
+          "anchor_control_covariance": -0.0017247953881087432,
+          "expected_algebraic_covariance": -0.001724795393460927,
+          "apparent_noise_only_slope": -6.666666645979445,
+          "across_visit_raw_slope": -0.018106252402375296
+        },
+        {
+          "client": 16,
+          "update_variance": 0.014194381559235438,
+          "anchor_control_covariance": -0.013307232690139706,
+          "expected_algebraic_covariance": -0.013307232711783223,
+          "apparent_noise_only_slope": -6.666666655823683,
+          "across_visit_raw_slope": -1.2457964318582557
+        },
+        {
+          "client": 17,
+          "update_variance": 0.0008140650869695394,
+          "anchor_control_covariance": -0.0007631860178678309,
+          "expected_algebraic_covariance": -0.0007631860190339432,
+          "apparent_noise_only_slope": -6.666666656480314,
+          "across_visit_raw_slope": -1.2641160931169149
+        },
+        {
+          "client": 18,
+          "update_variance": 0.002178443742749582,
+          "anchor_control_covariance": -0.0020422910055691245,
+          "expected_algebraic_covariance": -0.002042291008827733,
+          "apparent_noise_only_slope": -6.666666656029567,
+          "across_visit_raw_slope": 0.033012171228369476
+        },
+        {
+          "client": 19,
+          "update_variance": 0.01644816615526742,
+          "anchor_control_covariance": -0.015420155697614985,
+          "expected_algebraic_covariance": -0.015420155770563207,
+          "apparent_noise_only_slope": -6.666666635128627,
+          "across_visit_raw_slope": -0.7850617492846249
+        },
+        {
+          "client": 20,
+          "update_variance": 0.0031758201154248886,
+          "anchor_control_covariance": -0.0029773313515690245,
+          "expected_algebraic_covariance": -0.002977331358210833,
+          "apparent_noise_only_slope": -6.666666651794716,
+          "across_visit_raw_slope": -0.08255027561665883
+        },
+        {
+          "client": 21,
+          "update_variance": 0.00642538205561363,
+          "anchor_control_covariance": -0.006023795682286884,
+          "expected_algebraic_covariance": -0.006023795677137778,
+          "apparent_noise_only_slope": -6.666666672365296,
+          "across_visit_raw_slope": -0.9481727274790784
+        },
+        {
+          "client": 22,
+          "update_variance": 0.00553956189593962,
+          "anchor_control_covariance": -0.005193339259889532,
+          "expected_algebraic_covariance": -0.005193339277443394,
+          "apparent_noise_only_slope": -6.66666664413285,
+          "across_visit_raw_slope": -1.5898115023058097
+        },
+        {
+          "client": 23,
+          "update_variance": 0.014064630681350766,
+          "anchor_control_covariance": -0.013185591219155714,
+          "expected_algebraic_covariance": -0.013185591263766342,
+          "apparent_noise_only_slope": -6.666666644111425,
+          "across_visit_raw_slope": -0.863365167273736
+        },
+        {
+          "client": 24,
+          "update_variance": 0.00776996255424825,
+          "anchor_control_covariance": -0.007284339873166006,
+          "expected_algebraic_covariance": -0.007284339894607734,
+          "apparent_noise_only_slope": -6.666666647043083,
+          "across_visit_raw_slope": -0.30941473832752076
+        },
+        {
+          "client": 25,
+          "update_variance": 0.0040130292466938906,
+          "anchor_control_covariance": -0.0037622149035431663,
+          "expected_algebraic_covariance": -0.0037622149187755225,
+          "apparent_noise_only_slope": -6.666666639674844,
+          "across_visit_raw_slope": -0.0808872094467384
+        },
+        {
+          "client": 26,
+          "update_variance": 0.008328969914539908,
+          "anchor_control_covariance": -0.007808409295481574,
+          "expected_algebraic_covariance": -0.007808409294881163,
+          "apparent_noise_only_slope": -6.666666667179285,
+          "across_visit_raw_slope": -1.9553463374626687
+        },
+        {
+          "client": 27,
+          "update_variance": 0.0013177618352139626,
+          "anchor_control_covariance": -0.001235401722165249,
+          "expected_algebraic_covariance": -0.00123540172051309,
+          "apparent_noise_only_slope": -6.666666675582304,
+          "across_visit_raw_slope": 0.040988029564210444
+        },
+        {
+          "client": 28,
+          "update_variance": 0.021024207680523037,
+          "anchor_control_covariance": -0.019710194747559005,
+          "expected_algebraic_covariance": -0.019710194700490347,
+          "apparent_noise_only_slope": -6.666666682586907,
+          "across_visit_raw_slope": -0.8806448009122629
+        },
+        {
+          "client": 29,
+          "update_variance": 0.024904157519110175,
+          "anchor_control_covariance": -0.023347647720529902,
+          "expected_algebraic_covariance": -0.02334764767416579,
+          "apparent_noise_only_slope": -6.666666679905435,
+          "across_visit_raw_slope": -1.8742903205289365
+        },
+        {
+          "client": 30,
+          "update_variance": 0.019144286664848804,
+          "anchor_control_covariance": -0.017947768681437628,
+          "expected_algebraic_covariance": -0.017947768748295755,
+          "apparent_noise_only_slope": -6.666666641832334,
+          "across_visit_raw_slope": -0.8038436474755397
+        }
+      ]
+    },
+    {
+      "seed": 22,
+      "round": 25,
+      "negative_across_visit_secants": 23,
+      "fixed_context_covariance_formula_max_abs_error": 2.8875685176288357e-10,
+      "fixed_context_slope_formula_max_abs_error": 4.4788740716228403e-08,
+      "fixed_context_all30_covariances_negative": true,
+      "clients": [
+        {
+          "client": 1,
+          "update_variance": 0.008534104897032768,
+          "anchor_control_covariance": -0.008000723329941808,
+          "expected_algebraic_covariance": -0.00800072334096822,
+          "apparent_noise_only_slope": -6.666666657478822,
+          "across_visit_raw_slope": -0.06688388517218793
+        },
+        {
+          "client": 2,
+          "update_variance": 0.0282385968325571,
+          "anchor_control_covariance": -0.026473684379327934,
+          "expected_algebraic_covariance": -0.026473684530522283,
+          "apparent_noise_only_slope": -6.6666666285925436,
+          "across_visit_raw_slope": -0.33711630243382573
+        },
+        {
+          "client": 3,
+          "update_variance": 0.007455003813728231,
+          "anchor_control_covariance": -0.00698906606607532,
+          "expected_algebraic_covariance": -0.0069890660753702165,
+          "apparent_noise_only_slope": -6.666666657800538,
+          "across_visit_raw_slope": -1.3364112571416136
+        },
+        {
+          "client": 4,
+          "update_variance": 0.015698358842278087,
+          "anchor_control_covariance": -0.014717211352164954,
+          "expected_algebraic_covariance": -0.014717211414635707,
+          "apparent_noise_only_slope": -6.666666638368393,
+          "across_visit_raw_slope": -0.7324441664531636
+        },
+        {
+          "client": 5,
+          "update_variance": 0.005081485346268134,
+          "anchor_control_covariance": -0.004763892506321575,
+          "expected_algebraic_covariance": -0.004763892512126376,
+          "apparent_noise_only_slope": -6.666666658543338,
+          "across_visit_raw_slope": -0.01043450924211349
+        },
+        {
+          "client": 6,
+          "update_variance": 0.0115447453291965,
+          "anchor_control_covariance": -0.010823198723870229,
+          "expected_algebraic_covariance": -0.010823198746121719,
+          "apparent_noise_only_slope": -6.66666665296062,
+          "across_visit_raw_slope": 0.11922366971919869
+        },
+        {
+          "client": 7,
+          "update_variance": 0.006575369551340966,
+          "anchor_control_covariance": -0.006164408936893135,
+          "expected_algebraic_covariance": -0.0061644089543821555,
+          "apparent_noise_only_slope": -6.666666647752693,
+          "across_visit_raw_slope": -1.9532900687675079
+        },
+        {
+          "client": 8,
+          "update_variance": 0.011621827983344133,
+          "anchor_control_covariance": -0.010895463672585244,
+          "expected_algebraic_covariance": -0.010895463734385125,
+          "apparent_noise_only_slope": -6.666666628852837,
+          "across_visit_raw_slope": 0.07079702599588858
+        },
+        {
+          "client": 9,
+          "update_variance": 0.01215078873192822,
+          "anchor_control_covariance": -0.011391364401378399,
+          "expected_algebraic_covariance": -0.011391364436182707,
+          "apparent_noise_only_slope": -6.66666664629784,
+          "across_visit_raw_slope": -0.22357358812501504
+        },
+        {
+          "client": 10,
+          "update_variance": 0.020415764429854506,
+          "anchor_control_covariance": -0.019139779024911045,
+          "expected_algebraic_covariance": -0.0191397791529886,
+          "apparent_noise_only_slope": -6.666666622055372,
+          "across_visit_raw_slope": -3.3920341847363606
+        },
+        {
+          "client": 11,
+          "update_variance": 0.004596029978134983,
+          "anchor_control_covariance": -0.004308778101223337,
+          "expected_algebraic_covariance": -0.004308778104501547,
+          "apparent_noise_only_slope": -6.666666661594526,
+          "across_visit_raw_slope": -0.15939471180717163
+        },
+        {
+          "client": 12,
+          "update_variance": 0.016844687059890638,
+          "anchor_control_covariance": -0.015791894029780613,
+          "expected_algebraic_covariance": -0.015791894118647475,
+          "apparent_noise_only_slope": -6.666666629150854,
+          "across_visit_raw_slope": -0.6180167728297271
+        },
+        {
+          "client": 13,
+          "update_variance": 0.015124778977828697,
+          "anchor_control_covariance": -0.014179480243094613,
+          "expected_algebraic_covariance": -0.014179480291714404,
+          "apparent_noise_only_slope": -6.666666643807443,
+          "across_visit_raw_slope": -1.3548160516155006
+        },
+        {
+          "client": 14,
+          "update_variance": 0.03446361079970339,
+          "anchor_control_covariance": -0.03230963490863938,
+          "expected_algebraic_covariance": -0.03230963512472193,
+          "apparent_noise_only_slope": -6.666666622080887,
+          "across_visit_raw_slope": -3.721480679620411
+        },
+        {
+          "client": 15,
+          "update_variance": 0.008142028213091993,
+          "anchor_control_covariance": -0.007633151431872812,
+          "expected_algebraic_covariance": -0.007633151449773743,
+          "apparent_noise_only_slope": -6.666666651032294,
+          "across_visit_raw_slope": -0.08272565051923668
+        },
+        {
+          "client": 16,
+          "update_variance": 0.009304045773118703,
+          "anchor_control_covariance": -0.008722542865452366,
+          "expected_algebraic_covariance": -0.008722542912298785,
+          "apparent_noise_only_slope": -6.666666630861803,
+          "across_visit_raw_slope": 0.0
+        },
+        {
+          "client": 17,
+          "update_variance": 0.00558185890908078,
+          "anchor_control_covariance": -0.005232992720574177,
+          "expected_algebraic_covariance": -0.005232992727263231,
+          "apparent_noise_only_slope": -6.666666658145023,
+          "across_visit_raw_slope": -0.8661361711539645
+        },
+        {
+          "client": 18,
+          "update_variance": 0.005588720543976053,
+          "anchor_control_covariance": -0.0052394255114833425,
+          "expected_algebraic_covariance": -0.00523942550997755,
+          "apparent_noise_only_slope": -6.666666668582644,
+          "across_visit_raw_slope": -0.019808943303719503
+        },
+        {
+          "client": 19,
+          "update_variance": 0.02650350149991434,
+          "anchor_control_covariance": -0.02484703253685743,
+          "expected_algebraic_covariance": -0.024847032656169697,
+          "apparent_noise_only_slope": -6.666666634654188,
+          "across_visit_raw_slope": -1.304813842346832
+        },
+        {
+          "client": 20,
+          "update_variance": 0.0075257018459794585,
+          "anchor_control_covariance": -0.007055345499195614,
+          "expected_algebraic_covariance": -0.007055345480605742,
+          "apparent_noise_only_slope": -6.666666684232423,
+          "across_visit_raw_slope": -0.07459606606208523
+        },
+        {
+          "client": 21,
+          "update_variance": 0.010076155742456018,
+          "anchor_control_covariance": -0.009446395984418463,
+          "expected_algebraic_covariance": -0.009446396008552517,
+          "apparent_noise_only_slope": -6.666666649634382,
+          "across_visit_raw_slope": 0.12387232467609806
+        },
+        {
+          "client": 22,
+          "update_variance": 0.013610315482724403,
+          "anchor_control_covariance": -0.012759670736151816,
+          "expected_algebraic_covariance": -0.012759670765054128,
+          "apparent_noise_only_slope": -6.6666666515658015,
+          "across_visit_raw_slope": -0.7832790967352172
+        },
+        {
+          "client": 23,
+          "update_variance": 0.04584594374177594,
+          "anchor_control_covariance": -0.04298057196915809,
+          "expected_algebraic_covariance": -0.04298057225791494,
+          "apparent_noise_only_slope": -6.666666621877925,
+          "across_visit_raw_slope": -1.5603541399281282
+        },
+        {
+          "client": 24,
+          "update_variance": 0.009570818788519135,
+          "anchor_control_covariance": -0.008972642595384108,
+          "expected_algebraic_covariance": -0.008972642614236689,
+          "apparent_noise_only_slope": -6.666666652659213,
+          "across_visit_raw_slope": -0.36436723926204617
+        },
+        {
+          "client": 25,
+          "update_variance": 0.008363562820664236,
+          "anchor_control_covariance": -0.007840840095390702,
+          "expected_algebraic_covariance": -0.00784084014437272,
+          "apparent_noise_only_slope": -6.666666625019754,
+          "across_visit_raw_slope": 0.7396809143127155
+        },
+        {
+          "client": 26,
+          "update_variance": 0.007655722388625835,
+          "anchor_control_covariance": -0.007177239701906704,
+          "expected_algebraic_covariance": -0.0071772397393367205,
+          "apparent_noise_only_slope": -6.66666663189934,
+          "across_visit_raw_slope": 0.39454864463309325
+        },
+        {
+          "client": 27,
+          "update_variance": 0.003979645863927915,
+          "anchor_control_covariance": -0.0037309180042202775,
+          "expected_algebraic_covariance": -0.0037309179974324203,
+          "apparent_noise_only_slope": -6.6666666787956865,
+          "across_visit_raw_slope": -0.2707248907785541
+        },
+        {
+          "client": 28,
+          "update_variance": 0.014963005684233338,
+          "anchor_control_covariance": -0.014027817795900442,
+          "expected_algebraic_covariance": -0.014027817828968754,
+          "apparent_noise_only_slope": -6.666666650951078,
+          "across_visit_raw_slope": -0.23475126307496294
+        },
+        {
+          "client": 29,
+          "update_variance": 0.010940726860530136,
+          "anchor_control_covariance": -0.01025693138698854,
+          "expected_algebraic_covariance": -0.010256931431747003,
+          "apparent_noise_only_slope": -6.666666637575145,
+          "across_visit_raw_slope": -2.341098847788003
+        },
+        {
+          "client": 30,
+          "update_variance": 0.012606445100471136,
+          "anchor_control_covariance": -0.011818542257729306,
+          "expected_algebraic_covariance": -0.01181854228169169,
+          "apparent_noise_only_slope": -6.666666653149838,
+          "across_visit_raw_slope": 0.05521456785429673
+        }
+      ]
+    },
+    {
+      "seed": 22,
+      "round": 50,
+      "negative_across_visit_secants": 27,
+      "fixed_context_covariance_formula_max_abs_error": 4.743445011778924e-10,
+      "fixed_context_slope_formula_max_abs_error": 7.565671733544832e-08,
+      "fixed_context_all30_covariances_negative": true,
+      "clients": [
+        {
+          "client": 1,
+          "update_variance": 0.0051673255188198555,
+          "anchor_control_covariance": -0.004844367662721565,
+          "expected_algebraic_covariance": -0.004844367673893615,
+          "apparent_noise_only_slope": -6.666666651292043,
+          "across_visit_raw_slope": -1.1725852487505763
+        },
+        {
+          "client": 2,
+          "update_variance": 0.032502467144750295,
+          "anchor_control_covariance": -0.030471062801934908,
+          "expected_algebraic_covariance": -0.0304710629482034,
+          "apparent_noise_only_slope": -6.666666634665048,
+          "across_visit_raw_slope": -3.898378019386938
+        },
+        {
+          "client": 3,
+          "update_variance": 0.0082735412265576,
+          "anchor_control_covariance": -0.007756444896306716,
+          "expected_algebraic_covariance": -0.0077564448998977496,
+          "apparent_noise_only_slope": -6.6666666635801715,
+          "across_visit_raw_slope": -0.1305658997805532
+        },
+        {
+          "client": 4,
+          "update_variance": 0.020070070850670918,
+          "anchor_control_covariance": -0.018815691367490197,
+          "expected_algebraic_covariance": -0.018815691422503986,
+          "apparent_noise_only_slope": -6.666666647174499,
+          "across_visit_raw_slope": -0.46029612755330024
+        },
+        {
+          "client": 5,
+          "update_variance": 0.008810006168772512,
+          "anchor_control_covariance": -0.008259380780932959,
+          "expected_algebraic_covariance": -0.00825938078322423,
+          "apparent_noise_only_slope": -6.666666664817238,
+          "across_visit_raw_slope": 0.39719300108443506
+        },
+        {
+          "client": 6,
+          "update_variance": 0.00486851575218067,
+          "anchor_control_covariance": -0.0045642335246417615,
+          "expected_algebraic_covariance": -0.004564233517669378,
+          "apparent_noise_only_slope": -6.666666676850755,
+          "across_visit_raw_slope": -1.8878967133451527
+        },
+        {
+          "client": 7,
+          "update_variance": 0.00605343698342889,
+          "anchor_control_covariance": -0.005675097156930001,
+          "expected_algebraic_covariance": -0.0056750971719645845,
+          "apparent_noise_only_slope": -6.6666666490051965,
+          "across_visit_raw_slope": -0.0592284592970704
+        },
+        {
+          "client": 8,
+          "update_variance": 0.012832857265809048,
+          "anchor_control_covariance": -0.012030803633798465,
+          "expected_algebraic_covariance": -0.012030803686695983,
+          "apparent_noise_only_slope": -6.666666637354401,
+          "across_visit_raw_slope": -0.048506400966502744
+        },
+        {
+          "client": 9,
+          "update_variance": 0.011904762026927708,
+          "anchor_control_covariance": -0.011160714361235466,
+          "expected_algebraic_covariance": -0.011160714400244727,
+          "apparent_noise_only_slope": -6.666666643365136,
+          "across_visit_raw_slope": -3.0661934322298587
+        },
+        {
+          "client": 10,
+          "update_variance": 0.019390287152178103,
+          "anchor_control_covariance": -0.018178394102583713,
+          "expected_algebraic_covariance": -0.01817839420516697,
+          "apparent_noise_only_slope": -6.666666629045722,
+          "across_visit_raw_slope": -0.10040156082475497
+        },
+        {
+          "client": 11,
+          "update_variance": 0.0027461874470515275,
+          "anchor_control_covariance": -0.002574550729391091,
+          "expected_algebraic_covariance": -0.002574550731610807,
+          "apparent_noise_only_slope": -6.666666660918826,
+          "across_visit_raw_slope": -0.007670198911137972
+        },
+        {
+          "client": 12,
+          "update_variance": 0.017294159375187905,
+          "anchor_control_covariance": -0.01621327432904384,
+          "expected_algebraic_covariance": -0.01621327441423866,
+          "apparent_noise_only_slope": -6.666666631635774,
+          "across_visit_raw_slope": -0.11850252103319618
+        },
+        {
+          "client": 13,
+          "update_variance": 0.007016322254341995,
+          "anchor_control_covariance": -0.006577802102400068,
+          "expected_algebraic_covariance": -0.00657780211344562,
+          "apparent_noise_only_slope": -6.666666655471893,
+          "across_visit_raw_slope": -0.26194525424396553
+        },
+        {
+          "client": 14,
+          "update_variance": 0.03015297720033448,
+          "anchor_control_covariance": -0.028268415964890204,
+          "expected_algebraic_covariance": -0.028268416125313573,
+          "apparent_noise_only_slope": -6.666666628833308,
+          "across_visit_raw_slope": -0.23692490458008258
+        },
+        {
+          "client": 15,
+          "update_variance": 0.007833203547158345,
+          "anchor_control_covariance": -0.00734362830412459,
+          "expected_algebraic_covariance": -0.007343628325460949,
+          "apparent_noise_only_slope": -6.666666647297169,
+          "across_visit_raw_slope": -0.011339222453590383
+        },
+        {
+          "client": 16,
+          "update_variance": 0.008756513420203676,
+          "anchor_control_covariance": -0.0082092313076174,
+          "expected_algebraic_covariance": -0.008209231331440947,
+          "apparent_noise_only_slope": -6.666666647319711,
+          "across_visit_raw_slope": -0.9816839349509068
+        },
+        {
+          "client": 17,
+          "update_variance": 0.004988699740735882,
+          "anchor_control_covariance": -0.004676906042641216,
+          "expected_algebraic_covariance": -0.004676906006939889,
+          "apparent_noise_only_slope": -6.666666717556902,
+          "across_visit_raw_slope": -0.11812209990709586
+        },
+        {
+          "client": 18,
+          "update_variance": 0.002472455813663571,
+          "anchor_control_covariance": -0.0023179273290715257,
+          "expected_algebraic_covariance": -0.002317927325309598,
+          "apparent_noise_only_slope": -6.666666677486471,
+          "across_visit_raw_slope": -0.028247167823534473
+        },
+        {
+          "client": 19,
+          "update_variance": 0.008438159909284117,
+          "anchor_control_covariance": -0.00791077490947319,
+          "expected_algebraic_covariance": -0.00791077491495386,
+          "apparent_noise_only_slope": -6.666666662047928,
+          "across_visit_raw_slope": -0.12703827439689802
+        },
+        {
+          "client": 20,
+          "update_variance": 0.006117879911198108,
+          "anchor_control_covariance": -0.0057355124143482405,
+          "expected_algebraic_covariance": -0.005735512416748226,
+          "apparent_noise_only_slope": -6.666666663877047,
+          "across_visit_raw_slope": -0.25091956041011465
+        },
+        {
+          "client": 21,
+          "update_variance": 0.005243027003554105,
+          "anchor_control_covariance": -0.0049153377991655745,
+          "expected_algebraic_covariance": -0.004915337815831974,
+          "apparent_noise_only_slope": -6.666666644062049,
+          "across_visit_raw_slope": 0.14400771819394081
+        },
+        {
+          "client": 22,
+          "update_variance": 0.01554213280730143,
+          "anchor_control_covariance": -0.014570749448671703,
+          "expected_algebraic_covariance": -0.014570749506845091,
+          "apparent_noise_only_slope": -6.666666640050151,
+          "across_visit_raw_slope": 0.11715755336932876
+        },
+        {
+          "client": 23,
+          "update_variance": 0.04458449273524632,
+          "anchor_control_covariance": -0.04179796146494892,
+          "expected_algebraic_covariance": -0.04179796193929342,
+          "apparent_noise_only_slope": -6.666666591009949,
+          "across_visit_raw_slope": -3.2011412356078206
+        },
+        {
+          "client": 24,
+          "update_variance": 0.00448621736297064,
+          "anchor_control_covariance": -0.004205828780123179,
+          "expected_algebraic_covariance": -0.004205828777784975,
+          "apparent_noise_only_slope": -6.666666670372958,
+          "across_visit_raw_slope": -0.03955616493889587
+        },
+        {
+          "client": 25,
+          "update_variance": 0.005153980665739278,
+          "anchor_control_covariance": -0.00483185687304476,
+          "expected_algebraic_covariance": -0.004831856874130573,
+          "apparent_noise_only_slope": -6.666666665168535,
+          "across_visit_raw_slope": -0.1161570045928393
+        },
+        {
+          "client": 26,
+          "update_variance": 0.010123435352314386,
+          "anchor_control_covariance": -0.009490720627779342,
+          "expected_algebraic_covariance": -0.009490720642794737,
+          "apparent_noise_only_slope": -6.666666656119244,
+          "across_visit_raw_slope": -0.2459622485939548
+        },
+        {
+          "client": 27,
+          "update_variance": 0.001492208056678398,
+          "anchor_control_covariance": -0.0013989450524550956,
+          "expected_algebraic_covariance": -0.0013989450531359982,
+          "apparent_noise_only_slope": -6.66666666342183,
+          "across_visit_raw_slope": -0.0824118922082289
+        },
+        {
+          "client": 28,
+          "update_variance": 0.014718387174709477,
+          "anchor_control_covariance": -0.013798488000322465,
+          "expected_algebraic_covariance": -0.013798487976290135,
+          "apparent_noise_only_slope": -6.66666667827776,
+          "across_visit_raw_slope": -0.1181043188355301
+        },
+        {
+          "client": 29,
+          "update_variance": 0.013830109651763055,
+          "anchor_control_covariance": -0.012965727832474449,
+          "expected_algebraic_covariance": -0.012965727798527863,
+          "apparent_noise_only_slope": -6.666666684121188,
+          "across_visit_raw_slope": -0.7633974453371095
+        },
+        {
+          "client": 30,
+          "update_variance": 0.011877230849793018,
+          "anchor_control_covariance": -0.011134903899682674,
+          "expected_algebraic_covariance": -0.011134903921680954,
+          "apparent_noise_only_slope": -6.6666666534959,
+          "across_visit_raw_slope": -2.2748298989235924
+        }
+      ]
+    },
+    {
+      "seed": 22,
+      "round": 75,
+      "negative_across_visit_secants": 29,
+      "fixed_context_covariance_formula_max_abs_error": 4.976010020696364e-10,
+      "fixed_context_slope_formula_max_abs_error": 7.434880622270157e-08,
+      "fixed_context_all30_covariances_negative": true,
+      "clients": [
+        {
+          "client": 1,
+          "update_variance": 0.004774937527073717,
+          "anchor_control_covariance": -0.004476503922666402,
+          "expected_algebraic_covariance": -0.00447650393163161,
+          "apparent_noise_only_slope": -6.666666653315166,
+          "across_visit_raw_slope": -0.7353085187724097
+        },
+        {
+          "client": 2,
+          "update_variance": 0.02623708411679581,
+          "anchor_control_covariance": -0.024597266274930633,
+          "expected_algebraic_covariance": -0.02459726635949607,
+          "apparent_noise_only_slope": -6.666666643746657,
+          "across_visit_raw_slope": -0.9641913187223761
+        },
+        {
+          "client": 3,
+          "update_variance": 0.00886184273531561,
+          "anchor_control_covariance": -0.008307977549473102,
+          "expected_algebraic_covariance": -0.008307977564358384,
+          "apparent_noise_only_slope": -6.666666654722097,
+          "across_visit_raw_slope": -0.3725148410923268
+        },
+        {
+          "client": 4,
+          "update_variance": 0.022050025160011002,
+          "anchor_control_covariance": -0.020671898514524445,
+          "expected_algebraic_covariance": -0.020671898587510316,
+          "apparent_noise_only_slope": -6.666666643128796,
+          "across_visit_raw_slope": -3.7730245244395295
+        },
+        {
+          "client": 5,
+          "update_variance": 0.00995794350029827,
+          "anchor_control_covariance": -0.009335571989596754,
+          "expected_algebraic_covariance": -0.009335572031529628,
+          "apparent_noise_only_slope": -6.666666636721796,
+          "across_visit_raw_slope": -0.1703737868160506
+        },
+        {
+          "client": 6,
+          "update_variance": 0.009870937133578306,
+          "anchor_control_covariance": -0.009254003532480678,
+          "expected_algebraic_covariance": -0.009254003562729662,
+          "apparent_noise_only_slope": -6.666666644875028,
+          "across_visit_raw_slope": -3.733664997962056
+        },
+        {
+          "client": 7,
+          "update_variance": 0.009824267503781915,
+          "anchor_control_covariance": -0.009210250736583176,
+          "expected_algebraic_covariance": -0.009210250784795546,
+          "apparent_noise_only_slope": -6.6666666317690515,
+          "across_visit_raw_slope": -1.4383305345977015
+        },
+        {
+          "client": 8,
+          "update_variance": 0.025944021576475112,
+          "anchor_control_covariance": -0.024322520133767827,
+          "expected_algebraic_covariance": -0.024322520227945416,
+          "apparent_noise_only_slope": -6.666666640853116,
+          "across_visit_raw_slope": -2.1952709335807103
+        },
+        {
+          "client": 9,
+          "update_variance": 0.011653295463885712,
+          "anchor_control_covariance": -0.010924964480410628,
+          "expected_algebraic_covariance": -0.010924964497392855,
+          "apparent_noise_only_slope": -6.666666656303721,
+          "across_visit_raw_slope": -0.11178977699874655
+        },
+        {
+          "client": 10,
+          "update_variance": 0.02143524727176146,
+          "anchor_control_covariance": -0.020095544202862196,
+          "expected_algebraic_covariance": -0.020095544317276372,
+          "apparent_noise_only_slope": -6.666666628709933,
+          "across_visit_raw_slope": -0.2256370666439133
+        },
+        {
+          "client": 11,
+          "update_variance": 0.0011744494738024382,
+          "anchor_control_covariance": -0.0011010463815615862,
+          "expected_algebraic_covariance": -0.0011010463816897857,
+          "apparent_noise_only_slope": -6.666666665890439,
+          "across_visit_raw_slope": -0.996278011076896
+        },
+        {
+          "client": 12,
+          "update_variance": 0.021079389369308508,
+          "anchor_control_covariance": -0.019761927434602818,
+          "expected_algebraic_covariance": -0.019761927533726725,
+          "apparent_noise_only_slope": -6.666666633227316,
+          "across_visit_raw_slope": -1.768445759726679
+        },
+        {
+          "client": 13,
+          "update_variance": 0.01343199270638338,
+          "anchor_control_covariance": -0.01259249311577377,
+          "expected_algebraic_covariance": -0.01259249316223442,
+          "apparent_noise_only_slope": -6.666666642069659,
+          "across_visit_raw_slope": -1.067742640443008
+        },
+        {
+          "client": 14,
+          "update_variance": 0.021630220299840693,
+          "anchor_control_covariance": -0.02027833151030992,
+          "expected_algebraic_covariance": -0.02027833153110065,
+          "apparent_noise_only_slope": -6.666666659831544,
+          "across_visit_raw_slope": -2.1544040880371376
+        },
+        {
+          "client": 15,
+          "update_variance": 0.0022851093604705475,
+          "anchor_control_covariance": -0.002142290019181861,
+          "expected_algebraic_covariance": -0.002142290025441138,
+          "apparent_noise_only_slope": -6.6666666471882055,
+          "across_visit_raw_slope": -0.7302775233412252
+        },
+        {
+          "client": 16,
+          "update_variance": 0.007206018917336,
+          "anchor_control_covariance": -0.006755642733652512,
+          "expected_algebraic_covariance": -0.006755642735002501,
+          "apparent_noise_only_slope": -6.66666666533446,
+          "across_visit_raw_slope": -0.05330880630369554
+        },
+        {
+          "client": 17,
+          "update_variance": 0.002096172476382783,
+          "anchor_control_covariance": -0.0019651616907509105,
+          "expected_algebraic_covariance": -0.001965161696608859,
+          "apparent_noise_only_slope": -6.666666646794006,
+          "across_visit_raw_slope": -0.16796499986561758
+        },
+        {
+          "client": 18,
+          "update_variance": 0.003923907172518798,
+          "anchor_control_covariance": -0.0036786629675623554,
+          "expected_algebraic_covariance": -0.003678662974236373,
+          "apparent_noise_only_slope": -6.66666665457166,
+          "across_visit_raw_slope": -0.17979448164789688
+        },
+        {
+          "client": 19,
+          "update_variance": 0.02203370127425151,
+          "anchor_control_covariance": -0.020656594897474956,
+          "expected_algebraic_covariance": -0.02065659494461079,
+          "apparent_noise_only_slope": -6.666666651454145,
+          "across_visit_raw_slope": -2.2559514156588247
+        },
+        {
+          "client": 20,
+          "update_variance": 0.00963047012680677,
+          "anchor_control_covariance": -0.009028565720949523,
+          "expected_algebraic_covariance": -0.009028565743881348,
+          "apparent_noise_only_slope": -6.666666649733874,
+          "across_visit_raw_slope": 0.019182366659605772
+        },
+        {
+          "client": 21,
+          "update_variance": 0.006894004817350952,
+          "anchor_control_covariance": -0.006463129514350703,
+          "expected_algebraic_covariance": -0.006463129516266518,
+          "apparent_noise_only_slope": -6.66666666469052,
+          "across_visit_raw_slope": -0.41134305153799366
+        },
+        {
+          "client": 22,
+          "update_variance": 0.01209872816944527,
+          "anchor_control_covariance": -0.011342557613369355,
+          "expected_algebraic_covariance": -0.01134255765885494,
+          "apparent_noise_only_slope": -6.666666639932201,
+          "across_visit_raw_slope": -1.3391079404038246
+        },
+        {
+          "client": 23,
+          "update_variance": 0.04759317797002377,
+          "anchor_control_covariance": -0.04461860384929628,
+          "expected_algebraic_covariance": -0.04461860434689728,
+          "apparent_noise_only_slope": -6.66666659231786,
+          "across_visit_raw_slope": -0.40254375770445333
+        },
+        {
+          "client": 24,
+          "update_variance": 0.00496409685647469,
+          "anchor_control_covariance": -0.004653840803478955,
+          "expected_algebraic_covariance": -0.004653840802945022,
+          "apparent_noise_only_slope": -6.666666667431531,
+          "across_visit_raw_slope": -1.0398761464102704
+        },
+        {
+          "client": 25,
+          "update_variance": 0.01528017880565477,
+          "anchor_control_covariance": -0.014325167620863994,
+          "expected_algebraic_covariance": -0.014325167630301347,
+          "apparent_noise_only_slope": -6.666666662274699,
+          "across_visit_raw_slope": -0.4631110681081973
+        },
+        {
+          "client": 26,
+          "update_variance": 0.009315215624321489,
+          "anchor_control_covariance": -0.008733014576441945,
+          "expected_algebraic_covariance": -0.008733014647801395,
+          "apparent_noise_only_slope": -6.6666666121918166,
+          "across_visit_raw_slope": -1.9847158132869291
+        },
+        {
+          "client": 27,
+          "update_variance": 0.002376352052991306,
+          "anchor_control_covariance": -0.002227830053167615,
+          "expected_algebraic_covariance": -0.0022278300496793497,
+          "apparent_noise_only_slope": -6.6666666771051215,
+          "across_visit_raw_slope": -0.21827711381671427
+        },
+        {
+          "client": 28,
+          "update_variance": 0.020218650089342805,
+          "anchor_control_covariance": -0.018954984336024456,
+          "expected_algebraic_covariance": -0.01895498445875888,
+          "apparent_noise_only_slope": -6.666666623499684,
+          "across_visit_raw_slope": -0.342741914271693
+        },
+        {
+          "client": 29,
+          "update_variance": 0.014294794636587279,
+          "anchor_control_covariance": -0.013401370080128651,
+          "expected_algebraic_covariance": -0.013401369971800574,
+          "apparent_noise_only_slope": -6.666666720555723,
+          "across_visit_raw_slope": -0.5183313931676891
+        },
+        {
+          "client": 30,
+          "update_variance": 0.014403826543464933,
+          "anchor_control_covariance": -0.013503587330529285,
+          "expected_algebraic_covariance": -0.013503587384498375,
+          "apparent_noise_only_slope": -6.666666640022345,
+          "across_visit_raw_slope": -0.44560897280552575
+        }
+      ]
+    },
+    {
+      "seed": 22,
+      "round": 100,
+      "negative_across_visit_secants": 25,
+      "fixed_context_covariance_formula_max_abs_error": 4.915254175896777e-10,
+      "fixed_context_slope_formula_max_abs_error": 7.54888604959092e-08,
+      "fixed_context_all30_covariances_negative": true,
+      "clients": [
+        {
+          "client": 1,
+          "update_variance": 0.00395419701021881,
+          "anchor_control_covariance": -0.0037070596941214196,
+          "expected_algebraic_covariance": -0.003707059697080134,
+          "apparent_noise_only_slope": -6.6666666613458005,
+          "across_visit_raw_slope": 0.09151107441388703
+        },
+        {
+          "client": 2,
+          "update_variance": 0.04630208783885333,
+          "anchor_control_covariance": -0.04340820685739958,
+          "expected_algebraic_covariance": -0.043408207348925,
+          "apparent_noise_only_slope": -6.666666591177806,
+          "across_visit_raw_slope": -2.706247276950579
+        },
+        {
+          "client": 3,
+          "update_variance": 0.008196742197794073,
+          "anchor_control_covariance": -0.00768444580537119,
+          "expected_algebraic_covariance": -0.007684445810431944,
+          "apparent_noise_only_slope": -6.666666662276194,
+          "across_visit_raw_slope": -2.202529779168018
+        },
+        {
+          "client": 4,
+          "update_variance": 0.02675763812986207,
+          "anchor_control_covariance": -0.02508528563383935,
+          "expected_algebraic_covariance": -0.02508528574674569,
+          "apparent_noise_only_slope": -6.666666636660674,
+          "across_visit_raw_slope": -1.889887006194005
+        },
+        {
+          "client": 5,
+          "update_variance": 0.013941954605732705,
+          "anchor_control_covariance": -0.013070582453236787,
+          "expected_algebraic_covariance": -0.013070582442874411,
+          "apparent_noise_only_slope": -6.66666667195201,
+          "across_visit_raw_slope": -0.4743615061373305
+        },
+        {
+          "client": 6,
+          "update_variance": 0.005830639891425024,
+          "anchor_control_covariance": -0.005466224890893796,
+          "expected_algebraic_covariance": -0.00546622489821096,
+          "apparent_noise_only_slope": -6.666666657742575,
+          "across_visit_raw_slope": 0.008041817004326025
+        },
+        {
+          "client": 7,
+          "update_variance": 0.01469496174003822,
+          "anchor_control_covariance": -0.013776526592050383,
+          "expected_algebraic_covariance": -0.01377652663128583,
+          "apparent_noise_only_slope": -6.6666666476800485,
+          "across_visit_raw_slope": -0.16324251958482583
+        },
+        {
+          "client": 8,
+          "update_variance": 0.02615545495203032,
+          "anchor_control_covariance": -0.02452073893522928,
+          "expected_algebraic_covariance": -0.024520739017528426,
+          "apparent_noise_only_slope": -6.666666644291281,
+          "across_visit_raw_slope": -1.5255983302393563
+        },
+        {
+          "client": 9,
+          "update_variance": 0.006923199407932048,
+          "anchor_control_covariance": -0.006490499389514006,
+          "expected_algebraic_covariance": -0.006490499444936295,
+          "apparent_noise_only_slope": -6.666666609740089,
+          "across_visit_raw_slope": -1.4338340778660554
+        },
+        {
+          "client": 10,
+          "update_variance": 0.011298506191039939,
+          "anchor_control_covariance": -0.010592349516131142,
+          "expected_algebraic_covariance": -0.010592349554099942,
+          "apparent_noise_only_slope": -6.66666664276967,
+          "across_visit_raw_slope": -1.0021282860607263
+        },
+        {
+          "client": 11,
+          "update_variance": 0.0013765896331521768,
+          "anchor_control_covariance": -0.0012905527760735014,
+          "expected_algebraic_covariance": -0.0012905527810801658,
+          "apparent_noise_only_slope": -6.666666640803516,
+          "across_visit_raw_slope": -0.02475418396761115
+        },
+        {
+          "client": 12,
+          "update_variance": 0.013746208202632098,
+          "anchor_control_covariance": -0.012887070126609215,
+          "expected_algebraic_covariance": -0.012887070189967592,
+          "apparent_noise_only_slope": -6.666666633890467,
+          "across_visit_raw_slope": 0.19128012009946221
+        },
+        {
+          "client": 13,
+          "update_variance": 0.011113709311524366,
+          "anchor_control_covariance": -0.01041910245084897,
+          "expected_algebraic_covariance": -0.010419102479554094,
+          "apparent_noise_only_slope": -6.6666666482996835,
+          "across_visit_raw_slope": -0.1534594286615445
+        },
+        {
+          "client": 14,
+          "update_variance": 0.048995752112496564,
+          "anchor_control_covariance": -0.04593351736520874,
+          "expected_algebraic_covariance": -0.04593351760546553,
+          "apparent_noise_only_slope": -6.666666631796446,
+          "across_visit_raw_slope": -1.6054455150182492
+        },
+        {
+          "client": 15,
+          "update_variance": 0.001975118401676477,
+          "anchor_control_covariance": -0.001851673499720532,
+          "expected_algebraic_covariance": -0.001851673501571697,
+          "apparent_noise_only_slope": -6.666666660001831,
+          "across_visit_raw_slope": 0.008337988340109823
+        },
+        {
+          "client": 16,
+          "update_variance": 0.006032047733600019,
+          "anchor_control_covariance": -0.005655044743665211,
+          "expected_algebraic_covariance": -0.005655044750250018,
+          "apparent_noise_only_slope": -6.666666658903915,
+          "across_visit_raw_slope": -0.3514452310558698
+        },
+        {
+          "client": 17,
+          "update_variance": 0.00048786999458248943,
+          "anchor_control_covariance": -0.00045737811979544617,
+          "expected_algebraic_covariance": -0.00045737811992108384,
+          "apparent_noise_only_slope": -6.666666664835393,
+          "across_visit_raw_slope": -2.1114166867074537
+        },
+        {
+          "client": 18,
+          "update_variance": 0.002264626810558375,
+          "anchor_control_covariance": -0.002123087632144734,
+          "expected_algebraic_covariance": -0.0021230876348984763,
+          "apparent_noise_only_slope": -6.666666658019694,
+          "across_visit_raw_slope": -0.17345193318684896
+        },
+        {
+          "client": 19,
+          "update_variance": 0.011488502734933738,
+          "anchor_control_covariance": -0.010770471270455875,
+          "expected_algebraic_covariance": -0.01077047131400038,
+          "apparent_noise_only_slope": -6.666666639713649,
+          "across_visit_raw_slope": -3.6774791798367095
+        },
+        {
+          "client": 20,
+          "update_variance": 0.004571714994650677,
+          "anchor_control_covariance": -0.004285982806412995,
+          "expected_algebraic_covariance": -0.00428598280748501,
+          "apparent_noise_only_slope": -6.666666664999194,
+          "across_visit_raw_slope": 0.348231467067285
+        },
+        {
+          "client": 21,
+          "update_variance": 0.01057342262696891,
+          "anchor_control_covariance": -0.00991258364898795,
+          "expected_algebraic_covariance": -0.009912583712783352,
+          "apparent_noise_only_slope": -6.666666623761334,
+          "across_visit_raw_slope": -2.0228732395914726
+        },
+        {
+          "client": 22,
+          "update_variance": 0.006080917909311166,
+          "anchor_control_covariance": -0.005700860519371824,
+          "expected_algebraic_covariance": -0.005700860539979218,
+          "apparent_noise_only_slope": -6.666666642568089,
+          "across_visit_raw_slope": -0.13331082530587038
+        },
+        {
+          "client": 23,
+          "update_variance": 0.01623154184273558,
+          "anchor_control_covariance": -0.01521707041348837,
+          "expected_algebraic_covariance": -0.015217070477564607,
+          "apparent_noise_only_slope": -6.666666638594579,
+          "across_visit_raw_slope": -0.602768917568944
+        },
+        {
+          "client": 24,
+          "update_variance": 0.007970522652315366,
+          "anchor_control_covariance": -0.007472364965572173,
+          "expected_algebraic_covariance": -0.0074723649865456555,
+          "apparent_noise_only_slope": -6.666666647954625,
+          "across_visit_raw_slope": -1.080251840948166
+        },
+        {
+          "client": 25,
+          "update_variance": 0.003346270588019266,
+          "anchor_control_covariance": -0.003137128675245535,
+          "expected_algebraic_covariance": -0.003137128676268062,
+          "apparent_noise_only_slope": -6.666666664493711,
+          "across_visit_raw_slope": -0.2122150458832755
+        },
+        {
+          "client": 26,
+          "update_variance": 0.007577163450748654,
+          "anchor_control_covariance": -0.007103590749001873,
+          "expected_algebraic_covariance": -0.007103590735076863,
+          "apparent_noise_only_slope": -6.666666679735182,
+          "across_visit_raw_slope": -0.7901264337114684
+        },
+        {
+          "client": 27,
+          "update_variance": 0.0016672005763319045,
+          "anchor_control_covariance": -0.0015630005369830031,
+          "expected_algebraic_covariance": -0.0015630005403111605,
+          "apparent_noise_only_slope": -6.666666652471076,
+          "across_visit_raw_slope": -0.18047420233099076
+        },
+        {
+          "client": 28,
+          "update_variance": 0.053504034996665575,
+          "anchor_control_covariance": -0.050160032493102184,
+          "expected_algebraic_covariance": -0.05016003280937398,
+          "apparent_noise_only_slope": -6.666666624631634,
+          "across_visit_raw_slope": -4.619368914006573
+        },
+        {
+          "client": 29,
+          "update_variance": 0.00987587775105588,
+          "anchor_control_covariance": -0.009258635451231397,
+          "expected_algebraic_covariance": -0.009258635391614888,
+          "apparent_noise_only_slope": -6.666666709593445,
+          "across_visit_raw_slope": -0.09588834538770402
+        },
+        {
+          "client": 30,
+          "update_variance": 0.0063836335092051595,
+          "anchor_control_covariance": -0.005984656398352725,
+          "expected_algebraic_covariance": -0.005984656414879837,
+          "apparent_noise_only_slope": -6.666666648256127,
+          "across_visit_raw_slope": -0.9725055607568575
+        }
+      ]
+    },
+    {
+      "seed": 33,
+      "round": 25,
+      "negative_across_visit_secants": 18,
+      "fixed_context_covariance_formula_max_abs_error": 1.4556603145088332e-10,
+      "fixed_context_slope_formula_max_abs_error": 5.260540447693529e-08,
+      "fixed_context_all30_covariances_negative": true,
+      "clients": [
+        {
+          "client": 1,
+          "update_variance": 0.007626306331205648,
+          "anchor_control_covariance": -0.0071496621816793055,
+          "expected_algebraic_covariance": -0.007149662185505295,
+          "apparent_noise_only_slope": -6.666666663099141,
+          "across_visit_raw_slope": -0.22049686371850222
+        },
+        {
+          "client": 2,
+          "update_variance": 0.012580737441574194,
+          "anchor_control_covariance": -0.011794441305566051,
+          "expected_algebraic_covariance": -0.011794441351475806,
+          "apparent_noise_only_slope": -6.666666640716727,
+          "across_visit_raw_slope": -1.1119308459667165
+        },
+        {
+          "client": 3,
+          "update_variance": 0.00978342520728394,
+          "anchor_control_covariance": -0.009171961113117771,
+          "expected_algebraic_covariance": -0.009171961131828693,
+          "apparent_noise_only_slope": -6.666666653066578,
+          "across_visit_raw_slope": -0.19038411745984749
+        },
+        {
+          "client": 4,
+          "update_variance": 0.012363845542111456,
+          "anchor_control_covariance": -0.011591105166611717,
+          "expected_algebraic_covariance": -0.01159110519572949,
+          "apparent_noise_only_slope": -6.666666649919471,
+          "across_visit_raw_slope": -3.18685064943817
+        },
+        {
+          "client": 5,
+          "update_variance": 0.008709408710919164,
+          "anchor_control_covariance": -0.00816507062821044,
+          "expected_algebraic_covariance": -0.008165070666486716,
+          "apparent_noise_only_slope": -6.666666635414619,
+          "across_visit_raw_slope": 0.10355435346421747
+        },
+        {
+          "client": 6,
+          "update_variance": 0.010456455619076188,
+          "anchor_control_covariance": -0.00980292710916335,
+          "expected_algebraic_covariance": -0.009802927142883926,
+          "apparent_noise_only_slope": -6.666666643734347,
+          "across_visit_raw_slope": 0.05353736553438912
+        },
+        {
+          "client": 7,
+          "update_variance": 0.010718843397944702,
+          "anchor_control_covariance": -0.010048915660706583,
+          "expected_algebraic_covariance": -0.010048915685573158,
+          "apparent_noise_only_slope": -6.666666650169647,
+          "across_visit_raw_slope": 0.045895031076375985
+        },
+        {
+          "client": 8,
+          "update_variance": 0.02331478113030448,
+          "anchor_control_covariance": -0.021857607264272595,
+          "expected_algebraic_covariance": -0.021857607309660448,
+          "apparent_noise_only_slope": -6.666666652823171,
+          "across_visit_raw_slope": 0.1110105921485349
+        },
+        {
+          "client": 9,
+          "update_variance": 0.013785973543822674,
+          "anchor_control_covariance": -0.012924350156867557,
+          "expected_algebraic_covariance": -0.012924350197333758,
+          "apparent_noise_only_slope": -6.666666645793302,
+          "across_visit_raw_slope": 0.03364290941954391
+        },
+        {
+          "client": 10,
+          "update_variance": 0.03017555048794237,
+          "anchor_control_covariance": -0.02828957851125139,
+          "expected_algebraic_covariance": -0.028289578582445973,
+          "apparent_noise_only_slope": -6.666666649889092,
+          "across_visit_raw_slope": -0.13346989953919666
+        },
+        {
+          "client": 11,
+          "update_variance": 0.006430033240720848,
+          "anchor_control_covariance": -0.006028156147896487,
+          "expected_algebraic_covariance": -0.006028156163175795,
+          "apparent_noise_only_slope": -6.666666649768955,
+          "across_visit_raw_slope": -0.17791095811579355
+        },
+        {
+          "client": 12,
+          "update_variance": 0.025965284658267838,
+          "anchor_control_covariance": -0.024342454221560065,
+          "expected_algebraic_covariance": -0.024342454367126096,
+          "apparent_noise_only_slope": -6.666666626800505,
+          "across_visit_raw_slope": -3.9035215312218567
+        },
+        {
+          "client": 13,
+          "update_variance": 0.011827636271936892,
+          "anchor_control_covariance": -0.011088408965502785,
+          "expected_algebraic_covariance": -0.011088409004940836,
+          "apparent_noise_only_slope": -6.66666664295539,
+          "across_visit_raw_slope": -0.4845620082996185
+        },
+        {
+          "client": 14,
+          "update_variance": 0.02804780162175512,
+          "anchor_control_covariance": -0.026294813935006187,
+          "expected_algebraic_covariance": -0.026294814020395425,
+          "apparent_noise_only_slope": -6.666666645017471,
+          "across_visit_raw_slope": 0.05543358335067417
+        },
+        {
+          "client": 15,
+          "update_variance": 0.007689254670497062,
+          "anchor_control_covariance": -0.007208676236348732,
+          "expected_algebraic_covariance": -0.007208676253590995,
+          "apparent_noise_only_slope": -6.666666650720824,
+          "across_visit_raw_slope": -1.6005106904746207
+        },
+        {
+          "client": 16,
+          "update_variance": 0.012975802640975757,
+          "anchor_control_covariance": -0.012164814932734743,
+          "expected_algebraic_covariance": -0.012164814975914772,
+          "apparent_noise_only_slope": -6.666666643002775,
+          "across_visit_raw_slope": -0.3275277825090014
+        },
+        {
+          "client": 17,
+          "update_variance": 0.004393932431783864,
+          "anchor_control_covariance": -0.004119311638319854,
+          "expected_algebraic_covariance": -0.004119311654797372,
+          "apparent_noise_only_slope": -6.666666639999561,
+          "across_visit_raw_slope": -1.1494770027515289
+        },
+        {
+          "client": 18,
+          "update_variance": 0.0035372000056991607,
+          "anchor_control_covariance": -0.003316124995671909,
+          "expected_algebraic_covariance": -0.003316125005342963,
+          "apparent_noise_only_slope": -6.6666666472241864,
+          "across_visit_raw_slope": 0.11796599872791369
+        },
+        {
+          "client": 19,
+          "update_variance": 0.02113043581453883,
+          "anchor_control_covariance": -0.019809783517882762,
+          "expected_algebraic_covariance": -0.019809783576130155,
+          "apparent_noise_only_slope": -6.666666647064436,
+          "across_visit_raw_slope": 0.11447820680126468
+        },
+        {
+          "client": 20,
+          "update_variance": 0.011284562017845052,
+          "anchor_control_covariance": -0.01057927684315188,
+          "expected_algebraic_covariance": -0.010579276891729735,
+          "apparent_noise_only_slope": -6.66666663605471,
+          "across_visit_raw_slope": 0.032624314110946136
+        },
+        {
+          "client": 21,
+          "update_variance": 0.00790976307573371,
+          "anchor_control_covariance": -0.007415402857171147,
+          "expected_algebraic_covariance": -0.0074154028835003525,
+          "apparent_noise_only_slope": -6.666666642995931,
+          "across_visit_raw_slope": -0.22698525427868393
+        },
+        {
+          "client": 22,
+          "update_variance": 0.01577356522706388,
+          "anchor_control_covariance": -0.014787717359670605,
+          "expected_algebraic_covariance": -0.014787717400372389,
+          "apparent_noise_only_slope": -6.666666648317302,
+          "across_visit_raw_slope": -0.03499116582145939
+        },
+        {
+          "client": 23,
+          "update_variance": 0.021546479594150795,
+          "anchor_control_covariance": -0.020199824504473822,
+          "expected_algebraic_covariance": -0.02019982461951637,
+          "apparent_noise_only_slope": -6.666666628698499,
+          "across_visit_raw_slope": 0.0
+        },
+        {
+          "client": 24,
+          "update_variance": 0.008874540816933105,
+          "anchor_control_covariance": -0.008319882000911894,
+          "expected_algebraic_covariance": -0.008319882015874785,
+          "apparent_noise_only_slope": -6.666666654677001,
+          "across_visit_raw_slope": -0.19990582236862403
+        },
+        {
+          "client": 25,
+          "update_variance": 0.010890932399509433,
+          "anchor_control_covariance": -0.010210249043972951,
+          "expected_algebraic_covariance": -0.010210249124540093,
+          "apparent_noise_only_slope": -6.666666614061262,
+          "across_visit_raw_slope": 0.09726434065008352
+        },
+        {
+          "client": 26,
+          "update_variance": 0.016576858794445457,
+          "anchor_control_covariance": -0.015540805092380249,
+          "expected_algebraic_covariance": -0.015540805119792616,
+          "apparent_noise_only_slope": -6.66666665490736,
+          "across_visit_raw_slope": -2.997828968494477
+        },
+        {
+          "client": 27,
+          "update_variance": 0.004702260309946889,
+          "anchor_control_covariance": -0.004408369037010068,
+          "expected_algebraic_covariance": -0.004408369040575209,
+          "apparent_noise_only_slope": -6.666666661275194,
+          "across_visit_raw_slope": -0.006647796247075304
+        },
+        {
+          "client": 28,
+          "update_variance": 0.013294804326873228,
+          "anchor_control_covariance": -0.012463879031399424,
+          "expected_algebraic_covariance": -0.012463879056443652,
+          "apparent_noise_only_slope": -6.666666653271037,
+          "across_visit_raw_slope": -0.5114337030070507
+        },
+        {
+          "client": 29,
+          "update_variance": 0.009391354791289245,
+          "anchor_control_covariance": -0.008804395090515709,
+          "expected_algebraic_covariance": -0.008804395116833667,
+          "apparent_noise_only_slope": -6.666666646738772,
+          "across_visit_raw_slope": -0.15389819142391195
+        },
+        {
+          "client": 30,
+          "update_variance": 0.009138067732841173,
+          "anchor_control_covariance": -0.008566938475054024,
+          "expected_algebraic_covariance": -0.0085669384995386,
+          "apparent_noise_only_slope": -6.666666647613125,
+          "across_visit_raw_slope": 0.26752223237130196
+        }
+      ]
+    },
+    {
+      "seed": 33,
+      "round": 50,
+      "negative_across_visit_secants": 17,
+      "fixed_context_covariance_formula_max_abs_error": 2.72640333920382e-10,
+      "fixed_context_slope_formula_max_abs_error": 6.903688021253629e-08,
+      "fixed_context_all30_covariances_negative": true,
+      "clients": [
+        {
+          "client": 1,
+          "update_variance": 0.007136928171462698,
+          "anchor_control_covariance": -0.006690870140638387,
+          "expected_algebraic_covariance": -0.00669087016074628,
+          "apparent_noise_only_slope": -6.666666646631512,
+          "across_visit_raw_slope": -0.5337765646911202
+        },
+        {
+          "client": 2,
+          "update_variance": 0.028644221766779054,
+          "anchor_control_covariance": -0.0268539577861805,
+          "expected_algebraic_covariance": -0.026853957906355364,
+          "apparent_noise_only_slope": -6.666666636832487,
+          "across_visit_raw_slope": -0.04297791125840712
+        },
+        {
+          "client": 3,
+          "update_variance": 0.012373361824287886,
+          "anchor_control_covariance": -0.01160002668386935,
+          "expected_algebraic_covariance": -0.011600026710269893,
+          "apparent_noise_only_slope": -6.666666651493976,
+          "across_visit_raw_slope": -0.5072363576495624
+        },
+        {
+          "client": 4,
+          "update_variance": 0.016291843584831444,
+          "anchor_control_covariance": -0.015273603341735786,
+          "expected_algebraic_covariance": -0.01527360336077948,
+          "apparent_noise_only_slope": -6.666666658354421,
+          "across_visit_raw_slope": -0.7373953701991447
+        },
+        {
+          "client": 5,
+          "update_variance": 0.010540226367393326,
+          "anchor_control_covariance": -0.00988146219896365,
+          "expected_algebraic_covariance": -0.009881462219431243,
+          "apparent_noise_only_slope": -6.666666652857919,
+          "across_visit_raw_slope": 0.2537838075512018
+        },
+        {
+          "client": 6,
+          "update_variance": 0.009063629321586605,
+          "anchor_control_covariance": -0.008497152456006773,
+          "expected_algebraic_covariance": -0.008497152488987442,
+          "apparent_noise_only_slope": -6.666666640790808,
+          "across_visit_raw_slope": -0.5397279626796684
+        },
+        {
+          "client": 7,
+          "update_variance": 0.005507043023930243,
+          "anchor_control_covariance": -0.005162852829642178,
+          "expected_algebraic_covariance": -0.005162852834934603,
+          "apparent_noise_only_slope": -6.6666666598326865,
+          "across_visit_raw_slope": 0.16009280895810846
+        },
+        {
+          "client": 8,
+          "update_variance": 0.033288852248388075,
+          "anchor_control_covariance": -0.03120829872497741,
+          "expected_algebraic_covariance": -0.03120829898286382,
+          "apparent_noise_only_slope": -6.666666611577385,
+          "across_visit_raw_slope": 0.06928967850240457
+        },
+        {
+          "client": 9,
+          "update_variance": 0.011174084820004706,
+          "anchor_control_covariance": -0.010475704498658213,
+          "expected_algebraic_covariance": -0.010475704518754412,
+          "apparent_noise_only_slope": -6.666666653877583,
+          "across_visit_raw_slope": 0.1279126432450985
+        },
+        {
+          "client": 10,
+          "update_variance": 0.020945817851424242,
+          "anchor_control_covariance": -0.0196367040323617,
+          "expected_algebraic_covariance": -0.019636704235710227,
+          "apparent_noise_only_slope": -6.666666597629786,
+          "across_visit_raw_slope": -3.0849137006321774
+        },
+        {
+          "client": 11,
+          "update_variance": 0.0029482256186240444,
+          "anchor_control_covariance": -0.0027639615089108957,
+          "expected_algebraic_covariance": -0.0027639615174600415,
+          "apparent_noise_only_slope": -6.6666666460461546,
+          "across_visit_raw_slope": 0.3668171160468033
+        },
+        {
+          "client": 12,
+          "update_variance": 0.009577507493122342,
+          "anchor_control_covariance": -0.0089789132478455,
+          "expected_algebraic_covariance": -0.008978913274802196,
+          "apparent_noise_only_slope": -6.66666664665185,
+          "across_visit_raw_slope": 0.33825226429309757
+        },
+        {
+          "client": 13,
+          "update_variance": 0.004604825061255165,
+          "anchor_control_covariance": -0.0043170235024698024,
+          "expected_algebraic_covariance": -0.004317023494926717,
+          "apparent_noise_only_slope": -6.6666666783152575,
+          "across_visit_raw_slope": 0.05018778557460752
+        },
+        {
+          "client": 14,
+          "update_variance": 0.03518055879672848,
+          "anchor_control_covariance": -0.03298177373443329,
+          "expected_algebraic_covariance": -0.032981773871932955,
+          "apparent_noise_only_slope": -6.666666638873608,
+          "across_visit_raw_slope": -4.392882329256062
+        },
+        {
+          "client": 15,
+          "update_variance": 0.0033527141741956723,
+          "anchor_control_covariance": -0.0031431695374795248,
+          "expected_algebraic_covariance": -0.003143169538308443,
+          "apparent_noise_only_slope": -6.66666666490853,
+          "across_visit_raw_slope": 0.2397064674910391
+        },
+        {
+          "client": 16,
+          "update_variance": 0.012669859065789804,
+          "anchor_control_covariance": -0.011877992848476019,
+          "expected_algebraic_covariance": -0.011877992874177942,
+          "apparent_noise_only_slope": -6.666666652241153,
+          "across_visit_raw_slope": -1.9105176014484568
+        },
+        {
+          "client": 17,
+          "update_variance": 0.004044520479294937,
+          "anchor_control_covariance": -0.0037917379519790124,
+          "expected_algebraic_covariance": -0.0037917379493390036,
+          "apparent_noise_only_slope": -6.666666671308354,
+          "across_visit_raw_slope": 0.04554770697683277
+        },
+        {
+          "client": 18,
+          "update_variance": 0.006063518194646263,
+          "anchor_control_covariance": -0.005684548299416945,
+          "expected_algebraic_covariance": -0.005684548307480872,
+          "apparent_noise_only_slope": -6.666666657209536,
+          "across_visit_raw_slope": 0.010734695255018505
+        },
+        {
+          "client": 19,
+          "update_variance": 0.01951252432462374,
+          "anchor_control_covariance": -0.018292991526337916,
+          "expected_algebraic_covariance": -0.018292991554334757,
+          "apparent_noise_only_slope": -6.666666656463545,
+          "across_visit_raw_slope": -2.551290700302139
+        },
+        {
+          "client": 20,
+          "update_variance": 0.011500809038221916,
+          "anchor_control_covariance": -0.010782008431737525,
+          "expected_algebraic_covariance": -0.010782008473333046,
+          "apparent_noise_only_slope": -6.666666640947575,
+          "across_visit_raw_slope": -0.3482491053421671
+        },
+        {
+          "client": 21,
+          "update_variance": 0.014135846829872465,
+          "anchor_control_covariance": -0.013252356440130082,
+          "expected_algebraic_covariance": -0.013252356403005436,
+          "apparent_noise_only_slope": -6.666666685342413,
+          "across_visit_raw_slope": -0.26757356663679666
+        },
+        {
+          "client": 22,
+          "update_variance": 0.021306781600262996,
+          "anchor_control_covariance": -0.019975107595257353,
+          "expected_algebraic_covariance": -0.019975107750246558,
+          "apparent_noise_only_slope": -6.666666614939218,
+          "across_visit_raw_slope": -0.706500551482527
+        },
+        {
+          "client": 23,
+          "update_variance": 0.049459052125319695,
+          "anchor_control_covariance": -0.046367861094846884,
+          "expected_algebraic_covariance": -0.04636786136748722,
+          "apparent_noise_only_slope": -6.666666627467053,
+          "across_visit_raw_slope": -0.22448121971275495
+        },
+        {
+          "client": 24,
+          "update_variance": 0.004490827490683459,
+          "anchor_control_covariance": -0.004210150765006641,
+          "expected_algebraic_covariance": -0.004210150772515743,
+          "apparent_noise_only_slope": -6.666666654776194,
+          "across_visit_raw_slope": 0.7998470276879821
+        },
+        {
+          "client": 25,
+          "update_variance": 0.005349499260364392,
+          "anchor_control_covariance": -0.0050151555539794624,
+          "expected_algebraic_covariance": -0.005015155556591618,
+          "apparent_noise_only_slope": -6.666666663194319,
+          "across_visit_raw_slope": 0.03531617815891711
+        },
+        {
+          "client": 26,
+          "update_variance": 0.015391864733486206,
+          "anchor_control_covariance": -0.014429873204987573,
+          "expected_algebraic_covariance": -0.014429873187643319,
+          "apparent_noise_only_slope": -6.666666674679792,
+          "across_visit_raw_slope": -2.3414517382230584
+        },
+        {
+          "client": 27,
+          "update_variance": 0.002095860993975166,
+          "anchor_control_covariance": -0.0019648696772306407,
+          "expected_algebraic_covariance": -0.001964869681851718,
+          "apparent_noise_only_slope": -6.666666650987671,
+          "across_visit_raw_slope": 1.0275727658272276
+        },
+        {
+          "client": 28,
+          "update_variance": 0.018745099559267953,
+          "anchor_control_covariance": -0.01757353082882459,
+          "expected_algebraic_covariance": -0.017573530836813706,
+          "apparent_noise_only_slope": -6.666666663635929,
+          "across_visit_raw_slope": -0.32831158704188723
+        },
+        {
+          "client": 29,
+          "update_variance": 0.01487799036950647,
+          "anchor_control_covariance": -0.013948115931587735,
+          "expected_algebraic_covariance": -0.013948115971412316,
+          "apparent_noise_only_slope": -6.66666664763204,
+          "across_visit_raw_slope": -0.2687965165842632
+        },
+        {
+          "client": 30,
+          "update_variance": 0.01996855495551337,
+          "anchor_control_covariance": -0.01872052022267234,
+          "expected_algebraic_covariance": -0.018720520270793784,
+          "apparent_noise_only_slope": -6.666666649529878,
+          "across_visit_raw_slope": -0.18078060036489058
+        }
+      ]
+    },
+    {
+      "seed": 33,
+      "round": 75,
+      "negative_across_visit_secants": 21,
+      "fixed_context_covariance_formula_max_abs_error": 9.325526600933998e-10,
+      "fixed_context_slope_formula_max_abs_error": 8.07650941681004e-08,
+      "fixed_context_all30_covariances_negative": true,
+      "clients": [
+        {
+          "client": 1,
+          "update_variance": 0.0063944741144091035,
+          "anchor_control_covariance": -0.0059948194871167395,
+          "expected_algebraic_covariance": -0.0059948194822585345,
+          "apparent_noise_only_slope": -6.666666672069337,
+          "across_visit_raw_slope": 0.018309036237264934
+        },
+        {
+          "client": 2,
+          "update_variance": 0.02412367316693503,
+          "anchor_control_covariance": -0.02261594356711547,
+          "expected_algebraic_covariance": -0.02261594359400159,
+          "apparent_noise_only_slope": -6.666666658741249,
+          "across_visit_raw_slope": -0.7956126938348967
+        },
+        {
+          "client": 3,
+          "update_variance": 0.005695221258567877,
+          "anchor_control_covariance": -0.005339269930104909,
+          "expected_algebraic_covariance": -0.005339269929907384,
+          "apparent_noise_only_slope": -6.666666666913298,
+          "across_visit_raw_slope": -0.06572882482368197
+        },
+        {
+          "client": 4,
+          "update_variance": 0.013148979234136595,
+          "anchor_control_covariance": -0.012327167977827227,
+          "expected_algebraic_covariance": -0.012327168032003058,
+          "apparent_noise_only_slope": -6.666666637367787,
+          "across_visit_raw_slope": -4.076090841974899
+        },
+        {
+          "client": 5,
+          "update_variance": 0.007415012921093057,
+          "anchor_control_covariance": -0.006951574589782795,
+          "expected_algebraic_covariance": -0.006951574613524741,
+          "apparent_noise_only_slope": -6.666666643897776,
+          "across_visit_raw_slope": -1.887347493106919
+        },
+        {
+          "client": 6,
+          "update_variance": 0.004843912748215907,
+          "anchor_control_covariance": -0.004541168187967194,
+          "expected_algebraic_covariance": -0.004541168201452413,
+          "apparent_noise_only_slope": -6.666666646869676,
+          "across_visit_raw_slope": -0.5784589233759225
+        },
+        {
+          "client": 7,
+          "update_variance": 0.008723129259788118,
+          "anchor_control_covariance": -0.008177933655450997,
+          "expected_algebraic_covariance": -0.00817793368105136,
+          "apparent_noise_only_slope": -6.6666666457972035,
+          "across_visit_raw_slope": 0.08012566351542091
+        },
+        {
+          "client": 8,
+          "update_variance": 0.016627961458496553,
+          "anchor_control_covariance": -0.015588713798151637,
+          "expected_algebraic_covariance": -0.01558871386734052,
+          "apparent_noise_only_slope": -6.6666666370773635,
+          "across_visit_raw_slope": -0.8723093498874704
+        },
+        {
+          "client": 9,
+          "update_variance": 0.009366289830750942,
+          "anchor_control_covariance": -0.008780896687971456,
+          "expected_algebraic_covariance": -0.008780896716329008,
+          "apparent_noise_only_slope": -6.666666645136935,
+          "across_visit_raw_slope": -0.18353196681787473
+        },
+        {
+          "client": 10,
+          "update_variance": 0.010877104352004301,
+          "anchor_control_covariance": -0.010197285290459907,
+          "expected_algebraic_covariance": -0.010197285330004031,
+          "apparent_noise_only_slope": -6.666666640813952,
+          "across_visit_raw_slope": -4.087462038756637
+        },
+        {
+          "client": 11,
+          "update_variance": 0.0032642159230836195,
+          "anchor_control_covariance": -0.0030602024241060837,
+          "expected_algebraic_covariance": -0.0030602024278908934,
+          "apparent_noise_only_slope": -6.66666665842144,
+          "across_visit_raw_slope": -0.05476394070516877
+        },
+        {
+          "client": 12,
+          "update_variance": 0.011721339367221386,
+          "anchor_control_covariance": -0.01098875560658932,
+          "expected_algebraic_covariance": -0.01098875565677005,
+          "apparent_noise_only_slope": -6.666666636222982,
+          "across_visit_raw_slope": -1.6174059622050023
+        },
+        {
+          "client": 13,
+          "update_variance": 0.011540294864479899,
+          "anchor_control_covariance": -0.010819026409331392,
+          "expected_algebraic_covariance": -0.010819026435449904,
+          "apparent_noise_only_slope": -6.666666650572481,
+          "across_visit_raw_slope": -3.736839259978942
+        },
+        {
+          "client": 14,
+          "update_variance": 0.019880768189591305,
+          "anchor_control_covariance": -0.018638220093218465,
+          "expected_algebraic_covariance": -0.01863822017774185,
+          "apparent_noise_only_slope": -6.666666636433672,
+          "across_visit_raw_slope": -0.7442556989861019
+        },
+        {
+          "client": 15,
+          "update_variance": 0.0022216918208043204,
+          "anchor_control_covariance": -0.0020828360787955554,
+          "expected_algebraic_covariance": -0.0020828360820040505,
+          "apparent_noise_only_slope": -6.666666656397031,
+          "across_visit_raw_slope": -0.026113522113205546
+        },
+        {
+          "client": 16,
+          "update_variance": 0.012315508991220848,
+          "anchor_control_covariance": -0.011545789590537743,
+          "expected_algebraic_covariance": -0.011545789679269544,
+          "apparent_noise_only_slope": -6.666666615431942,
+          "across_visit_raw_slope": 0.09469412313904754
+        },
+        {
+          "client": 17,
+          "update_variance": 0.0029042369871929022,
+          "anchor_control_covariance": -0.0027227221675693034,
+          "expected_algebraic_covariance": -0.002722722175493346,
+          "apparent_noise_only_slope": -6.666666647264411,
+          "across_visit_raw_slope": 0.0598660837726174
+        },
+        {
+          "client": 18,
+          "update_variance": 0.003480068763524768,
+          "anchor_control_covariance": -0.0032625644656186286,
+          "expected_algebraic_covariance": -0.00326256446580447,
+          "apparent_noise_only_slope": -6.666666666286924,
+          "across_visit_raw_slope": 0.0552517074177354
+        },
+        {
+          "client": 19,
+          "update_variance": 0.015911742403243025,
+          "anchor_control_covariance": -0.014917258450855222,
+          "expected_algebraic_covariance": -0.014917258503040336,
+          "apparent_noise_only_slope": -6.666666643344635,
+          "across_visit_raw_slope": -4.631201933954739
+        },
+        {
+          "client": 20,
+          "update_variance": 0.004613786213035693,
+          "anchor_control_covariance": -0.004325424558353342,
+          "expected_algebraic_covariance": -0.004325424574720962,
+          "apparent_noise_only_slope": -6.666666641439672,
+          "across_visit_raw_slope": 0.01916842442423505
+        },
+        {
+          "client": 21,
+          "update_variance": 0.006656054943033124,
+          "anchor_control_covariance": -0.006240051509272038,
+          "expected_algebraic_covariance": -0.006240051509093554,
+          "apparent_noise_only_slope": -6.6666666668573535,
+          "across_visit_raw_slope": -0.12700760662129104
+        },
+        {
+          "client": 22,
+          "update_variance": 0.008988388233972664,
+          "anchor_control_covariance": -0.008426613917887762,
+          "expected_algebraic_covariance": -0.008426613969349373,
+          "apparent_noise_only_slope": -6.666666625953112,
+          "across_visit_raw_slope": -0.6595230655959129
+        },
+        {
+          "client": 23,
+          "update_variance": 0.08210831259401423,
+          "anchor_control_covariance": -0.07697654212433568,
+          "expected_algebraic_covariance": -0.07697654305688834,
+          "apparent_noise_only_slope": -6.666666585901572,
+          "across_visit_raw_slope": -1.6879943440607894
+        },
+        {
+          "client": 24,
+          "update_variance": 0.00536100984367606,
+          "anchor_control_covariance": -0.005025946713108221,
+          "expected_algebraic_covariance": -0.005025946728446307,
+          "apparent_noise_only_slope": -6.666666646321464,
+          "across_visit_raw_slope": 0.12032654848652907
+        },
+        {
+          "client": 25,
+          "update_variance": 0.003792722562063871,
+          "anchor_control_covariance": -0.0035556773976089867,
+          "expected_algebraic_covariance": -0.0035556774019348788,
+          "apparent_noise_only_slope": -6.666666658555897,
+          "across_visit_raw_slope": -0.606035902583733
+        },
+        {
+          "client": 26,
+          "update_variance": 0.013570729175656783,
+          "anchor_control_covariance": -0.012722558570723602,
+          "expected_algebraic_covariance": -0.012722558602178234,
+          "apparent_noise_only_slope": -6.666666650184325,
+          "across_visit_raw_slope": 0.6934236245097404
+        },
+        {
+          "client": 27,
+          "update_variance": 0.0009185270364767414,
+          "anchor_control_covariance": -0.0008611190972480117,
+          "expected_algebraic_covariance": -0.0008611190966969451,
+          "apparent_noise_only_slope": -6.666666670932949,
+          "across_visit_raw_slope": 0.0035368889729670214
+        },
+        {
+          "client": 28,
+          "update_variance": 0.009324099250026705,
+          "anchor_control_covariance": -0.008741343014190916,
+          "expected_algebraic_covariance": -0.008741343046900036,
+          "apparent_noise_only_slope": -6.666666641720751,
+          "across_visit_raw_slope": -4.236610743835861
+        },
+        {
+          "client": 29,
+          "update_variance": 0.013348714543290443,
+          "anchor_control_covariance": -0.012514419812220625,
+          "expected_algebraic_covariance": -0.01251441988433479,
+          "apparent_noise_only_slope": -6.666666628250095,
+          "across_visit_raw_slope": -1.7444460500839147
+        },
+        {
+          "client": 30,
+          "update_variance": 0.01259323003271513,
+          "anchor_control_covariance": -0.0118061531352118,
+          "expected_algebraic_covariance": -0.011806153155670435,
+          "apparent_noise_only_slope": -6.666666655114141,
+          "across_visit_raw_slope": -0.6036719546836982
+        }
+      ]
+    },
+    {
+      "seed": 33,
+      "round": 100,
+      "negative_across_visit_secants": 21,
+      "fixed_context_covariance_formula_max_abs_error": 2.0737055822506179e-10,
+      "fixed_context_slope_formula_max_abs_error": 5.357824317542281e-08,
+      "fixed_context_all30_covariances_negative": true,
+      "clients": [
+        {
+          "client": 1,
+          "update_variance": 0.005996679364597579,
+          "anchor_control_covariance": -0.005621886903419623,
+          "expected_algebraic_covariance": -0.00562188690431023,
+          "apparent_noise_only_slope": -6.666666665610548,
+          "across_visit_raw_slope": 0.5931211138031565
+        },
+        {
+          "client": 2,
+          "update_variance": 0.00620653344800795,
+          "anchor_control_covariance": -0.005818625062645604,
+          "expected_algebraic_covariance": -0.0058186251075074535,
+          "apparent_noise_only_slope": -6.666666615266382,
+          "across_visit_raw_slope": -2.7936385950770344
+        },
+        {
+          "client": 3,
+          "update_variance": 0.006645413314411991,
+          "anchor_control_covariance": -0.006230074976155378,
+          "expected_algebraic_covariance": -0.006230074982261242,
+          "apparent_noise_only_slope": -6.666666660132916,
+          "across_visit_raw_slope": -0.49762859268869697
+        },
+        {
+          "client": 4,
+          "update_variance": 0.024110470057463047,
+          "anchor_control_covariance": -0.022603565632751153,
+          "expected_algebraic_covariance": -0.022603565678871607,
+          "apparent_noise_only_slope": -6.666666653063959,
+          "across_visit_raw_slope": -0.02275253580868331
+        },
+        {
+          "client": 5,
+          "update_variance": 0.010859218823869381,
+          "anchor_control_covariance": -0.010180517585056127,
+          "expected_algebraic_covariance": -0.010180517647377544,
+          "apparent_noise_only_slope": -6.666666625855763,
+          "across_visit_raw_slope": -0.20585815605730795
+        },
+        {
+          "client": 6,
+          "update_variance": 0.008041371623385977,
+          "anchor_control_covariance": -0.007538785875633037,
+          "expected_algebraic_covariance": -0.0075387858969243535,
+          "apparent_noise_only_slope": -6.666666647838421,
+          "across_visit_raw_slope": -1.4015127505313913
+        },
+        {
+          "client": 7,
+          "update_variance": 0.011008441421086744,
+          "anchor_control_covariance": -0.010320413838460817,
+          "expected_algebraic_covariance": -0.010320413832268822,
+          "apparent_noise_only_slope": -6.666666670666504,
+          "across_visit_raw_slope": -0.25875756713672177
+        },
+        {
+          "client": 8,
+          "update_variance": 0.010628403803144112,
+          "anchor_control_covariance": -0.00996412856548747,
+          "expected_algebraic_covariance": -0.009964128565447605,
+          "apparent_noise_only_slope": -6.666666666693339,
+          "across_visit_raw_slope": -0.43118827000300775
+        },
+        {
+          "client": 9,
+          "update_variance": 0.006707392398615024,
+          "anchor_control_covariance": -0.006288180336043962,
+          "expected_algebraic_covariance": -0.006288180373701585,
+          "apparent_noise_only_slope": -6.666666626742425,
+          "across_visit_raw_slope": 0.23470632767300253
+        },
+        {
+          "client": 10,
+          "update_variance": 0.012443841953185705,
+          "anchor_control_covariance": -0.011666101759801917,
+          "expected_algebraic_covariance": -0.011666101831111598,
+          "apparent_noise_only_slope": -6.666666625916306,
+          "across_visit_raw_slope": -1.6218861689309123
+        },
+        {
+          "client": 11,
+          "update_variance": 0.0016871032600049962,
+          "anchor_control_covariance": -0.001581659308123234,
+          "expected_algebraic_covariance": -0.001581659306254684,
+          "apparent_noise_only_slope": -6.666666674542571,
+          "across_visit_raw_slope": -0.11629932689564297
+        },
+        {
+          "client": 12,
+          "update_variance": 0.01486803395657608,
+          "anchor_control_covariance": -0.013938781798516878,
+          "expected_algebraic_covariance": -0.013938781834290075,
+          "apparent_noise_only_slope": -6.666666649556997,
+          "across_visit_raw_slope": -2.9299012559865187
+        },
+        {
+          "client": 13,
+          "update_variance": 0.004108168312833422,
+          "anchor_control_covariance": -0.0038514077709352256,
+          "expected_algebraic_covariance": -0.0038514077932813333,
+          "apparent_noise_only_slope": -6.6666666279862525,
+          "across_visit_raw_slope": -0.37102994040186477
+        },
+        {
+          "client": 14,
+          "update_variance": 0.01708653570402857,
+          "anchor_control_covariance": -0.016018627166397154,
+          "expected_algebraic_covariance": -0.016018627222526786,
+          "apparent_noise_only_slope": -6.666666643306516,
+          "across_visit_raw_slope": -3.991013539099081
+        },
+        {
+          "client": 15,
+          "update_variance": 0.0012444395209947488,
+          "anchor_control_covariance": -0.0011666620493281422,
+          "expected_algebraic_covariance": -0.0011666620509325771,
+          "apparent_noise_only_slope": -6.666666657498431,
+          "across_visit_raw_slope": 0.09419067910154817
+        },
+        {
+          "client": 16,
+          "update_variance": 0.006044316007443194,
+          "anchor_control_covariance": -0.005666546251505297,
+          "expected_algebraic_covariance": -0.005666546256977994,
+          "apparent_noise_only_slope": -6.666666660228063,
+          "across_visit_raw_slope": 0.11481621137876022
+        },
+        {
+          "client": 17,
+          "update_variance": 0.000963751271734023,
+          "anchor_control_covariance": -0.0009035168174591913,
+          "expected_algebraic_covariance": -0.0009035168172506465,
+          "apparent_noise_only_slope": -6.66666666820543,
+          "across_visit_raw_slope": -1.2608960881793292
+        },
+        {
+          "client": 18,
+          "update_variance": 0.006907882945437859,
+          "anchor_control_covariance": -0.006476140239543801,
+          "expected_algebraic_covariance": -0.006476140261347993,
+          "apparent_noise_only_slope": -6.666666644221001,
+          "across_visit_raw_slope": -0.37652230882896603
+        },
+        {
+          "client": 19,
+          "update_variance": 0.06196396177086482,
+          "anchor_control_covariance": -0.05809121395281521,
+          "expected_algebraic_covariance": -0.05809121416018577,
+          "apparent_noise_only_slope": -6.666666642868396,
+          "across_visit_raw_slope": -1.2813738648514001
+        },
+        {
+          "client": 20,
+          "update_variance": 0.0025594347621553646,
+          "anchor_control_covariance": -0.002399470083884713,
+          "expected_algebraic_covariance": -0.0023994700895206542,
+          "apparent_noise_only_slope": -6.666666651007816,
+          "across_visit_raw_slope": 0.11474403510884924
+        },
+        {
+          "client": 21,
+          "update_variance": 0.006104505101629478,
+          "anchor_control_covariance": -0.005722973509204884,
+          "expected_algebraic_covariance": -0.0057229735327776355,
+          "apparent_noise_only_slope": -6.666666639206874,
+          "across_visit_raw_slope": -0.3575214777514867
+        },
+        {
+          "client": 22,
+          "update_variance": 0.0029723741907686342,
+          "anchor_control_covariance": -0.002786600786835234,
+          "expected_algebraic_covariance": -0.0027866008038455944,
+          "apparent_noise_only_slope": -6.66666662597106,
+          "across_visit_raw_slope": 0.4903782778026673
+        },
+        {
+          "client": 23,
+          "update_variance": 0.022428393766133006,
+          "anchor_control_covariance": -0.021026619048084668,
+          "expected_algebraic_covariance": -0.021026619155749694,
+          "apparent_noise_only_slope": -6.666666632530564,
+          "across_visit_raw_slope": -3.2607413722126126
+        },
+        {
+          "client": 24,
+          "update_variance": 0.003464683774431172,
+          "anchor_control_covariance": -0.003248141030247252,
+          "expected_algebraic_covariance": -0.0032481410385292236,
+          "apparent_noise_only_slope": -6.666666649668284,
+          "across_visit_raw_slope": -0.33853219134806856
+        },
+        {
+          "client": 25,
+          "update_variance": 0.007834939088434802,
+          "anchor_control_covariance": -0.00734525533979809,
+          "expected_algebraic_covariance": -0.007345255395407627,
+          "apparent_noise_only_slope": -6.666666616194597,
+          "across_visit_raw_slope": 0.08665505232394492
+        },
+        {
+          "client": 26,
+          "update_variance": 0.010860851519757924,
+          "anchor_control_covariance": -0.01018204827177545,
+          "expected_algebraic_covariance": -0.010182048299773053,
+          "apparent_noise_only_slope": -6.666666648335318,
+          "across_visit_raw_slope": 0.38444210098126597
+        },
+        {
+          "client": 27,
+          "update_variance": 0.0020773803112053655,
+          "anchor_control_covariance": -0.001947544039416882,
+          "expected_algebraic_covariance": -0.0019475440417550303,
+          "apparent_noise_only_slope": -6.666666658662916,
+          "across_visit_raw_slope": 0.3409166739001401
+        },
+        {
+          "client": 28,
+          "update_variance": 0.008277948509308962,
+          "anchor_control_covariance": -0.007760576680132235,
+          "expected_algebraic_covariance": -0.007760576727477151,
+          "apparent_noise_only_slope": -6.6666666259953615,
+          "across_visit_raw_slope": -2.8860740290966302
+        },
+        {
+          "client": 29,
+          "update_variance": 0.021269035564546634,
+          "anchor_control_covariance": -0.01993972068151219,
+          "expected_algebraic_covariance": -0.01993972084176247,
+          "apparent_noise_only_slope": -6.666666613088423,
+          "across_visit_raw_slope": -4.585717926198342
+        },
+        {
+          "client": 30,
+          "update_variance": 0.009333321110587666,
+          "anchor_control_covariance": -0.008749988504049648,
+          "expected_algebraic_covariance": -0.008749988541175938,
+          "apparent_noise_only_slope": -6.666666638379934,
+          "across_visit_raw_slope": -0.28741136161644465
+        }
+      ]
+    }
+  ],
+  "before_global_anchor_fixed_context_slope": null,
+  "new_sgd_steps": 0,
+  "new_data_forwards": 0,
+  "new_independent_performance_runs": 0,
+  "wall_seconds": 1.3560755999933463,
+  "cpu_seconds": 1.3125,
+  "conclusion": "The path anchor and fresh control share the same stochastic update with opposite signs. At a fixed context this forces a negative covariance and apparent slope, regardless of actual loss curvature. Thus negative raw secants are not evidence of negative Hessian curvature, and nonnegative truncation can erase signal.",
+  "limitations": "These are fixed-model independent MC draws, not a causal decomposition of the actual across-visit secants. Their negative slopes can additionally reflect true nonconvexity, global drift, control path effects and temporal dependence. A fixed received-global anchor has zero variance in this diagnostic, so its curvature slope is unidentified (null), not zero or proven useful. No alternate anchor or new policy is selected by this audit; original prediction gate remains failed."
+}
