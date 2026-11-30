@@ -1024,3 +1024,16 @@ R23只使用总train_examples，旧6D控制是历史梯度，不是训练标签�
 重放3canonical，原12状态模型/server/controls、最新delta和最新anchor须分别与既有三工件逐字一致，完整终态桥接。对原8流当前条件control方差作校准；相同可用客户端上的latest对仅作描述控制，不可替换主。gate：12状态每个≥24/30用户可用；每状态及3seed池化比都在[.5,2]，每seed平均跨用户Spearman≥.5。不扫描lag/年龄/阶段/系数，不剔除25轮。通过仅支持继续研究，不能据此称两个历史端点方差已准确或误差已独立；共享随机轨迹仍可能造成依赖。
 
 保存12状态每用户最近4个完整control/anchor与真实rounds（不足用NPZ NaN、JSON null），方便审计不重叠性；当前目标来自已有MC，不新增反事实探测/辅助SGD。精确重复433轮/10392真实SGD独立记录，0新增独立F1。源码先提交后执行 `uv run --locked --exact python agents/zzr/reporting/disjoint_control_noise_calibration.py`。失败停止这一不重叠差分估计，不直接给旧secant加修正项。
+
+
+不重叠差分校准完成（源e356cdb）：池化幅度比1.186724/1.028211/1.160624，但每seed平均Spearman=.490952/.288386/.299614，全部低于.5；11/33的25轮比2.048681/2.134722超过2，gate失败。每状态≥25人历史可用，失败并非缺失覆盖不足。停止固定不重叠差分用于噪声修正，不扫lag/平滑/阶段。3canonical终态与12状态/历史delta/anchor精确桥接，重复10392步、0新反事实探测或独立F1。
+
+## 确定性历史完整训练梯度的标量运输（运行前登记）
+
+不重叠噪声估计失效后，不给旧control secant直接加EIV项。只做一次新的信息区分：每次真实已选参与，额外在其收到的全局模型w_i上，对该用户完整训练集求确定性3526维CE梯度g_i，独立shadow、无随机批次；在实际完成后保存。它与旧含同批更新噪声的path-anchor/control不同，是额外付费信息的诊断，不能伪称旧方法已修复。
+
+固定λ=max(0,(g_n−g_{n−1})·(w_n−w_{n−1})/||w_n−w_{n−1}||²)，无前对或零位移则0。当前局部平均路径自洽式d=(g_latest−ci+λ*(w_current−w_latest−β*c))/(1+β*λ)，β=(K−1)eta/2=.15，预测完整更新Keta*(c+d)。同信息但无运输参照为Keta*(c+g_latest−ci)。K4/eta.1/原SGD和真实RNG不改，不查未选用户当前数据。确定性指给定模型/训练集的梯度，不能称完整FL轨迹无噪声。
+
+用固定12状态×8原独立流评价：主3seed池化observed full MSE/zero≤.5且/无运输≤.8，12状态均<1，MC-only改善95%下界>0。全部固定，失败停止标量secant运输路线，不扫描clip/锚点/阶数或阶段。通过也必须再研究完整费用/选择，不直接启动正式F1。记录2598次额外完整训练backward及实际样本数，辅助SGD0；重复3canonical原433轮/10392主SGD、模型/control/RNG/log/curve/F1逐字桥接。原完整数据/模型/预算规则不变，只允许训练数据和开放重放，无保留集。
+
+先提交再执行 `uv run --locked --exact python agents/zzr/reporting/empirical_gradient_transport_diagnosis.py`；全部预测/历史梯度/锚点/λ/raw SHA保存，正式新增费用未知null。旧secant、固定创新、不重叠噪声修正、噪声分层失败继续成立。
