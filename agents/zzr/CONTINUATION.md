@@ -786,3 +786,14 @@ reporting/full_forecast_numpy_feasibility.py仅为个人离线原型，不导入
 条件均值费用包络完成（源9e74b2c）：理想免费方差×时间比.567013/.512092/.533857。即使含390 float32原始payload上传，乐观本地reference额外时间上限仍.0031893/.0044294/.0039074s，完整3526下为.0017557/.0029958/.0024738s；均尚未扣实际额外server费，要求难以同时实现的完美均值抵消与纯tier最速组。该结果没有证明不可能，也没有复活失败的历史均值候选，未知实际费用不填零。
 
 本批四源与raw/input SHA核验、正式366计数、用户文档SHA、共享代码/协议自9863332未改，见evidence/moment-staleness-integrity.json。新可证伪问题是旧模型预测中head/hidden/server-control漂移各自影响；下一次先登记成分诊断再考虑廉价transport。尚未实现，不作为正结果。稳定Macro-F1目标仍active。
+
+
+## 完整下次minibatch预测的漂移成分诊断（运行前登记）
+
+上一批完整经验均值路径在当前状态有效、旧状态失败；此处重新区分已选客户端可克隆下一次私有RNG的完整四步预测与期望更新预测。新假设：当前输出头与server control足以解释主要陈旧误差，可能值得实现廉价输出头transport。先用成分oracle证伪，不直接写近似补偿或调整旧full-shadow同费/全阶段gate。
+
+固定canonical11/22/33、round25/50/75/100、全部30用户。缓存最后真实参与时收到的完整模型/server control、刚更新local control与已推进后的私有RNG。每状态对同一下一次4×16批次运行五条完整MLP局部路径：stale全旧；server只换当前server control；head换当前输出头并换server；hidden换当前隐藏层并换server；fresh全当前。全局模型/RNG保持。预测统一转control增量再加当前公共server项，与既有risk-transfer原始真实下一次full3526更新比较。不得把当前未选client oracle访问传给真实策略。
+
+主gate固定为head：3seed各自池化中心化full3526 MSE/zero≤.5、/stale≤.5，至少2seed head优于hidden，所有12点head/zero<1；fresh360新探测必须与旧数组逐字一致，实际72已选更新一致，三canonical全状态/日志/曲线/控制/RNG/F1精确桥接。head390误差与其他替换只描述，不在失败后换主指标/挑快照。若gate失败，不实现仅输出头补偿；若通过，仍需近似本身、全费用及原正式F1门槛。五条替换差含非线性交互，不冒充可加因果贡献比例。
+
+1800次离线真实minibatch shadow调用、7200额外SGD步，独立正式F1新增0。源提交后 `uv run --locked --exact python agents/zzr/reporting/forecast_drift_components.py`。JSON/rawNPZ保存模型/RNG来源及SHA，不覆盖旧工件。此前失败均不重开，旧确认/测试不读。
