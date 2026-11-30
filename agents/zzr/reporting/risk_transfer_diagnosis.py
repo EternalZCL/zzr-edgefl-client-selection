@@ -103,7 +103,7 @@ if __name__=='__main__':
                 rng=np.random.default_rng(2026113000+seed*100+rnd);pools=np.stack([rng.choice(30,12,replace=False) for _ in range(128)])
                 selections={'random':pools[:,:6]}
                 for name,score in scores.items():
-                    selections[name]=np.stack([np.r_[pool[0],pool[1:][np.argsort(-score[pool[1:]],kind='stable')[:5]]] for pool in pools)
+                    selections[name]=np.stack([np.concatenate((pool[:1],pool[1:][np.argsort(-score[pool[1:]],kind='stable')[:5]])) for pool in pools])
                 before=evaluate(current,np.zeros((1,3526)))[0];metrics={};all_gains={};all_times={}
                 for name in ('risk','mean','random'):
                     selected=selections[name];means=actual[selected].mean(1);loss=evaluate(current,means);gain=before-loss
