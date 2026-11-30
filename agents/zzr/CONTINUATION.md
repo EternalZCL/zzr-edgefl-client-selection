@@ -860,3 +860,16 @@ R30的12full均完成。首次专用审计源8f60eab因将日志累计training_s
 预登记gate：3seed各池化cooldown/uniform中心化误差≤.95、至少9/12状态改善；12状态预计完整更新均值cosine均≥.95；池化uniform−cooldown的近似MC-only 95%下界>0。有限8流、旧轨迹和固定旧模型的局限披露。通过后才实现完整收费选择器、恢复/预算回滚测试与正式同预算比较；失败不扫长度或换门槛。真实selector费目前null；新211…226不使用。
 
 源码先提交再运行 `uv run --locked --exact python agents/zzr/reporting/one_round_cooldown_diagnosis.py`；输出evidence/one-round-cooldown-diagnosis.json，包含全部输入及源码SHA、状态级结果、真实wall/CPU，禁止覆盖。
+
+
+一轮冷却诊断完成（源1c24a20）：3seed池化中心化控制误差比uniform=.994612/.996162/.990683，只有8/12状态减少；完整更新MSE反而为1.016080/1.073735/1.084007倍。1个状态方向cosine=.939234低于.95；全部主gate失败。近似MC-only下界+.108777仅说明很小的固定状态代理差异，不弥补幅度/方向失败。不实现正式冷却、不扫长度。96个原float32 option II检查和12个独立age/上一轮ID交叉检查、选择与随机控制刷新完整小总体枚举均通过，新增SGD/数据前向/F1运行均0。
+
+## 历史离散度单独排序（运行前登记）
+
+R20失败的是历史校正梯度均值模方/离散度之比，尚未直接评估仅按低离散度排序是否降低真实下次更新噪声而维持平均方向。固定使用原均匀12人池选6，主score=-上次已选参与的四步梯度离散度；原high consistency及反向high dispersion只作解释控制，不可换主。无需新增数据访问；若实施需既有付费gradient_moments路径并完整实测服务器费。
+
+先复用旧梯度离散度逐次流和12状态×30用户×8独立实际更新。旧流每轮用户集合与canonical日志精确核对；只有round<快照轮的历史决定排序。精确rank边际/二阶概率和134596个非零概率cohort积分均方误差、条件更新方向与轮时；以50server/4local-per-step和真实128额外字节/用户的旧完整账单作参考，重建6条真实原始轮时。完整更新MSE对有限8流做无偏矩修正，精确枚举小型异方差离散分布验证修正。参考费不是新选择器实测费，当前新费null。
+
+预登记gate：主低离散度在3seed分别池化MSE×time/unpaid canonical≤.8，且平均方向进展/秒比≥.95；12状态平均完整更新cosine均≥.95，至少9/12付费MSE×time比<1。通过后才实现/独占测量完整新费，再复核gate及正式F1；失败不扫pool/分数指数/阶段，也不转挑控制。近似方向指标与固定模型MC局限保留，不能冒称Macro-F1。
+
+源码提交后 `uv run --locked --exact python agents/zzr/reporting/dispersion_only_diagnosis.py`；保存所有输入/源码SHA、完整状态结果、实测wall/CPU于evidence/dispersion-only-diagnosis.json，不覆盖既有结果，新增训练/推理0。
