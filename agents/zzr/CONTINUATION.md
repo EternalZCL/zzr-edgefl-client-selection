@@ -904,3 +904,10 @@ R26实际12轨迹点已证明真实完整更新方差×时间小于uniform，但
 工程可行gate预先固定：3真实joint缓存各完整新/旧工作均值≤.8，且全部新工作保守server单位≤319（原355至少约10%下降）。未过则不登记正式矩阵、不改门槛重测；通过才冻结R31：canonical3、compact joint3、同新费compact random3、compact joint原355费3用于因果机制核对，共12full。主仍canonical SCAFFOLD同B同seed11/22/33，原扩旧6seed与新16seed门槛不变。费用/配置/源码必须先提交，旧R26收费和负结果不修改。
 
 正确性命令：`uv run --locked --exact python -m unittest agents.zzr.test_compact_forecast -v`；完整桥接：`uv run --locked --exact python agents/zzr/reporting/compact_forecast_bridge.py`。新费用未知保留null，不预言F1。
+
+
+紧凑实现正确性（源685361e）：3项专项20.784s通过；60个真实缓存/排列/模式的完整分组和objective trace逐字一致。3条R26joint完整重放111/109/112轮，模型/全部控制/私有RNG/log/curve/成绩/预算/字节/解码后policy状态精确相同，桥接证据compact-forecast-bridge.json。重复重放不计新独立性能行。
+
+费用测量完成（源16132a8）：3个joint完整新/旧工作均值比=.774692/.783634/.767719，均过≤.8；包括全部6模式/种子冷启动后的新工作最高.0050583s，加继承codec .0036738s，总.0087321s；冻结228原Oort单位=.008800799982964236s/轮，满足≤319。原local19=.000733399998580353s/已选客户端×设备倍率、全部Tensor真实字节不改，5warmup也付完整228。原355和所有旧记录保持。原始逐调用/批次/冷启动时序保留gzip，无并行训练/测试或重复测量降费。它是代表性费用包络，不是硬延迟保证；新Intel与原AMD参考差异继续保留。
+
+第31轮按原登记固定12full：canonical3，compact joint228主3，同费random228控制3，compact joint355原费控制3；唯一码r31-compact-forecast-v1、同v10/自然异构/B/seed11/22/33。原费控制billing evidence明确是高于新实测下界的保守收费，不冒充新计时。源码/费用/配置与清单全部提交后才执行。若主通过原3seed筛选，后续扩种子还须保守费用敏感性；不单凭实现加速宣称F1或稳定性。

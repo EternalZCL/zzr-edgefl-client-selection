@@ -76,6 +76,9 @@ def load_policy(root, method, seed):
     if kind == "zzr_forecast_partition":
         from agents.zzr.forecast_partition_policy import Policy
         return Policy(seed=seed, **settings)
+    if kind == "zzr_compact_forecast":
+        from agents.zzr.compact_forecast_policy import Policy
+        return Policy(seed=seed, **settings)
     if kind == "zzr_phased_forecast":
         from agents.zzr.phased_forecast_policy import Policy
         return Policy(seed=seed, **settings)
@@ -191,6 +194,7 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
                         "zzr_antithetic": "agents/zzr/antithetic_policy.py",
                         "zzr_head_forecast": "agents/zzr/head_forecast_policy.py",
                         "zzr_forecast_partition": "agents/zzr/forecast_partition_policy.py",
+                        "zzr_compact_forecast": "agents/zzr/compact_forecast_policy.py",
                         "zzr_phased_forecast": "agents/zzr/phased_forecast_policy.py",
                         "zzr_block_forecast": "agents/zzr/block_forecast_policy.py",
                         "zzr_control_residual": "agents/zzr/control_residual_policy.py",
@@ -221,16 +225,19 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
                     or any(file_hash(root/path)!=sha for path,sha in billing_evidence['dependency_hashes'].items())
                     or file_hash(root/billing_evidence['raw_artifact_uri'])!=billing_evidence['raw_artifact_sha256']):
                 raise ValueError('Complete residual local/server/codec measurements must match frozen sources')
-        if method["selector"] in {"zzr_head_forecast", "zzr_forecast_partition", "zzr_phased_forecast", "zzr_block_forecast"}:
+        if method["selector"] in {"zzr_head_forecast", "zzr_forecast_partition", "zzr_phased_forecast", "zzr_block_forecast", "zzr_compact_forecast"}:
             expected_local = load_json(root / COST)["selector_seconds"]["oort"] * method["selector_config"]["local_cost_units"]
             if (billing_evidence["trainer_sha256"] != file_hash(root / "benchmark/trainer.py")
                     or billing_evidence["local_client_charged_seconds"] != expected_local):
                 raise ValueError("Head forecasts require committed complete local-cost evidence")
-        if method["selector"] in {"zzr_forecast_partition", "zzr_phased_forecast", "zzr_block_forecast"}:
+        if method["selector"] in {"zzr_forecast_partition", "zzr_phased_forecast", "zzr_block_forecast", "zzr_compact_forecast"}:
             if any(file_hash(root/path)!=sha for path,sha in billing_evidence['dependency_hashes'].items()):
                 raise ValueError('Partition dependencies differ from measured source')
             for key in ('reference_time_intercept','reference_time_slope'):
                 if method['selector_config'][key]!=billing_evidence[key]:raise ValueError('Changed partition reference objective')
+        if method['selector']=='zzr_compact_forecast':
+            if file_hash(root/billing_evidence['raw_artifact_uri'])!=billing_evidence['raw_artifact_sha256']:
+                raise ValueError('Compact forecast complete paired cost evidence changed')
         if method["selector"] == "zzr_phased_forecast":
             if billing_evidence['cheap_charged_seconds'] != load_json(root/COST)['selector_seconds']['oort']*method['selector_config']['cheap_cost_units']:
                 raise ValueError('Early phase requires its own complete measured server fee')
