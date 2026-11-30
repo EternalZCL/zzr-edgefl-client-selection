@@ -1,5 +1,5 @@
 {
-  "completed_verified": 321,
+  "completed_verified": 336,
   "checks": [
     {
       "run_id": "zzr-r1-diagnosis-v1-001",
@@ -1797,6 +1797,126 @@
       "run_id": "zzr-r26-forecast-partition-v1-012",
       "code_commit": "38e7495f54e9bd237d9999ff0b591f5d741f8d1a",
       "protocol_hash": "bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-001",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-002",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-003",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-004",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-005",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-006",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-007",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-008",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-009",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-010",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-011",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-012",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-013",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-014",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r27-phased-forecast-v1-015",
+      "code_commit": "59a6a82ce5897e9202faa4c8f1612ee4503753cf",
+      "protocol_hash": "411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c",
       "commit_precedes_run": true,
       "config_bytes_match": "git_blob",
       "hash_budget_steps_valid": true

@@ -1,4 +1,20 @@
-# 最新检查点：第26轮结束（2026-11-29）
+# 最新检查点：第27轮结束、第28轮实现中（2026-11-30）
+
+尚未稳定提高Macro-F1，目标继续active。当前本地分支codex/zzr-phased-forecast，v9 hash411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c。336/336个人开发记录complete（330full、6partial），含桥接与重复种子，不是336个独立重复；ghj全部372条继承记录不变。新增确认/测试0，211…226未用，无push/merge/Champion。
+
+R27源59a6a82，round27.json，15/15完成：canonical .901603804；主phased-joint .896505644，配对差−.005098161，1/3正，125.667轮；phased-random .894808921，差−.006794883，0/3，122轮。固定B/2阶段策略未通过扩种子门槛，不扫描切换点。9条v8/v9模型/日志/曲线/controls/策略/RNG严格桥接；6条新策略真实动态账单逐轮重建误差0，两臂每seed前76轮完全一致。共享41项、个人55项回归已通过；全336记录审计通过。
+
+R27前两条wall异常与Windows Modern Standby/恢复事件重叠，实际CPU仅10.421875/6.65625秒，证据r27-runtime-review.json；不支持CPU死锁，不能精确分解所有停顿。原始wall与工件未改。恢复后确认原进程已正常完成，未重复启动科学实验。
+
+R28已登记但尚无性能结果：固定5=N/k轮复用预测分组，joint/random × 无放回/有放回共12full；主joint+无放回。验证跨轮预测偏差抵消与真实分组计算复用，明确区别于单纯参与均衡。每轮真实辅助预测、Tensor上传和local19保持；v9动态API分别完整测新build/reuse服务器工作，build下限355，不降低旧策略费用。共享代码/协议/原成本/B/真实SGD不改。原最强基线和扩种子/稳定门槛不变。
+
+下一步：通过block_forecast专项后，先提交R27证据和R28实现/预登记，再独占测profile_block_forecast.py；冻结费用/四配置/round28.json并提交后才运行。当前无运行中的正式campaign。源码来源以manifest最后修改提交为准，旧ID不覆盖；实际重训先用reporting/prepare_replay.py登记新ID。用户docs/course-requirements.md仍未stage，SHA3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c。
+
+以下为历史交接快照。
+
+---
+
+# 第26轮结束（2026-11-29）
 
 **尚未稳定提高Macro-F1，goal仍active。** 当前分支codex/zzr-paid-head-forecast，v8 hash bc772e7701b64d4d563247b81dae24db8cc23772808f74999c37411f3622b605。321/321开发记录complete（315full、6partial），正式失败0/未完成0；包含桥接/重复种子，不是321个独立重复。ghj372条（含175正式矩阵）完整继承，个人新增不混计。只训练/开放验证，新增确认/测试0，211…226未用；仅本地提交，无push/merge/Champion。
 

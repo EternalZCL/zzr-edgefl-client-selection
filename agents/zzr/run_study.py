@@ -79,6 +79,9 @@ def load_policy(root, method, seed):
     if kind == "zzr_phased_forecast":
         from agents.zzr.phased_forecast_policy import Policy
         return Policy(seed=seed, **settings)
+    if kind == "zzr_block_forecast":
+        from agents.zzr.block_forecast_policy import Policy
+        return Policy(seed=seed, **settings)
     if kind == "zzr_antithetic":
         from agents.zzr.antithetic_policy import Policy
         return Policy(seed=seed, **settings)
@@ -182,7 +185,8 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
                         "zzr_antithetic": "agents/zzr/antithetic_policy.py",
                         "zzr_head_forecast": "agents/zzr/head_forecast_policy.py",
                         "zzr_forecast_partition": "agents/zzr/forecast_partition_policy.py",
-                        "zzr_phased_forecast": "agents/zzr/phased_forecast_policy.py"}
+                        "zzr_phased_forecast": "agents/zzr/phased_forecast_policy.py",
+                        "zzr_block_forecast": "agents/zzr/block_forecast_policy.py"}
     if method["selector"] in personal_sources:
         evidence_path = root / method["billing_evidence"]
         billing_evidence = load_json(evidence_path)
@@ -198,12 +202,12 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
             if (billing_evidence["trainer_sha256"] != file_hash(root / "benchmark/trainer.py")
                     or billing_evidence["local_step_charged_seconds"] != expected_local):
                 raise ValueError("Gradient telemetry requires committed complete local-cost evidence")
-        if method["selector"] in {"zzr_head_forecast", "zzr_forecast_partition", "zzr_phased_forecast"}:
+        if method["selector"] in {"zzr_head_forecast", "zzr_forecast_partition", "zzr_phased_forecast", "zzr_block_forecast"}:
             expected_local = load_json(root / COST)["selector_seconds"]["oort"] * method["selector_config"]["local_cost_units"]
             if (billing_evidence["trainer_sha256"] != file_hash(root / "benchmark/trainer.py")
                     or billing_evidence["local_client_charged_seconds"] != expected_local):
                 raise ValueError("Head forecasts require committed complete local-cost evidence")
-        if method["selector"] in {"zzr_forecast_partition", "zzr_phased_forecast"}:
+        if method["selector"] in {"zzr_forecast_partition", "zzr_phased_forecast", "zzr_block_forecast"}:
             if any(file_hash(root/path)!=sha for path,sha in billing_evidence['dependency_hashes'].items()):
                 raise ValueError('Partition dependencies differ from measured source')
             for key in ('reference_time_intercept','reference_time_slope'):
@@ -211,6 +215,9 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
         if method["selector"] == "zzr_phased_forecast":
             if billing_evidence['cheap_charged_seconds'] != load_json(root/COST)['selector_seconds']['oort']*method['selector_config']['cheap_cost_units']:
                 raise ValueError('Early phase requires its own complete measured server fee')
+        if method["selector"] == "zzr_block_forecast":
+            if billing_evidence['reuse_charged_seconds'] != load_json(root/COST)['selector_seconds']['oort']*method['selector_config']['reuse_cost_units']:
+                raise ValueError('Frozen-group reuse requires complete measured server fee')
     config = copy.deepcopy(load_json(root / CONFIG))
     costs, manifest = load_json(root / COST), load_json(root / MANIFEST)
     if max_rounds is None and readiness_errors(root):
