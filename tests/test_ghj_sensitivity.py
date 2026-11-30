@@ -79,6 +79,13 @@ class SensitivityTests(unittest.TestCase):
         self.assertEqual(sensitivity.paired_summary([1, 1, 1, 1, 1])["unadjusted_exact_two_sided_sign_flip_p"], .0625)
         self.assertEqual(sensitivity.paired_summary([0, 0, 0, 0, 0])["unadjusted_exact_two_sided_sign_flip_p"], 1)
 
+    def test_source_hash_is_portable_across_windows_and_git_line_endings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            lf, crlf = Path(directory) / "lf.py", Path(directory) / "crlf.py"
+            lf.write_bytes(b"a = 1\nb = 2\n")
+            crlf.write_bytes(b"a = 1\r\nb = 2\r\n")
+            self.assertEqual(sensitivity.text_hash(lf), sensitivity.text_hash(crlf))
+
 
 if __name__ == "__main__":
     unittest.main()

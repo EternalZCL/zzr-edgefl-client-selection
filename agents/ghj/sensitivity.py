@@ -42,6 +42,11 @@ def digest(value):
                                      allow_nan=False).encode()).hexdigest()
 
 
+def text_hash(path):
+    import hashlib
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def definition(root):
     """Freeze exact files and all rows before accessing supplementary test outcomes."""
     config = load_json(root / CONFIG)
@@ -49,11 +54,13 @@ def definition(root):
                                          root / "tests/test_ghj_sensitivity.py"}
     paths.update(root / p for p in METHODS)
     return {
-        "status": "frozen", "owner": "ghj", "campaign_id": "sensitivity-20261130-v1",
+        "status": "frozen", "owner": "ghj", "campaign_id": "sensitivity-20261130-v2",
         "analysis_type": "post_core_exploratory_sensitivity",
         "parent_protocol_hash": protocol_hash(root), "parent_code_commit": load_json(root / "agents/ghj/COMPLETION.json")["code_commit"],
-        "data_manifest_sha256": file_hash(root / MANIFEST),
-        "candidate_config_hash": file_hash(root / METHODS[2]),
+        "data_manifest_sha256": text_hash(root / MANIFEST),
+        "candidate_config_hash": text_hash(root / METHODS[2]),
+        "text_hash_normalization": "CRLF to LF, matching Git text canonicalization",
+        "supersedes_unexecuted_plan": "agents/ghj/sensitivity/plan-v1-not-executed.json",
         "scope": "Same HAPT test windows already evaluated in the core study; no independent confirmation claim.",
         "budget_sim_seconds": config["evaluation"]["budget_sim_seconds"],
         "final_seeds": config["evaluation"]["final_seeds"],
@@ -69,7 +76,7 @@ def definition(root):
             "no_retuning": True, "no_champion_promotion": True,
             "shared_protocol_and_records": "unchanged; supplementary records excluded from scientific leaderboard",
         },
-        "source_hashes": {p.relative_to(root).as_posix(): file_hash(p) for p in sorted(paths)},
+        "source_hashes": {p.relative_to(root).as_posix(): text_hash(p) for p in sorted(paths)},
         "frozen_run_matrix": [{"config": method, "condition": condition, "seed": seed}
                               for condition in CONDITIONS for method in METHODS
                               for seed in config["evaluation"]["final_seeds"]],

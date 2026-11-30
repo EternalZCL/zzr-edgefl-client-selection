@@ -15,6 +15,9 @@
 
 运行前要求：按项目锁定环境执行，先freeze，再将代码、测试和plan.json提交Git。
 原代码、候选、配置、依赖、数据清单与补充代码的逐文件哈希均冻结在plan.json。
+首次v1计划在执行前发现Windows数据重建写入CRLF，而Git存储LF的可移植性问题。
+v1没有执行实验，原计划保存在plan-v1-not-executed.json；v2只统一文本哈希换行规则，
+实验方法、参数、种子和60行矩阵均不变。全部实验使用修正后提交的v2计划。
 
 ```powershell
 uv tool run --from uv==0.12.23 uv run --locked --exact python agents/ghj/sensitivity.py freeze
@@ -26,5 +29,5 @@ uv tool run --from uv==0.12.23 uv run --locked --exact python agents/ghj/sensiti
 
 已有plan.json时不要再freeze。同一run命令核验并跳过已完成记录；仅对没有终态的活动从每50轮
 原子检查点恢复。失败终态不覆盖、不删除，另立版本重试。所有四种条件都必须报告。
-大工件保存在`artifacts/sensitivity-20261130-v1/`，不入Git；个人runs内只保存不可变终态摘要。
+大工件保存在`artifacts/sensitivity-20261130-v2/`，不入Git；个人runs内只保存不可变终态摘要。
 CSV、JSON与报告由report命令在核验全部60份工件SHA-256之后生成。
