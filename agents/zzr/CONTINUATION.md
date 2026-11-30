@@ -918,3 +918,14 @@ R31完成12/12 full（正式源39e06b4），累计390=384full+6partial。主comp
 结论：实现优化实际存在且保持选择/更新语义，保留独立compact helper及测量作为工程成果；它没有支持稳定Macro-F1优势。不同费相同算法的账单与结果均保持原样，主阈值不变。6个完整基线/原费模型-state桥接、9候选逐轮主SGD/付费head/真实字节/完整228或355服务器费重建全部通过，误差0。主与原费控制全部共同轮日志除服务器/累计时间外一致；不夸大为额外存储了中间模型。390条原实验全审计通过，0incomplete/0failure。3个人专项20.784s、41共享76.467s通过；无新Ubuntu CI。
 
 下一问题（尚未实现/登记完整gate）：原−.5上次control创新诊断只覆盖6维输出bias、实际单流及round>50。先检验完整3526维控制估计在相邻访问间是否有可预测的噪声回归，并以固定12状态×8独立流评价完整更新均值误差；可保留head/bias为机制消融，不能以某维胜出替换预定full主目标、扫描系数或重开旧6D结论。这里只是候选解释性问题，不是已证实收益。若进入下一步，先登记完整gate和代码，再精确重放提取上次变化；诊断oracle不得成为免费策略信息。211…226仍未用，目标active，无外部阻塞。
+
+
+## 完整control创新的条件均值诊断（运行前登记）
+
+原6维bias/实际单流/round>50的−.5创新预测失败仍成立。本次主问题明确限定完整3526维和预定12状态（11/22/33 × 25/50/75/100）的30客户端条件更新均值，目标来自已固定8独立诊断流。固定预测为−.5上次已完成control变化，再乘原Kη=.4转换到模型更新；共同server项被中心化消去。该系数来自稳定潜在梯度+独立测量噪声的两次平均假设，不声称实际漂移SGD满足它，不扫描系数/阶段。
+
+精确重放3canonical，只在原已选用户真实完成后记full control delta和更新时间。12快照的当前模型/server/全client control须与原covariance工件逐字相同；预测构造先于本轮实际训练。全程模型/log/curve/control/真实RNG/末F1必须桥接原checkpoint。没有新local探测或辅助训练，重放自己的原训练和开放评价单独标记为重复而非独立种子。当前全量/未选梯度仅在原离线MC目标中，不传给selector；若部署full反馈须版本化、完整计费，当前费用null。
+
+预登记主gate：3seed各池化full observed MSE/zero≤.8，12状态每个<1，池化MSE减少的MC-only近似95%下界>0。8流引入的均值MC误差作无偏二阶修正另外报告，不能挑修正/未修正中较好的口径。固定head390与bias6零填充到full空间为解释消融，negative full control为参照，均不能替换full主目标。每次删除一流的MSE差恒等式验证MC influence；失败不改门槛或维度挑信号。
+
+源码提交后 `uv run --locked --exact python agents/zzr/reporting/full_control_innovation_diagnosis.py`，保存完整JSON及last_delta/full_prediction/current_control NPZ，全部输入和源SHA、真实wall/CPU和工作计数保留，不覆盖历史结果。先通过预测gate再检查实际分组/完整费用可行性，不直接大规模正式F1。
