@@ -276,3 +276,14 @@ check_repo.py --require-ready、sync_leaderboard.py --check、git diff --check�
 复现入口：对应源码运行`uv run --locked --exact python agents/zzr/reporting/next_batch_label_diagnosis.py`，专项核验`uv run --locked --exact python agents/zzr/reporting/next_batch_label_integrity.py`。既有输出拒绝覆盖。两个evidence同名JSON保留设置/源提交/输入哈希/原始NPZ URI与SHA；原始数组在artifacts/zzr-diagnostics，源码与紧凑证据本地提交。共享v10协议hash07b032f7…、数据hashf3382a02…、原成本、822条团队终态、Champion不变；课程要求文件仍原样未stage。原型诊断之前的成果已在main4452617，本轮新增尚未push/合并。
 
 本轮收尾核验：check_repo.py --require-ready、sync_leaderboard.py --check、git diff --check通过；共享生产代码/配置/协议/成本/Champion与main4452617完全一致，822条既有记录未改，用户课程要求SHA保持3039a07b…且未stage。仅新增reporting诊断，本轮实际验证为穷举数学/RNG检查、完整2880局部更新桥接和独立计数/矩审计，未重跑共享47项套件或远端CI。全部研究进程已结束，目标仍active、未完成，无阻塞。
+
+
+## R26分类边界解释被反驳（2026-11-30）
+
+假设：参数降噪未传递到分类相关方向。原R26三条轨迹和12状态重放、组别不改，完整MLP margin导数与真实float32聚合分类结果均通过数值核验。参数方差×时间比.609262/.701478/.730723，margin比反而更低：.271973/.422773/.539251；条件一步训练Macro-F1差+.002050/+.002214/+.002647，12状态中11个正。因此不支持“只减少了无关参数波动”的解释，但不改变R26完整B开放主差−.000841或R31−.000200。
+
+原预登记9da22b5首次JSON导出失败，原数组/日志保留、未持久化计数为null；a312561仅修计数序列化及新原始输出路径，重跑exit0。成功运行重复332旧轮/7968主SGD、7968原辅助head步，另360旧探针/1440SGD，0新独立完整B；18原开放评价只是重复。独立审计3391ef7通过：195数组修复前后相同、36反向梯度/1080内积、456真实聚合、444混淆矩阵/13320逐用户F1。完整计数与限制见CONTINUATION末节、decision-margin-diagnosis.json及decision-margin-integrity.json。
+
+下一问题是固定学习率下“减少噪声”是否补偿了每轮开销造成的平均进展速度损失；拟复用已保存训练logits预登记CE/F1变化率分析，尚无结果，不改正式gate或读取保留集。正式390条不变，新16种子未用，新增仍仅本地。
+
+本轮收尾：check_repo.py --require-ready、sync_leaderboard.py --check、git diff --check通过；main4452617、共享协议/成本/训练代码/Champion、全部822条团队终态和用户课程要求文件均未变。新增均为个人reporting及文档；实际验证为上述完整旧轨迹重放、JVP/真实分类桥接和独立审计，本轮没有再跑共享47项套件或远端CI。主目标未达成，goal继续active，无外部阻塞。

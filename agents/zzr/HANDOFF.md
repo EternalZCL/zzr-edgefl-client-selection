@@ -1,3 +1,19 @@
+# 最新检查点：降噪确实影响分类边界，但主目标仍未达到（2026-11-30）
+
+目标active，无阻塞；当前本地codex/zzr-next-batch-labels，main4452617未改。新增原R26解释诊断已完成：预登记9da22b5、导出修复/成功运行a312561、独立审计3391ef7。两次执行和审计都已终止，当前没有研究进程。正式390=384full+6partial不变，保留211…226未用。
+
+原“参数方差下降但分类边界不改善”的解释被反驳：三个seed的margin方差×时间比.271973/.422773/.539251，明显小于参数比.609262/.701478/.730723；12/12状态margin比<.95，条件一步训练F1差+.002050/+.002214/+.002647。线性化能量误差<.0003，数值与实际分类核验通过。**这些是训练侧条件诊断，绝不是新的完整B开放Macro-F1提升。** 原R26/R31正式负结果和所有失败方案保持。
+
+首次执行在最终JSON导出时因numpy.int64失败，v1原始NPZ/日志和export-failure.json保留，未持久化完整计数/CPU/wall为null。修复后原配置重跑v2成功，wall60.226秒；独立审计确认195数组完全相同。成功运行重复332旧轮/7968主SGD/7968head辅助步、另360旧探针/1440SGD；18次原开放评价只是重复。完整计数见CONTINUATION末节和机器证据，不能把两次重复或大量cohort当独立科研种子。
+
+复现对应源：`uv run --locked --exact python agents/zzr/reporting/decision_margin_diagnosis.py`；核验`uv run --locked --exact python agents/zzr/reporting/decision_margin_integrity.py`。已有输出拒绝覆盖，原始数组只在artifacts，输入和源哈希在evidence。新增工作未push/合并，所有团队记录/共享v10/用户未提交课程文档保留。
+
+下一可执行研究：先检查并单独登记本轮已保存logits的训练CE下降/秒与训练F1变化/秒比较，量化原额外费用是否使平均学习进展变慢，尽量不新增训练或开放评价。当前只完成分类几何解释，尚无进展速度结果；不能从variance×time直接推断固定学习率的完整B收益，也不据旧确认/测试调参。原3+6+16种子稳定门槛不变。
+
+本轮收尾：check_repo.py --require-ready、sync_leaderboard.py --check、git diff --check通过；main4452617、共享协议/成本/训练代码/Champion、全部822条团队终态和用户课程要求文件均未变。新增均为个人reporting及文档；实际验证为上述完整旧轨迹重放、JVP/真实分类桥接和独立审计，本轮没有再跑共享47项套件或远端CI。主目标未达成，goal继续active，无外部阻塞。
+
+---
+
 # 当前研究：原R26分类边界诊断已登记，尚未运行（2026-11-30）
 
 目标active；上一e50ee92下一批类别分层失败结论保留。当前在同一本地分支检查原R26固定分组的参数方差改善是否消失于训练分类margin；不新建候选，不改变原head曲率或soft-F1失败gate。完整定义、复现和支持规则见CONTINUATION末节及configs/decision-margin-diagnosis.json。代码先提交后运行；合成JVP/有限差分/设计矩验证通过，尚无真实结果。main4452617、390正式记录和全部团队历史不变。
