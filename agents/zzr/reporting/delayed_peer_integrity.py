@@ -51,7 +51,9 @@ def main():
         slices.append((name, cursor, cursor+v.numel(), v.shape))
         cursor += v.numel()
     assert cursor == 3526
-    a, b = raw['delayed-peer-replay'], raw['delayed-peer-transfer-diagnosis']
+    # NPZ members are compressed: decode each immutable array once, not per observation.
+    a = {key: raw['delayed-peer-replay'][key] for key in raw['delayed-peer-replay'].files}
+    b = {key: raw['delayed-peer-transfer-diagnosis'][key] for key in raw['delayed-peer-transfer-diagnosis'].files}
     counts = dict(peer_observations=0, matching_rounds=0, first_round_missing=0, cache_entries=0,
                   independent_training_forward_passes=0, independent_training_forward_examples=0,
                   selection_cells=0, timing_metric_cells=0, random_model_bridges=0)
