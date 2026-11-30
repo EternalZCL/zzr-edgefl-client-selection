@@ -1359,3 +1359,5 @@ check_repo.py --require-ready、sync_leaderboard.py --check、git diff --check�
 新诊断本身0候选开放评价，仅原R26完整重放重复旧开放评价并如实计数；不读确认/测试。当前真实全用户更新与训练margin只用于离线评价，绝不送进选择器或当免费服务器输入。未来若研究功能变化反馈需另行实现合法历史信息及完整成本，新接口/费用尚不存在。本轮只本地提交。
 
 源码、配置先提交，然后运行`uv run --locked --exact python agents/zzr/reporting/decision_margin_diagnosis.py`；输出evidence/decision-margin-diagnosis.json及artifacts/zzr-diagnostics/decision-margin-v1.npz拒绝覆盖。
+
+执行记录：源9da22b5已完成12快照和全部原轨迹断言，并保存decision-margin-v1.npz；最后JSON导出因mismatch_states为numpy.int64而失败（exit1）。原始数组和完整日志保留，见evidence/decision-margin-export-failure.json；末计数/CPU/wall未成功持久化，保留null，不填0。只将该计数转为Python int，改用新的v2原始输出路径，配置、种子、训练、分组、指标和gate完全不变；修复提交后原定义确定性重跑，不能算新的独立证据。

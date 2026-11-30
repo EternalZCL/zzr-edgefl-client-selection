@@ -71,7 +71,7 @@ def main():
     from sklearn.metrics import f1_score
 
     output = ROOT/'agents/zzr/evidence/decision-margin-diagnosis.json'
-    rawout = ROOT/'artifacts/zzr-diagnostics/decision-margin-v1.npz'
+    rawout = ROOT/'artifacts/zzr-diagnostics/decision-margin-v2.npz'
     if output.exists() or rawout.exists():
         raise FileExistsError('Preserve completed margin diagnosis')
     source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
@@ -340,7 +340,7 @@ def main():
                             mean_joint_minus_random_training_macro_f1=float(np.mean([r['joint_minus_random_training_macro_f1'] for r in group]))))
     gate = plan['support_rule']
     linear_valid = all(r['relative_linearization_squared_error'] <= gate['maximum_relative_linearization_squared_error_each_seed'] for r in summary)
-    mismatch_states = sum(r['margin_variance_time_ratio'] >= .95 for r in rows)
+    mismatch_states = int(sum(r['margin_variance_time_ratio'] >= .95 for r in rows))
     supported = (linear_valid and all(r['ratios']['parameter_variance'] <= gate['parameter_variance_time_ratio_max_each_seed'] and
                                      r['ratios']['margin_variance'] >= gate['margin_variance_time_ratio_min_each_seed'] for r in summary)
                  and mismatch_states >= gate['minimum_states_with_margin_ratio_at_least_0_95'])
