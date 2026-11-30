@@ -82,3 +82,8 @@ SCAFFOLD 使用共享控制变量校正梯度，server LR=1，额外张量和计
 4. 本地保存代码、精确配置、种子、源提交、不可变记录和工件SHA；用户原课程文档完整保留。没有push、合并或Champion操作。开工时main/草稿PR1/CI检查仅是当时远端快照。
 
 复现：在对应源提交运行`uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/roundN.json`；已有终态不会覆盖，新重训用reporting/prepare_replay.py创建新ID并先提交。最新恢复说明[HANDOFF.md](HANDOFF.md)，逐轮完整表[CONTINUATION_RESULTS.md](CONTINUATION_RESULTS.md)，原三轮报告[RESULTS.md](RESULTS.md)。
+
+
+### 11月30日补充：第29轮后的机制排除
+
+正式登记仍366（360full+6partial），不是新增六轮F1比较。新增六项离线机制/工程诊断均失败：误差记忆会放大预测误差；对角曲率未降低真实训练损失波动；直接均值匹配有方向偏差；互补随机化恢复无偏但收益不足；完整预测虽然数值实现正确，测得保守额外费用超过目标档。噪声校准同样不能稳定改善控制刷新。可作为中期答辩“如何排除无效解释与保证公平性”的例子，不能画成Macro-F1正提升。新增训练/预测/推理与独立实验分开计数。后续仍需新的有依据机制、冻结配对复验和另行登记独立数据评估；现有确认/测试不得重新当独立验证。

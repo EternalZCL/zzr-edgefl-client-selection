@@ -668,3 +668,8 @@ R26真实更新欧氏方差下降却未改善F1，可能因为不同参数方向
 reporting/full_forecast_numpy_feasibility.py仅为个人离线原型，不导入共享训练路径。固定三个canonical末状态×全部30训练用户=90case；各先原4步得到真实当前local，再NumPy预测对照独立PyTorch完整shadow，90fixture+90shadow共720真实离线SGD步。每case cold1次、独立7次、7批×20次完整wrapper，原始时序全保留；13320辅助full预测共53280辅助梯度步另记。验证主模型/原grad/controls/private与global RNG完全不变，预测maxabs≤5e−6。探索性费用ceil(max所有cold/个体均值/批均值)/原q+1必须≤19，不修改旧已收费用。
 
 这里只是新实现是否值得继续的短测，不冻结正式费用。若通过，仍须原真实轨迹12点full-update质量/费用gate、完整测量与新增协议桥接，再按最强baseline配对；若失败立即保留并停止同费full内核方向，不靠降低19费用或换阶段制造收益。没有新F1/确认/测试访问。
+
+
+完整NumPy预测可行性完成（源49ba587）：90例数值/主模型/grad/controls/RNG检查通过，最大绝对差2.980232238769531e−7。保留全部cold和原时序的最大费用档58单位（最大envelope2.19ms），超过既有19单位；同费工程gate失败，不部署、不重计时删异常。90fixture/360SGD+90参考shadow/360SGD、13320辅助完整预测/53280辅助梯度步全部另计，开放推理0、正式F1运行0。
+
+第29轮之后本检查点六项诊断均未通过其完整投入gate：噪声校准、误差记忆、对角曲率、直接均值匹配、互补池、完整预测同费内核。代码/实验先提交，六源逐字节核验、全部引用raw SHA验证、用户课程文档SHA不变，见post-r29-diagnostic-integrity.json。个人正式记录仍366=360full+6partial；不得把大量候选子集、额外shadow步或确定性重放算独立科研重复。目标仍active，尚无稳定提高；此处不是成功终止或外部阻塞。
