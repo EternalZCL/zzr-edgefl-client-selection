@@ -1113,3 +1113,6 @@ R23只使用总train_examples，旧6D控制是历史梯度，不是训练标签�
 成本可行gate：3seed各串行一阶率差≥baseline各点RMS rate之和的.1，至少2seed优于同阶段stale-cache，≥9/12率差正，合计近似MC-only95%下界>0。方向cos/rho全报但不将随机方向均值准确当效果门槛或收益证明。通过后还须有限步全客户端CE、完整费用、新协议/基线桥接与正式F1；失败停止固定单anchor方案，不扫anchor数/池/阶段。
 
 当前完整梯度360次backward/32976训练窗口；与旧empirical-path首梯度360例逐字核对，以及其均值与全训练等客户端gradient oracle容差5e−6。0新SGD/独立F1。源码先提交后运行 `uv run --locked --exact python agents/zzr/reporting/sequential_anchor_feasibility.py`，保留全部计费、信息边界和raw/source/input SHA。
+
+
+单随机锚点串行可行性完成（源95f7e20）：最乐观主归一一阶收益率差为−.257897/−.291831/−.258238，12/12状态为负，MC-only合计下界−.640419。每轮串行/同选择并行时间比1.713133/1.709628/1.707707；即使真实当前全局方向oracle，串行率差也全负。相同选择假想并行+.233262/+.172674/+.190161不能替换主。停止固定完整anchor先行方案，不扫反馈阶段、anchor数或池。360完整训练梯度/32976窗口，360旧首步参考精确、12总体均值最大误差1.662411e−8、90阶段计费核对，wall11.9546秒；新增SGD/独立F1均0，所有额外费用未知null。会话9325已结束，JSON与raw完整，不重新运行。正式仍390，目标active。

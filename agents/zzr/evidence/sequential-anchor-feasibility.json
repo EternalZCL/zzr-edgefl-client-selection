@@ -1,0 +1,714 @@
+{
+  "pass_optimistic_staged_cost": false,
+  "source_commit": "95f7e205bb27f7a6c5c8004d4e3e108c5cae9ac9",
+  "source_sha256": "58c82bd4299b4256327dace9cc05fee77a640edfe6b3058aa75480f3c3bba672",
+  "inputs": [
+    {
+      "uri": "agents/zzr/evidence/prototype-noise-floor-diagnosis.json",
+      "sha256": "26ece5731137a6eb2433eae46f96f5a006d681e58b9cc9de45c631ecde3fbcb8"
+    },
+    {
+      "uri": "agents/zzr/evidence/covariance-path-diagnosis.json",
+      "sha256": "2907d77efde9867151318bfb266ad42a1e4a26fb287f9d418ac2cdecdd1d88e1"
+    },
+    {
+      "uri": "agents/zzr/evidence/empirical-gradient-transport-diagnosis.json",
+      "sha256": "7d0523b1ef2d20daaf4ba877da0153f7de486aaaf9bf23d0d3c37546d7333351"
+    },
+    {
+      "uri": "agents/zzr/evidence/local-gain-utility-diagnosis.json",
+      "sha256": "8ef08da297349afb8a4d0982f56275a45d70a25bfa9531a523d0614d08039f8b"
+    },
+    {
+      "uri": "agents/zzr/evidence/empirical-path-diagnosis.json",
+      "sha256": "3c3785ac6acc1fe9ad6373e8f0dca69730f76fbae87e0070999114f1fc88c58a"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/prototype-noise-floor-v1.npz",
+      "sha256": "9a3b5c178b93a7fd464a8c3f340d8ab45acd196293af45e95aaa7c60bf0bf9b1"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/covariance-path-v1.npz",
+      "sha256": "8eb1642aeaef047d9243aa4a17291e8227bd23df89f769ee9049bf61cd0b9685"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/empirical-gradient-transport-v1.npz",
+      "sha256": "8dc897273ff33a149692c48811b38c54b447aead0490b754d6890a5f413da6d8"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/local-gain-utility-v1.npz",
+      "sha256": "0c6872c819838502db20b4929d37089d78ed8f56a34c9b96b4403f423df4a909"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/empirical-path-v1.npz",
+      "sha256": "f19719672f5c8110f62b5b52e6f4aba519a408a0b2aa7ebb6747e90907868b75"
+    },
+    {
+      "uri": "configs/benchmark/hapt_v1.json",
+      "sha256": "619da6112426effd0eec826d8a3f38f439dca737ebfbfa15d6994b05a995413e"
+    },
+    {
+      "uri": "configs/system/cost_model.json",
+      "sha256": "716297de38d863e65e0caa41717c433aff9d7d4ee9e286587844e6eda7be3ed8"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-001/summary.json",
+      "sha256": "ca9b313a99c028d96132841d4ffce4c1032efcdcba84a76b67c469ebc7cb2280"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-001/rounds.jsonl",
+      "sha256": "05de51b5b45226569e78175b2dae956aa80dd06b226db504241fd9011f8f16e5"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-002/summary.json",
+      "sha256": "27ea0bead06680ef4aaba8c2fb4fb8df29040d79a13d688dcc2e8e5e3dec4a80"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-002/rounds.jsonl",
+      "sha256": "ef93fe44b3d7e643e044767e222ba02691e9483c067f8190278879c2a604b96d"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-003/summary.json",
+      "sha256": "03b6ce28c57bcd44845c6993967195f7575415303898a4bfcead03b3fce6f453"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-003/rounds.jsonl",
+      "sha256": "488dd5f7bbe1a5a68cce84b91bcf231fa9b6d496e5e826a884bf8c3e89affc6a"
+    }
+  ],
+  "raw_artifact_uri": "artifacts/zzr-diagnostics/sequential-anchor-v1.npz",
+  "raw_artifact_sha256": "0e898fb0de402b70f28e9b0486fbedf479a1adfbe3f5098797436f19337e1aa2",
+  "rows": [
+    {
+      "seed": 11,
+      "round": 25,
+      "metrics": {
+        "random_sequential": {
+          "progress_rate": 0.14830256126768723,
+          "mean_seconds": 0.11632530109447982,
+          "rate_difference": -0.1050670096785156,
+          "draw_mc_se": 0.008988127060069672,
+          "pool_mc_se": 0.0012039196459058149
+        },
+        "random_parallel_reference": {
+          "progress_rate": 0.2533695709462028,
+          "mean_seconds": 0.06808765562542309
+        },
+        "anchor_cv_sequential": {
+          "progress_rate": 0.18195938203026446,
+          "mean_seconds": 0.11523213859443883,
+          "rate_difference": -0.07141018891593837,
+          "draw_mc_se": 0.00907697780518941,
+          "pool_mc_se": 0.002543665540620363
+        },
+        "anchor_cv_parallel_reference": {
+          "progress_rate": 0.3111411671049279,
+          "mean_seconds": 0.0673892462503969,
+          "rate_difference": 0.05777159615872507,
+          "draw_mc_se": 0.013260305463311325,
+          "pool_mc_se": 0.0030303364736366588
+        },
+        "stale_cache_sequential": {
+          "progress_rate": 0.13939371777550008,
+          "mean_seconds": 0.11656063468823864,
+          "rate_difference": -0.11397585317070275,
+          "draw_mc_se": 0.010151185546259213,
+          "pool_mc_se": 0.002499722052670717
+        },
+        "oracle_current_gradient_sequential": {
+          "progress_rate": 0.1919224746573121,
+          "mean_seconds": 0.11522454718818854,
+          "rate_difference": -0.061447096288890724,
+          "draw_mc_se": 0.01037538262515118,
+          "pool_mc_se": 0.0024249775377644237
+        }
+      },
+      "baseline_rms_rate": 0.26141786239311376,
+      "mean_uniform_anchor_gradient_cosine": 0.7736285814528827,
+      "mean_uniform_anchor_score_rho": 0.4974564330737857,
+      "serial_to_same_selection_parallel": 1.70994847109987
+    },
+    {
+      "seed": 11,
+      "round": 50,
+      "metrics": {
+        "random_sequential": {
+          "progress_rate": 0.2392039177987789,
+          "mean_seconds": 0.11660618312574035,
+          "rate_difference": -0.17155325950181324,
+          "draw_mc_se": 0.011570684603836222,
+          "pool_mc_se": 0.002208062772052568
+        },
+        "random_parallel_reference": {
+          "progress_rate": 0.41075717730059214,
+          "mean_seconds": 0.06790546187541625
+        },
+        "anchor_cv_sequential": {
+          "progress_rate": 0.2944495954506157,
+          "mean_seconds": 0.1163860323444821,
+          "rate_difference": -0.11630758184997642,
+          "draw_mc_se": 0.019032892852070278,
+          "pool_mc_se": 0.004540846006982628
+        },
+        "anchor_cv_parallel_reference": {
+          "progress_rate": 0.5049518207369533,
+          "mean_seconds": 0.06786750484416483,
+          "rate_difference": 0.09419464343636119,
+          "draw_mc_se": 0.02014712023694104,
+          "pool_mc_se": 0.00504286001162328
+        },
+        "stale_cache_sequential": {
+          "progress_rate": 0.2515524466846611,
+          "mean_seconds": 0.11500439640693029,
+          "rate_difference": -0.15920473061593104,
+          "draw_mc_se": 0.01562714278793952,
+          "pool_mc_se": 0.004587413773837702
+        },
+        "oracle_current_gradient_sequential": {
+          "progress_rate": 0.3016657505227075,
+          "mean_seconds": 0.11646194640698494,
+          "rate_difference": -0.10909142677788464,
+          "draw_mc_se": 0.02058072328973852,
+          "pool_mc_se": 0.004657791383914588
+        }
+      },
+      "baseline_rms_rate": 0.4301765203244657,
+      "mean_uniform_anchor_gradient_cosine": 0.8678951897975988,
+      "mean_uniform_anchor_score_rho": 0.41285873192436034,
+      "serial_to_same_selection_parallel": 1.7149007114925463
+    },
+    {
+      "seed": 11,
+      "round": 75,
+      "metrics": {
+        "random_sequential": {
+          "progress_rate": 0.04212951798214431,
+          "mean_seconds": 0.11612792453197242,
+          "rate_difference": -0.029917904267552885,
+          "draw_mc_se": 0.005492962757778107,
+          "pool_mc_se": 0.0005771163960491303
+        },
+        "random_parallel_reference": {
+          "progress_rate": 0.0720474222496972,
+          "mean_seconds": 0.06790546187541625
+        },
+        "anchor_cv_sequential": {
+          "progress_rate": 0.05219599618069104,
+          "mean_seconds": 0.11378977140688475,
+          "rate_difference": -0.019851426069006153,
+          "draw_mc_se": 0.005731024398226725,
+          "pool_mc_se": 0.0012705270435461988
+        },
+        "anchor_cv_parallel_reference": {
+          "progress_rate": 0.08954754143619482,
+          "mean_seconds": 0.06632644937535705,
+          "rate_difference": 0.01750011918649763,
+          "draw_mc_se": 0.004444019117757104,
+          "pool_mc_se": 0.0016289471851608439
+        },
+        "stale_cache_sequential": {
+          "progress_rate": 0.03848033239680187,
+          "mean_seconds": 0.11695538781325344,
+          "rate_difference": -0.033567089852895325,
+          "draw_mc_se": 0.006251916153735431,
+          "pool_mc_se": 0.001255835054540974
+        },
+        "oracle_current_gradient_sequential": {
+          "progress_rate": 0.06384012945380145,
+          "mean_seconds": 0.11239295265683237,
+          "rate_difference": -0.008207292795895743,
+          "draw_mc_se": 0.006388342747918077,
+          "pool_mc_se": 0.0012108311719180608
+        }
+      },
+      "baseline_rms_rate": 0.07977503833390835,
+      "mean_uniform_anchor_gradient_cosine": 0.5500423781177748,
+      "mean_uniform_anchor_score_rho": 0.24449388209121242,
+      "serial_to_same_selection_parallel": 1.715601731715225
+    },
+    {
+      "seed": 11,
+      "round": 100,
+      "metrics": {
+        "random_sequential": {
+          "progress_rate": 0.08290516256401642,
+          "mean_seconds": 0.11699334484450487,
+          "rate_difference": -0.05910540465279973,
+          "draw_mc_se": 0.007324302799215575,
+          "pool_mc_se": 0.0011838001307004741
+        },
+        "random_parallel_reference": {
+          "progress_rate": 0.14201056721681615,
+          "mean_seconds": 0.06830021500043106
+        },
+        "anchor_cv_sequential": {
+          "progress_rate": 0.11034765189758944,
+          "mean_seconds": 0.11577871984445932,
+          "rate_difference": -0.031662915319226714,
+          "draw_mc_se": 0.010109266576101185,
+          "pool_mc_se": 0.002399720235576027
+        },
+        "anchor_cv_parallel_reference": {
+          "progress_rate": 0.18892405548378505,
+          "mean_seconds": 0.06762457984415572,
+          "rate_difference": 0.046913488266968895,
+          "draw_mc_se": 0.011435818448923194,
+          "pool_mc_se": 0.0026540088501961373
+        },
+        "stale_cache_sequential": {
+          "progress_rate": 0.0498904933956337,
+          "mean_seconds": 0.11763861437577906,
+          "rate_difference": -0.09212007382118245,
+          "draw_mc_se": 0.010563380226055906,
+          "pool_mc_se": 0.002445735267466727
+        },
+        "oracle_current_gradient_sequential": {
+          "progress_rate": 0.12556187199718083,
+          "mean_seconds": 0.11438949250065723,
+          "rate_difference": -0.016448695219635323,
+          "draw_mc_se": 0.011776514531115206,
+          "pool_mc_se": 0.0024064027602341484
+        }
+      },
+      "baseline_rms_rate": 0.156257929449886,
+      "mean_uniform_anchor_gradient_cosine": 0.6997983083366545,
+      "mean_uniform_anchor_score_rho": 0.3974638487208009,
+      "serial_to_same_selection_parallel": 1.71208043157203
+    },
+    {
+      "seed": 22,
+      "round": 25,
+      "metrics": {
+        "random_sequential": {
+          "progress_rate": 0.08482507559599804,
+          "mean_seconds": 0.116089967500721,
+          "rate_difference": -0.060255238291960375,
+          "draw_mc_se": 0.004015240367018534,
+          "pool_mc_se": 0.000702894955366039
+        },
+        "random_parallel_reference": {
+          "progress_rate": 0.14508031388795842,
+          "mean_seconds": 0.06787509625041512
+        },
+        "anchor_cv_sequential": {
+          "progress_rate": 0.08975461885224496,
+          "mean_seconds": 0.11605960187571986,
+          "rate_difference": -0.055325695035713454,
+          "draw_mc_se": 0.003976901645851211,
+          "pool_mc_se": 0.0013285926721759993
+        },
+        "anchor_cv_parallel_reference": {
+          "progress_rate": 0.15402263653388173,
+          "mean_seconds": 0.067632171250406,
+          "rate_difference": 0.008942322645923317,
+          "draw_mc_se": 0.00233779552044427,
+          "pool_mc_se": 0.001494613454327914
+        },
+        "stale_cache_sequential": {
+          "progress_rate": 0.08275501227305698,
+          "mean_seconds": 0.11616588156322384,
+          "rate_difference": -0.062325301614901435,
+          "draw_mc_se": 0.005366513206297158,
+          "pool_mc_se": 0.0013687235600522401
+        },
+        "oracle_current_gradient_sequential": {
+          "progress_rate": 0.09958906953514071,
+          "mean_seconds": 0.11712239875075971,
+          "rate_difference": -0.045491244352817706,
+          "draw_mc_se": 0.005635849741227988,
+          "pool_mc_se": 0.001296548897268533
+        }
+      },
+      "baseline_rms_rate": 0.1492761887856023,
+      "mean_uniform_anchor_gradient_cosine": 0.485044147084165,
+      "mean_uniform_anchor_score_rho": 0.09187986651835373,
+      "serial_to_same_selection_parallel": 1.7160413414203841
+    },
+    {
+      "seed": 22,
+      "round": 50,
+      "metrics": {
+        "random_sequential": {
+          "progress_rate": 0.20770383451655436,
+          "mean_seconds": 0.11587740812571302,
+          "rate_difference": -0.1468913459124256,
+          "draw_mc_se": 0.010070679652268568,
+          "pool_mc_se": 0.0015359653333405793
+        },
+        "random_parallel_reference": {
+          "progress_rate": 0.35459518042898,
+          "mean_seconds": 0.06787509625041512
+        },
+        "anchor_cv_sequential": {
+          "progress_rate": 0.26395167607785286,
+          "mean_seconds": 0.11624179562572669,
+          "rate_difference": -0.09064350435112711,
+          "draw_mc_se": 0.011505932924053207,
+          "pool_mc_se": 0.0028335451907356406
+        },
+        "anchor_cv_parallel_reference": {
+          "progress_rate": 0.4506281866202694,
+          "mean_seconds": 0.06808765562542309,
+          "rate_difference": 0.0960330061912894,
+          "draw_mc_se": 0.01849544386430583,
+          "pool_mc_se": 0.0032423258750796193
+        },
+        "stale_cache_sequential": {
+          "progress_rate": 0.18778533927167881,
+          "mean_seconds": 0.11515622453193598,
+          "rate_difference": -0.16680984115730116,
+          "draw_mc_se": 0.015733108324758723,
+          "pool_mc_se": 0.0030340442564579717
+        },
+        "oracle_current_gradient_sequential": {
+          "progress_rate": 0.2731182521536999,
+          "mean_seconds": 0.11676560265699633,
+          "rate_difference": -0.08147692827528008,
+          "draw_mc_se": 0.012741063621335104,
+          "pool_mc_se": 0.0028368227603813934
+        }
+      },
+      "baseline_rms_rate": 0.3633771028052121,
+      "mean_uniform_anchor_gradient_cosine": 0.86705993969544,
+      "mean_uniform_anchor_score_rho": 0.6449388209121244,
+      "serial_to_same_selection_parallel": 1.707237450870954
+    },
+    {
+      "seed": 22,
+      "round": 75,
+      "metrics": {
+        "random_sequential": {
+          "progress_rate": 0.08881117961790477,
+          "mean_seconds": 0.11600646203196786,
+          "rate_difference": -0.06311342715672222,
+          "draw_mc_se": 0.007288537916884085,
+          "pool_mc_se": 0.0011136077399218527
+        },
+        "random_parallel_reference": {
+          "progress_rate": 0.151924606774627,
+          "mean_seconds": 0.06781436500041284
+        },
+        "anchor_cv_sequential": {
+          "progress_rate": 0.10790033246504742,
+          "mean_seconds": 0.11619624718822498,
+          "rate_difference": -0.04402427430957957,
+          "draw_mc_se": 0.009267677649832582,
+          "pool_mc_se": 0.002300455962085998
+        },
+        "anchor_cv_parallel_reference": {
+          "progress_rate": 0.18430369765960408,
+          "mean_seconds": 0.06802692437542081,
+          "rate_difference": 0.03237909088497709,
+          "draw_mc_se": 0.011498039617410602,
+          "pool_mc_se": 0.0026705665355734173
+        },
+        "stale_cache_sequential": {
+          "progress_rate": 0.08370467097676806,
+          "mean_seconds": 0.11676560265699633,
+          "rate_difference": -0.06821993579785893,
+          "draw_mc_se": 0.010701492489414896,
+          "pool_mc_se": 0.0022945105866663917
+        },
+        "oracle_current_gradient_sequential": {
+          "progress_rate": 0.1203359481294606,
+          "mean_seconds": 0.11565725734445477,
+          "rate_difference": -0.0315886586451664,
+          "draw_mc_se": 0.010466446896890668,
+          "pool_mc_se": 0.0022052074409301694
+        }
+      },
+      "baseline_rms_rate": 0.1644976190021974,
+      "mean_uniform_anchor_gradient_cosine": 0.7206221841303099,
+      "mean_uniform_anchor_score_rho": 0.3175824990730441,
+      "serial_to_same_selection_parallel": 1.7080920276061826
+    },
+    {
+      "seed": 22,
+      "round": 100,
+      "metrics": {
+        "random_sequential": {
+          "progress_rate": 0.10932122067099667,
+          "mean_seconds": 0.11590018234446388,
+          "rate_difference": -0.07743387870206647,
+          "draw_mc_se": 0.012717204704222681,
+          "pool_mc_se": 0.001660252079958102
+        },
+        "random_parallel_reference": {
+          "progress_rate": 0.18675509937306314,
+          "mean_seconds": 0.06784473062541398
+        },
+        "anchor_cv_sequential": {
+          "progress_rate": 0.11845975861906785,
+          "mean_seconds": 0.11779044250078476,
+          "rate_difference": -0.06829534075399529,
+          "draw_mc_se": 0.014450863595482522,
+          "pool_mc_se": 0.0035455160019272477
+        },
+        "anchor_cv_parallel_reference": {
+          "progress_rate": 0.20222761703694742,
+          "mean_seconds": 0.06899862437545724,
+          "rate_difference": 0.015472517663884272,
+          "draw_mc_se": 0.018386016320244076,
+          "pool_mc_se": 0.0042161598060137615
+        },
+        "stale_cache_sequential": {
+          "progress_rate": 0.09884867237367065,
+          "mean_seconds": 0.1124764581255855,
+          "rate_difference": -0.0879064269993925,
+          "draw_mc_se": 0.022487677957435736,
+          "pool_mc_se": 0.0038262142644009565
+        },
+        "oracle_current_gradient_sequential": {
+          "progress_rate": 0.11396474690923411,
+          "mean_seconds": 0.1178208081257859,
+          "rate_difference": -0.07279035246382903,
+          "draw_mc_se": 0.016204747117562215,
+          "pool_mc_se": 0.0033651258738698403
+        }
+      },
+      "baseline_rms_rate": 0.2079109312568703,
+      "mean_uniform_anchor_gradient_cosine": 0.8514515654806405,
+      "mean_uniform_anchor_score_rho": 0.1752169076751947,
+      "serial_to_same_selection_parallel": 1.7071418969141468
+    },
+    {
+      "seed": 33,
+      "round": 25,
+      "metrics": {
+        "random_sequential": {
+          "progress_rate": 0.0664845750500855,
+          "mean_seconds": 0.11630252687572896,
+          "rate_difference": -0.04723182793679748,
+          "draw_mc_se": 0.0034504258075392347,
+          "pool_mc_se": 0.0006156539578216114
+        },
+        "random_parallel_reference": {
+          "progress_rate": 0.11371640298688297,
+          "mean_seconds": 0.06799655875041967
+        },
+        "anchor_cv_sequential": {
+          "progress_rate": 0.0729461084991057,
+          "mean_seconds": 0.11535360109444338,
+          "rate_difference": -0.040770294487777275,
+          "draw_mc_se": 0.0036482920210783067,
+          "pool_mc_se": 0.0012524834376783122
+        },
+        "anchor_cv_parallel_reference": {
+          "progress_rate": 0.12478122518415337,
+          "mean_seconds": 0.0674347946878986,
+          "rate_difference": 0.011064822197270396,
+          "draw_mc_se": 0.0033078829045435037,
+          "pool_mc_se": 0.001575062773292737
+        },
+        "stale_cache_sequential": {
+          "progress_rate": 0.05719002586603454,
+          "mean_seconds": 0.11758547453202707,
+          "rate_difference": -0.05652637712084843,
+          "draw_mc_se": 0.005196817180442053,
+          "pool_mc_se": 0.0012259955544034905
+        },
+        "oracle_current_gradient_sequential": {
+          "progress_rate": 0.08530398118547582,
+          "mean_seconds": 0.11360757765687791,
+          "rate_difference": -0.028412421801407156,
+          "draw_mc_se": 0.004879625355491196,
+          "pool_mc_se": 0.0012394680492457996
+        }
+      },
+      "baseline_rms_rate": 0.11800290970164679,
+      "mean_uniform_anchor_gradient_cosine": 0.6030612679068689,
+      "mean_uniform_anchor_score_rho": 0.19980719317760473,
+      "serial_to_same_selection_parallel": 1.7105946808071764
+    },
+    {
+      "seed": 33,
+      "round": 50,
+      "metrics": {
+        "random_sequential": {
+          "progress_rate": 0.024072458991905264,
+          "mean_seconds": 0.11583185968821132,
+          "rate_difference": -0.01698988879708839,
+          "draw_mc_se": 0.0026399141310974755,
+          "pool_mc_se": 0.0004481852849440685
+        },
+        "random_parallel_reference": {
+          "progress_rate": 0.041062347788993654,
+          "mean_seconds": 0.06790546187541625
+        },
+        "anchor_cv_sequential": {
+          "progress_rate": 0.028596953171514734,
+          "mean_seconds": 0.11646953781323523,
+          "rate_difference": -0.01246539461747892,
+          "draw_mc_se": 0.0028559878116653564,
+          "pool_mc_se": 0.0010213293351723648
+        },
+        "anchor_cv_parallel_reference": {
+          "progress_rate": 0.04889563521683052,
+          "mean_seconds": 0.06811802125042422,
+          "rate_difference": 0.007833287427836864,
+          "draw_mc_se": 0.0018973563920628067,
+          "pool_mc_se": 0.0012519455793192013
+        },
+        "stale_cache_sequential": {
+          "progress_rate": 0.01402723869053452,
+          "mean_seconds": 0.11560411750070278,
+          "rate_difference": -0.027035109098459135,
+          "draw_mc_se": 0.004522936758002978,
+          "pool_mc_se": 0.0009251782520893696
+        },
+        "oracle_current_gradient_sequential": {
+          "progress_rate": 0.03475531621436769,
+          "mean_seconds": 0.11681115109449804,
+          "rate_difference": -0.0063070315746259625,
+          "draw_mc_se": 0.003812187374674165,
+          "pool_mc_se": 0.0009503625563446435
+        }
+      },
+      "baseline_rms_rate": 0.047498595721459154,
+      "mean_uniform_anchor_gradient_cosine": 0.42555687187191643,
+      "mean_uniform_anchor_score_rho": 0.16664441972562105,
+      "serial_to_same_selection_parallel": 1.7098197463055327
+    },
+    {
+      "seed": 33,
+      "round": 75,
+      "metrics": {
+        "random_sequential": {
+          "progress_rate": 0.04605824783831654,
+          "mean_seconds": 0.11527009562569025,
+          "rate_difference": -0.032406717825780015,
+          "draw_mc_se": 0.00693774156865891,
+          "pool_mc_se": 0.0008076383710624224
+        },
+        "random_parallel_reference": {
+          "progress_rate": 0.07846496566409655,
+          "mean_seconds": 0.06766253687540714
+        },
+        "anchor_cv_sequential": {
+          "progress_rate": 0.06444085860935493,
+          "mean_seconds": 0.1162873440632284,
+          "rate_difference": -0.014024107054741622,
+          "draw_mc_se": 0.010673996127961723,
+          "pool_mc_se": 0.0017413652366709575
+        },
+        "anchor_cv_parallel_reference": {
+          "progress_rate": 0.10952166872535685,
+          "mean_seconds": 0.06842167750043561,
+          "rate_difference": 0.031056703061260293,
+          "draw_mc_se": 0.009227611264060236,
+          "pool_mc_se": 0.001978332777333617
+        },
+        "stale_cache_sequential": {
+          "progress_rate": 0.016631647898686312,
+          "mean_seconds": 0.114009922188143,
+          "rate_difference": -0.06183331776541024,
+          "draw_mc_se": 0.007207610858240679,
+          "pool_mc_se": 0.0016321357594691658
+        },
+        "oracle_current_gradient_sequential": {
+          "progress_rate": 0.07219936699411816,
+          "mean_seconds": 0.11631770968822953,
+          "rate_difference": -0.0062655986699783894,
+          "draw_mc_se": 0.012790578582005215,
+          "pool_mc_se": 0.0017127441084401496
+        }
+      },
+      "baseline_rms_rate": 0.0900940213202581,
+      "mean_uniform_anchor_gradient_cosine": 0.6370269141143221,
+      "mean_uniform_anchor_score_rho": 0.43055246570263256,
+      "serial_to_same_selection_parallel": 1.6995687377364879
+    },
+    {
+      "seed": 33,
+      "round": 100,
+      "metrics": {
+        "random_sequential": {
+          "progress_rate": 0.01348849782044724,
+          "mean_seconds": 0.11676560265699633,
+          "rate_difference": -0.009540634590563379,
+          "draw_mc_se": 0.0019087248138723752,
+          "pool_mc_se": 0.0003905586975043184
+        },
+        "random_parallel_reference": {
+          "progress_rate": 0.02302913241101062,
+          "mean_seconds": 0.06839131187543447
+        },
+        "anchor_cv_sequential": {
+          "progress_rate": 0.016165743137274518,
+          "mean_seconds": 0.11726663546951512,
+          "rate_difference": -0.006863389273736101,
+          "draw_mc_se": 0.002166985664433512,
+          "pool_mc_se": 0.0008855737038708795
+        },
+        "anchor_cv_parallel_reference": {
+          "progress_rate": 0.027657068344992847,
+          "mean_seconds": 0.06854314000044016,
+          "rate_difference": 0.004627935933982228,
+          "draw_mc_se": 0.0014478378847422879,
+          "pool_mc_se": 0.0011573049257137887
+        },
+        "stale_cache_sequential": {
+          "progress_rate": 0.014653970211509128,
+          "mean_seconds": 0.11753992609452536,
+          "rate_difference": -0.00837516219950149,
+          "draw_mc_se": 0.0028310113193899572,
+          "pool_mc_se": 0.0008061626538908249
+        },
+        "oracle_current_gradient_sequential": {
+          "progress_rate": 0.024933744165769624,
+          "mean_seconds": 0.11720590421951284,
+          "rate_difference": 0.0019046117547590058,
+          "draw_mc_se": 0.00344593184167584,
+          "pool_mc_se": 0.0007926303071118264
+        }
+      },
+      "baseline_rms_rate": 0.03143891197426697,
+      "mean_uniform_anchor_gradient_cosine": 0.3438522756088675,
+      "mean_uniform_anchor_score_rho": 0.12680756395995554,
+      "serial_to_same_selection_parallel": 1.710844228448858
+    }
+  ],
+  "summary": [
+    {
+      "seed": 11,
+      "sequential_normalized_rate_gain": -0.2578967858427686,
+      "same_selection_parallel_normalized_rate_gain": 0.23326160761819015,
+      "perfect_direction_sequential_normalized_rate_gain": -0.21042341084143934,
+      "anchor_minus_stale_sequential_rate": 0.1596356353065639,
+      "mean_serial_time_ratio": 1.7131328364699179,
+      "mean_anchor_direction_cosine": 0.7228411144262277
+    },
+    {
+      "seed": 22,
+      "sequential_normalized_rate_gain": -0.29183137520714003,
+      "same_selection_parallel_normalized_rate_gain": 0.17267373889563245,
+      "perfect_direction_sequential_normalized_rate_gain": -0.26139098173473474,
+      "anchor_minus_stale_sequential_rate": 0.12697269111903858,
+      "mean_serial_time_ratio": 1.7096281792029169,
+      "mean_anchor_direction_cosine": 0.7310444590976388
+    },
+    {
+      "seed": 33,
+      "sequential_normalized_rate_gain": -0.2582379513931856,
+      "same_selection_parallel_normalized_rate_gain": 0.19016097463498222,
+      "perfect_direction_sequential_normalized_rate_gain": -0.1361524438177181,
+      "anchor_minus_stale_sequential_rate": 0.07964678075048538,
+      "mean_serial_time_ratio": 1.7077068483245137,
+      "mean_anchor_direction_cosine": 0.5023743323754937
+    }
+  ],
+  "primary_mc_only_lower95": -0.640418846635322,
+  "full_gradient_reference_checks": 360,
+  "max_population_gradient_error": 1.662410795827407e-08,
+  "offline_current_full_gradient_passes": 360,
+  "offline_current_gradient_examples": 32976,
+  "new_sgd_steps": 0,
+  "new_independent_performance_runs": 0,
+  "two_stage_accounting_checks": 90,
+  "formal_extra_gradient_or_message_cost": null,
+  "formal_selector_cost": null,
+  "wall_seconds": 11.954563399980543,
+  "cpu_seconds": 11.671875,
+  "gate": "Fixed single uniform anchor then5 of remaining11: all3 staged normalized first-order rate gains>=.1, >=2seed better than same-stage stale cache, >=9/12 positive gains, pooled conditional MC-only lower95>0. Original server once + full anchor device time + max other5 device time. All extra feedback fees omitted optimistically. No pilot-count/pool/phase/mixture search; oracle and impossible parallel reference cannot replace primary.",
+  "limitations": "Only the already selected/trained anchor could expose its current gradient in a future protocol. All30 current gradients here enumerate separate hypothetical anchors offline, never jointly enter choose_after_anchor. All six updates must still start from one old global snapshot. First-order train utility, four heldout draws and512 pools are not finite-step CE or F1. A real staged implementation would need revised accounting/admission, exact extra compute/bytes and charges for an executed anchor if remaining training cannot fit. No shared protocol or production policy is changed. Oracle direction is a reference, not a mathematical bound on every possible scheme."
+}
