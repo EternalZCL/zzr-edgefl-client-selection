@@ -49,15 +49,17 @@ def main():
         for a,b in zip(logs[:5],baseline['logs'][:5]):
             for key in ('selected_clients','mean_local_loss','training_steps','up_bytes','down_bytes'):assert a[key]==b[key]
         effective=dict(cost);effective['server_round_seconds']+=cost['scaffold_server_extra_seconds']+fee['charged_seconds'];effective['reference_train_step_seconds']=cost['scaffold_train_step_seconds']
-        elapsed=0.;max_error=0.
+        elapsed=0.;max_error=0.;prior_steps=0;prior_up=0;prior_down=0
         for row in logs:
-            assert row['training_steps']==24 and row['selector_seconds']==fee['charged_seconds']
+            steps=row['training_steps']-prior_steps;up=row['up_bytes']-prior_up;down=row['down_bytes']-prior_down
+            assert steps==24 and row['selector_seconds']==fee['charged_seconds']
             assert not any(key.startswith(('head_forecast','control_residual','gradient_')) for key in row)
-            assert (row['up_bytes'],row['down_bytes'])==(baseline['logs'][0]['up_bytes'],baseline['logs'][0]['down_bytes'])
+            assert (up,down)==(baseline['logs'][0]['up_bytes'],baseline['logs'][0]['down_bytes'])
             selected=row['selected_clients'];clients=[SimpleNamespace(client_id=c,compute_time_multiplier=speeds[str(c)]) for c in selected]
-            messages={c:(row['down_bytes']//6,row['up_bytes']//6) for c in selected}
+            messages={c:(down//6,up//6) for c in selected}
             elapsed+=measure_round_cost(cfg,clients,messages,effective)['sim_seconds']
             max_error=max(max_error,abs(elapsed-row['sim_seconds_used']))
+            prior_steps=row['training_steps'];prior_up=row['up_bytes'];prior_down=row['down_bytes']
         assert max_error<1e-12 and elapsed<=cfg['evaluation']['budget_sim_seconds']
         choices=[sorted(row['selected_clients']) for row in logs[5:]];ids=sorted(int(c) for c in speeds)
         for start in range(0,len(choices)-4,5):assert sorted(c for group in choices[start:start+5] for c in group)==ids
@@ -74,6 +76,7 @@ def main():
                        'new_local_work_or_messages':False,'participation_range':[min(summary['participations'].values()),max(summary['participations'].values())]})
     assert len(bridges)==3 and len(audits)==9
     write_json(output,{'all_checks_pass':True,'formal_source_commit':manifest_commit,'same_protocol_baseline_bridges':bridges,'candidate_rows':audits,
+                       'earlier_audit_failure':{'source_commit':'8f60eab','reason':'Audit incorrectly treated cumulative training_steps/up_bytes/down_bytes logs as per-round values. Corrected to adjacent differences; no source experiment or immutable record changed.'},
                        'cost_evidence_sha256':file_hash(ROOT/'agents/zzr/evidence/flipflop-cost-v1.json'),
                        'limitations':'This verifies implementation, billing and exact replay; it is not evidence that Macro-F1 improved. Per-cycle equal counts do not imply uniform conditional round marginals, and final partial cycles remain reported.'})
     print('R30:3 exact canonical bridges;9 fully billed candidate/control trajectories verified')

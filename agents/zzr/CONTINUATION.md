@@ -839,3 +839,6 @@ reporting/full_forecast_numpy_feasibility.py仅为个人离线原型，不导入
 
 
 第30轮源码4ec609c专项3项测试18.702s通过；独占开销测量完整保留为flipflop-cost-v1.json及gzip原时序。最高冷包络.0009324s，统一向上取26个原Oort单位=.0010035999980573251s/轮，三模式与5轮warmup同费，无新local compute/消息。个别逐次突刺保留，非硬墙钟上界。精确三配置与round30固定12full已生成，将连同费用提交后执行。
+
+
+R30的12full均完成。首次专用审计源8f60eab因将日志累计training_steps/up_bytes/down_bytes误当单轮量而断言失败；实际step序列24,48,…、selector收费恒26单位正确。只修审计为相邻差，原训练源码8dd8742、全部不可变记录/工件与费用不变，不重跑正式实验；修正提交后重新审计。
