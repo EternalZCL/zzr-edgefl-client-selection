@@ -1069,3 +1069,16 @@ R23只使用总train_examples，旧6D控制是历史梯度，不是训练标签�
 主gate沿用效用标准：3seed各平均held-out utility Spearman≥.5、归一化进展率差≥.1；至少2seed优于同池RMS；12点平均方向cos均≥.95；至少9点进展率正；合计近似MC-only95%下界>0。全部额外完整梯度/上传/当前c暴露/缓存费用乐观省略、实际未知null；通过仅进入后续有限步损失与费用检验。oracle只定位瓶颈，其区间条件于固定前4构造流，不能当独立性能或因果百分比。
 
 0新增SGD/数据前向/独立F1。源码先提交后执行 `uv run --locked --exact python agents/zzr/reporting/utility_information_diagnosis.py`；所有分数、分组、独立held-out贡献、source/input/raw SHA保留。失败停止主历史梯度×server方向效用评分，不切换oracle或换stream halves追信号。
+
+
+2×2对照完成（源443c969）：主历史梯度×server方向rho=−.507341/−.322136/−.413682，归一进展率差−.290604/−.174816/−.318565，失败。server与当前真实训练梯度平均cos=−.064498/−.080247/.288915。只替换当前方向的oracle rho=.528921/.425362/.496663、率差+.314172/+.223280/+.400815；只换当前更新仍负；两者都换也正。仅支持方向陈旧/偏差是明显瓶颈，oracle并非可部署收益。前4构造/后4统一评价，0新训练/前向/F1，旧主失败不变。
+
+## 已选客户端局部终点梯度的方向信息检验（运行前登记）
+
+新增信息假设：无需在聚合后再广播模型，已选客户端已持有自己的局部终点模型，可在原4步结束后额外计算完整训练梯度g_post。对上一已完成均匀6人轮，D_post=mean30旧post缓存+mean_selected(g_post_new−旧post缓存)。同信息控制D_pre用完整训练梯度before及其缓存，区分局部终点与一轮陈旧接收模型。均匀边际保证该公式无偏估计“所有用户潜在局部终点梯度均值”，并不保证等于实际聚合全局模型的梯度；此差异正是待检验近似。确定性5warmup不在无偏性断言内。
+
+原12快照只使用上一完成轮D作为方向，更新预测仍为既有历史完整before梯度构成的u_hat；完整before缓存须与旧raw逐字相同。score=u_hat·D_post，D_pre和server控制只作解释。沿用512池random anchor+top5和固定后4MC流评价。额外完整before/after训练backward、真实样本数单列，主SGD/模型/RNG不改，3canonical与12完整状态桥接。所有真实新增本地/上传/缓存/方向更新费用未知null，本次乐观省略；通过后也须研究自适应有偏选择下的准确inclusion加权，不能把canonical均匀性搬到候选轨迹。
+
+本次仅“方向信息”gate：3seed各平均D_post与真实训练梯度cos≥.7、score与heldout utility rho≥.5、归一一阶进展率差≥.1；至少2seed优于D_pre；≥9/12方向cos正；合计近似MC-only95%下界>0。均固定无系数/混合/lag网格。对uniform平均更新的cos仍完整报告，但不作为本信息gate：后续如通过，必须用真实有限步的全客户端CE/完整费用检验是否产生有害偏置，再准入正式F1；不把旧信息主项重判成功。失败停止固定局部终点CV方向，不通过换混合/阶段挽救。
+
+先提交后执行 `uv run --locked --exact python agents/zzr/reporting/endpoint_gradient_direction_diagnosis.py`。原数据/模型/SGD/聚合/B/协议不变；只有离线诊断源、完整raw与计数，不新增独立F1。
