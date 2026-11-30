@@ -770,3 +770,14 @@ reporting/full_forecast_numpy_feasibility.py仅为个人离线原型，不导入
 固定原12状态、同一8独立诊断流target；预登记3seed pooled full3526 observed centered MSE/zero≤.5且/旧线性≤.8、所有12点MSE/zero<1；三条canonical所有状态/RNG/日志/曲线/F1精确桥接，首次各client共90个四步路径和梯度独立Torch数值maxabs≤5e-6。输出头390误差仅描述，不可在full gate失败后换主表示过关。通过后才设计固定选人规则并测完整费用；失败不调阶段/次数。真实客户端全batch辅助计算与向量上传都要收费，尚未实现接口、无正式性能候选。
 
 先提交，再 `uv run --locked --exact python agents/zzr/reporting/expected_path_staleness_diagnosis.py`。输出与raw NPZ保留不覆盖；不新增真实minibatch探测，仅增加明确计数的辅助完整训练梯度。原扩种子/稳定门槛和预算不改。
+
+
+历史完整经验预测完成（源9be008a）：3seed pooled full MSE/zero=.501613/.554496/.553741，均未达到≤.5；对线性=.301573/.334215/.270151，虽非线性改善但完整gate失败。相对同状态fresh oracle误差扩大2.741/2.675/2.923倍。2598次选后本地辅助全batch路径（10392梯度步）及匹配线性pass；90次Torch四步数值对照最大8.94e−8；三canonical所有状态/日志/曲线/控制/RNG/F1精确桥接。wall48.3679s/CPU45.71875s，新增真实minibatch探测和独立F1均0。停止此固定历史均值预测，不挑head表示或后期子集重开。
+
+## 条件均值选择的乐观费用空间（计算前登记）
+
+仅复用8流既有full更新，不做训练/推理。对给定历史且不使用未来minibatch信息、每人入选边际k/N、独立本地采样的选择，组内随机分量mean_i Var(update_i)/k无法由客户端均值分组消除；假定组间均值方差能完美抵消，得到乐观方差floor。平均最大设备倍率至少总体平均7，可通过每轮等概率取一种tier并在其中均匀取6达到；不要求速度最优与均值抵消能同时达到，因此这里只是乐观包络。
+
+用原uniform真实账单及原scaffold单步系数，求variance×time到.8基线的最大可容纳额外本地reference秒数，分别报告0/390/3526 float32的payload-only理论上传下界，假定新增服务器计算为0只是数学乐观上界、不是实际计费。完整结果和8次delete-one MC标准误保留；不声称F1上界，不把噪声估计当精确总体方差，不调旧成本/门槛。此估计不适用于知道下次私有minibatch内容的预测器，也不用于重开失败候选。
+
+源码提交后 `uv run --locked --exact python agents/zzr/reporting/conditional_mean_cost_bound.py`，只产生evidence/conditional-mean-cost-bound.json，无新正式行。
