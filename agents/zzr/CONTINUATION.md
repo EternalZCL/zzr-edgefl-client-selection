@@ -1037,3 +1037,16 @@ R23只使用总train_examples，旧6D控制是历史梯度，不是训练标签�
 用固定12状态×8原独立流评价：主3seed池化observed full MSE/zero≤.5且/无运输≤.8，12状态均<1，MC-only改善95%下界>0。全部固定，失败停止标量secant运输路线，不扫描clip/锚点/阶数或阶段。通过也必须再研究完整费用/选择，不直接启动正式F1。记录2598次额外完整训练backward及实际样本数，辅助SGD0；重复3canonical原433轮/10392主SGD、模型/control/RNG/log/curve/F1逐字桥接。原完整数据/模型/预算规则不变，只允许训练数据和开放重放，无保留集。
 
 先提交再执行 `uv run --locked --exact python agents/zzr/reporting/empirical_gradient_transport_diagnosis.py`；全部预测/历史梯度/锚点/λ/raw SHA保存，正式新增费用未知null。旧secant、固定创新、不重叠噪声修正、噪声分层失败继续成立。
+
+
+完整经验梯度运输完成（源42be3a4）：主MSE/zero=1.690927/1.685147/2.151145，12/12均>1；对同信息无运输=1.016595/1.015698/1.049468，全部更差，MC-only下界−.113480。2598完整训练backward、0辅助SGD，重复10392主SGD及三canonical/12状态全部精确桥接。低噪声测量也不支持该标量局部路径模型，停止标量secant运输，不再加clip/锚点/阶数/阶段补丁。
+
+## 配对局部学习收益是否预示全局进展（运行前登记）
+
+旧绝对loss、跨访问loss变化、两次RMS平滑均已研究；它们没有直接测量“同一完整训练集在同一次真实4步前后的损失变化”。本次固定历史gain=L_i(w_before)−L_i(w_after)，前后均为该客户端完整原训练集CE，score不归一、不截负、不平滑。它可能只反映局部适配而非全局目标，因此先反证，不直接正式跑。
+
+在3canonical真实参与前后各一次无梯度forward，原4SGD/模型/RNG不改；完成后才存历史gain。原12状态×8流条件更新为离线目标，另计算当前全部训练数据的等客户端CE梯度（每窗口权重1/(30*n_i)，不是样本量加权），评价每用户全局一阶贡献。当前未选数据/梯度绝不进入selector，开放指标也不作输入。
+
+固定每状态512个随机12池，首人随机anchor、余11按历史gain取top5；同池RMS控制与first6随机参照，anchor给每人≥1/30下界但并不无偏。只继承canonical原账单，全部额外两次forward/上传/缓存/选择成本未知并乐观省略。主gate：每seed平均gain→utility Spearman≥.5，池化一阶进展/秒增益≥baseline各点RMS rate之和的.1；至少2seed优于RMS；12状态平均更新方向cos均≥.95；≥9/12进展正；合计近似MC-only95%下界>0。当前8流和512池的不确定性分开报告，不作为F1显著性。
+
+若通过，仍需真实有限步训练损失和完整费用复核后才有候选资格；失败停止固定配对局部gain，不扫score变换/池/阶段。新增辅助SGD和独立F1均0，重复10392主SGD单列。源码先提交后运行 `uv run --locked --exact python agents/zzr/reporting/local_gain_utility_diagnosis.py`，全量raw/源SHA/计数和canonical精确桥接保留。
