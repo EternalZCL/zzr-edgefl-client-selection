@@ -1058,3 +1058,14 @@ R23只使用总train_examples，旧6D控制是历史梯度，不是训练标签�
 
 
 本批反馈迁移完整审计通过（38ea861）：3源/raw/input、9重复checkpoint hash、346可用不重叠端点、12运输预测/MSE、12全局utility与512池选择重建。新独立F1为0，正式390不变。后续2×2信息对照必须由8流中的前4构造oracle更新、后4评价所有格，避免同一有限样本选人与评价的乐观偏差；不能将oracle当作合法可部署信息或挑控制格成为主候选。该对照尚未实现/登记完整gate。
+
+
+## 全局效用排序的2×2信息对照（运行前登记）
+
+主score仅用已有已选历史完整经验梯度：u_hat=.4*(当前server c+g_last−当前ci)，score=u_hat·c。三个解释对照分别将方向换成当前全训练等客户端CE梯度、将预测更新换成当前条件更新估计、两者皆换；oracle不能进入真实selector、替换主项或宣称性能。旧head utility/局部gain/标量运输仍失败，本次信息源和主目标明确不同。
+
+复用原12状态和8独立流：oracle更新只由draw0…3构造，所有四格及RMS/随机对照均在draw4…7评价，固定不交换流、不重抽；当前全训练方向来自此前已登记诊断raw，不增加前向。每点沿用512池，首人随机anchor+其余11取top5。当前真实方向/未选更新仅作oracle/评价，绝不泄入主score。
+
+主gate沿用效用标准：3seed各平均held-out utility Spearman≥.5、归一化进展率差≥.1；至少2seed优于同池RMS；12点平均方向cos均≥.95；至少9点进展率正；合计近似MC-only95%下界>0。全部额外完整梯度/上传/当前c暴露/缓存费用乐观省略、实际未知null；通过仅进入后续有限步损失与费用检验。oracle只定位瓶颈，其区间条件于固定前4构造流，不能当独立性能或因果百分比。
+
+0新增SGD/数据前向/独立F1。源码先提交后执行 `uv run --locked --exact python agents/zzr/reporting/utility_information_diagnosis.py`；所有分数、分组、独立held-out贡献、source/input/raw SHA保留。失败停止主历史梯度×server方向效用评分，不切换oracle或换stream halves追信号。
