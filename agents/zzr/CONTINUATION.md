@@ -836,3 +836,6 @@ reporting/full_forecast_numpy_feasibility.py仅为个人离线原型，不导入
 主候选reverse；两简单同费对照repeat（第二周期仍同顺序）与fresh（每五轮重新随机），三者无训练反馈/额外消息。主相对canonical SCAFFOLD不变。实现使用v6既有warmup完整selector计费开关，原v10共享核心/协议/成本文件不变；个人runner仅注册新selector及费用SHA检查。先验证覆盖、精确倒序/配对顺序、JSON恢复、真实9→17轮恢复、边界预算拒绝完整回滚和新增费用不改主训练/字节，再独占测三模式完整select/observe/两份深复制state开销，cold5warm+10首周期、1000逐调用、31×100批；同一max envelope向上取原Oort单位再加1，所有模式及warmup同费，全部raw保留，不重测降费。
 
 准备固定12full：canonical3 + reverse/repeat/fresh各11/22/33，同natural_heterogeneous、原B、4×16SGD、等权聚合、模型/数据。费用、精确配置和round30清单提交后运行；原3seed延伸规则仍meanΔ≥.003且3/3正，或≥.005且≥2/3。仅主reverse有资格按原规则扩旧6seed与冻结新211…226；不因消融分数改主候选，不搜周期长度/反转频率/速度分组。原确认/测试不读，本地提交不push。工程短跑不算新的正式性能行。
+
+
+第30轮源码4ec609c专项3项测试18.702s通过；独占开销测量完整保留为flipflop-cost-v1.json及gzip原时序。最高冷包络.0009324s，统一向上取26个原Oort单位=.0010035999980573251s/轮，三模式与5轮warmup同费，无新local compute/消息。个别逐次突刺保留，非硬墙钟上界。精确三配置与round30固定12full已生成，将连同费用提交后执行。

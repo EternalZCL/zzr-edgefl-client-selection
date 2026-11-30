@@ -1,0 +1,46 @@
+{
+  "pass": true,
+  "source_commit": "4ec609c7c54263f50c3da77c6d6ef3b3126e251e",
+  "policy_sha256": "4e59f8902efa9ad23472871f5426217ef779713f017945c71714d7ed3017cdb6",
+  "cost_hash": "716297de38d863e65e0caa41717c433aff9d7d4ee9e286587844e6eda7be3ed8",
+  "cost_units": 26,
+  "charged_seconds": 0.0010035999980573251,
+  "rows": [
+    {
+      "mode": "reverse",
+      "cold_warmup_and_first_pair_max_seconds": 0.0009324,
+      "individual_mean_seconds": 0.0006433373,
+      "individual_max_seconds": 0.0014849000000000002,
+      "maximum_batch_mean_seconds": 0.0006760620000000001,
+      "envelope_seconds": 0.0009324
+    },
+    {
+      "mode": "repeat",
+      "cold_warmup_and_first_pair_max_seconds": 0.0008492,
+      "individual_mean_seconds": 0.0006240465,
+      "individual_max_seconds": 0.0012595,
+      "maximum_batch_mean_seconds": 0.000678401,
+      "envelope_seconds": 0.0008492
+    },
+    {
+      "mode": "fresh",
+      "cold_warmup_and_first_pair_max_seconds": 0.0008588000000000001,
+      "individual_mean_seconds": 0.0006450393,
+      "individual_max_seconds": 0.001412,
+      "maximum_batch_mean_seconds": 0.000685701,
+      "envelope_seconds": 0.0008588000000000001
+    }
+  ],
+  "dependency_hashes": {
+    "baselines/uniform.py": "c497aec610686c49104a5c79e49a8d6e0d46199a3084cab85270568b43bcc224"
+  },
+  "raw_artifact_uri": "artifacts/zzr-diagnostics/flipflop-cost-v1.json.gz",
+  "raw_artifact_sha256": "4f8bf5336fdda4af9eee403d962e7b602577b605ee24aa29a64fed887b87c8af",
+  "wall_seconds": 7.889133499993477,
+  "hardware": {
+    "processor": "Intel64 Family 6 Model 204 Stepping 2, GenuineIntel",
+    "platform": "Windows-10-10.0.26200-SP0"
+  },
+  "scope": "select + observe + two complete deep-copied states;5 cold warmup +10 first-cycle calls,1000 individual and31x100 batches/mode. Uniform maximum envelope ceil(originalOort quantum)+1 for all3 modes, including5 actual warmup rounds. No new local compute/telemetry, no fee retiming.",
+  "limitations": "Original cost reference AMD and this added measurement Intel differ; conservative fixed simulation increment, not cross-hardware hard wall-time guarantee. Every raw spike retained; individual max descriptive, cold maxima/individual mean/batch maxima define the frozen representative envelope."
+}
