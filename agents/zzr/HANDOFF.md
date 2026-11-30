@@ -1,3 +1,44 @@
+# 最新检查点（2026-11-30：三项全局方向信息诊断完成）
+
+**目标active，仍无稳定Macro-F1提升；所有作业正常终态，无运行进程。** 当前codex/zzr-control-residual/v10。正式390=384full+6partial仍不变，211…226未用。本轮有实质进展：3个新预登记诊断、真实训练侧测量/重放、完整证据与审计。会话89417、15523、61862均exit0；审计accbc2f已正常完成，不重跑已终态输出。
+
+## 本批结论
+
+| 诊断 | 源提交 | 关键结果 | 判断 |
+| --- | --- | --- | --- |
+| 2×2更新/方向信息 | 443c969 | 主rho −.507/−.322/−.414；server方向cos −.064/−.080/.289 | 主失败；替换当前真实方向才一致转正，oracle非候选 |
+| 已选局部终点梯度CV方向 | 60be398 | 方向cos .552/.740/.629；rho .307/.327/.255；归一一阶进展+.203/+.178/+.216 | 有局部代理收益但完整方向/排序gate失败，停止固定方向 |
+| 固定类协方差摘要当前方向 | f2f1c59 | 方向cos .829/.867/.438；rho .470/.360/.177；归一进展+.269/+.216/+.182 | seed33方向差且排序均不达标；完整gate失败，不切换均值对照 |
+
+新的机制证据：当前方向信息不足确实会限制效用排序。只替换成真实当前全训练梯度（仅oracle）时，历史更新预测的归一进展+.314/+.223/+.401；只换更新保留server方向仍负。该2×2对照严格以前4流构造oracle更新、后4流统一评价，避免有限样本选人/评价泄漏；仍不能将oracle收益当成付费策略或F1结果。
+
+局部终点方向使用前一完整均匀轮的缓存均值+已选新旧梯度差均值；无偏对象是潜在局部终点梯度，不是实际聚合模型的梯度。将此式用于未来偏置选择还需准确inclusion修正，当前未验证。矩摘要保留原5136协方差点/180均值点，不搜rank/点数/阶段；它对当前全局方向的失败不改写先前完整四步客户端预测失败。正的一阶进展与完整门槛分开报告，均未进入正式F1。
+
+## 工作量、验证和复现
+
+- 2×2只重用旧训练侧raw，新增SGD/forward/独立F1均0。
+- endpoint额外5196完整训练backward，476160样本；精确重放3canonical、10392实际SGD步，辅助SGD0。全模型/日志/curve/control/RNG/policy/末成绩以及12状态和完整before梯度缓存逐字匹配；重复不算新独立种子。
+- moment额外24 NumPy+24 Torch合成梯度pass，127584合成点前向/反向，原训练数据新增forward/SGD0。24数值参考maxabs=1.1920929e−7。
+- evidence/direction-information-integrity.json（源accbc2f）通过：3源码Git blob/raw/input SHA、48个split-stream分数/选人重建、48个endpoint/矩方向选人重建、3canonical checkpoint hash。没有在审计重复forward/训练。
+
+在表内对应源使用统一环境分别运行 `uv run --locked --exact python agents/zzr/reporting/utility_information_diagnosis.py`、`.../endpoint_gradient_direction_diagnosis.py`、`.../moment_global_direction_diagnosis.py`。审计脚本`.../direction_information_integrity.py`。所有已有输出拒绝覆盖；完整raw路径/源SHA/计数在同名evidence JSON。
+
+本批最终git diff --check、check_repo.py --require-ready、sync_leaderboard.py --check均通过；这些检查不代替模型训练或效果验证。
+
+生产/共享/协议/原成本/环境/团队ghj/390正式记录相对7416dbf未变；全部新增费用未知null而非免费。未重跑既有3专项/41共享回归或新Ubuntu CI。用户docs/course-requirements.md完整未stage，SHA3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c。仅本地提交，无push/merge/Champion。
+
+## 下一问题尚未实现：同轮随机锚点反馈
+
+信息获取与时间的可行性先行，不直接改共享协议。一个固定设计是随机12池，先实际选中并完成其中随机锚点，再用它当前完整训练梯度构造 D=mean30旧完整梯度缓存+g_anchor_current−旧g_anchor；在固定当前模型且均匀anchor下，平均D恰为全客户端当前梯度。候选实际只能读这个已选anchor，不能读取其余未选人的当前梯度；离线跨anchor反事实评价必须明确这种信息边界。余11人用旧更新预测与D的效用取5人，仍6人等权、各4步，所有人使用同一轮旧全局模型/server control，不能先把anchor模型聚合。
+
+核心风险是串行时延。最乐观预算也须原服务器工作一次+anchor完整设备down/train/up/RTT+其余5最大设备时间；新增完整梯度、实际额外上传、两阶段selector工作仍须另测收费。若最后预算不足以完成余5，已经执行的anchor工作必须计费或预先保守拒绝，不能回滚后抹去实际开销。初步只检验能否覆盖这一下界，完整gate/源码尚未登记。若通过，才讨论独立新协议与受影响基线桥接；当前不启动第32轮，不认为其已可行。
+
+原成功标准不改：canonical最强基线、同B最后完整轮等客户端Macro-F1，3seed→旧6seed→冻结211…226两批8，两批均正、总均差≥.005、≥12/16正、配对95%t下界>0及完整成本/机制。旧确认/测试不再作独立验证；中期提纲/个人日志同步更新。
+
+以下为历史检查点。
+
+---
+
 # 最新检查点（2026-11-30：三项反馈迁移诊断完成）
 
 **目标active，仍未获得稳定Macro-F1提升；所有作业已终态，无挂起进程。** 当前codex/zzr-control-residual/v10，正式390=384full+6partial不变，211…226未用。上轮为实质进展：新增3个预登记脚本、实际训练重放/额外训练侧测量和完整证据，不是状态复述；没有外部阻塞。会话38688、79355、35129、26365均正常exit0，不重启已终态输出。
