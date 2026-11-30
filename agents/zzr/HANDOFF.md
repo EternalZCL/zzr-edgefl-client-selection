@@ -1,3 +1,28 @@
+# 最新检查点（2026-11-30：进程正常，训练代理路线出现明确瓶颈）
+
+**目标仍active，尚未实现稳定Macro-F1提升。** 最近两个进程已正常完成；会话9325结果完整、会话26265 exit0，不重启。当前分支codex/zzr-control-residual/v10，正式仍390=384full+6partial，211…226未用。没有外部阻塞或等待用户授权。
+
+| 新完成诊断 | 源提交 | 关键证据 | 判断 |
+| --- | --- | --- | --- |
+| 完整随机锚点先行 | 95f7e20 | 串行时间约+71%；三seed归一一阶率差−.258/−.292/−.258；12/12负 | 固定方案停止 |
+| 实际聚合后的训练→开放传递 | 2766d9e | 最丰富训练信息oracle的一步F1差+.000555/+.001689/−.000206；仅6/12状态F1变化率正 | 固定传递gate失败，不能进入正式候选 |
+
+第二项固定旧2×2训练信息选择、前32池和后4更新流；开放标签只测结果，不能选人。实际使用共享float32聚合7680个条件模型，完整30人训练CE与20人开放六类Macro-F1。训练CE下降率在三seed均有正优势仍不足以保证F1；局部一阶代理失效与额外时延是不同限制。这不是全策略不可能性证明，也不是新的完整B实验。没有实现或验证新的候选，不强行把任何消融升级主方法。
+
+本次工作量：串行诊断360完整训练梯度/32976窗口，0新SGD；有限步传递额外训练21137616、开放6145908样本批量前向，另参考训练164880/开放58327样本。60原evaluator/CE对照通过，13近tie回退。wall分别11.9546/34.8516秒；这两种时间是实际执行时间，不是协议B。全部新增信息收费未知null并乐观省略，不能声称可免费部署。
+
+两份审计evidence/sequential-anchor-integrity.json与finite-step-transfer-integrity.json通过：source/raw/input SHA、48+60选择格、72计费/率格、360旧梯度参考、流分离与冻结池。没有在审计重复训练/前向。生产、共享协议、原成本、依赖、ghj成果和390原记录相对377a09b不变。用户docs/course-requirements.md原样未stage，SHA3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c。仅本地提交，不push/合并/Champion。
+
+复现：分别在对应源运行 `uv run --locked --exact python agents/zzr/reporting/sequential_anchor_feasibility.py` 与 `uv run --locked --exact python agents/zzr/reporting/finite_step_transfer_diagnosis.py`；各同名evidence JSON给出全部SHA与raw路径，已完成输出拒绝覆盖。审计脚本sequential_anchor_integrity.py（源68f5e56）和finite_step_transfer_integrity.py（源1f6293d）。
+
+下一步需重新选择能解释开放Macro-F1的机制，先核查是否真的未被旧实验反驳，不继续增加一阶训练效用的反馈/阶段变体。当前没有已登记的新候选。正式成功标准仍是canonical、同B最后完整轮、原3seed→旧6seed→冻结211…226两批8，均差≥.005、至少12/16正、两批均正、配对95%t下界>0及完整费用/机制；旧确认/测试不得再作为独立验证。不可因本次结果降低门槛或换主指标。
+
+本次最终git diff --check、check_repo.py --require-ready、sync_leaderboard.py --check均通过。60项CE数值对照最大误差8.925517e−9、F1一致；未重跑此前3专项/41共享回归或声称新CI。工程检查不替代科学效果证据。
+
+以下保留历史检查点。
+
+---
+
 # 最新检查点（2026-11-30：串行锚点诊断正常结束，方案失败）
 
 目标active，尚无稳定Macro-F1提升。会话9325已结束，结果完整，wall11.9546秒；不要重启。源95f7e20，证据evidence/sequential-anchor-feasibility.json，raw位置与SHA在该文件。正式390=384full+6partial未变，211…226未用。
