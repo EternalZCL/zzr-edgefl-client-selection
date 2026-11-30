@@ -797,3 +797,14 @@ reporting/full_forecast_numpy_feasibility.py仅为个人离线原型，不导入
 主gate固定为head：3seed各自池化中心化full3526 MSE/zero≤.5、/stale≤.5，至少2seed head优于hidden，所有12点head/zero<1；fresh360新探测必须与旧数组逐字一致，实际72已选更新一致，三canonical全状态/日志/曲线/控制/RNG/F1精确桥接。head390误差与其他替换只描述，不在失败后换主指标/挑快照。若gate失败，不实现仅输出头补偿；若通过，仍需近似本身、全费用及原正式F1门槛。五条替换差含非线性交互，不冒充可加因果贡献比例。
 
 1800次离线真实minibatch shadow调用、7200额外SGD步，独立正式F1新增0。源提交后 `uv run --locked --exact python agents/zzr/reporting/forecast_drift_components.py`。JSON/rawNPZ保存模型/RNG来源及SHA，不覆盖旧工件。此前失败均不重开，旧确认/测试不读。
+
+
+漂移成分诊断完成（源8884a78）：head替换对stale MSE=.524933/.491742/.373793，但seed11未达≤.5，且只有seed22优于hidden替换，主gate失败，停止仅输出头transport设想。hidden替换对stale=.378340/.581898/.324465，server-only=.950091/.916497/.937378。模型两层变化都有关，阶段不同；不能把它们当可加因果比例。360 fresh与旧真实数组精确一致，72真实已选更新和三canonical完整状态桥接通过。1800shadow/7200步保留；无独立F1新行。
+
+## 按固定平均参与间隔预测全局模型位置（运行前登记）
+
+成分oracle提示不能只修输出头。新可证伪机制是在用户上次实际参与后，用已收到的server control预估下次参与时的全局位置：w_hat=w_old−(N/k)*K*eta*c_old，此处N/k=5、K=4、eta=.1，系数2由原协议决定，不搜索时距/衰减/阶段。随后在w_hat上以旧server control、刚更新local control和克隆的下次4×16私有批次进行完整四步辅助路径，输出预测delta_c供历史缓存。原真实主训练不变，不读取未选用户当前数据或实际未来模型。方向c_old会陈旧/带噪，故固定外推可能失败。
+
+先复用上一诊断12状态的old model/server/private RNG，以及独立covariance工件的精确current controls。主full3526预测gate：3seed池化MSE/zero≤.5且/stale≤.8，至少9/12点优于stale，全部12点MSE/zero<1。实际global位置误差另作解释，不调系数。360 anticipated shadow+360 fresh交叉工件身份核对=720调用/2880SGD；fresh必须与原真实更新逐字相同，不新增FL轨迹/验证forward/正式seed。
+
+源提交后 `uv run --locked --exact python agents/zzr/reporting/anticipated_model_forecast.py`。通过才检验全阶段、完整收费及固定选人机制；旧fullshadow58单位成本不降为19，费用未知仍不能免费。失败停止此固定N/k外推，不扫时距/系数，也不重开旧同费或阶段gate。
