@@ -134,3 +134,8 @@ R22源723c777；共有41项共享和41项个人测试通过。下一步先诊断
 ## 2026-11-30：R29后的六项负诊断
 
 formal仍366，无稳定Macro-F1提升。噪声校准、预测误差记忆、对角曲率、直接均值匹配、互补随机化、完整NumPy预测同费假设均未过预登记gate。最后一项实现了可运行的四步完整MLP NumPy shadow，90例与Torch maxabs2.98e−7，但冷点/均值完整计费需要58而非19单位，未部署。详见HANDOFF最新表、CONTINUATION的完整假设链、evidence/post-r29-diagnostic-integrity.json六源及raw SHA核验。保留全部负结果，不改旧筛选或稳定门槛。
+
+
+## 2026-11-30：支持审计与原型预测机制链
+
+新增support_error_decomposition、risk_transfer、prototype_gradient、prototype_noise_floor、prototype_path五个可复现诊断及不可覆盖工件。支持审计排除缺失类解释；其余四项均未过完整gate。head条件梯度近似改善不保证完整模型路径正确，也不保证同预算F1。完整NumPy/Torch360例相符到1.19e−7而真实更新预测失败，避免把数值正确当研究成功。正式仍366，全部负结果和计数见HANDOFF/CONTINUATION/evidence，目标active。
