@@ -1015,3 +1015,12 @@ R23只使用总train_examples，旧6D控制是历史梯度，不是训练标签�
 本批八诊断均保存：五个候选/校准可行性失败，两个解释审计通过（锚点耦合与步间协方差），一个历史二阶噪声校准通过。正式仍390=384full+6partial，无新增独立F1。源/raw/input完整核验见historical-feedback-diagnostic-integrity.json（前七项）与control-noise-strata-integrity.json（第八项且复核前七结果hash）；生产/共享/原数据/成本/协议/全部历史记录未改，用户文档原样未stage。
 
 下一未验证问题：通过校准的control差是否能提供独立于当前拟合对的测量噪声信息。若要研究带噪模型位置运输，必须先验证更早历史的噪声幅度与跨访问依赖，避免同一个delta同时作信号和噪声导致代数消除；不能拿当前通过结果直接修改失败secant的系数或把“去偏”当已成立。新噪声修正估计器/完整gate尚未登记，也没有正式第32轮候选。旧方向停止、原稳定提升标准不变，目标active。
+
+
+## 不重叠历史control对的噪声校准（运行前登记）
+
+最新半平方control差可粗校准当前噪声，但它若同时用于最新secant的信号与噪声减除，会发生循环估计。先检验一个固定、无可调lag的最早不重叠对：最新拟合对(c_n,c_{n−1})，噪声proxy=.5||c_{n−2}−c_{n−3}||²；必须有4次真实完成参与，初始化零control不能冒充观测。无足够历史保留null，不填0或偷偷切换最新对。
+
+重放3canonical，原12状态模型/server/controls、最新delta和最新anchor须分别与既有三工件逐字一致，完整终态桥接。对原8流当前条件control方差作校准；相同可用客户端上的latest对仅作描述控制，不可替换主。gate：12状态每个≥24/30用户可用；每状态及3seed池化比都在[.5,2]，每seed平均跨用户Spearman≥.5。不扫描lag/年龄/阶段/系数，不剔除25轮。通过仅支持继续研究，不能据此称两个历史端点方差已准确或误差已独立；共享随机轨迹仍可能造成依赖。
+
+保存12状态每用户最近4个完整control/anchor与真实rounds（不足用NPZ NaN、JSON null），方便审计不重叠性；当前目标来自已有MC，不新增反事实探测/辅助SGD。精确重复433轮/10392真实SGD独立记录，0新增独立F1。源码先提交后执行 `uv run --locked --exact python agents/zzr/reporting/disjoint_control_noise_calibration.py`。失败停止这一不重叠差分估计，不直接给旧secant加修正项。
