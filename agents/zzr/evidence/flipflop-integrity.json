@@ -1,0 +1,164 @@
+{
+  "all_checks_pass": true,
+  "formal_source_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+  "same_protocol_baseline_bridges": [
+    {
+      "new": "zzr-r30-flipflop-v1-001",
+      "prior": "zzr-r29-control-residual-v1-001",
+      "all_state_metric_accounting_equal": true
+    },
+    {
+      "new": "zzr-r30-flipflop-v1-002",
+      "prior": "zzr-r29-control-residual-v1-002",
+      "all_state_metric_accounting_equal": true
+    },
+    {
+      "new": "zzr-r30-flipflop-v1-003",
+      "prior": "zzr-r29-control-residual-v1-003",
+      "all_state_metric_accounting_equal": true
+    }
+  ],
+  "candidate_rows": [
+    {
+      "run_id": "zzr-r30-flipflop-v1-004",
+      "mode": "reverse",
+      "rounds": 142,
+      "full_cycles": 27,
+      "budget_truncated_cycle_rounds": 2,
+      "maximum_accounting_error": 0.0,
+      "warmup_selection_loss_steps_bytes_equal": true,
+      "coverage_reversal_and_restored_policy_exact": true,
+      "new_local_work_or_messages": false,
+      "participation_range": [
+        28,
+        29
+      ]
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-005",
+      "mode": "reverse",
+      "rounds": 141,
+      "full_cycles": 27,
+      "budget_truncated_cycle_rounds": 1,
+      "maximum_accounting_error": 0.0,
+      "warmup_selection_loss_steps_bytes_equal": true,
+      "coverage_reversal_and_restored_policy_exact": true,
+      "new_local_work_or_messages": false,
+      "participation_range": [
+        28,
+        29
+      ]
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-006",
+      "mode": "reverse",
+      "rounds": 142,
+      "full_cycles": 27,
+      "budget_truncated_cycle_rounds": 2,
+      "maximum_accounting_error": 0.0,
+      "warmup_selection_loss_steps_bytes_equal": true,
+      "coverage_reversal_and_restored_policy_exact": true,
+      "new_local_work_or_messages": false,
+      "participation_range": [
+        28,
+        29
+      ]
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-007",
+      "mode": "repeat",
+      "rounds": 142,
+      "full_cycles": 27,
+      "budget_truncated_cycle_rounds": 2,
+      "maximum_accounting_error": 0.0,
+      "warmup_selection_loss_steps_bytes_equal": true,
+      "coverage_reversal_and_restored_policy_exact": true,
+      "new_local_work_or_messages": false,
+      "participation_range": [
+        28,
+        29
+      ]
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-008",
+      "mode": "repeat",
+      "rounds": 141,
+      "full_cycles": 27,
+      "budget_truncated_cycle_rounds": 1,
+      "maximum_accounting_error": 0.0,
+      "warmup_selection_loss_steps_bytes_equal": true,
+      "coverage_reversal_and_restored_policy_exact": true,
+      "new_local_work_or_messages": false,
+      "participation_range": [
+        28,
+        29
+      ]
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-009",
+      "mode": "repeat",
+      "rounds": 142,
+      "full_cycles": 27,
+      "budget_truncated_cycle_rounds": 2,
+      "maximum_accounting_error": 0.0,
+      "warmup_selection_loss_steps_bytes_equal": true,
+      "coverage_reversal_and_restored_policy_exact": true,
+      "new_local_work_or_messages": false,
+      "participation_range": [
+        28,
+        29
+      ]
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-010",
+      "mode": "fresh",
+      "rounds": 142,
+      "full_cycles": 27,
+      "budget_truncated_cycle_rounds": 2,
+      "maximum_accounting_error": 0.0,
+      "warmup_selection_loss_steps_bytes_equal": true,
+      "coverage_reversal_and_restored_policy_exact": true,
+      "new_local_work_or_messages": false,
+      "participation_range": [
+        28,
+        29
+      ]
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-011",
+      "mode": "fresh",
+      "rounds": 143,
+      "full_cycles": 27,
+      "budget_truncated_cycle_rounds": 3,
+      "maximum_accounting_error": 0.0,
+      "warmup_selection_loss_steps_bytes_equal": true,
+      "coverage_reversal_and_restored_policy_exact": true,
+      "new_local_work_or_messages": false,
+      "participation_range": [
+        28,
+        29
+      ]
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-012",
+      "mode": "fresh",
+      "rounds": 142,
+      "full_cycles": 27,
+      "budget_truncated_cycle_rounds": 2,
+      "maximum_accounting_error": 0.0,
+      "warmup_selection_loss_steps_bytes_equal": true,
+      "coverage_reversal_and_restored_policy_exact": true,
+      "new_local_work_or_messages": false,
+      "participation_range": [
+        28,
+        29
+      ]
+    }
+  ],
+  "earlier_audit_failure": {
+    "source_commit": "8f60eab",
+    "reason": "Audit incorrectly treated cumulative training_steps/up_bytes/down_bytes logs as per-round values. Corrected to adjacent differences; no source experiment or immutable record changed."
+  },
+  "cost_evidence_sha256": "ae451930fc27f65fd361c7481de27c14c9281e1167bd161df2be2275eab992ba",
+  "limitations": "This verifies implementation, billing and exact replay; it is not evidence that Macro-F1 improved. Per-cycle equal counts do not imply uniform conditional round marginals, and final partial cycles remain reported."
+}

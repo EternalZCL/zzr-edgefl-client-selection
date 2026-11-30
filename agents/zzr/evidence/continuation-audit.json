@@ -1,5 +1,5 @@
 {
-  "completed_verified": 366,
+  "completed_verified": 378,
   "checks": [
     {
       "run_id": "zzr-r1-diagnosis-v1-001",
@@ -2397,6 +2397,102 @@
       "run_id": "zzr-r3-replication-v1-030",
       "code_commit": "222c5b488ba54251754560f8255747b690b48cf0",
       "protocol_hash": "aa3551b6b85b6074adcac1786f587a728a0d62fc3e041c4c4e6625b2d3be2fc0",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-001",
+      "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-002",
+      "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-003",
+      "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-004",
+      "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-005",
+      "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-006",
+      "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-007",
+      "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-008",
+      "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-009",
+      "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-010",
+      "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-011",
+      "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r30-flipflop-v1-012",
+      "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
       "commit_precedes_run": true,
       "config_bytes_match": "git_blob",
       "hash_budget_steps_valid": true

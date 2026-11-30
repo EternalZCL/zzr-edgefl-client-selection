@@ -2,7 +2,7 @@
 
 目标仍为相同B下客户端等权Macro-F1稳定提高。尚无策略通过CONTINUATION.md预登记的新16开发种子稳定性检查；所有数字仅来自训练/开放验证。
 
-当前已登记终态366条，complete=366，其他=0；包括最初三轮60条。ghj原372条全部属于继承成果，不计个人新增。
+当前已登记终态378条，complete=378，其他=0；包括最初三轮60条。ghj原372条全部属于继承成果，不计个人新增。
 
 相对差均为同协议/成本/数据/场景/B/种子的canonical SCAFFOLD配对；不同协议不混榜。旧三种子的重复运行不是新增独立样本；同一开放数据上的种子复验不是新数据确认。
 
@@ -37,6 +37,7 @@
 | round27 | 15/15 | 59a6a82 |
 | round28 | 12/12 | e91e3c0 |
 | round29 | 18/18 | 643a26f |
+| round30 | 12/12 | 8dd8742 |
 
 ## 全部配置的已完成结果
 
@@ -161,6 +162,10 @@
 | round29 | zzr_scaffold_control_residual_low | natural_heterogeneous/full | 3 | 0.888726 | -0.012878 | 0/3 |
 | round29 | zzr_scaffold_control_residual_age | natural_heterogeneous/full | 3 | 0.901169 | -0.000434 | 1/3 |
 | round29 | zzr_scaffold_control_residual_random | natural_heterogeneous/full | 3 | 0.899751 | -0.001853 | 1/3 |
+| round30 | scaffold_uniform | natural_heterogeneous/full | 3 | 0.901604 | +0.000000 | 0/3 |
+| round30 | zzr_scaffold_flipflop_reverse | natural_heterogeneous/full | 3 | 0.899282 | -0.002322 | 1/3 |
+| round30 | zzr_scaffold_flipflop_repeat | natural_heterogeneous/full | 3 | 0.900014 | -0.001590 | 1/3 |
+| round30 | zzr_scaffold_flipflop_fresh | natural_heterogeneous/full | 3 | 0.893000 | -0.008603 | 1/3 |
 
 ## 证据与复现
 

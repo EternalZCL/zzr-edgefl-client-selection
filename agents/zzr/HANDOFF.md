@@ -1,3 +1,48 @@
+# 最新研究检查点（2026-11-30：第30轮倒序覆盖调度）
+
+**目标active，仍没有稳定Macro-F1提升；R30的12/12 full已完成，无运行进程。** 当前codex/zzr-control-residual/v10。累计378=372full+6partial，全为complete。原新211…226未用；正式源提交**8dd8742**，费用源4ec609c，所有源码/配置/费用均先提交后运行。
+
+## 本轮结果与判断
+
+| 方法，11/22/33 | Macro-F1均值 | 相对canonical配对差 | 正差数 | 平均完整轮数 |
+| --- | ---: | ---: | ---: | ---: |
+| canonical SCAFFOLD | .901603804 | 0 | — | 144.333 |
+| reverse：第二覆盖周期倒序，主候选 | .899282277 | −.002321527 | 1/3，另1持平 | 141.667 |
+| repeat：第二周期同序 | .900013672 | −.001590132 | 1/3，另1持平 | 141.667 |
+| fresh：每周期重新随机 | .893000383 | −.008603421 | 1/3 | 142.333 |
+
+reverse配对差依次−.010071938、0、+.003107356；描述性3seed配对95%t区间[−.019436058,.014793003]。它也比同序消融均值低.000731395；不支持倒序抵消机制改善当前同预算F1，停止固定倒序方向，不扩6/16seed，不把其他消融改成主候选。不是证明所有反序方法普遍无效。
+
+reverse参与次数CV=.016228，对canonical .156782，覆盖确实更均衡但F1没有提高。三模式按完整实测统一26原Oort单位=.0010035999980573251s/轮，含5轮warmup；无额外客户端计算或消息，真实4×16SGD、MLP、等权聚合、数据、B/原费用系数均不变。借鉴FlipFlop仅是选择顺序假设，二次函数理论不移用到本MLP/SCAFFOLD。
+
+## 验证与复现
+
+- 3项新个人测试18.702s通过：两周期覆盖/精确倒序及同序配对、JSON恢复、真实9→17续跑、边界预算回滚、费用增大不改实际模型/字节。41项共享回归71.150s通过。
+- 3个canonical与R29同协议模型/log/curve/control/私有RNG/成绩/计费精确一致；9条候选每轮24真实SGD、真实字节与原基线一致，计费重建误差<1e−12，全部完整覆盖周期和checkpoint选择器状态核对通过。见evidence/flipflop-integrity.json。
+- 审计首源8f60eab误将累计steps/bytes当单轮量而失败；9d28f6e仅修审计取相邻差，再验证成功，原记录/工件/训练源码不改。失败原因完整保留。
+- 对应8dd8742运行 `uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round30.json`。旧终态拒绝覆盖/重复计数；新重训用reporting/prepare_replay.py登记新ID。
+- 汇总 `uv run --locked --exact python agents/zzr/reporting/continuation_summary.py r30-flipflop-v1`；完整audit用reporting/flipflop_audit.py（已有输出拒绝覆盖）和audit_continuation.py。所有真实rounds/config/模型/ZIP SHA随runs记录可定位。
+
+## 本轮前置诊断也已结束
+
+8884a78：全预测漂移成分，head替换/stale=.524933/.491742/.373793但仅1seed优于hidden，主head-only gate失败。360 fresh更新与旧真值、72实际已选更新、3canonical桥接精确；1800额外minibatch shadow/7200SGD。
+
+98f1433：固定N/k=5、以旧server control外推全局位置的预测全部变差，MSE/stale=1.773453/1.874113/1.685892，12/12负；720shadow/2880SGD与360fresh交叉工件核对，无新独立性能行。
+
+3925742：全客户端greedy herding组成五轮，prefix energy/random=.494983/.555822/.572410，但对原joint=1.043190/1.036715/.990862，完整gate失败；0新增训练/推理，不因较弱random结果宣称性能收益。该helper未部署到任何正式策略。
+
+以上三诊断与费用测量的源码及raw/input SHA通过evidence/r30-diagnostic-integrity.json核验。原历史负结果、ghj372条、全部旧分支及Champion保留，原环境/共享核心/数据/成本不变。
+
+## 下一问题（尚未实现）
+
+五轮/十轮完整覆盖虽改善计数均衡，不能据此认为越长无放回越好。可先检验一个不同的最小时间约束：**仅排除上一轮六人、在剩余24人中均匀取6**，是否真的减少重复刷新近期控制的浪费。下一步先用现有12状态×30用户×8独立流与完整训练梯度做训练侧反事实，比较刷新后中心化控制误差；具体gate尚未登记，不能直接正式跑或搜冷却长度。这个问题只是未验证假设，不改变已失败的FlipFlop/固定周期结论。
+
+原筛选及冻结新16seed门槛不变：强canonical、同B配对，旧6seed之后新211…226两批8，均差≥.005、≥12/16正、两批正、95%t下界>0；旧确认/测试不重新访问。个人日志、CONTINUATION/CONTINUATION_RESULTS、中期提纲已更新；无push/merge/新Ubuntu CI。用户docs/course-requirements.md始终未stage，SHA3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c。目标未完成，无外部阻塞。
+
+以下为历史检查点。
+
+---
+
 # 最新研究检查点（2026-11-30：类内信息与历史预测）
 
 **目标active，仍无稳定Macro-F1提升；本批四项诊断全部结束，无运行进程。** 当前codex/zzr-control-residual/v10；共享模型/SGD/预算/成本未变。正式仍366=360full+6partial；最新正式R29主.900177673，对canonical .901603804，差−.001426131、1/3正。新211…226未用。
