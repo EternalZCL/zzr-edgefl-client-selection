@@ -34,6 +34,7 @@ class ResidualTests(unittest.TestCase):
                 plain=train_local(a,dataset,ga,cfg,server_control=server,client_control=local)
                 paid=train_local(b,dataset,gb,cfg,server_control=server,client_control=local,collect_control_residual=True)
                 self.same(a.state_dict(),b.state_dict());self.assertTrue(torch.equal(ga.get_state(),gb.get_state()))
+                for pa,pb in zip(a.parameters(),b.parameters()):self.assertTrue(torch.equal(pa.grad,pb.grad))
                 for key in ('loss','loss_rms','steps'):self.assertEqual(plain[key],paid[key])
                 self.assertTrue(torch.equal(global_rng,torch.random.get_rng_state()));self.same(server,state['server_control']);self.same(local,state['client_controls'][c])
                 for saved,actual in zip(old_data,dataset):self.assertTrue(torch.equal(saved,actual))
