@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "source_commit": "19d5863b850d05013307375e103e9b7d55ff2097",
+  "source_sha256": "85d343f0294427b8a17d78dfb91afd83e84191d26905a2334ac6349d06c2a046",
+  "evidence_uri": "agents/zzr/evidence/next-batch-label-diagnosis.json",
+  "evidence_sha256": "4d66822a21fa20705909f220ba5589e763bbe2825641bf3ff06e88c5ca9b188c",
+  "cached_actual_call_links": 2508,
+  "label_count_vectors": 5478,
+  "reconstructed_probe_batches": 11520,
+  "sampling_metric_cells": 384,
+  "enumerated_stratified_cohorts_per_cell": 15625,
+  "enumerated_uniform_cohorts_per_state": 593775,
+  "max_conditional_variance_error": 1.734723475976807e-18,
+  "max_expected_seconds_error": 4.163336342344337e-17,
+  "mechanism_gate_passed": false,
+  "new_sgd_steps": 0,
+  "new_neural_forward_passes": 0,
+  "new_open_evaluations": 0,
+  "new_independent_full_budget_runs": 0,
+  "note": "Independent training-label recount, future-to-actual links, probe RNG reconstruction, scalar partition rule, Gram inclusion moments, pairwise population variance, exhaustive timing, MC error and gate. Near-equal partition variances use only 1e-15 absolute / 1e-12 relative numeric tie tolerance. Original 2880 full-update SGD bridges are source-verified evidence, not rerun in this audit."
+}
