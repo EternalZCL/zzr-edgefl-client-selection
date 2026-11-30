@@ -4,14 +4,4 @@
 
 仅展示当前冻结协议下主场景、完整 B 与完整开发种子的结果；不自动晋级。
 
-| 排名 | 方法 | 工作区 | 平均 Macro-F1 | 标准差 | 实现 commit / 配置 | run IDs |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | zzr_scaffold_block_forecast_joint_with | zzr | 0.904246 | 0.001242 | e91e3c03c005 / 98a0d8488549 | zzr-r28-block-forecast-v1-004, zzr-r28-block-forecast-v1-005, zzr-r28-block-forecast-v1-006 |
-| 2 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 59a6a82ce589 / 84ec4b4fa018 | zzr-r27-phased-forecast-v1-001, zzr-r27-phased-forecast-v1-002, zzr-r27-phased-forecast-v1-003 |
-| 3 | zzr_scaffold_block_forecast_random_without | zzr | 0.901212 | 0.003288 | e91e3c03c005 / f0983c1c7d78 | zzr-r28-block-forecast-v1-007, zzr-r28-block-forecast-v1-008, zzr-r28-block-forecast-v1-009 |
-| 4 | zzr_scaffold_forecast_partition_joint | zzr | 0.900762 | 0.002138 | 59a6a82ce589 / 23399a7220b9 | zzr-r27-phased-forecast-v1-007, zzr-r27-phased-forecast-v1-008, zzr-r27-phased-forecast-v1-009 |
-| 5 | zzr_scaffold_block_forecast_joint_without | zzr | 0.900253 | 0.004551 | e91e3c03c005 / b20d5806832d | zzr-r28-block-forecast-v1-001, zzr-r28-block-forecast-v1-002, zzr-r28-block-forecast-v1-003 |
-| 6 | zzr_scaffold_phased_forecast_joint | zzr | 0.896506 | 0.010605 | 59a6a82ce589 / f55f88d577f7 | zzr-r27-phased-forecast-v1-010, zzr-r27-phased-forecast-v1-011, zzr-r27-phased-forecast-v1-012 |
-| 7 | zzr_scaffold_block_forecast_random_with | zzr | 0.895990 | 0.004898 | e91e3c03c005 / 8ebdb6cccc67 | zzr-r28-block-forecast-v1-010, zzr-r28-block-forecast-v1-011, zzr-r28-block-forecast-v1-012 |
-| 8 | zzr_scaffold_phased_forecast_random | zzr | 0.894809 | 0.002464 | 59a6a82ce589 / 2216f37550a0 | zzr-r27-phased-forecast-v1-013, zzr-r27-phased-forecast-v1-014, zzr-r27-phased-forecast-v1-015 |
-| 9 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 59a6a82ce589 / 421924c74107 | zzr-r27-phased-forecast-v1-004, zzr-r27-phased-forecast-v1-005, zzr-r27-phased-forecast-v1-006 |
+暂无可入榜的真实完整实验。

@@ -1,3 +1,17 @@
+# 最新执行点：第29轮18行待启动（2026-11-30）
+
+当前codex/zzr-control-residual，v10 hash07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf；旧v9完整348条留f7f5d45。新残差反馈/四模式已实现，真实训练不变。90例数值最大绝对差1.3181e−7，主训练/梯度/RNG精确不变；完整共享41项、个人62项通过。
+
+费用源2e3ed64，server93=3.5898ms/轮、local42=1.6212ms/选中人×倍率、额外64bytes/client真实上传。费用含cold慢点，未重测降费；90case准备90local/360步明确计数，原时序gzip工件和SHA保留。实际费用gate源272c701通过，三seed控制误差减少速率比1.0851/1.1884/1.3148；仍不是F1收益。首gate输出NumPy bool序列化失败已记日志并修复，无新训练/正式失败记录。
+
+运行命令：uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round29.json。唯一源以manifest最后修改提交为准。顺序：canonical SCAFFOLD001–003、Uniform004–006、high007–009、low010–012、age013–015、random016–018。主high对canonical按原筛选门槛；四臂同费/同pool12，不能改挑控制。不编辑共享或top-level个人Python直到campaign退出。完成后跑protocol_bridge.py v10/v9、control_residual_mechanism.py、continuation_summary.py、analyze.py、audit_continuation.py、progress_report.py。
+
+尚无稳定提高；211…226未用，旧确认/测试不访问，无push/merge/Champion。用户课程文档SHA不变且未stage。
+
+以下为历史快照。
+
+---
+
 # 最新检查点：348条完成，控制残差方向通过两级诊断（2026-11-30）
 
 尚无稳定Macro-F1提高，goal active。完整R28主结果−.001350904，12/12完成，累计348=342full+6partial。全记录审计通过；此前57项个人回归及新增2项pivotal数学专项通过。所有后续诊断没有新增正式F1记录，旧确认/测试无新增，211…226未用。只本地提交。
