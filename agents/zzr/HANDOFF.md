@@ -1,3 +1,34 @@
+# 最新研究检查点（2026-11-30：类内信息与历史预测）
+
+**目标active，仍无稳定Macro-F1提升；本批四项诊断全部结束，无运行进程。** 当前codex/zzr-control-residual/v10；共享模型/SGD/预算/成本未变。正式仍366=360full+6partial；最新正式R29主.900177673，对canonical .901603804，差−.001426131、1/3正。新211…226未用。
+
+| 源提交 | 本批新增可运行诊断 | 证据及判断 |
+| --- | --- | --- |
+| cd7fffa | covariance_path_diagnosis.py：每类完整二阶矩的固定对称点 | MSE/zero .990104/.768725/.771384；未过gate，停止固定二阶摘要 |
+| a41ac66 | empirical_path_diagnosis.py：当前完整训练经验分布四步oracle | MSE/zero .183032/.207296/.189474，通过解释gate；离线oracle不是合法免费策略 |
+| 9be008a | expected_path_staleness_diagnosis.py：已选用户上次参与时的完整经验预测 | MSE/zero .501613/.554496/.553741，均未过.5；停止此固定历史条件均值预测 |
+| 9e74b2c | conditional_mean_cost_bound.py：均值选择器的费用包络 | 理想variance*time比.5670/.5121/.5339，仅估计的乐观参照，不是F1或可部署方法 |
+
+所有数字的zero是中心化客户端完整3526维更新恒零预测；目标来自同一预先固定8独立诊断流，非新联邦种子。主要新机制证据：完整经验分布+四步非线性可以预测条件均值，而类均值/协方差丢失信息；一旦用上次真实参与时的状态，误差约扩大2.67–2.92倍。不能把这些误差比解释成F1收益。
+
+数值对照：covariance360例maxabs≤1.20e−7，empirical360例≤1.20e−7，stale90例≤8.94e−8；两个重放诊断各3canonical全状态/日志/曲线/控制/RNG/F1精确一致。covariance NumPy1440+Torch1440辅助步；empirical同为1440+1440；stale2598次NumPy四步=10392辅助步、另2598次完整梯度线性参照及90次Torch四步=360辅助步。无新真实minibatch探测、无新独立F1行。真实wall/CPU、原始NPZ URI/SHA和完整计数在对应JSON。
+
+费用包络假设客户端边际均为1/5且选择器不知未来minibatch：同客户端随机分量不可由均值分组消除；另乐观允许组间均值完美抵消和最优tier纯组平均最大倍率7同时成立。390 float32仅payload的上传下界下，达到.8 proxy的本地reference额外秒数上限估计为.003189/.004429/.003907，尚未扣任何实际server附加费。这些理想条件可能互不相容，不能充作实测成本或准确率上界；未证明研究空间为零。
+
+## 下一步与恢复
+
+下一项先登记**旧全局模型的输出头、隐藏层与server control漂移**的成分诊断：复用原实际下一次minibatch更新，在固定12状态上逐项更新预测输入，判断是否有值得做廉价服务器补偿的成分。只读当前公共模型/已付费历史；离线oracle项不得直接部署。该诊断尚未编写/登记完整gate，不能写成已完成或有提升。它与已失败的期望路径不同，考察已选用户克隆下次私有RNG的完整预测为何陈旧；不重开旧同费/full路径门槛、不调启用阶段。先有机制证据再测完整费用和正式比较。
+
+在对应源码提交运行 `uv run --locked --exact python agents/zzr/reporting/<上表脚本>`；已有JSON/NPZ拒绝覆盖。四源精确Git blob及全部引用SHA核验见evidence/moment-staleness-integrity.json。正式复现仍按run_study.py及冻结round29.json，新ID需prepare_replay.py。
+
+原三轮RESULTS.md、正式逐轮CONTINUATION_RESULTS.md保留；本批完整预登记与结果在CONTINUATION.md，个人日志RESEARCH.md与中期提纲MIDTERM_OUTLINE.md已更新。历史62个人/41共享测试是先前主训练版本结果，本批报告脚本用上述数值/桥接验证，不声称新Ubuntu CI。
+
+用户docs/course-requirements.md仍未stage，SHA3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c。所有源码/证据仅本地提交；ghj成果/历史记录/Champion保留，无push/merge/确认测试访问。当前目标并未完成，也无外部阻塞。
+
+以下为历史检查点。
+
+---
+
 # 最新研究检查点（2026-11-30：训练迁移与原型诊断）
 
 **目标active，尚无稳定Macro-F1提升；本批实验已结束，无运行进程。** 当前codex/zzr-control-residual/v10。正式366/366（360full+6partial）不变，最新正式仍R29源643a26f：主.900177673，对canonical .901603804，差−.001426131，1/3正。

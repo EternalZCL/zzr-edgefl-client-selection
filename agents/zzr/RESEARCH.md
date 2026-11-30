@@ -139,3 +139,8 @@ formal仍366，无稳定Macro-F1提升。噪声校准、预测误差记忆、对
 ## 2026-11-30：支持审计与原型预测机制链
 
 新增support_error_decomposition、risk_transfer、prototype_gradient、prototype_noise_floor、prototype_path五个可复现诊断及不可覆盖工件。支持审计排除缺失类解释；其余四项均未过完整gate。head条件梯度近似改善不保证完整模型路径正确，也不保证同预算F1。完整NumPy/Torch360例相符到1.19e−7而真实更新预测失败，避免把数值正确当研究成功。正式仍366，全部负结果和计数见HANDOFF/CONTINUATION/evidence，目标active。
+
+
+## 2026-11-30：类内矩、经验路径与陈旧性
+
+新增四个可复现报告脚本（cd7fffa/a41ac66/9be008a/9e74b2c）及对应JSON/NPZ。固定完整二阶矩摘要失败；完整训练经验分布在当前状态四步oracle通过预测解释gate，但上次实际参与时的相同路径再次失败，误差约2.7–2.9倍。故信息损失和模型陈旧均有证据，不把oracle变成免费联邦策略。最后费用包络只说明理想均值抵消/纯tier条件下的空间，没有F1收益或真实费用认证。正式仍366，稳定目标未达；全部数据/计数/复现入口见HANDOFF与CONTINUATION，四源及工件SHA审计通过。下一步先分解旧模型head/hidden/server-control漂移，不直接扫补偿参数。

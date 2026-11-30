@@ -781,3 +781,8 @@ reporting/full_forecast_numpy_feasibility.py仅为个人离线原型，不导入
 用原uniform真实账单及原scaffold单步系数，求variance×time到.8基线的最大可容纳额外本地reference秒数，分别报告0/390/3526 float32的payload-only理论上传下界，假定新增服务器计算为0只是数学乐观上界、不是实际计费。完整结果和8次delete-one MC标准误保留；不声称F1上界，不把噪声估计当精确总体方差，不调旧成本/门槛。此估计不适用于知道下次私有minibatch内容的预测器，也不用于重开失败候选。
 
 源码提交后 `uv run --locked --exact python agents/zzr/reporting/conditional_mean_cost_bound.py`，只产生evidence/conditional-mean-cost-bound.json，无新正式行。
+
+
+条件均值费用包络完成（源9e74b2c）：理想免费方差×时间比.567013/.512092/.533857。即使含390 float32原始payload上传，乐观本地reference额外时间上限仍.0031893/.0044294/.0039074s，完整3526下为.0017557/.0029958/.0024738s；均尚未扣实际额外server费，要求难以同时实现的完美均值抵消与纯tier最速组。该结果没有证明不可能，也没有复活失败的历史均值候选，未知实际费用不填零。
+
+本批四源与raw/input SHA核验、正式366计数、用户文档SHA、共享代码/协议自9863332未改，见evidence/moment-staleness-integrity.json。新可证伪问题是旧模型预测中head/hidden/server-control漂移各自影响；下一次先登记成分诊断再考虑廉价transport。尚未实现，不作为正结果。稳定Macro-F1目标仍active。
