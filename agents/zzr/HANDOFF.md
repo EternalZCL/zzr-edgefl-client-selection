@@ -1,3 +1,44 @@
+# 最新检查点（2026-11-30：八项历史反馈机制诊断全部结束）
+
+**目标active，仍未获得稳定Macro-F1提高；无运行进程。** 当前codex/zzr-control-residual/v10。正式仍390=384full+6partial，全complete；第31轮后没有新增正式F1，211…226仍未用。本批八项均先提交代码/gate后执行，全部负结果保留。已退出会话23469、53974、29055，不要重启已终态脚本。
+
+## 本批结论
+
+| 新增诊断 | 源提交 | 关键证据与结论 |
+| --- | --- | --- |
+| full control −.5创新 | 92b26cb | MSE/zero=1.019/.965/.876；失败 |
+| 静态训练标签互补 | 0e9967e | 乐观variance×time/uniform=.998/1.028/.932；失败 |
+| 历史模型位置secant | eebc949 | 12/12状态预测更差；失败 |
+| 锚点/control共享噪声 | 7254408 | 360固定状态验证负耦合公式；解释通过，非新候选 |
+| 历史dispersion/4 | dfbc61f | 噪声总量比3.723/4.862/4.866；校准失败 |
+| 四步梯度噪声分解 | e5bd0cd | 当前proxy仍4.619/4.350/4.616倍；负步间相关为主要来源，解释通过 |
+| 半平方历史control变化 | e0859d8 | 总量比1.040287/1.033825/1.021500，Spearman .637820/.524917/.566852；原校准gate通过 |
+| 6层×5人公平噪声分层 | 2352a8b | 即使省略新增费，对uniform=.997940/1.002248/1.008815，对RMS均>1；失败 |
+
+新信息：control差可粗粒度估计噪声，但不等于选择有效。每人边际1/5不变时，平均所选局部噪声严格为Σ Var(u_i)/(30*6)，不受分层影响；36个实际状态/模式核验，完整更新代表性和轮时也未改善。停止固定噪声分层，不调层数或将其改为有偏低噪声优先来绕过失败。旧secant/full创新均值预测仍失败。
+
+四步分解实际重放2880条既有局部独立流、11520 SGD步，2880最终更新逐字一致，wall212.3678s；它们不是新的独立流或联邦种子。噪声分解的有符号贡献会>1或<0，不是概率或普遍因果比例。其余两个最新诊断无新SGD/数据前向。原前两次canonical重放各433轮/10392步独立计数，均精确桥接；所有未选当前数据只作离线训练侧目标。
+
+## 复现与证据
+
+在表内对应源提交，用统一环境执行 `uv run --locked --exact python agents/zzr/reporting/<script>.py`。最新三脚本分别local_noise_decomposition.py、control_difference_noise_calibration.py、control_noise_strata_diagnosis.py；此前五个脚本与JSON同名（连字符换下划线）。已有输出拒绝覆盖，不能将重放冒充新独立样本。raw仅在artifacts/zzr-diagnostics，完整SHA/输入/工作计数在同名evidence JSON。
+
+- 前七项完整source/raw/input核验：evidence/historical-feedback-diagnostic-integrity.json；其脚本historical_feedback_integrity.py拒绝覆盖原审计。
+- 第八项和前七结果SHA复核：evidence/control-noise-strata-integrity.json，13个输入、36个噪声不变/速度分布枚举通过。
+- 本批最终git diff --check、check_repo.py --require-ready与sync_leaderboard.py --check均通过；它们是仓库完整性检查，不替代训练/性能验证。
+- 生产策略、共享核心/协议/原成本/环境、团队ghj与全部390正式记录相对8be81ec未改。本批为reporting诊断，不声称重新执行R31已有3专项/41共享回归或新Ubuntu CI。
+- 仅本地提交，无push/merge/Champion。用户docs/course-requirements.md完整未stage，SHA3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c。
+
+## 下一步仍未验证
+
+通过粗校准的二阶信息是否能在不与当前拟合对循环依赖的条件下使用：先检验更早历史噪声估计的可迁移性及跨访问依赖。不能用同一control delta同时估计信号与噪声并宣称完成去偏；新估计器与完整gate尚未登记，不直接改旧secant或启动正式第32轮。当前没有外部阻塞。
+
+主基线仍canonical SCAFFOLD。稳定提升门槛保持原3seed→旧6seed→冻结211…226两批各8；两批正、均差≥.005、≥12/16正、配对95%t下界>0，完整成本/机制检查。旧确认/测试已消费，不重用作独立验证；新数据泛化仍需另行登记。中期提纲与研究日志已同步，工程/机制证据与F1结论严格分开。
+
+以下为历史检查点。
+
+---
+
 # 当前检查点（2026-11-30：R31后历史反馈诊断）
 
 **目标active，未获得稳定Macro-F1提升；五项新增诊断已完成。** 正式仍390=384full+6partial；无新增独立性能种子。固定历史噪声校准已终态，原会话12075已正常退出。后续四步局部噪声分解源码/完整gate即将提交后执行，当前尚未运行。
