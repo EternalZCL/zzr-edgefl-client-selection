@@ -1,3 +1,38 @@
+# 当前交接：本阶段结束，按用户要求暂停（2026-11-30）
+
+**尚无稳定Macro-F1提升。用户最新指示为“本阶段的实验结束后就暂停一下”，本阶段已完成，不继续启动实验。** 分支codex/zzr-control-residual，协议v10不变；390正式记录=384full+6partial，211…226未用。恢复需要用户新的继续指示。
+
+
+## 延迟同伴反馈阶段完成；依用户要求暂停（2026-11-30）
+
+假设→自己的局部gain可能不能代表对其他用户的帮助，因此用上一轮更新在下一轮不同已选用户训练集上的完整CE收益作历史排序。实现→已选两轮之间独立随机非自身双射、真实双模型download/标量upload、严格r−1来源/r评价/r+1可用；没有改变主SGD、模型、数据或原基线。设置→canonical11/22/33重放，12冻结状态/前32池/后4局部流，主peer gain、同龄own gain信息控制、unpaid random；只训练与开放验证。源码replay 7264a68，transfer b9b602b，都先提交后运行。
+
+| seed | 主一步开放Macro-F1差 | 加真实wire后F1变化率差 | 同龄own控制一步F1差 |
+| --- | ---: | ---: | ---: |
+| 11 | -0.000379446 | -0.013135026 | +0.000710422 |
+| 22 | +0.001626047 | +0.022413494 | +0.000915425 |
+| 33 | +0.000596764 | +0.010512982 | +0.000097937 |
+
+结果→主等seed均差+0.000614455，低于预定+.001；seed11原始及付wire率均负，只有7/12状态率差正（要求9），完整gate失败。主在2/3seed超过同龄own控制不能弥补失败条件。结论→停止这个固定单同伴/latest-gain定义；不改匹配、符号、平滑、池或阈值，不进入新正式候选。这是条件一步评价，绝非完整B最终成绩或稳定提升，原390正式记录=384full+6partial保持，211…226仍未启动。
+
+实际通信每参与者新增down30246/up128字节，按原50/10Mbps额外0.00494176模拟秒/轮；每条原canonical轨迹额外wire总和0.71161344/0.70667168/0.70667168秒，仅是固定轨迹工作量下界，不是已执行的候选B末成绩。额外推理、匹配、缓存、复制、codec费用仍未知null；免费wire参考不是可部署结果。3条原轨迹、模型、controls、RNG、曲线、末分数全部精确桥接，433轮原始字节/费用检查与12状态2088潜在接收组合增量检查通过。
+
+工作量→真实重放433轮/10392SGD步，2580同伴反馈，首轮18条缺失有NaN/has_peer标记；5160额外训练前向/472892窗口，24独立functional参考/2086窗口，18次重复canonical开放评价/14382窗口。transfer4608真实聚合条件模型，4620批量前向模型；训练12695760/开放3691380窗口，36原CE/evaluator参考和2近tie回退（另训练98928/开放30362窗口），1536随机模型与旧结果桥接。0辅助SGD/新增独立完整B运行。真实wall replay 88.4913秒、transfer 22.3465秒；两个进程均捕获exit0，不混同模拟预算。
+
+代码与复现→对应源运行 `uv run --locked --exact python agents/zzr/reporting/delayed_peer_replay.py`，再 `uv run --locked --exact python agents/zzr/reporting/delayed_peer_transfer_diagnosis.py`；专项核验 `uv run --locked --exact python agents/zzr/reporting/delayed_peer_integrity.py`。evidence/delayed-peer-replay.json与delayed-peer-transfer-diagnosis.json保存配置/全部输入、源码和NPZ路径/SHA；已完成输出拒绝覆盖。raw位于artifacts/zzr-diagnostics，不提交数据或权重。
+
+下一步→用户明确要求本阶段结束后暂停，故只收尾核验与交接，不开启下一假设、参数搜索、额外种子或正式协议修订。尚无达到主目标的稳定提升，暂停不代表完成。将来若用户恢复，先读本节与HANDOFF，在原强基线/完整计费/原稳定门槛下重新评估研究方向；不重复消费确认/测试，不自动push/合并/Champion。个人代码与证据保留本地提交，用户课程要求文件完整保留且不stage。
+
+
+最终核验：22e04a1专项审计通过2阶段源码Git blob/全部输入和raw SHA、430轮独立匹配重建、2580条来源/评价记录、360严格历史缓存、36选择及计费格、1536随机模型桥接；用原模型逐条重算5160训练前向/472892窗口，所有peer loss精确相等（最大误差0）。不含新SGD/开放评价。初次审计b9b602b因逐条重复解压NPZ而主动中止（exit1，无终态输出）；仅优化一次性数组读取后重跑成功exit0，中止尝试的实际前向次数/耗时未知null，保留在evidence/delayed-peer-integrity-interrupted.json，不能计成0或混入已完成计数。两阶段研究输出与设置未重跑或改动。
+
+check_repo.py --require-ready、sync_leaderboard.py --check、git diff --check通过；41项共享unittest本次实际重跑全部通过（76.035秒）。生产/共享协议/成本/环境/ghj/390正式记录相对81ac91c无变化，用户docs/course-requirements.md SHA仍3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c且未stage。没有新的CI、远端写入、push、合并或Champion动作。本阶段以负结果收敛，按用户要求暂停，剩余主目标未达成。
+
+
+以下保留历史检查点，不代表当前仍在运行。
+
+---
+
 # 最新检查点（2026-11-30：当轮未抽样训练收益诊断失败）
 
 **目标active，仍无稳定Macro-F1提升；本turn有实际代码、训练重放、开放评价和审计进展。** 当前codex/zzr-control-residual/v10，正式390=384full+6partial未变，211…226未用。没有外部阻塞。replay会话6373和审计5430正常exit0；transfer启动响应超时、exec运行时随后替换，之后无匹配进程且完整结果已核实，未重启，未知exit码null。

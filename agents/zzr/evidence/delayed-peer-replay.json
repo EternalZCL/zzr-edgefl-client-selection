@@ -1,0 +1,155 @@
+{
+  "source_commit": "7264a68716b2f8c06cadbf09d0d4e482d1ab8b40",
+  "source_files": {
+    "agents/zzr/reporting/delayed_peer_replay.py": "f0b9e28226904ac23de3185e78e8704c579a5dc2682fb09a6a56dda16786c26d",
+    "agents/zzr/reporting/oob_gain_replay.py": "0f4a6ce1f692f43e8c67c67aac447271a5f95de498f6ebf9ff786fc87f964ba9"
+  },
+  "inputs": [
+    {
+      "uri": "benchmark/trainer.py",
+      "sha256": "b5acf8af35205a9992e967db93a719b80bcfdc314fee50b58811dec66060f333"
+    },
+    {
+      "uri": "benchmark/simulator.py",
+      "sha256": "94daf1a3fd5c33b31d7c97911b979e6ac6b16e7b7311fda55d80758109a5fdbf"
+    },
+    {
+      "uri": "benchmark/accounting.py",
+      "sha256": "ffe24476245ea56d33166c6b0689076d8790ce0faec01fd673d5367c91a6f167"
+    },
+    {
+      "uri": "agents/zzr/evidence/covariance-path-diagnosis.json",
+      "sha256": "2907d77efde9867151318bfb266ad42a1e4a26fb287f9d418ac2cdecdd1d88e1"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/covariance-path-v1.npz",
+      "sha256": "8eb1642aeaef047d9243aa4a17291e8227bd23df89f769ee9049bf61cd0b9685"
+    },
+    {
+      "uri": "agents/zzr/evidence/oob-gain-replay.json",
+      "sha256": "aa3303a16d9981422173ecba542536417a4230d027fb57638536919857c072b1"
+    },
+    {
+      "uri": "artifacts/zzr-diagnostics/oob-gain-replay-v1.npz",
+      "sha256": "88fa06028bd63ae621bb3cea74a69ea25f0a068c64f6100afc39d386fc942a48"
+    },
+    {
+      "uri": "configs/benchmark/hapt_v1.json",
+      "sha256": "619da6112426effd0eec826d8a3f38f439dca737ebfbfa15d6994b05a995413e"
+    },
+    {
+      "uri": "configs/system/cost_model.json",
+      "sha256": "716297de38d863e65e0caa41717c433aff9d7d4ee9e286587844e6eda7be3ed8"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-001/checkpoint.pt",
+      "sha256": "8d0e669f873c672b81ffd7bcdc7f036451830c7e0d60fcb0a36dfe90f2537c5d"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-001/summary.json",
+      "sha256": "ca9b313a99c028d96132841d4ffce4c1032efcdcba84a76b67c469ebc7cb2280"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-002/checkpoint.pt",
+      "sha256": "469ab8f9d318067d2167b6de5b3c3df6acdac6d56847f926510f8812688291ed"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-002/summary.json",
+      "sha256": "27ea0bead06680ef4aaba8c2fb4fb8df29040d79a13d688dcc2e8e5e3dec4a80"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-003/checkpoint.pt",
+      "sha256": "f269363867e482056a8e23b1322e0655f70327f11e70164f8e0eb281e904a43f"
+    },
+    {
+      "uri": "artifacts/zzr-r27-phased-forecast-v1-003/summary.json",
+      "sha256": "03b6ce28c57bcd44845c6993967195f7575415303898a4bfcead03b3fce6f453"
+    }
+  ],
+  "raw_artifact_uri": "artifacts/zzr-diagnostics/delayed-peer-replay-v1.npz",
+  "raw_artifact_sha256": "decb44d6603967ed7cfcb75afbd20f00cf7e9d8ba74e01fc2950ac0acec41bdc",
+  "rows": [
+    {
+      "seed": 11,
+      "selected_local_calls": 870,
+      "delayed_peer_observations": 864,
+      "first_round_missing": 6,
+      "mean_peer_gain": -0.012152721044710942,
+      "mean_same_source_own_gain": -0.013199280673655233,
+      "min_extra_down_bytes": 30246,
+      "max_extra_down_bytes": 30246,
+      "min_extra_up_bytes": 128,
+      "max_extra_up_bytes": 128,
+      "extra_wire_seconds_for_same_canonical_prefix": 0.7116134400000012
+    },
+    {
+      "seed": 22,
+      "selected_local_calls": 864,
+      "delayed_peer_observations": 858,
+      "first_round_missing": 6,
+      "mean_peer_gain": -0.014541349977272236,
+      "mean_same_source_own_gain": -0.01096697570213349,
+      "min_extra_down_bytes": 30246,
+      "max_extra_down_bytes": 30246,
+      "min_extra_up_bytes": 128,
+      "max_extra_up_bytes": 128,
+      "extra_wire_seconds_for_same_canonical_prefix": 0.706671680000001
+    },
+    {
+      "seed": 33,
+      "selected_local_calls": 864,
+      "delayed_peer_observations": 858,
+      "first_round_missing": 6,
+      "mean_peer_gain": -0.009679968755405683,
+      "mean_same_source_own_gain": -0.007097304062722447,
+      "min_extra_down_bytes": 30246,
+      "max_extra_down_bytes": 30246,
+      "min_extra_up_bytes": 128,
+      "max_extra_up_bytes": 128,
+      "extra_wire_seconds_for_same_canonical_prefix": 0.7066716800000012
+    }
+  ],
+  "bridges": [
+    {
+      "seed": 11,
+      "checkpoint_sha256": "8d0e669f873c672b81ffd7bcdc7f036451830c7e0d60fcb0a36dfe90f2537c5d",
+      "all_state_bridge": true,
+      "rounds": 145
+    },
+    {
+      "seed": 22,
+      "checkpoint_sha256": "469ab8f9d318067d2167b6de5b3c3df6acdac6d56847f926510f8812688291ed",
+      "all_state_bridge": true,
+      "rounds": 144
+    },
+    {
+      "seed": 33,
+      "checkpoint_sha256": "f269363867e482056a8e23b1322e0655f70327f11e70164f8e0eb281e904a43f",
+      "all_state_bridge": true,
+      "rounds": 144
+    }
+  ],
+  "counts": {
+    "replay_rounds": 433,
+    "replay_real_sgd_steps": 10392,
+    "extra_peer_forward_passes": 5160,
+    "extra_peer_forward_examples": 472892,
+    "functional_reference_passes": 24,
+    "functional_reference_examples": 2086,
+    "repeated_canonical_open_evaluations": 18,
+    "repeated_canonical_open_examples": 14382,
+    "peer_download_roundtrips": 2580,
+    "peer_upload_roundtrips": 2580,
+    "upload_preview_checks": 2580,
+    "actual_baseline_round_byte_checks": 433,
+    "snapshot_wire_pairs_checked": 2088,
+    "snapshot_state_checks": 12
+  },
+  "auxiliary_sgd_steps": 0,
+  "new_independent_full_budget_runs": 0,
+  "formal_extra_local_cost": null,
+  "formal_extra_server_cost": null,
+  "wall_seconds": 88.49126730000717,
+  "cpu_seconds": 76.046875,
+  "limitations": "Diagnostic replay only. Selected current clients evaluate decoded models from the immediately previous selected cohort; no unselected current loss, validation feedback or self-peer. Scores become available only after the evaluation round. First-round missing values are NaN with has_peer=False. Same-source own-gain comparator reuses prior diagnostic inference and is not free deployed feedback. Real serialized extra bytes support only a communication lower bound; inference, matching, caching and state-copy fees remain unknown. The unchanged canonical replay did not pay the extra work and is not candidate performance. No new reserved-label or independent full-budget evaluation."
+}

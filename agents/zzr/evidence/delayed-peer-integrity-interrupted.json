@@ -1,0 +1,15 @@
+{
+  "status": "interrupted",
+  "source_commit": "b9b602b60b03101f7cb25f25894cb508b792c992",
+  "command": "uv run --locked --exact python agents/zzr/reporting/delayed_peer_integrity.py",
+  "session_id": 54358,
+  "exit_code": 1,
+  "reason": "Stopped only the verified audit process because repeated NPZ member decompression caused avoidable delay. Replaced by one-time immutable array decoding; no scientific settings or completed experimental outputs changed.",
+  "new_sgd_steps": 0,
+  "new_open_evaluations": 0,
+  "completed_training_forward_passes": null,
+  "completed_training_forward_examples": null,
+  "wall_seconds": null,
+  "output_created": false,
+  "replacement_source_commit": "22e04a1"
+}
