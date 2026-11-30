@@ -55,4 +55,5 @@
 - 回归47项、真实HAPT流程16项通过；补充SCAFFOLD第70轮恢复至144轮，模型/控制变量/全部RNG/轨迹与原连续运行完全一致。
 - 报告、CSV、图表、机器结果及恢复证据见sensitivity/。补充活动使用原HAPT测试窗口，明确标为post-core exploratory sensitivity，不构成第二独立确认。
 - 恢复/校验命令：uv tool run --from uv==0.12.23 uv run --locked --exact python agents/ghj/sensitivity.py run；导出末尾将run换为report。已完成终态只校验并跳过。
-- 补充包的大工件与Git历史另行交付，远端资产和恢复验收记录见sensitivity/DELIVERY.json（生成后）。团队人工评审仍待真实成员处理。
+- 补充包约20MB，已在新目录恢复并重导出相同统计；草稿Release为ghj-sensitivity-2026-11-30，7个远端文件的服务器SHA-256均与本地一致。远端资产和恢复验收见sensitivity/DELIVERY.json。
+- 包内源码为327b590，Windows/Linux的push与PR CI均通过；后续仅补充交付元数据。团队人工评审仍待真实成员处理。

@@ -103,6 +103,8 @@
     "plan": "agents/ghj/sensitivity/plan.json",
     "report": "agents/ghj/sensitivity/报告.md",
     "completion": "agents/ghj/sensitivity/COMPLETION.json",
-    "not_additional_independent_confirmation": true
+    "not_additional_independent_confirmation": true,
+    "delivery": "agents/ghj/sensitivity/DELIVERY.json",
+    "draft_release_id": 462958169
   }
 }
