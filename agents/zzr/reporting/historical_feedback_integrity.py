@@ -14,7 +14,8 @@ def sha(path):
 def main():
     names = ['full-control-innovation-diagnosis', 'static-label-cohort-diagnosis',
              'secant-control-transport-diagnosis', 'secant-anchor-coupling-audit',
-             'control-noise-proxy-calibration', 'local-noise-decomposition']
+             'control-noise-proxy-calibration', 'local-noise-decomposition',
+             'control-difference-noise-calibration']
     output = ROOT/'agents/zzr/evidence/historical-feedback-diagnostic-integrity.json'
     if output.exists(): raise FileExistsError('Preserve original audit')
     checks = []
