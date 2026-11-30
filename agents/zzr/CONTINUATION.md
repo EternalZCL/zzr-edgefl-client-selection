@@ -880,3 +880,12 @@ R20失败的是历史校正梯度均值模方/离散度之比，尚未直接评�
 上述两诊断完整源码Git blob及全部输入SHA通过cooldown-dispersion-integrity.json核验。正式仍378=372full+6partial，旧all-record audit保持；本批不声称再次重跑41共享测试或有新Ubuntu CI。课程要求SHA不变、始终未stage。
 
 下一研究问题尚未登记gate：对已有预测选择器做完整耗时分解，判断是否有能保持同更新次数下精确选择/模型轨迹的实现优化。只有实测工作减少、冻结完整新费用、恢复/回滚和精确轨迹桥接之后，才可能登记同B的新正式对照；不能直接降低旧实验费用、用新账单改旧结果或重开已失败的统计门槛。现有偏置/覆盖/预测负结果保持。稳定Macro-F1目标仍active，无外部阻塞，新211…226未用。
+
+
+## 预测选择器开销分解（运行前登记）
+
+R26实际12轨迹点已证明真实完整更新方差×时间小于uniform，但完整F1仍失败；R28复用分组同样未达主门槛。本轮仅判断是否有保持选择/模型轨迹的实现优化空间，不更改已失败门槛或旧费用。现有NumPy辅助kernel和Tensor wire已经优化过，旧代码重新计时变快不算新实现收益。
+
+只读原3个R27真实完整预测缓存和模型，对R26逐轮joint、R28joint的build/reuse分别拆分前state复制、动态请求校验、select、observe、后state复制；每上下文310对相同状态/RNG的分段/完整调用，最终选择及完整policy state精确比对。另31×20成对测现有无预测/有Tensor预测的完整预检编码、真实上传编码、解码，保留负增量和全时序。不新增训练/推理/F1；不据此直接生成新正式费用，local19及原codec包络保持。
+
+结果用途是定位具体可消除的工作，尚无候选或正式费用gate。若实现优化，必须另先登记正确性和完整配对测量门槛，按新实现的全部实际工作收费，原费用/记录不变。源码提交后执行 `uv run --locked --exact python agents/zzr/reporting/forecast_overhead_diagnosis.py`，摘要evidence/forecast-overhead-diagnosis.json，原时序artifacts/zzr-diagnostics/forecast-overhead-v1.json.gz及SHA，拒绝覆盖。
