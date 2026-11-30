@@ -955,3 +955,14 @@ R23只使用总train_examples，旧6D控制是历史梯度，不是训练标签�
 只精确重放3canonical来收集原已选上传/控制历史，在原12状态×8独立流评价full3526条件均值。主为上述自洽预测；不校正下一局部路径的λ*(w_current−anchor)仅作机制消融，不可换主。gate：3seed各池化主MSE/zero≤.8且/uncorrected≤.9，12状态主/zero均<1，池化MC-only近似95%改善下界>0。模型/server/client control的快照及完整最终模型/log/curve/control/RNG/F1须原工件逐字一致。额外local探测/辅助训练0，费用未知null，所有未来策略接口/状态处理必须实测收费。
 
 源码先提交，运行 `uv run --locked --exact python agents/zzr/reporting/secant_control_transport_diagnosis.py`；完整斜率（含未截断值）、锚点、预测、gate/MC修正/工作计数/raw/source SHA保留。失败不加维度/阶数或调clip/系数追信号。
+
+
+历史secant运输诊断完成（源eebc949）：主MSE/zero=1.017371/1.033965/1.005277，12/12状态均更差；对未校正路径=.999494/.997781/1.000095，MC-only下界−.002554。完整gate失败，不部署、加阶数或调clip/系数。各快照有17–29/30个斜率被截断到0；这不能直接解释为真实曲率非正，因为锚点本身含同一次带噪局部更新。3canonical及12完整状态桥接成功，新独立性能行0，额外探测/辅助SGD0。
+
+## secant锚点噪声耦合审计（运行前登记）
+
+只解释失败，不重开候选gate：固定模型/control状态下，optionII c_new=c_old−c+u/(Kη)，锚点a=w−f*u，f=(K−1)/(2K)=3/8。故随机更新噪声的cov(c_new,a)迹严格为−f/(Kη)*Var(u)，表观标量斜率为−1/β=−6.666…，与实际Hessian无关。用已有12状态×30用户×8独立真实更新重建原float32 optionII检验；数值门槛covariance绝对误差<1e−6、斜率绝对误差<1e−4，360例均应负。
+
+这不是说跨访问的所有负斜率都由此造成；跨访问还含真漂移、非凸性、噪声依赖和路径偏差，不能相除称“已解释百分比”。固定接收全局锚点在同状态的方差为0，因此斜率不可识别，应null，不能写成0或推荐它为新策略。审计不选择新锚点、不加训练，不利用F1。
+
+先提交 `reporting/secant_anchor_coupling_audit.py` 再运行；输出evidence/secant-anchor-coupling-audit.json，包含360实例、原时序输入SHA和源提交，所有旧负结果保持。
