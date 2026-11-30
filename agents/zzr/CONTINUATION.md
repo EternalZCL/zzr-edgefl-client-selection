@@ -1338,3 +1338,24 @@ check_repo.py --require-ready、sync_leaderboard.py --check、git diff --check�
 复现入口：对应源码运行`uv run --locked --exact python agents/zzr/reporting/next_batch_label_diagnosis.py`，专项核验`uv run --locked --exact python agents/zzr/reporting/next_batch_label_integrity.py`。既有输出拒绝覆盖。两个evidence同名JSON保留设置/源提交/输入哈希/原始NPZ URI与SHA；原始数组在artifacts/zzr-diagnostics，源码与紧凑证据本地提交。共享v10协议hash07b032f7…、数据hashf3382a02…、原成本、822条团队终态、Champion不变；课程要求文件仍原样未stage。原型诊断之前的成果已在main4452617，本轮新增尚未push/合并。
 
 本轮收尾核验：check_repo.py --require-ready、sync_leaderboard.py --check、git diff --check通过；共享生产代码/配置/协议/成本/Champion与main4452617完全一致，822条既有记录未改，用户课程要求SHA保持3039a07b…且未stage。仅新增reporting诊断，本轮实际验证为穷举数学/RNG检查、完整2880局部更新桥接和独立计数/矩审计，未重跑共享47项套件或远端CI。全部研究进程已结束，目标仍active、未完成，无阻塞。
+
+
+## 原R26分类边界机制诊断：运行前登记（2026-11-30）
+
+上一目标轮属于实际研究进展：下一批类别计数已实现并重放核验，但固定gate失败，检查点e50ee92。当前继续沿用本地codex/zzr-next-batch-labels，main4452617不改，未启动保留种子或新正式运行。目标仍active且未实现稳定Macro-F1收益。
+
+先审阅旧工作：forecast_curvature_diagnosis已经尝试历史输出头Hessian对角加权，三个损失波动×时间比值.9834/1.1165/1.0724，失败；soft_macro_transfer的训练软F1梯度干预也失败。本轮不修改这些权重或旧策略，不重开其gate。新问题仅为解释：原R26联合分组减少参数欧氏波动，却可能没有减少分类相关扰动。是原有失败候选的机制审查，不是新算法筛选。
+
+固定R26三条主轨迹（种子11/22/33），第25/50/75/100轮开始前取原5个六人组和原30人的真实下一次私有抽样。重放完整旧轨迹，在12状态额外重放旧360次局部探针/1440SGD步，须逐值桥接forecast-trajectory原float32减法更新。保存更完整的原模型、每人float32局部模型与double精确参数差，不把原float32差倒算作无损局部模型。72个实际选中更新及12个下一轮全局模型必须与shadow/共享float32聚合+原SCAFFOLD server LR=1操作完全一致；原末模型、logs、curve、controls、私有RNG、policy与分数全桥接。重复原SGD、原head辅助步和原开放评价分别计数，不是新独立科研重复。
+
+分类margin固定为真实类别logit减去轮前模型最高错误类别logit；对手类别在导数和固定margin比较中保持不变，真实硬分类仍取全部六类argmax。只用30用户2748训练窗口；权重固定等客户端→等六类→类内等窗口，没有边界阈值、类别权重/温度或样本筛选。推导整个48→64→6 ReLU MLP的解析JVP，不只输出头；每状态固定三方向（client1、首cohort均值、全30均值）与Torch自动微分逐样本核对。合成三方向JVP、中心有限差分及两种设计方差矩公式已通过，最大JVP误差5.55e-17。
+
+以原30真实更新为条件，精确计算原5组等概率选择与uniform6/30的参数方差、margin方差；乘各自原355server/19local/真实消息费用与canonical原费用下的期望时长，原费用不重标。五组各选一、每人条件概率1/5；这仅对给定实际小批量成立，不估计新增minibatch总体方差。原参数方差/时间比值要与旧报告桥接。
+
+另外实际执行原float32等权聚合及server LR=1，再对训练集前向：原5组全枚举；uniform用固定32个六人随机cohort（种子20261201+seed*1000+round）作MC控制；原全30聚合是离线参考，绝不改真实训练每轮6人的规则。保存全部新模型/训练logits/混淆矩阵，报告训练Macro-F1、相对全30参考的margin变化/预测翻转，以及linear JVP对实际margin扰动的平方误差。每状态固定原模型、全30参考、第一原cohort共三模型逐用户与sklearn固定6类F1核对。uniform非线性结果仅32次MC，报告SE，不能叫精确uniform期望或独立FL种子。
+
+预登记解释支持规则：三个seed各自四状态合计的参数方差×时间比≤.9，同时margin方差×时间比≥.95，至少9/12状态margin比≥.95，且三个seed的线性化平方误差/实际margin扰动能量≤.05。只有全部满足才支持“参数改善在分类边界消失”这个具体解释；若线性化误差不满足则该线性诊断不可靠；若margin也明显改善，则反驳该解释。训练F1/真实翻转是描述性佐证，不替换规则，不据其结果选择新几何或调阈值。本诊断无候选晋级作用；所有原正式筛选/16种子稳定门槛不变。
+
+新诊断本身0候选开放评价，仅原R26完整重放重复旧开放评价并如实计数；不读确认/测试。当前真实全用户更新与训练margin只用于离线评价，绝不送进选择器或当免费服务器输入。未来若研究功能变化反馈需另行实现合法历史信息及完整成本，新接口/费用尚不存在。本轮只本地提交。
+
+源码、配置先提交，然后运行`uv run --locked --exact python agents/zzr/reporting/decision_margin_diagnosis.py`；输出evidence/decision-margin-diagnosis.json及artifacts/zzr-diagnostics/decision-margin-v1.npz拒绝覆盖。
