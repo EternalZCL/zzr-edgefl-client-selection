@@ -1,3 +1,41 @@
+# 最新研究检查点（2026-11-30：第31轮等价实现优化）
+
+**目标active，仍未获得稳定Macro-F1提升；R31的12/12 full已完成，所有审计已结束，无运行进程。** 当前codex/zzr-control-residual/v10。累计390=384full+6partial，全complete；新211…226未用。正式源39e06b4，策略/正确性685361e，完整费用16132a8。
+
+## 结果与结论
+
+| 方法，11/22/33 | Macro-F1均值 | 相对强canonical | 正差数 | 平均完整轮 |
+| --- | ---: | ---: | ---: | ---: |
+| canonical SCAFFOLD | .901603804 | 0 | — | 144.333 |
+| compact joint，主，228server/19local | .901403514 | −.000200290 | 1/3 | 117.333 |
+| compact random，同费控制 | .899303135 | −.002300669 | 0/3 | 110.000 |
+| compact joint，原355server/19local控制 | .900762374 | −.000841430 | 1/3 | 110.667 |
+
+主配对95%t描述区间[−.010118890,.009718311]。真实工程节省使同算法多6.667轮、F1+.000641140，仍未超canonical。未过原3seed扩展门槛：停止该固定候选扩种子/费用搜索，保留等价优化helper作为工程成果，不用对弱随机的差额宣布成功。原R26负结果和355账单不改。
+
+## 新代码、测量和验证
+
+agents/zzr/compact_forecast_policy.py：一次矩阵分区求5组设备最大/次大值，替代逐组Python循环；Gram运算/排序/tie/50步cap完全不变。MT19937 625整数状态用固定u32le/base64纯文本保存，减少deepcopy逐元素工作，保留版本/索引/Gaussian缓存和JSON兼容；真实RNG不改。只新增个人类和runner注册，无共享核心/协议/模型/SGD/聚合/预算变化。
+
+- 开销分解ba483c6：2790对选择/完整policy终态精确一致；新训练/推理0，真实时序存forecast-overhead-v1.json.gz。
+- 60个真实cache/tie/mode分组及完整objective trace逐字一致；3条原R26完整重放111/109/112轮模型/controls/privateRNG/log/curve/F1/账单完全一致，语义policy解码后也相等。这些不是新增独立种子。
+- 新3项个人测试20.784s、共享41项76.467s通过，含JSON恢复、真实7→10续跑、预算回滚和增费只改时间。
+- 3缓存joint完整新/旧均值比.774692/.783634/.767719；完整最大新工作.0050583s+继承codec.0036738s=.0087321s，冻结228单位=.008800799982964236s/轮。两模式及5warmup全费。原local19及真实上传1852bytes/client增量不改。测量独占，无删慢点/重复测量；AMD/Intel差异与非硬延迟包络局限保留。
+- 正式6个canonical/原费全状态桥接、9候选逐轮24主SGD+24辅助head、真实消息/完整费用重建通过（误差0）。主与原费的共同轮选择/loss/字节/工作日志一致，未额外声称保存了中间模型tensor。
+- 全390条audit通过，0incomplete/0failure。完整源码Git blob、raw/input SHA、用户文档核验见evidence/r31-diagnostic-integrity.json；专用正式审计compact-forecast-integrity.json。
+
+## 复现与下一步
+
+对应39e06b4：`uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round31.json`。已终态不覆盖；新重训先用reporting/prepare_replay.py登记新ID并提交。汇总`uv run --locked --exact python agents/zzr/reporting/continuation_summary.py r31-compact-forecast-v1`。最新正式结果见CONTINUATION_RESULTS.md，个人日志、完整预登记及中期提纲同步更新。
+
+下一问题尚未实现/登记完整gate：完整3526维control估计是否存在可预测的相邻访问噪声回归。原−.5创新只检查6维bias/实际单流/round>50且已失败；不能覆盖其负结果。若检验新full主问题，应先用固定12状态×8独立流及历史only控制变化，head/bias只作解释对照，不扫描系数或挑维数。诊断数据只用于评价，不能免费传给新selector。先证据后实现，不继续单靠计算提速追末轮F1。
+
+稳定门槛不变：先原3seed→旧6seed，值得保留再冻结211…226两批8新开发种子；两批正、均差≥.005、≥12/16正、配对95%t下界>0，并有机制/完整成本复核。旧确认/测试不重用作独立验证。仅本地提交，无push/merge/Champion/新Ubuntu CI。用户docs/course-requirements.md始终未stage，SHA3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c。
+
+以下为历史检查点。
+
+---
+
 # 最新研究检查点（2026-11-30：R30后冷却与噪声诊断）
 
 **目标active，未得到稳定Macro-F1提升；所有作业已完成，无挂起进程。** 当前codex/zzr-control-residual/v10。正式仍378=372full+6partial，全complete；R30本地结果检查点ca15c19。最新正式主reverse平均.899282277，对canonical .901603804，差−.002321527；负结论不变。新开发种子211…226未用。

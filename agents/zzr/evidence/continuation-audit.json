@@ -1,5 +1,5 @@
 {
-  "completed_verified": 378,
+  "completed_verified": 390,
   "checks": [
     {
       "run_id": "zzr-r1-diagnosis-v1-001",
@@ -2492,6 +2492,102 @@
     {
       "run_id": "zzr-r30-flipflop-v1-012",
       "code_commit": "8dd8742df8db2707b9e89478fcb181b0c882dd1f",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r31-compact-forecast-v1-001",
+      "code_commit": "39e06b4fd6e11e0498d5b6e4c08e3e1ed14d3ed8",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r31-compact-forecast-v1-002",
+      "code_commit": "39e06b4fd6e11e0498d5b6e4c08e3e1ed14d3ed8",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r31-compact-forecast-v1-003",
+      "code_commit": "39e06b4fd6e11e0498d5b6e4c08e3e1ed14d3ed8",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r31-compact-forecast-v1-004",
+      "code_commit": "39e06b4fd6e11e0498d5b6e4c08e3e1ed14d3ed8",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r31-compact-forecast-v1-005",
+      "code_commit": "39e06b4fd6e11e0498d5b6e4c08e3e1ed14d3ed8",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r31-compact-forecast-v1-006",
+      "code_commit": "39e06b4fd6e11e0498d5b6e4c08e3e1ed14d3ed8",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r31-compact-forecast-v1-007",
+      "code_commit": "39e06b4fd6e11e0498d5b6e4c08e3e1ed14d3ed8",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r31-compact-forecast-v1-008",
+      "code_commit": "39e06b4fd6e11e0498d5b6e4c08e3e1ed14d3ed8",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r31-compact-forecast-v1-009",
+      "code_commit": "39e06b4fd6e11e0498d5b6e4c08e3e1ed14d3ed8",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r31-compact-forecast-v1-010",
+      "code_commit": "39e06b4fd6e11e0498d5b6e4c08e3e1ed14d3ed8",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r31-compact-forecast-v1-011",
+      "code_commit": "39e06b4fd6e11e0498d5b6e4c08e3e1ed14d3ed8",
+      "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
+      "commit_precedes_run": true,
+      "config_bytes_match": "git_blob",
+      "hash_budget_steps_valid": true
+    },
+    {
+      "run_id": "zzr-r31-compact-forecast-v1-012",
+      "code_commit": "39e06b4fd6e11e0498d5b6e4c08e3e1ed14d3ed8",
       "protocol_hash": "07b032f7d340521cef924533bfbc737ba4d0ec43e8923fa94b48de72de29f0cf",
       "commit_precedes_run": true,
       "config_bytes_match": "git_blob",

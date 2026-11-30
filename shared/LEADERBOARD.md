@@ -6,13 +6,17 @@
 
 | 排名 | 方法 | 工作区 | 平均 Macro-F1 | 标准差 | 实现 commit / 配置 | run IDs |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 643a26f666a0 / 84ec4b4fa018 | zzr-r29-control-residual-v1-001, zzr-r29-control-residual-v1-002, zzr-r29-control-residual-v1-003 |
-| 2 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 8dd8742df8db / 84ec4b4fa018 | zzr-r30-flipflop-v1-001, zzr-r30-flipflop-v1-002, zzr-r30-flipflop-v1-003 |
-| 3 | zzr_scaffold_control_residual_age | zzr | 0.901169 | 0.001861 | 643a26f666a0 / 2edb473e5f09 | zzr-r29-control-residual-v1-013, zzr-r29-control-residual-v1-014, zzr-r29-control-residual-v1-015 |
-| 4 | zzr_scaffold_control_residual_high | zzr | 0.900178 | 0.005211 | 643a26f666a0 / 2e3eae33c3d7 | zzr-r29-control-residual-v1-007, zzr-r29-control-residual-v1-008, zzr-r29-control-residual-v1-009 |
-| 5 | zzr_scaffold_flipflop_repeat | zzr | 0.900014 | 0.006898 | 8dd8742df8db / 866b02141d43 | zzr-r30-flipflop-v1-007, zzr-r30-flipflop-v1-008, zzr-r30-flipflop-v1-009 |
-| 6 | zzr_scaffold_control_residual_random | zzr | 0.899751 | 0.006161 | 643a26f666a0 / 7826e81b7d5b | zzr-r29-control-residual-v1-016, zzr-r29-control-residual-v1-017, zzr-r29-control-residual-v1-018 |
-| 7 | zzr_scaffold_flipflop_reverse | zzr | 0.899282 | 0.005011 | 8dd8742df8db / 0402e1911e7b | zzr-r30-flipflop-v1-004, zzr-r30-flipflop-v1-005, zzr-r30-flipflop-v1-006 |
-| 8 | zzr_scaffold_flipflop_fresh | zzr | 0.893000 | 0.012062 | 8dd8742df8db / af3f683ec728 | zzr-r30-flipflop-v1-010, zzr-r30-flipflop-v1-011, zzr-r30-flipflop-v1-012 |
-| 9 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 643a26f666a0 / 421924c74107 | zzr-r29-control-residual-v1-004, zzr-r29-control-residual-v1-005, zzr-r29-control-residual-v1-006 |
-| 10 | zzr_scaffold_control_residual_low | zzr | 0.888726 | 0.006520 | 643a26f666a0 / 5be0107be2f0 | zzr-r29-control-residual-v1-010, zzr-r29-control-residual-v1-011, zzr-r29-control-residual-v1-012 |
+| 1 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 39e06b4fd6e1 / 84ec4b4fa018 | zzr-r31-compact-forecast-v1-001, zzr-r31-compact-forecast-v1-002, zzr-r31-compact-forecast-v1-003 |
+| 2 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 643a26f666a0 / 84ec4b4fa018 | zzr-r29-control-residual-v1-001, zzr-r29-control-residual-v1-002, zzr-r29-control-residual-v1-003 |
+| 3 | scaffold_uniform | zzr | 0.901604 | 0.002811 | 8dd8742df8db / 84ec4b4fa018 | zzr-r30-flipflop-v1-001, zzr-r30-flipflop-v1-002, zzr-r30-flipflop-v1-003 |
+| 4 | zzr_scaffold_compact_forecast_joint | zzr | 0.901404 | 0.001471 | 39e06b4fd6e1 / 1b9167658382 | zzr-r31-compact-forecast-v1-004, zzr-r31-compact-forecast-v1-005, zzr-r31-compact-forecast-v1-006 |
+| 5 | zzr_scaffold_control_residual_age | zzr | 0.901169 | 0.001861 | 643a26f666a0 / 2edb473e5f09 | zzr-r29-control-residual-v1-013, zzr-r29-control-residual-v1-014, zzr-r29-control-residual-v1-015 |
+| 6 | zzr_scaffold_compact_forecast_joint_original_fee | zzr | 0.900762 | 0.002138 | 39e06b4fd6e1 / 47725e21ee65 | zzr-r31-compact-forecast-v1-010, zzr-r31-compact-forecast-v1-011, zzr-r31-compact-forecast-v1-012 |
+| 7 | zzr_scaffold_control_residual_high | zzr | 0.900178 | 0.005211 | 643a26f666a0 / 2e3eae33c3d7 | zzr-r29-control-residual-v1-007, zzr-r29-control-residual-v1-008, zzr-r29-control-residual-v1-009 |
+| 8 | zzr_scaffold_flipflop_repeat | zzr | 0.900014 | 0.006898 | 8dd8742df8db / 866b02141d43 | zzr-r30-flipflop-v1-007, zzr-r30-flipflop-v1-008, zzr-r30-flipflop-v1-009 |
+| 9 | zzr_scaffold_control_residual_random | zzr | 0.899751 | 0.006161 | 643a26f666a0 / 7826e81b7d5b | zzr-r29-control-residual-v1-016, zzr-r29-control-residual-v1-017, zzr-r29-control-residual-v1-018 |
+| 10 | zzr_scaffold_compact_forecast_random | zzr | 0.899303 | 0.001015 | 39e06b4fd6e1 / f7b51c091f3c | zzr-r31-compact-forecast-v1-007, zzr-r31-compact-forecast-v1-008, zzr-r31-compact-forecast-v1-009 |
+| 11 | zzr_scaffold_flipflop_reverse | zzr | 0.899282 | 0.005011 | 8dd8742df8db / 0402e1911e7b | zzr-r30-flipflop-v1-004, zzr-r30-flipflop-v1-005, zzr-r30-flipflop-v1-006 |
+| 12 | zzr_scaffold_flipflop_fresh | zzr | 0.893000 | 0.012062 | 8dd8742df8db / af3f683ec728 | zzr-r30-flipflop-v1-010, zzr-r30-flipflop-v1-011, zzr-r30-flipflop-v1-012 |
+| 13 | fedavg_u_uniform | zzr | 0.889707 | 0.007288 | 643a26f666a0 / 421924c74107 | zzr-r29-control-residual-v1-004, zzr-r29-control-residual-v1-005, zzr-r29-control-residual-v1-006 |
+| 14 | zzr_scaffold_control_residual_low | zzr | 0.888726 | 0.006520 | 643a26f666a0 / 5be0107be2f0 | zzr-r29-control-residual-v1-010, zzr-r29-control-residual-v1-011, zzr-r29-control-residual-v1-012 |
