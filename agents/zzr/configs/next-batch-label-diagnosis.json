@@ -1,0 +1,25 @@
+{
+  "id": "next-batch-label-diagnosis-v1",
+  "seeds": [11, 22, 33],
+  "rounds": [25, 50, 75, 100],
+  "streams": 8,
+  "clients": 30,
+  "selected": 6,
+  "primary": "future_labels",
+  "controls": ["static_labels", "random_strata", "uniform"],
+  "representation": "Six counts in the actual next four batches, divided by 64",
+  "partition": "Balanced recursive split on the label coordinate with greatest variance; stable sort; first coordinate wins variance ties",
+  "permutation_seed": "20261130 + seed*1000 + round*10 + stream",
+  "probe_seed": "20261130 + seed*1000000 + round*1000 + client*10 + stream",
+  "gate": {
+    "maximum_primary_to_uniform_ratio_each_seed": 0.9,
+    "minimum_states_better_than_uniform": 9,
+    "primary_better_than_both_strata_controls_each_seed": true,
+    "positive_pooled_mc_lower95_against_uniform_and_static": true
+  },
+  "formal_extra_local_seconds": null,
+  "formal_extra_server_seconds": null,
+  "formal_extra_wire_bytes": null,
+  "evaluation": "Training-update MSE times expected parallel round duration; no new validation evaluation",
+  "scope": "Optimistic mechanism diagnosis only; unchanged full-budget Macro-F1 gates still apply"
+}
