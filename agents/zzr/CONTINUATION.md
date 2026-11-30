@@ -823,3 +823,16 @@ reporting/full_forecast_numpy_feasibility.py仅为个人离线原型，不导入
 预登记机制gate：3seed各池化herding/random≤.8且/herding对原joint≤.9，至少2seed herding/shuffled同组≤.9，至少9/12点优于joint。费用另完整报告：先按继承355server/19local和真实消息字节，算前缀误差持续到下一轮完成的时间积分；355仅参考，不冒充新算法已实测费用，正式herding服务器费为null。若机制通过，测量完整新selector/observe/状态复制/预热及真实编码，费用计入后再决定是否登记正式F1。若失败不改anchor/目标/周期长度搜索。新16seed仍保留。
 
 源码提交后 `uv run --locked --exact python agents/zzr/reporting/forecast_herding_diagnosis.py`；输出evidence/forecast-herding-diagnosis.json与rawNPZ全部排列/误差/轮时，不覆盖旧结果。
+
+
+全客户端herding诊断完成（源3925742）：3seed prefix energy/random=.494983/.555822/.572410，但对已有关联合分组=1.043190/1.036715/.990862，且对相同herding组打乱顺序=.920231/.900980/.928340；未通过全部主gate，停止此固定greedy排序，不通过较弱random收益或较低假定新成本重开。原355/19参考下时间积分/unpaid random=.679050/.777772/.782078只是诊断；真实新费用仍未测。不进入正式F1，0新增训练/推理。
+
+## 第30轮：连续覆盖周期的倒序调度（源码/实验前登记）
+
+已有预测机制不断遇到信息陈旧与额外计算问题。本轮改为不查询反馈、不执行辅助局部运算的顺序干预：共同5轮warmup后，随机排列30用户形成五个六人组，第一覆盖周期顺序执行，第二覆盖周期倒序执行同五组，随后重新随机。每10轮每人恰好2次，每5轮恰好1次；两周期组集合与总设备轮时完全相同，仅顺序不同。边界末组会连续参与两轮，这是所检验机制的一部分，不增加任何单轮SGD。它不同于R16每组都连续重复2次，也不同于R28付费预测分组的随机无放回顺序。
+
+来源：Rajput/Lee/Papailiopoulos, Permutation-Based SGD: Is Random Optimal?, ICLR2022, https://openreview.net/pdf?id=YiBa9HKTyXE （作者论文亦存 https://par.nsf.gov/servlets/purl/10319810 ）。其FlipFlop对二次函数的SGD分析启发反序抵消顺序偏差；本非线性MLP、多步随机局部训练与SCAFFOLD不满足该保证，必须实测，不能直接声称加速。
+
+主候选reverse；两简单同费对照repeat（第二周期仍同顺序）与fresh（每五轮重新随机），三者无训练反馈/额外消息。主相对canonical SCAFFOLD不变。实现使用v6既有warmup完整selector计费开关，原v10共享核心/协议/成本文件不变；个人runner仅注册新selector及费用SHA检查。先验证覆盖、精确倒序/配对顺序、JSON恢复、真实9→17轮恢复、边界预算拒绝完整回滚和新增费用不改主训练/字节，再独占测三模式完整select/observe/两份深复制state开销，cold5warm+10首周期、1000逐调用、31×100批；同一max envelope向上取原Oort单位再加1，所有模式及warmup同费，全部raw保留，不重测降费。
+
+准备固定12full：canonical3 + reverse/repeat/fresh各11/22/33，同natural_heterogeneous、原B、4×16SGD、等权聚合、模型/数据。费用、精确配置和round30清单提交后运行；原3seed延伸规则仍meanΔ≥.003且3/3正，或≥.005且≥2/3。仅主reverse有资格按原规则扩旧6seed与冻结新211…226；不因消融分数改主候选，不搜周期长度/反转频率/速度分组。原确认/测试不读，本地提交不push。工程短跑不算新的正式性能行。
