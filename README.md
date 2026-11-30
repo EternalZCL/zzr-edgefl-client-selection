@@ -6,6 +6,10 @@
 
 本次核心正式矩阵已完成175/175次；[中文报告与六类图表](docs/ghj-study/研究报告.md)、[机器完成摘要](agents/ghj/COMPLETION.json)、[完整交付与恢复说明](docs/ghj-delivery.md)可直接审阅。主条件候选相对预选SCAFFOLD的配对差为-.006987，未证实优势；完整负结果保留。远端上传及团队审阅状态单独记录，不等同本地完成。
 
+2026-11-30继续完成了[60次稳健性补充实验](agents/ghj/sensitivity/README.md)，含双向速度映射、Dirichlet标签偏斜和另一组设备倍率。
+[全部结果与逐种子配对比较](agents/ghj/sensitivity/报告.md)、[图表](agents/ghj/sensitivity/sensitivity-overview.png)与[CSV](agents/ghj/sensitivity/results.csv)已保存。
+补充分析沿用冻结候选及原测试窗口，属于核心测试完成后的探索性验证，不能称为235次均在首次测试前预注册；原175次核心结果、原协议与开发排行榜保留。
+
 ## 开始与复现
 
 全员使用 uv **0.12.23**、CPython **3.11.17**、checkout 独立 `.venv`，不改变已提交依赖锁。首次 clone：

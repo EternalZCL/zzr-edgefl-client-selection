@@ -68,7 +68,6 @@
     "draft_release_api_url": "https://api.github.com/repos/EternalZCL/zzr-edgefl-client-selection/releases/425081385"
   },
   "optional_not_executed": [
-    "235-run enhanced matrix",
     "second independent dataset",
     "other members independent research sessions"
   ],
@@ -94,5 +93,16 @@
     "linux": "success",
     "windows": "success",
     "validation_url": "https://github.com/EternalZCL/zzr-edgefl-client-selection/actions/runs/40458458995"
+  },
+  "post_core_sensitivity": {
+    "status": "complete",
+    "planned": 60,
+    "completed": 60,
+    "artifact_checksums_verified": 60,
+    "frozen_execution_commit": "4d83c00375d26be5967910831a2536278a31a46d",
+    "plan": "agents/ghj/sensitivity/plan.json",
+    "report": "agents/ghj/sensitivity/报告.md",
+    "completion": "agents/ghj/sensitivity/COMPLETION.json",
+    "not_additional_independent_confirmation": true
   }
 }

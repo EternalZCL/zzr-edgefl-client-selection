@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "run_id": "ghj-sensitivity-20261130-v2-006",
+  "resumed_from_round": 70,
+  "completed_rounds": 144,
+  "checks": {
+    "format_version": true,
+    "identity": true,
+    "identity_hash": true,
+    "model": true,
+    "policy": true,
+    "client_rng": true,
+    "histories": true,
+    "completed_rounds": true,
+    "sim_seconds_used": true,
+    "up_bytes": true,
+    "down_bytes": true,
+    "training_steps": true,
+    "logs": true,
+    "curve": true,
+    "initial_metrics": true,
+    "server_control": true,
+    "client_controls": true,
+    "longest_wait": true,
+    "torch_rng": true,
+    "python_rng": true,
+    "numpy_rng": true
+  },
+  "all_numerical_state_and_history_bitwise_equal": true,
+  "runtime_measurements_excluded_from_equality": [
+    "wall_seconds",
+    "cpu_seconds"
+  ],
+  "published_artifact_sha256": "af21e3ef0e154b574af9041f2bf707cc0e910762d5b428c6c87972b7f270403d"
+}
