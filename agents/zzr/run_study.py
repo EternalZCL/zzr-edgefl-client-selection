@@ -82,6 +82,9 @@ def load_policy(root, method, seed):
     if kind == "zzr_block_forecast":
         from agents.zzr.block_forecast_policy import Policy
         return Policy(seed=seed, **settings)
+    if kind == "zzr_control_residual":
+        from agents.zzr.control_residual_policy import Policy
+        return Policy(seed=seed, **settings)
     if kind == "zzr_antithetic":
         from agents.zzr.antithetic_policy import Policy
         return Policy(seed=seed, **settings)
@@ -186,7 +189,8 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
                         "zzr_head_forecast": "agents/zzr/head_forecast_policy.py",
                         "zzr_forecast_partition": "agents/zzr/forecast_partition_policy.py",
                         "zzr_phased_forecast": "agents/zzr/phased_forecast_policy.py",
-                        "zzr_block_forecast": "agents/zzr/block_forecast_policy.py"}
+                        "zzr_block_forecast": "agents/zzr/block_forecast_policy.py",
+                        "zzr_control_residual": "agents/zzr/control_residual_policy.py"}
     if method["selector"] in personal_sources:
         evidence_path = root / method["billing_evidence"]
         billing_evidence = load_json(evidence_path)
@@ -202,6 +206,13 @@ def execute(root, method_path, *, scenario, seed, run_id, stage="development", c
             if (billing_evidence["trainer_sha256"] != file_hash(root / "benchmark/trainer.py")
                     or billing_evidence["local_step_charged_seconds"] != expected_local):
                 raise ValueError("Gradient telemetry requires committed complete local-cost evidence")
+        if method["selector"] == "zzr_control_residual":
+            expected_local = load_json(root/COST)['selector_seconds']['oort']*method['selector_config']['local_cost_units']
+            if (billing_evidence['trainer_sha256'] != file_hash(root/'benchmark/trainer.py')
+                    or billing_evidence['local_client_charged_seconds'] != expected_local
+                    or any(file_hash(root/path)!=sha for path,sha in billing_evidence['dependency_hashes'].items())
+                    or file_hash(root/billing_evidence['raw_artifact_uri'])!=billing_evidence['raw_artifact_sha256']):
+                raise ValueError('Complete residual local/server/codec measurements must match frozen sources')
         if method["selector"] in {"zzr_head_forecast", "zzr_forecast_partition", "zzr_phased_forecast", "zzr_block_forecast"}:
             expected_local = load_json(root / COST)["selector_seconds"]["oort"] * method["selector_config"]["local_cost_units"]
             if (billing_evidence["trainer_sha256"] != file_hash(root / "benchmark/trainer.py")

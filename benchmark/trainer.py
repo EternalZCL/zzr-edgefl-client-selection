@@ -3,7 +3,7 @@
 
 def train_local(model, dataset, generator, config, *, proximal_mu=0.0,
                 server_control=None, client_control=None, collect_gradient_moments=False,
-                collect_head_forecast=False):
+                collect_head_forecast=False, collect_control_residual=False):
     import time
     import torch
 
@@ -12,6 +12,11 @@ def train_local(model, dataset, generator, config, *, proximal_mu=0.0,
         raise ValueError("Only non-negative-mu plain SGD is implemented.")
     if collect_head_forecast and (server_control is None or client_control is None or proximal_mu):
         raise ValueError("Head forecasts require the existing SCAFFOLD training state.")
+    if type(collect_control_residual) is not bool:
+        raise ValueError("Control residual collection must be boolean.")
+    if collect_control_residual and (server_control is None or client_control is None or proximal_mu
+                                     or collect_head_forecast or collect_gradient_moments):
+        raise ValueError("Control residuals require a separate paid SCAFFOLD telemetry path.")
     x, y = dataset
     reference = [parameter.detach().clone() for parameter in model.parameters()]
     optimizer = torch.optim.SGD(model.parameters(), lr=settings["initial_learning_rate"])
@@ -54,7 +59,35 @@ def train_local(model, dataset, generator, config, *, proximal_mu=0.0,
         reference_state = {name: value for (name, _), value in zip(model.named_parameters(), reference)}
         result["head_forecast"] = next_head_forecast(reference_state, model.state_dict(), dataset,
             generator, config, server_control, client_control)
+    if collect_control_residual:
+        reference_state = {name: value for (name, _), value in zip(model.named_parameters(), reference)}
+        result["control_residual"] = full_training_control_residual(reference_state, model.state_dict(),
+            dataset, config, server_control, client_control)
     return result
+
+
+def full_training_control_residual(reference, current, dataset, config, server_control, client_control):
+    """Paid read-only full-training forward and analytic output-head gradient.
+
+    Compare the new option-II control against the gradient at the received old
+    global model. Return one scalar; no extra SGD, model changes or RNG draws.
+    """
+    import numpy as np
+    x,y=dataset;settings=config["training"];divisor=settings["local_steps"]*settings["initial_learning_rate"]
+    ref={k:v.detach().numpy() for k,v in reference.items()}
+    hidden=np.maximum(x.detach().numpy()@ref["0.weight"].T+ref["0.bias"],0)
+    logits=hidden@ref["2.weight"].T+ref["2.bias"]
+    residual=np.exp(logits-logits.max(1,keepdims=True));residual/=residual.sum(1,keepdims=True)
+    residual[np.arange(len(y)),y.detach().numpy()]-=1.
+    gradient={"2.weight":residual.T@hidden/len(y),"2.bias":residual.mean(0)}
+    squared=0.
+    for key in gradient:
+        updated=(client_control[key].detach().numpy()-server_control[key].detach().numpy()
+                 +(ref[key]-current[key].detach().numpy())/divisor)
+        error=updated.astype(np.float64)-gradient[key].astype(np.float64)
+        squared+=float(np.square(error).sum())
+    if not np.isfinite(squared) or squared<0:raise ValueError("Invalid full-training control residual")
+    return squared
 
 
 def next_head_forecast(reference, current, dataset, generator, config, server_control, client_control):

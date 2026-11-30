@@ -57,6 +57,9 @@ class RoundFeedback:
     # Values are contiguous CPU float32 tensors of shape (390,), serialized as
     # tensor storage rather than hundreds of individual Python float opcodes.
     observed_head_forecast: Mapping[int, Any] = field(default_factory=dict)
+    # Optional paid scalar: updated SCAFFOLD control versus the complete local
+    # training head gradient at the last received global model. Selected only.
+    observed_control_residual: Mapping[int, float] = field(default_factory=dict)
 
 
 class SelectionPolicy(Protocol):

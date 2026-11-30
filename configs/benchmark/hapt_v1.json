@@ -1,5 +1,5 @@
 {
-  "protocol_version": "hapt-v9-zzr-phased-forecast",
+  "protocol_version": "hapt-v10-zzr-control-residual",
   "status": "frozen",
   "phase": "development",
   "dataset": {

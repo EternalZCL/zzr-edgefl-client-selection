@@ -102,11 +102,18 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
     paid_head_feedback = getattr(policy, "needs_head_update", False)
     paid_gradient_moments = getattr(policy, "needs_gradient_moments", False)
     paid_head_forecast = getattr(policy, "needs_head_forecast", False)
+    paid_control_residual = getattr(policy, "needs_control_residual", False)
+    residual_units = getattr(policy, "control_residual_local_cost_units", 0)
+    if type(paid_control_residual) is not bool:
+        raise ValueError("Control residual opt-in must be boolean.")
+    if paid_control_residual and (not scaffold or type(residual_units) is not int or residual_units < 1
+                                  or paid_class_feedback or paid_head_feedback or paid_gradient_moments or paid_head_forecast):
+        raise ValueError("Control residuals require separate SCAFFOLD telemetry and positive local fees.")
     dynamic_work = getattr(policy, "dynamic_round_work", False)
     if type(dynamic_work) is not bool:
         raise ValueError("Dynamic work opt-in must be boolean.")
     if dynamic_work and (not callable(getattr(policy, "prepare_round", None)) or not scaffold
-                         or paid_class_feedback or paid_head_feedback or paid_gradient_moments or paid_head_forecast):
+                         or paid_class_feedback or paid_head_feedback or paid_gradient_moments or paid_head_forecast or paid_control_residual):
         raise ValueError("Dynamic work is a separate SCAFFOLD forecast path, without static telemetry flags.")
     forecast_units = getattr(policy, "head_forecast_local_cost_units", 0)
     if paid_head_forecast and (not scaffold or type(forecast_units) is not int or forecast_units < 1):
@@ -234,12 +241,14 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
                 metadata.update(gradient_dispersion=0.0, gradient_signal_squared=0.0)
             if paid_head_forecast:
                 metadata["head_forecast"] = torch.zeros(390,dtype=torch.float32)
+            if paid_control_residual:
+                metadata["control_residual"] = 0.0
             preview = encode_message(download_state, metadata)
             message_sizes[client] = (len(downloads[client]), len(preview))
         effective_cost = dict(cost_model)
         selector_key = getattr(policy, "cost_key", "uniform")
         extra = cost_model.get("selector_seconds", {}).get(selector_key, 0.0) * selector_units
-        if completed < config["training"]["warmup_rounds"] and not (paid_class_feedback or paid_head_feedback or paid_warmup or paid_gradient_moments or paid_head_forecast or dynamic_work):
+        if completed < config["training"]["warmup_rounds"] and not (paid_class_feedback or paid_head_feedback or paid_warmup or paid_gradient_moments or paid_head_forecast or dynamic_work or paid_control_residual):
             extra = cost_model.get("selector_seconds", {}).get("uniform", 0.0)
         effective_cost["server_round_seconds"] += extra
         if scaffold:
@@ -256,6 +265,8 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
             effective_cost["reference_train_step_seconds"] += local_units * cost_model["selector_seconds"]["oort"]
         if paid_head_forecast:
             effective_cost["reference_local_extra_seconds"] = forecast_units * cost_model["selector_seconds"]["oort"]
+        if paid_control_residual:
+            effective_cost["reference_local_extra_seconds"] = residual_units * cost_model["selector_seconds"]["oort"]
         cost = measure_round_cost(config, [by_id[c] for c in ordered], message_sizes, effective_cost)
         # Record last completed model at each preregistered time point; no score enters policy.
         if capture_curve:
@@ -269,6 +280,7 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
             stop_reason = "simulated_budget"
             break
         updates, deltas, losses, rms, gradient_moments, head_forecasts = [], [], {}, {}, {}, {}
+        control_residuals = {}
         for client in ordered:
             local_model = copy.deepcopy(model)
             received = decode_message(downloads[client])["state_dict"]
@@ -276,6 +288,8 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
             optional_local = {"collect_gradient_moments": True} if paid_gradient_moments else {}
             if paid_head_forecast:
                 optional_local["collect_head_forecast"] = True
+            if paid_control_residual:
+                optional_local["collect_control_residual"] = True
             feedback = train_local(local_model, dataset.train[client], generators[client], config,
                                    proximal_mu=proximal_mu,
                                    server_control=server_control if scaffold else None,
@@ -295,6 +309,8 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
                 upload_metadata.update({k: feedback[k] for k in ("gradient_dispersion", "gradient_signal_squared")})
             if paid_head_forecast:
                 upload_metadata["head_forecast"] = feedback["head_forecast"]
+            if paid_control_residual:
+                upload_metadata["control_residual"] = feedback["control_residual"]
             update = encode_message(upload_state, upload_metadata)
             if len(update) != message_sizes[client][1]:
                 raise ValueError("Actual upload size differs from budget preflight.")
@@ -304,6 +320,11 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
                 gradient_moments[client] = {k: packet["metadata"][k] for k in ("gradient_dispersion", "gradient_signal_squared")}
             if paid_head_forecast:
                 head_forecasts[client] = packet["metadata"]["head_forecast"]
+            if paid_control_residual:
+                value = packet["metadata"]["control_residual"]
+                if type(value) is not float or not np.isfinite(value) or value < 0:
+                    raise ValueError("Uploaded control residual must be a finite nonnegative float.")
+                control_residuals[client] = value
             updates.append({k: decoded[k] for k in state})
             if scaffold:
                 deltas.append({k: decoded["control::" + k] for k in state})
@@ -330,7 +351,7 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
         class_gradient = ({c: client_controls[c]["2.bias"].detach().tolist() for c in ordered}
                           if paid_class_feedback else {})
         head_updates = extract_head_updates(state, ordered, updates) if paid_head_feedback else {}
-        policy.observe(RoundFeedback(tuple(selected), sim_seconds, losses, rms, class_gradient, head_updates, gradient_moments, head_forecasts))
+        policy.observe(RoundFeedback(tuple(selected), sim_seconds, losses, rms, class_gradient, head_updates, gradient_moments, head_forecasts, control_residuals))
         logs.append({"round": completed, "selected_clients": selected, "sim_seconds_used": sim_seconds,
                      "up_bytes": up_bytes, "down_bytes": down_bytes, "training_steps": training_steps,
                      "mean_local_loss": sum(losses.values()) / len(losses), "selector_seconds": extra,
@@ -338,6 +359,11 @@ def run_experiment(root: Path, config, dataset, policy, cost_model, *, seed=11,
         if paid_head_forecast:
             logs[-1].update(forecast_auxiliary_head_steps=count*config["training"]["local_steps"],
                            forecast_local_reference_seconds=effective_cost["reference_local_extra_seconds"])
+        if paid_control_residual:
+            logs[-1].update(control_residual_local_reference_seconds=effective_cost["reference_local_extra_seconds"],
+                           control_residual_full_training_examples=sum(by_id[c].train_examples for c in ordered),
+                           control_residual_full_gradient_passes=count,
+                           control_residual_mean=sum(control_residuals.values())/count)
         if dynamic_work:
             logs[-1].update(requested_head_forecast=paid_head_forecast,
                            dynamic_selector_cost_units=selector_units)
