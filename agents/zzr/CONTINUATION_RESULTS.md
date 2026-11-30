@@ -2,7 +2,7 @@
 
 目标仍为相同B下客户端等权Macro-F1稳定提高。尚无策略通过CONTINUATION.md预登记的新16开发种子稳定性检查；所有数字仅来自训练/开放验证。
 
-当前已登记终态336条，complete=336，其他=0；包括最初三轮60条。ghj原372条全部属于继承成果，不计个人新增。
+当前已登记终态348条，complete=348，其他=0；包括最初三轮60条。ghj原372条全部属于继承成果，不计个人新增。
 
 相对差均为同协议/成本/数据/场景/B/种子的canonical SCAFFOLD配对；不同协议不混榜。旧三种子的重复运行不是新增独立样本；同一开放数据上的种子复验不是新数据确认。
 
@@ -35,6 +35,7 @@
 | round25 | 15/15 | 3369be8 |
 | round26 | 12/12 | 38e7495 |
 | round27 | 15/15 | 59a6a82 |
+| round28 | 12/12 | e91e3c0 |
 
 ## 全部配置的已完成结果
 
@@ -149,6 +150,10 @@
 | round27 | zzr_scaffold_forecast_partition_joint | natural_heterogeneous/full | 3 | 0.900762 | -0.000841 | 1/3 |
 | round27 | zzr_scaffold_phased_forecast_joint | natural_heterogeneous/full | 3 | 0.896506 | -0.005098 | 1/3 |
 | round27 | zzr_scaffold_phased_forecast_random | natural_heterogeneous/full | 3 | 0.894809 | -0.006795 | 0/3 |
+| round28 | zzr_scaffold_block_forecast_joint_without | natural_heterogeneous/full | 3 | 0.900253 | -0.001351 | 2/3 |
+| round28 | zzr_scaffold_block_forecast_joint_with | natural_heterogeneous/full | 3 | 0.904246 | +0.002643 | 3/3 |
+| round28 | zzr_scaffold_block_forecast_random_without | natural_heterogeneous/full | 3 | 0.901212 | -0.000392 | 1/3 |
+| round28 | zzr_scaffold_block_forecast_random_with | natural_heterogeneous/full | 3 | 0.895990 | -0.005613 | 0/3 |
 
 ## 证据与复现
 

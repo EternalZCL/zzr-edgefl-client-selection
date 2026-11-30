@@ -1,3 +1,19 @@
+# 最新检查点：第28轮结束（2026-11-30）
+
+尚未稳定提高，目标active。codex/zzr-phased-forecast，v9协议不变。348/348个人开发记录complete（342full、6partial），全量审计通过；包含桥接和重复种子，不是348个独立重复。继承ghj372条不变，新增确认/测试0，211…226未用，无push/merge/Champion。
+
+R28源e91e3c0，round28.json12full。主joint_without .900252901，canonical差−.001350904，2/3，117轮；joint_with .904246384、+.002642580、3/3；random_without .901211719、−.000392085、1/3；random_with .895990343、−.005613461、0/3。主未过筛选，有放回控制也不足原.003门槛，不扩大负候选、不改挑主。所有真实动态费用重建误差0、四臂同seed预热5轮完全匹配；无放回完整块每人一次且冻结预测误差抵消，主参与CV .019645，未转化为F1收益。
+
+源码65403b1之后独占测量build355/reuse184单位，分别13.703/7.1024ms；local19和真实额外上传11112bytes/轮保持。57项个人回归通过（146.315s），共享v9原41项仍适用，check_repo --require-ready/sync --check通过。完整测量原时序保留，无重测降费。
+
+下一步仅离线forecast_order_diagnosis.py：复用R26的12个已记录真实next-update状态，预测选12种无向五组环之一，均匀起点/方向，评价前缀误差。已在CONTINUATION.md登记严格gate；新训练/验证0。先提交诊断再运行；通过才实现、完整测费/比较，否则拒绝，不扫顺序权重或块长。诊断尚未执行。原用户课程文档SHA3039a07b36cb122086b34390641649c4e5d5fa72f6b01387e314af367dad402c，始终未stage。
+
+复现：对应源提交执行 uv run --locked --exact python agents/zzr/run_study.py agents/zzr/configs/round28.json；旧ID跳过，新重训先prepare_replay.py生成新ID并提交。每条runs包含配置/种子/源/工件SHA。完整结果CONTINUATION_RESULTS.md，假设链CONTINUATION.md，中期8页提纲MIDTERM_OUTLINE.md。
+
+以下为历史快照。
+
+---
+
 # 最新检查点：第27轮结束、第28轮实现中（2026-11-30）
 
 尚未稳定提高Macro-F1，目标继续active。当前本地分支codex/zzr-phased-forecast，v9 hash411b7bb3ede8ffbe135ad3361efad530753f1c05fef20fed07273a4dac27381c。336/336个人开发记录complete（330full、6partial），含桥接与重复种子，不是336个独立重复；ghj全部372条继承记录不变。新增确认/测试0，211…226未用，无push/merge/Champion。
