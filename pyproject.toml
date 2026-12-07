@@ -1,32 +1,27 @@
 [build-system]
-requires = ["setuptools==80.9.0"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "edgefl-client-selection"
-version = "0.1.0"
-description = "Collaboration scaffold for time-budgeted federated client selection research"
-requires-python = "==3.11.17"
-dependencies = ["numpy==2.4.6", "torch==2.14.1", "scikit-learn==1.9.1"]
-
-[project.scripts]
-flbench = "flbench.cli:main"
+name = "cloud-edge-fl"
+version = "0.2.0"
+description = "CPU-friendly Cloud-Edge-End Federated Learning benchmark designed for multi-track AI-loop research"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+  "torch>=2.2",
+  "numpy>=1.26",
+  "scikit-learn>=1.4",
+  "matplotlib>=3.8",
+  "pyyaml>=6.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["flbench*", "benchmark*", "baselines*"]
-
-[tool.ruff]
-line-length = 100
-target-version = "py311"
-
-[tool.uv]
-required-version = "==0.12.23"
-python-preference = "only-managed"
+include = ["core*", "baselines*", "tracks*"]
 
 [tool.uv.sources]
 torch = [
-  { index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+  { index = "pytorch-cpu" },
 ]
 
 [[tool.uv.index]]

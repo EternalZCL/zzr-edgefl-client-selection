@@ -1,39 +1,20 @@
-# Python / local environments
+# Python / environments
+.venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
-.venv/
-venv/
-build/
-dist/
 .pytest_cache/
 .ruff_cache/
-.coverage
-htmlcov/
 
-# Machine-specific / credentials
-.env
-.env.*
-!.env.example
-.idea/
-.vscode/
-.DS_Store
-Thumbs.db
+# Downloaded datasets & raw caches
+data/
+
+# Local run outputs, logs & figures (regenerate via scripts/run.py & scripts/plot.py)
+results/
 *.log
 
-# Data, model weights and local working results
-data/raw/**
-!data/raw/README.md
-data/processed/**
-!data/processed/README.md
-artifacts/**
-!artifacts/README.md
-*.pt
-*.pth
-*.ckpt
-*.onnx
-*.npz
-*.npy
-
-# Temporary writes
-*.tmp
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

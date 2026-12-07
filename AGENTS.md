@@ -1,56 +1,41 @@
-# Repository instructions for AI assistants
+# 协作与迭代规范 (`AGENTS.md`)
 
-## Read first
+本文件仅维护本仓库的长期协作与工程/研究迭代规范。具体实现契约见 `docs/design.md`，复现与命令见 `docs/reproduction.md`，当前评测结果见 `docs/evaluation.md`，研究判断见 `docs/research.md`。
 
-Read `README.md`, `PROTOCOL.md`, `CONTRIBUTING.md`, `shared/OBJECTIVE.md`,
-`shared/GLOBAL_STATUS.md`, and your workspace's `HANDOFF.md` before changing research code.
-The original design is in `docs/project-plan.md`; executable capabilities are documented in README.
+## 通用规则
 
-## Current phase and scope
+不写无意义的防御性兜底代码、冗余判断和免责声明，也不防御性思考、规划方案。
 
-- This branch contains ghj's calibrated research pipeline: all baselines, references, full-budget
-  campaigns and reserved-stage gates are implemented. Read agents/ghj/HANDOFF.md and COMPLETION.json
-  (when present) for actual executed activity; the protocol's phase field stays frozen for hash stability.
-- Validate the full development loop with `uv run --locked --exact python scripts/validate_pipeline.py --prepare`.
-  Round-capped infrastructure results never enter the scientific leaderboard.
-- The current study's code, costs and method configurations are frozen. Shared-core changes require
-  a protocol revision and rerunning affected controls; never retune from confirmation/test outcomes.
-  A readiness check does not replace scientific evidence or another member's review.
-- During candidate search, modify your own `agents/<name>/` directory. Propose shared-core changes
-  separately; increment protocol version and rerun affected baselines before comparing results.
-- There are four peer workspaces (`zzr`, `zzw`, `ghj`, `xyk`), with no permanent research assignments.
-- A 12-hour autonomous session is an optional per-agent budget. This file does not authorize starting
-  agents, long-running jobs, scheduled tasks, or external writes without a corresponding user task.
+## 编码规范
 
-## Scientific integrity
+首要目标是编写正确、高质量的代码，完成用户要求的全部工作。让代码易于阅读，并验证其行为是否符合预期。编写代码时遵循以下指令：
 
-- Optimize mean client Macro-F1 under one fixed **simulated** training time budget.
-- Never replace unknown measurements with zero or fabricated scores; use JSON `null`.
-- Data splits, costs, model/local training and evaluation rules are shared protocol inputs.
-- Candidate policies only receive allowed device metadata and paid historical training feedback.
-  They must not read validation/test labels or unselected clients' current loss.
-- Search uses the 20-client open validation subset. The 10-client confirmation subset and final
-  30-client tests are reserved for the frozen-candidate campaign.
-- Keep complete failures and negative results. Do not silently delete unfavorable published records.
-- `agents/*/runs/*.json` are immutable, finalized summaries. Correct an error with a new run and a
-  `supersedes` reference. Large artifacts remain outside Git with a retrievable URI and checksum.
-- Never hand-edit `shared/LEADERBOARD.md`, `shared/GLOBAL_STATUS.md`, or
-  `shared/EXPERIMENT_INDEX.jsonl`; regenerate them using the local synchronization script.
-- Champion promotion requires review of paired evidence. No script currently promotes automatically.
+- **(a) 复用现有逻辑**：尽可能复用代码仓库中现有的类、方法、数据表示和 API。合并或移除代码时，保留调用方依赖的行为，除非任务要求改变这些行为。
+- **(b) 克制测试**：只有在用户要求、代码仓库有规定，或需要捕捉现有测试会漏掉的特定回归问题时，才添加新测试；不主动铺开全面测试，端到端实跑验证更为关键。
+- **(c) 代码可读性**：确保代码便于人阅读。不要为了显得简单就减少行数、缩短变量名、压缩格式，或把逻辑挤在一行里。变量名和结构应清楚易懂；为了缩短代码而在表达式里塞进大量分支、条件或隐含假设属于过度复杂。
+- **(d) 避免过度抽象**：避免不必要的间接层和抽象。辅助函数、实用函数和类抽象即使没有增加分支，也可能让代码更难理解。
+- **(e) 必要注释**：仅在逻辑本身难以自明（如非显然的不变量或外部约束）时添加清晰注释，不写复述代码的注释。
 
-## Engineering and handoff
+## 实验推进与公平性约定
 
-- All members must use uv 0.12.23 and the checkout-local `.venv`, with CPython 3.11.17.
-  Run `uv sync --locked`, then run project commands with `uv run --locked --exact`.
-  Read `docs/environment.md`; never install ad hoc packages into the shared experiment environment.
-- Version changes require pyproject/lock/pin/policy consistency plus environment smoke and regression
-  tests. Call `configure_cpu_runtime` before numerical work in future runners.
-- Run `uv run --locked --exact python scripts/check_repo.py`, the unittest suite, and
-  `uv run --locked --exact python scripts/sync_leaderboard.py --check` for relevant changes.
-- Update docs when changing interfaces or commands. Generic collaboration tools use the standard
-  library; research environment checks and smoke use the locked numerical dependencies.
-- Save the runnable version, exact configuration, commit, evidence and next step in your HANDOFF.
-- Do not overwrite other members' work or reset their branches. Shared integration happens through PRs.
-- Do not commit credentials, raw data, model weights or large experiment logs.
-- The initial scaffold is local pending the user's review. Push only after the user's authorization;
-  later collaboration follows their standing authorization and `docs/collaboration.md`.
+- **保持评测口径一致**：`core/`、`baselines/`、`configs/default.yaml` 与 `tests/test_core.py` 构成共享评测底座；日常算法探索在 `tracks/` 中推进（按分层聚合、通信压缩、抗漂移优化、协同融合组织，也可按需扩展清晰模块）。如需调整底座本身，应显式说明影响范围并同步更新受影响的基线结果。
+- **数据隔离与真实记账**：训练、调度、压缩与聚合仅使用选中客户端的本地训练数据和已通过 `BudgetAccountant` 计费上传的消息；开发迭代使用 `val` 与开发种子，算法收束后再在 `test` 与测试种子上做最终验证。所有端/边/云通信（含稀疏索引、量化缩放因子及额外控制变量）均通过 `BudgetAccountant` 按真实字节计费。
+- **高效推进原则**：推进时自主评估优先级高效推进，注重可泛化、可解释与有意义的机制差异，不给自己过多约束、不过度测试、不过早陷入微调超参。
+- **记录与可视化**：中间核验默认只存数字和日志，支撑阶段结论或汇报时按需作图；图表、汇报优先中文，保留必要技术缩写。
+
+## 文档与结果维护
+
+- 文档按稳定主题原位更新，只描述当前实现、仍有判断价值的结果及适用条件。默认不新增逐次实验报告、历史目录或源码／文档快照；已提交的旧过程由 Git 追溯。
+- 有价值的实验记录比较条件、关键结果、结论及未确定项，保留会影响后续选择的重要负例。合并重复实验的共同结论，只有改变判断的差异才单独说明，不把运行日志逐条搬进文档。
+- 评价数字、失败边界和适用条件维护在 `docs/evaluation.md`；命令、参数和环境在 `docs/reproduction.md`；执行契约和配置语义在 `docs/design.md`；研究判断与相关工作在 `docs/research.md`。`README.md` 只做导航和稳定简介。
+- 行为、配置或结论变化时先更新其主要维护位置，其他文档只留链接或一句结论；不要复制同一张表、同一串实验数字或完整命令。新结论替换被否定的旧表述，需保留的反例写清条件，不让相互矛盾的结论并列而无解释。
+- `MEMORY.md` 只留当前环境、未解决问题和下一步及必要链接，不记录题池逐项清单、历史时间线或长篇结果表。阶段收尾替换过时的下一步，不持续累加候选或“暂不做”清单。
+- 区分用户要求、当前实现约束和研究建议。单次负例、实验停点及暂定优先级不升级为长期禁令；研究建议随新证据更新，不自动变成后续探索必须通过的门槛。`AGENTS.md` 只维护长期协作规则，不加入单次实验结论、清理经过或临时方案。
+- 日常查找直接用 `rg`，不另建实验关键词索引、全量证据清单或手工版本／哈希关联表；除非当前任务明确需要，不为文档维护追加归档流程或全量历史产物校验。
+- 旧结果在有用结论已整理、且无当前依赖后可直接清理，无需另做压缩归档；保留仍使用的输入、校准、回放来源及必要构建。未整理的有用结果先提取结论。
+- 实例变化时核验实际资源并更新复现环境，不跨实例直接归因；历史结论保留原配置和适用范围。仅更新本次受影响的文档与引用，发现矛盾再扩大检查范围。
+- 阶段完成后提交代码、文档和必要小型配置；大日志、完整输出、模型与缓存不进 Git。收尾确认 `git diff --check` 和 `git status`。
+
+## 研究想法
+
+- 优先发展有意义的差异，不追求绝对原创；相似工作本身不是否定理由。

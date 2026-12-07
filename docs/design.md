@@ -1,0 +1,32 @@
+# 执行契约与配置语义 (`docs/design.md`)
+
+## 1. 云-边-端三层系统模型
+
+- **任务与模型**：`Fashion-MNIST` 10 分类任务，`SmallCNN`（2 层卷积 + 自适应池化 + 2 层全连接，无 BatchNorm，共 38,282 参数，float32 约 153 KB），定义见 `core/model.py`。
+- **数据划分与隔离**（`core/dataset.py`）：
+  - 从官方 60k 训练集确定性保留 5,000 样本作为平衡验证集 `val`（每类 500 样本，与训练种子无关）；官方 10k 测试集保留为 `test`。
+  - 从剩余训练集中按类别平衡抽取 `train_samples`（默认 12,000），再按运行 `seed` 生成 Dirichlet($\alpha$) Non-IID 划分分配给 `num_clients=24` 个终端（保证每终端不少于 `min_samples_per_client=40`）。
+  - 24 个终端均分归属 `num_edges=4` 个边缘服务器（每边缘 6 个终端）。
+  - `RunContext` 仅向算法暴露 `client_train`、`edge_clients`、`accountant`、`initial_model` 与只写的 `record_checkpoint(model)` 回调，不暴露 `val_data` 或 `test_data`。
+
+## 2. 通信与时间记账契约（`core/network.py`）
+
+所有方法在同一模拟时间预算 `system.time_budget_s`（默认 `180.0s`）下竞争，单次同步中每客户端本地步数不超过 `max_local_steps_per_sync=40`。
+
+- **异构算力**：终端按 `compute_multipliers: [1.0, 2.5, 6.0]` 均分快/中/慢三档（映射仅由 `seed` 决定，与数据标签无关），单步模拟计算耗时为 `base_step_time_s * multiplier`（基准 `0.015s`）。
+- **两级网络**：
+  - 端 ↔ 边（LAN）：上行 `50 Mbps`、下行 `100 Mbps`、RTT `10 ms`，各活跃边缘节点并行执行，单轮取最慢活跃边缘耗时。
+  - 边/端 ↔ 云（WAN）：共享总上行 `5 Mbps`、共享总下行 `10 Mbps`、RTT `80 ms`。
+- **字节计费口径**：
+  - `dense_bytes(state, bits)`：按 `ceil(total_params * bits / 8)` 计费，`bits < 32` 时每张量附加 8 字节缩放元数据。
+  - `sparse_bytes(k_nonzero, total_params, value_bits)`：同时计入数值字节、索引字节（参数量 ≤65,535 用 2 字节 uint16，否则 4 字节 uint32）与 16 字节包头。
+  - 额外控制变量（如 SCAFFOLD）或辅助向量均按相同口径计入对应链路字节与传输时延。
+- **预算截断**：任意 `charge_*` 调用若会超出 `time_budget_s`，返回 `False` 且不提交该轮，算法结束并返回当前全局模型。
+
+## 3. 评测指标（`core/evaluator.py`）
+
+- `macro_f1`：平衡 `val`/`test` 上的 10 类 Macro-F1（主指标）。
+- `accuracy`：全局准确率。
+- `worst20_client_acc`：按各客户端本地类别分布加权计算每客户端在评测集上的期望准确率，取最差 20% 客户端均值（衡量 Non-IID 公平性）。
+- `wan_mb` / `total_mb`：累计广域网通信量与总通信量（MB）。
+- `time_to_75_s`：曲线首次达到 `0.75` Macro-F1 的模拟耗时。

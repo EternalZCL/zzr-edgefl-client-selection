@@ -1,0 +1,45 @@
+# 环境与复现命令 (`docs/reproduction.md`)
+
+## 1. 运行环境
+
+- 依赖管理：`uv` + Python `>=3.10,<3.14` + PyTorch CPU 版（训练默认使用 4 CPU 线程）。
+- 跨设备一致性：模拟时间预算与通信量由公式确定性计费，不同电脑/负载仅影响真实等待耗时（`wall_seconds`），不影响模拟轮数、通信字节与评测分数。
+- 数据集：首次运行自动下载 Fashion-MNIST 到 `data/fashion_mnist/`（已被 `.gitignore` 忽略）。
+
+```powershell
+# 安装依赖（默认安装 PyTorch CPU 版本）
+uv sync
+```
+
+## 2. 常用命令
+
+```powershell
+# 运行核心记账与隔离单测
+uv run python -m unittest discover -s tests -v
+
+# 运行全部基线与起步赛道的探路实验（Dev Val, seeds=1,2）
+uv run python scripts/pathfind.py
+
+# 单独运行指定方法（开发迭代默认使用 val 与 seeds 1,2）
+uv run python scripts/run.py --method track_a_hierfl --seeds 1,2 --split val
+
+# 覆盖异构度或时间预算做敏感性核验
+uv run python scripts/run.py --method combined --alpha 0.3 --budget 180 --seeds 1,2 --split val
+
+# 算法冻结后的最终测试集验收（seeds=101,102,103）
+uv run python scripts/run.py --method combined --seeds 101,102,103 --split test
+
+# 按需生成对比曲线（默认输出到 results/figures/）
+uv run python scripts/plot.py --input results/pathfind.jsonl
+```
+
+## 3. 可用 `--method` 列表
+
+- 基线：`centralized`、`local_only`、`fedavg`、`fedprox`、`scaffold`
+- 赛道：`track_a_hierfl`、`track_b_compression`、`track_c_antidrift`、`combined`
+
+## 4. 关键配置项（`configs/default.yaml`）
+
+- `dataset.dirichlet_alpha`：默认 `0.1`（强 Non-IID 主条件），敏感性核验建议加测 `0.3` / `1.0`。
+- `system.time_budget_s`：默认 `180.0`（模拟秒）。
+- `seeds.dev` / `seeds.test`：开发 `[1, 2]`，最终测试 `[101, 102, 103]`。

@@ -1,0 +1,122 @@
+"""Combined Track: Synergy of HierFL (Track A) + WAN Compression (Track B) + Anti-Drift (Track C).
+
+Integrates best verified ideas from the three tracks for unified ablation & final evaluation.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import torch
+
+from core.local_train import local_sgd_steps, weighted_average
+from core.model import build_model, clone_state
+from core.network import dense_bytes, sparse_bytes
+from core.runner import RunContext
+from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
+
+
+def run_combined(
+    ctx: RunContext,
+    clients_per_edge: int = 2,
+    edge_rounds_per_cloud: int = 3,
+    local_steps: int = 10,
+    topk_ratio: float = 0.15,
+    value_bits: int = 16,
+    server_momentum: float = 0.7,
+    prox_mu: float = 0.03,
+) -> torch.nn.Module:
+    tr_cfg = ctx.cfg["training"]
+    lr = float(tr_cfg["lr"])
+    batch_size = int(tr_cfg["batch_size"])
+    num_classes = int(ctx.cfg["model"]["num_classes"])
+
+    global_model = build_model(num_classes=num_classes)
+    global_model.load_state_dict(clone_state(ctx.initial_model.state_dict()))
+    local_model = build_model(num_classes=num_classes)
+
+    edge_ids = sorted(ctx.edge_clients.keys())
+    client_ids = sorted(ctx.client_train.keys())
+    select_rng = np.random.default_rng(ctx.seed * 31 + 7)
+    client_rngs = {cid: torch.Generator().manual_seed(ctx.seed * 1000 + cid) for cid in client_ids}
+
+    template = global_model.state_dict()
+    total_params = sum(int(v.numel()) for v in template.values())
+    dense_model_bytes = dense_bytes(template, bits=32)
+    k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
+    wan_up_bytes = sparse_bytes(k_nonzero, total_params, value_bits=value_bits)
+
+    edge_states = {eid: clone_state(template) for eid in edge_ids}
+    edge_residuals = {eid: torch.zeros(total_params, dtype=torch.float32) for eid in edge_ids}
+    server_velocity = torch.zeros(total_params, dtype=torch.float32)
+    ctx.record_checkpoint(global_model)
+
+    while True:
+        edge_weights = {eid: 0.0 for eid in edge_ids}
+        for _ in range(edge_rounds_per_cloud):
+            steps_map: dict[int, int] = {}
+            up_bytes: dict[int, int] = {}
+            selected_by_edge: dict[int, list[int]] = {}
+            for eid in edge_ids:
+                pool = ctx.edge_clients[eid]
+                chosen = sorted(
+                    select_rng.choice(pool, size=min(clients_per_edge, len(pool)), replace=False).tolist()
+                )
+                selected_by_edge[eid] = chosen
+                for cid in chosen:
+                    steps_map[cid] = local_steps
+                    up_bytes[cid] = dense_model_bytes
+
+            if not ctx.accountant.charge_edge_round(steps_map, dense_model_bytes, up_bytes):
+                return global_model
+
+            for eid, chosen in selected_by_edge.items():
+                anchor = edge_states[eid]
+                updates, weights = [], []
+                for cid in chosen:
+                    local_model.load_state_dict(anchor)
+                    st = local_sgd_steps(
+                        local_model,
+                        ctx.client_train[cid],
+                        steps=local_steps,
+                        lr=lr,
+                        batch_size=batch_size,
+                        rng=client_rngs[cid],
+                        prox_mu=prox_mu,
+                        anchor_state=anchor,
+                    )
+                    updates.append(st)
+                    w = float(len(ctx.client_train[cid][1]))
+                    weights.append(w)
+                    edge_weights[eid] += w
+                edge_states[eid] = weighted_average(updates, weights)
+
+        # Compressed Edge -> Cloud WAN sync + Error Feedback + Server Momentum
+        if not ctx.accountant.charge_edge_to_cloud_sync(
+            edge_ids, dense_model_bytes, {eid: wan_up_bytes for eid in edge_ids}
+        ):
+            break
+
+        old_global_state = clone_state(global_model.state_dict())
+        old_flat = _flatten_state(old_global_state)
+        agg_delta = torch.zeros(total_params, dtype=torch.float32)
+        total_w = 0.0
+
+        for eid in edge_ids:
+            delta = _flatten_state(edge_states[eid]) - old_flat + edge_residuals[eid]
+            sent, _ = _topk_compress(delta, topk_ratio, value_bits=value_bits)
+            edge_residuals[eid] = delta - sent
+            w = max(1.0, edge_weights[eid])
+            agg_delta.add_(sent, alpha=w)
+            total_w += w
+
+        avg_delta = agg_delta / max(1.0, total_w)
+        server_velocity.mul_(server_momentum).add_(avg_delta)
+        new_flat = old_flat + server_velocity
+        new_global = _unflatten_like(new_flat, old_global_state)
+
+        global_model.load_state_dict(new_global)
+        for eid in edge_ids:
+            edge_states[eid] = clone_state(new_global)
+        ctx.record_checkpoint(global_model)
+
+    return global_model
