@@ -30,6 +30,9 @@ VARIANTS = {
     "combined_dense8_no_momentum": {"uplink_format": "dense_int8", "server_momentum": 0.0},
     "combined_tail_average": {"average_from_fraction": 0.75},
     "combined_step_decay": {"decay_server_step": True},
+    "combined_matched_time": {"local_step_policy": "matched_time"},
+    "combined_matched_decay": {"local_step_policy": "matched_time", "decay_server_step": True},
+    "combined_short_decay": {"local_step_policy": "short", "decay_server_step": True},
 }
 
 

@@ -31,6 +31,7 @@ def run_combined(
     uplink_format: str = "topk",
     average_from_fraction: float | None = None,
     decay_server_step: bool = False,
+    local_step_policy: str = "fixed",
     diagnostics: list[dict] | None = None,
 ) -> torch.nn.Module:
     if client_sampling not in ("uniform", "cycle"):
@@ -39,6 +40,8 @@ def run_combined(
         raise ValueError("uplink_format must be 'topk' or 'dense_int8'")
     if average_from_fraction is not None and not 0 <= average_from_fraction < 1:
         raise ValueError("average_from_fraction must be in [0, 1)")
+    if local_step_policy not in ("fixed", "matched_time", "short"):
+        raise ValueError("local_step_policy must be 'fixed', 'matched_time' or 'short'")
     tr_cfg = ctx.cfg["training"]
     lr = float(tr_cfg["lr"])
     batch_size = int(tr_cfg["batch_size"])
@@ -52,6 +55,20 @@ def run_combined(
     client_ids = sorted(ctx.client_train.keys())
     select_rng = np.random.default_rng(ctx.seed * 31 + 7)
     client_rngs = {cid: torch.Generator().manual_seed(ctx.seed * 1000 + cid) for cid in client_ids}
+    client_steps = {cid: local_steps for cid in client_ids}
+    if local_step_policy != "fixed":
+        speeds = ctx.accountant.client_multipliers
+        reference_speed = float(np.median(list(speeds.values())))
+        client_steps = {
+            cid: max(1, min(
+                ctx.accountant.max_local_steps_per_sync,
+                int(local_steps * reference_speed / speeds[cid]),
+            ))
+            for cid in client_ids
+        }
+        if local_step_policy == "short":
+            shortest = min(client_steps.values())
+            client_steps = {cid: shortest for cid in client_ids}
     client_queues = {eid: [] for eid in edge_ids}
     if client_sampling == "cycle":
         for pool in ctx.edge_clients.values():
@@ -97,7 +114,7 @@ def run_combined(
                 selected_by_edge[eid] = chosen
                 cycle_clients.update(chosen)
                 for cid in chosen:
-                    steps_map[cid] = local_steps
+                    steps_map[cid] = client_steps[cid]
                     up_bytes[cid] = dense_model_bytes
 
             if not ctx.accountant.charge_edge_round(steps_map, dense_model_bytes, up_bytes):
@@ -111,13 +128,21 @@ def run_combined(
                     st = local_sgd_steps(
                         local_model,
                         ctx.client_train[cid],
-                        steps=local_steps,
+                        steps=steps_map[cid],
                         lr=lr,
                         batch_size=batch_size,
                         rng=client_rngs[cid],
                         prox_mu=prox_mu,
                         anchor_state=anchor,
                     )
+                    if steps_map[cid] != local_steps:
+                        # Keep a common first-order update scale when devices do
+                        # different amounts of work; sizes still weight clients.
+                        scale = local_steps / steps_map[cid]
+                        st = {
+                            name: anchor[name] + scale * (value - anchor[name])
+                            for name, value in st.items()
+                        }
                     updates.append(st)
                     w = float(len(ctx.client_train[cid][1]))
                     weights.append(w)
