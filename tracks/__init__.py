@@ -1,6 +1,6 @@
 """Editable AI-Loop strategy tracks (Track A / B / C / Combined)."""
 
-from tracks.combined import run_combined
+from tracks.combined import run_combined, run_combined_aligned, run_combined_fp16, run_combined_stable
 from tracks.track_a_hierfl import run_track_a_hierfl
 from tracks.track_b_compression import run_track_b_compression
 from tracks.track_c_antidrift import run_track_c_antidrift
@@ -10,6 +10,9 @@ TRACKS = {
     "track_b_compression": run_track_b_compression,
     "track_c_antidrift": run_track_c_antidrift,
     "combined": run_combined,
+    "combined_aligned": run_combined_aligned,
+    "combined_fp16": run_combined_fp16,
+    "combined_stable": run_combined_stable,
 }
 
 __all__ = [
@@ -18,4 +21,7 @@ __all__ = [
     "run_track_b_compression",
     "run_track_c_antidrift",
     "run_combined",
+    "run_combined_aligned",
+    "run_combined_fp16",
+    "run_combined_stable",
 ]

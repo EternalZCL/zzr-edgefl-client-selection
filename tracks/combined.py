@@ -24,7 +24,13 @@ def run_combined(
     value_bits: int = 16,
     server_momentum: float = 0.7,
     prox_mu: float = 0.03,
+    momentum_mode: str = "heavy_ball",
+    cloud_downlink_bits: int = 32,
 ) -> torch.nn.Module:
+    if momentum_mode not in {"heavy_ball", "aligned"}:
+        raise ValueError("momentum_mode must be heavy_ball or aligned")
+    if cloud_downlink_bits not in {16, 32}:
+        raise ValueError("cloud_downlink_bits must be 16 or 32")
     tr_cfg = ctx.cfg["training"]
     lr = float(tr_cfg["lr"])
     batch_size = int(tr_cfg["batch_size"])
@@ -42,6 +48,7 @@ def run_combined(
     template = global_model.state_dict()
     total_params = sum(int(v.numel()) for v in template.values())
     dense_model_bytes = dense_bytes(template, bits=32)
+    cloud_downlink_bytes = dense_bytes(template, bits=cloud_downlink_bits)
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
     wan_up_bytes = sparse_bytes(k_nonzero, total_params, value_bits=value_bits)
 
@@ -92,7 +99,7 @@ def run_combined(
 
         # Compressed Edge -> Cloud WAN sync + Error Feedback + Server Momentum
         if not ctx.accountant.charge_edge_to_cloud_sync(
-            edge_ids, dense_model_bytes, {eid: wan_up_bytes for eid in edge_ids}
+            edge_ids, cloud_downlink_bytes, {eid: wan_up_bytes for eid in edge_ids}
         ):
             break
 
@@ -110,13 +117,45 @@ def run_combined(
             total_w += w
 
         avg_delta = agg_delta / max(1.0, total_w)
-        server_velocity.mul_(server_momentum).add_(avg_delta)
+        momentum_weight = server_momentum
+        if momentum_mode == "aligned":
+            momentum_weight *= positive_alignment(server_velocity, avg_delta)
+        server_velocity.mul_(momentum_weight).add_(avg_delta)
         new_flat = old_flat + server_velocity
         new_global = _unflatten_like(new_flat, old_global_state)
 
         global_model.load_state_dict(new_global)
+        broadcast_state = downlink_state(new_global, cloud_downlink_bits)
         for eid in edge_ids:
-            edge_states[eid] = clone_state(new_global)
+            edge_states[eid] = clone_state(broadcast_state)
         ctx.record_checkpoint(global_model)
 
     return global_model
+
+
+def positive_alignment(velocity: torch.Tensor, update: torch.Tensor) -> float:
+    """Retain historical momentum only in proportion to current directional agreement."""
+    denominator = float(torch.linalg.vector_norm(velocity) * torch.linalg.vector_norm(update))
+    if denominator == 0.0:
+        return 0.0
+    cosine = float(torch.dot(velocity, update)) / denominator
+    return max(0.0, min(1.0, cosine))
+
+
+def downlink_state(state: dict[str, torch.Tensor], bits: int) -> dict[str, torch.Tensor]:
+    """Decode the actual FP16 broadcast before any edge uses it for local training."""
+    if bits == 32:
+        return clone_state(state)
+    return {name: value.to(torch.float16).to(value.dtype) for name, value in state.items()}
+
+
+def run_combined_aligned(ctx: RunContext) -> torch.nn.Module:
+    return run_combined(ctx, momentum_mode="aligned")
+
+
+def run_combined_fp16(ctx: RunContext) -> torch.nn.Module:
+    return run_combined(ctx, cloud_downlink_bits=16)
+
+
+def run_combined_stable(ctx: RunContext) -> torch.nn.Module:
+    return run_combined(ctx, momentum_mode="aligned", cloud_downlink_bits=16)
