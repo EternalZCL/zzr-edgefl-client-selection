@@ -1,4 +1,4 @@
-"""Summarize paired development results and audit tail-averaging compute invariance."""
+"""Summarize paired development results and audit matched computation and communication."""
 
 from __future__ import annotations
 
@@ -79,6 +79,25 @@ def summarize(pattern: str, baseline_method: str = "combined") -> dict:
                     assert base["config"] == candidate["config"]
                     assert all(base[key] == candidate[key] for key in accounting_fields)
                 result["accounting_matches"] = True
+                baseline_variation = []
+                candidate_variation = []
+                for base, candidate in selected:
+                    cutoff = 0.75 * base["time_budget_s"]
+                    for record, variations in (
+                        (base, baseline_variation), (candidate, candidate_variation)
+                    ):
+                        scores = [
+                            point["macro_f1"] for point in record["curve"]
+                            if point["time_s"] >= cutoff
+                        ]
+                        variations.append(statistics.pstdev(scores))
+                result["posthoc_last_quarter_curve_std"] = {
+                    "baseline_mean": statistics.mean(baseline_variation),
+                    "candidate_mean": statistics.mean(candidate_variation),
+                    "lower_variation_seeds": sum(
+                        c < b for b, c in zip(baseline_variation, candidate_variation)
+                    ),
+                }
             if method == "combined_tail_average" and baseline_method == "combined":
                 for base, candidate in selected:
                     assert base["config"] == candidate["config"]

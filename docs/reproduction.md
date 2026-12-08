@@ -15,28 +15,29 @@ uv sync --locked --default-index https://mirrors.aliyun.com/pypi/simple/
 
 ```powershell
 # 运行核心记账与隔离单测
-uv run python -m unittest discover -s tests -v
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python -m unittest discover -s tests -v
 
 # 运行全部基线与起步赛道的探路实验（Dev Val, seeds=1,2）
-uv run python scripts/pathfind.py
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/pathfind.py
 
 # 单独运行指定方法（开发迭代默认使用 val 与 seeds 1,2）
-uv run python scripts/run.py --method track_a_hierfl --seeds 1,2 --split val
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/run.py --method track_a_hierfl --seeds 1,2 --split val
 
 # 覆盖异构度或时间预算做敏感性核验
-uv run python scripts/run.py --method combined --alpha 0.3 --budget 180 --seeds 1,2 --split val
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/run.py --method combined --alpha 0.3 --budget 180 --seeds 1,2 --split val
 
 # 算法冻结后的最终测试集验收（seeds=101,102,103）
-uv run python scripts/run.py --method combined --seeds 101,102,103 --split test
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/run.py --method combined --seeds 101,102,103 --split test
 
 # 按需生成对比曲线（默认输出到 results/figures/）
-uv run python scripts/plot.py --input results/pathfind.jsonl
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/plot.py --input results/pathfind.jsonl
 ```
 
 ## 3. 可用 `--method` 列表
 
 - 基线：`centralized`、`local_only`、`fedavg`、`fedprox`、`scaffold`
 - 赛道：`track_a_hierfl`、`track_b_compression`、`track_c_antidrift`、`combined`
+- 固定开发候选：`combined_short_decay`（原 combined 默认行为不变）。
 
 ## 4. 关键配置项（`configs/default.yaml`）
 
@@ -44,7 +45,7 @@ uv run python scripts/plot.py --input results/pathfind.jsonl
 - `system.time_budget_s`：默认 `180.0`（模拟秒）。
 - `seeds.dev` / `seeds.test`：开发 `[1, 2]`，最终测试 `[101, 102, 103]`。
 
-## 5. 覆盖与动量开发研究
+## 5. 本轮机制开发研究与固定候选
 
 本地 Windows 环境：Intel Core Ultra 5 338H、Python 3.11.17、PyTorch 2.15.0+cpu、NumPy 2.4.6，算法运行固定 4 CPU 线程。锁文件的通用依赖来自阿里云镜像，显式指定该镜像以避免重新解析并改写锁文件；下述命令使用已有 `.venv`。
 
@@ -90,6 +91,9 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 # 换用本轮更强的简单对照汇总配对差值
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/summarize_study.py --baseline combined_short --output results/zzr_stability_vs_short.json
 
+# 也比较末段平均：alpha=0.3 下它是均值更高的对照
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/summarize_study.py --baseline combined_tail_average --output results/zzr_stability_vs_average.json
+
 # 固定候选的异构度敏感性：分别重跑简单基线和两个强对照
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase sensitivity --methods fedavg combined_tail_average combined_short combined_short_decay --seeds 1,2 --alpha 0.3 --output results/zzr_stability_alpha03.jsonl
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase sensitivity --methods fedavg combined_tail_average combined_short combined_short_decay --seeds 1,2 --alpha 1.0 --output results/zzr_stability_alpha10.jsonl
@@ -98,3 +102,9 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 该入口只运行 `val`，拒绝保留的测试种子和未提交的实验代码。默认将完整记录追加到 `results/zzr_stability.jsonl`，不会覆盖已有记录；每条带完整配置、方法参数覆盖、提交号、运行命令、环境及机制曲线。开发扩展种子与结论见研究/评测文档。
 
 新增开发种子分两组并行，每组固定 4 线程并写各自日志；实际等待时间受并发和机器负载影响，不据此宣称算法计算加速。所有主比较都由共享账本按 180 模拟秒计费。
+
+以上命令在项目根目录执行。完整复现应使用新的结果文件名（例如 `--output results/repro_case.jsonl`），并通过汇总脚本的 `--pattern "repro_*.jsonl"` 选择同一批次；脚本拒绝重复的“方法/alpha/seed”组合，避免将重复运行误当作更多独立种子。
+
+每条记录的 `source_commit` 对应实际训练时已提交的版本；各阶段提交号见评测文档。汇总脚本新增的 `posthoc_last_quarter_curve_std` 是对既有曲线的事后统计：135s 后记录点的种子内总体标准差，再对配对种子取平均，不涉及重新训练或挑选最优检查点。
+
+标准入口可用 `scripts/run.py --method combined_short_decay --seeds 1,2 --split val`；需保存提交号和完整研究元数据时优先使用 `scripts/dev_study.py`。正式 test 示例仅供方案冻结并另行登记后的最终验收，本轮没有执行。
