@@ -67,7 +67,18 @@ def summarize(pattern: str, baseline_method: str = "combined") -> dict:
                 "paired_t_95_ci": [mean-radius, mean+radius] if radius is not None else None,
                 "baseline_worst20": statistics.mean(b["worst20_client_acc"] for b, _ in selected),
                 "candidate_worst20": statistics.mean(r["worst20_client_acc"] for _, r in selected),
+                "baseline_wan_mb": statistics.mean(b["wan_mb"] for b, _ in selected),
+                "candidate_wan_mb": statistics.mean(r["wan_mb"] for _, r in selected),
+                "baseline_local_steps": statistics.mean(b["total_local_steps"] for b, _ in selected),
+                "candidate_local_steps": statistics.mean(r["total_local_steps"] for _, r in selected),
             }
+            if method == "combined_short_decay" and baseline_method in (
+                "combined_short", "combined_short_unnormalized"
+            ):
+                for base, candidate in selected:
+                    assert base["config"] == candidate["config"]
+                    assert all(base[key] == candidate[key] for key in accounting_fields)
+                result["accounting_matches"] = True
             if method == "combined_tail_average" and baseline_method == "combined":
                 for base, candidate in selected:
                     assert base["config"] == candidate["config"]

@@ -1,6 +1,6 @@
-"""Combined Track: Synergy of HierFL (Track A) + WAN Compression (Track B) + Anti-Drift (Track C).
+"""Hierarchical fusion reference with explicit, reproducible mechanism ablations.
 
-Integrates best verified ideas from the three tracks for unified ablation & final evaluation.
+Default arguments preserve the inherited combined method.
 """
 
 from __future__ import annotations
@@ -16,6 +16,8 @@ from core.network import dense_bytes, sparse_bytes
 from core.runner import RunContext
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
 from tracks.quantization import pack_dense_int8, unpack_dense_int8
+
+SHORT_SYNC_OPTIONS = {"local_step_policy": "short", "decay_server_step": True}
 
 
 def run_combined(

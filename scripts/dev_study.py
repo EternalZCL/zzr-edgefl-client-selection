@@ -20,7 +20,7 @@ import torch
 from baselines import BASELINES
 from core.runner import load_config, run_experiment
 from tracks import TRACKS
-from tracks.combined import run_combined
+from tracks.combined import SHORT_SYNC_OPTIONS, run_combined
 
 VARIANTS = {
     "combined": {},
@@ -32,7 +32,7 @@ VARIANTS = {
     "combined_step_decay": {"decay_server_step": True},
     "combined_matched_time": {"local_step_policy": "matched_time"},
     "combined_matched_decay": {"local_step_policy": "matched_time", "decay_server_step": True},
-    "combined_short_decay": {"local_step_policy": "short", "decay_server_step": True},
+    "combined_short_decay": SHORT_SYNC_OPTIONS,
     "combined_short": {"local_step_policy": "short"},
     "combined_short_unnormalized": {"local_steps": 4, "decay_server_step": True},
 }
