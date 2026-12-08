@@ -25,6 +25,6 @@
 
 ## 当前概况
 
-当前以zzw使用Gemini重构的`fce08d9`为迭代底座。ghj新增实际FP16云下行与固定尾段模型平均，
-已完成多alpha开发、机制消融和冻结后的三种子测试；均值改善、波动与WAN/LAN代价见
-[评测与边界](docs/evaluation.md)，命令见[复现说明](docs/reproduction.md)。
+当前以zzw使用Gemini重构的`fce08d9`为迭代底座。ghj在固定尾窗模型平均与FP16云下行基础上，
+完成端边双向FP16传输及云同步间隔消融，并冻结后追加五个新随机种子的确认。
+质量、尾部公平性与WAN/LAN通信取舍见[评测与边界](docs/evaluation.md)，命令见[复现说明](docs/reproduction.md)。

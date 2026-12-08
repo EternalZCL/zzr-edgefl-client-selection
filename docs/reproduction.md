@@ -69,3 +69,27 @@ uv tool run --from uv==0.12.23 uv run --locked --default-index https://mirrors.a
 `results/ghj_iteration_tail/`保存逐运行结果、完整曲线、环境与源码哈希；已有记录不覆盖，源码不一致时拒绝复用。
 第一轮动量/FP16消融保留于`results/ghj_iteration/`，其有用反例整理在evaluation.md。
 绘图：使用相同uv命令前缀执行`python scripts/plot_ghj.py`，输出中文PNG/PDF。
+
+## 6. ghj端边通信迭代
+
+仍使用上述锁定环境；本轮批量执行直接调用checkout内`.venv/Scripts/python.exe`，与锁定依赖一致。
+`iterate_ghj_lan.py`每进程4线程、最多并行2进程。它保存逐运行源码哈希，已有输出仅在哈希相同时复用，
+因此重新探索须指定新结果目录，不应覆盖已经冻结的证据。`results/ghj_lan/`为本轮唯一输出目录。
+
+```powershell
+# 默认环境已按第1节锁定安装；以下所有阶段也可使用同一uv前缀。
+uv tool run --from uv==0.12.23 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/iterate_ghj_lan.py screen
+uv tool run --from uv==0.12.23 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/iterate_ghj_lan.py stress
+uv tool run --from uv==0.12.23 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/iterate_ghj_lan.py freeze
+# configs/ghj_lan_selection.json和对应源码提交并推送后再运行：
+uv tool run --from uv==0.12.23 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/iterate_ghj_lan.py confirm
+uv tool run --from uv==0.12.23 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/iterate_ghj_lan.py summarize
+uv tool run --from uv==0.12.23 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/plot_ghj_lan.py
+```
+
+新增CLI方法：`combined_fp16_tailavg_k2`（只改同步间隔）、`combined_lan16_tailavg`（只加LAN FP16）、
+`combined_lan16_tailavg_k2`（两者均启用）；均固定云下行FP16与B/2尾窗平均。
+确认方法为原`combined`、上一轮`combined_fp16_tailavg`和开发选出的候选，种子201—205、alpha=.1。
+训练和模型选择只用开发val；确认结果不用于重新调整候选。新种子不等于新测试图像，见design.md与evaluation.md。
+历史测试计划`configs/ghj_stability_selection.json`绑定上一轮源码；复现上一轮完整冻结流程应checkout `080d39f`，
+不要在本轮源码上重写其哈希。单独运行任一方法可用`scripts/run.py`，但不能代替已冻结的批量确认协议。
