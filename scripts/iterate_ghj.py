@@ -17,8 +17,8 @@ from core.runner import load_config, run_experiment
 from baselines import BASELINES
 from tracks import TRACKS
 
-RESULTS = ROOT / "results/ghj_iteration"
-SCREEN = ["combined", "combined_aligned", "combined_fp16", "combined_stable"]
+RESULTS = ROOT / "results/ghj_iteration_tail"
+SCREEN = ["combined", "combined_tailavg", "combined_fp16_tailavg"]
 
 
 def write_json(path, value):

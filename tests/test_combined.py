@@ -25,5 +25,22 @@ class CombinedStabilityTests(unittest.TestCase):
         self.assertNotEqual(copied["weight"].data_ptr(), state["weight"].data_ptr())
 
 
+class TailAverageTests(unittest.TestCase):
+    def test_averages_only_after_fixed_time_and_does_not_modify_training_model(self):
+        from tracks.temporal_average import TailAverage
+        model = torch.nn.Linear(1, 1, bias=False)
+        with torch.no_grad():
+            model.weight.fill_(2)
+        average = TailAverage(model, 90)
+        self.assertIs(average.observe(model, 89), model)
+        average.observe(model, 90)
+        with torch.no_grad():
+            model.weight.fill_(6)
+        output = average.observe(model, 100)
+        self.assertEqual(output.weight.item(), 4)
+        self.assertEqual(model.weight.item(), 6)
+        self.assertEqual(average.count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
