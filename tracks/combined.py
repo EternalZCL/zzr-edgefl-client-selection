@@ -24,7 +24,11 @@ def run_combined(
     value_bits: int = 16,
     server_momentum: float = 0.7,
     prox_mu: float = 0.03,
+    client_sampling: str = "uniform",
+    diagnostics: list[dict] | None = None,
 ) -> torch.nn.Module:
+    if client_sampling not in ("uniform", "cycle"):
+        raise ValueError("client_sampling must be 'uniform' or 'cycle'")
     tr_cfg = ctx.cfg["training"]
     lr = float(tr_cfg["lr"])
     batch_size = int(tr_cfg["batch_size"])
@@ -38,6 +42,11 @@ def run_combined(
     client_ids = sorted(ctx.client_train.keys())
     select_rng = np.random.default_rng(ctx.seed * 31 + 7)
     client_rngs = {cid: torch.Generator().manual_seed(ctx.seed * 1000 + cid) for cid in client_ids}
+    client_queues = {eid: [] for eid in edge_ids}
+    if client_sampling == "cycle":
+        for pool in ctx.edge_clients.values():
+            if len(pool) % min(clients_per_edge, len(pool)):
+                raise ValueError("Cycle sampling requires equal-sized batches per edge")
 
     template = global_model.state_dict()
     total_params = sum(int(v.numel()) for v in template.values())
@@ -52,16 +61,25 @@ def run_combined(
 
     while True:
         edge_weights = {eid: 0.0 for eid in edge_ids}
+        cycle_clients = set()
         for _ in range(edge_rounds_per_cloud):
             steps_map: dict[int, int] = {}
             up_bytes: dict[int, int] = {}
             selected_by_edge: dict[int, list[int]] = {}
             for eid in edge_ids:
                 pool = ctx.edge_clients[eid]
-                chosen = sorted(
-                    select_rng.choice(pool, size=min(clients_per_edge, len(pool)), replace=False).tolist()
-                )
+                sample_size = min(clients_per_edge, len(pool))
+                if client_sampling == "cycle":
+                    if not client_queues[eid]:
+                        client_queues[eid] = select_rng.permutation(pool).tolist()
+                    chosen = sorted(client_queues[eid][:sample_size])
+                    del client_queues[eid][:sample_size]
+                else:
+                    chosen = sorted(
+                        select_rng.choice(pool, size=sample_size, replace=False).tolist()
+                    )
                 selected_by_edge[eid] = chosen
+                cycle_clients.update(chosen)
                 for cid in chosen:
                     steps_map[cid] = local_steps
                     up_bytes[cid] = dense_model_bytes
@@ -110,6 +128,21 @@ def run_combined(
             total_w += w
 
         avg_delta = agg_delta / max(1.0, total_w)
+        if diagnostics is not None:
+            delta_norm = float(torch.linalg.vector_norm(avg_delta))
+            velocity_norm = float(torch.linalg.vector_norm(server_velocity))
+            cosine = (
+                float(torch.dot(avg_delta, server_velocity)) / (delta_norm * velocity_norm)
+                if delta_norm > 0 and velocity_norm > 0 else None
+            )
+            diagnostics.append({
+                "cloud_sync": ctx.accountant.cloud_syncs,
+                "time_s": ctx.accountant.total_time_s,
+                "unique_clients": len(cycle_clients),
+                "delta_norm": delta_norm,
+                "velocity_norm": velocity_norm,
+                "delta_velocity_cosine": cosine,
+            })
         server_velocity.mul_(server_momentum).add_(avg_delta)
         new_flat = old_flat + server_velocity
         new_global = _unflatten_like(new_flat, old_global_state)

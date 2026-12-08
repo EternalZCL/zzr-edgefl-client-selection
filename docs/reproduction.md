@@ -8,7 +8,7 @@
 
 ```powershell
 # 安装依赖（默认安装 PyTorch CPU 版本）
-uv sync
+uv sync --locked --default-index https://mirrors.aliyun.com/pypi/simple/
 ```
 
 ## 2. 常用命令
@@ -43,3 +43,13 @@ uv run python scripts/plot.py --input results/pathfind.jsonl
 - `dataset.dirichlet_alpha`：默认 `0.1`（强 Non-IID 主条件），敏感性核验建议加测 `0.3` / `1.0`。
 - `system.time_budget_s`：默认 `180.0`（模拟秒）。
 - `seeds.dev` / `seeds.test`：开发 `[1, 2]`，最终测试 `[101, 102, 103]`。
+
+## 5. 覆盖与动量开发研究
+
+本地 Windows 环境：Intel Core Ultra 5 338H、Python 3.11.17、PyTorch 2.15.0+cpu、NumPy 2.4.6，算法运行固定 4 CPU 线程。锁文件的通用依赖来自阿里云镜像，显式指定该镜像以避免重新解析并改写锁文件；下述命令使用已有 `.venv`。
+
+```powershell
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase diagnosis --methods combined combined_no_momentum combined_cycle fedavg --seeds 1,2
+```
+
+该入口只运行 `val`，拒绝保留的测试种子和未提交的实验代码。默认将完整记录追加到 `results/zzr_stability.jsonl`，不会覆盖已有记录；每条带完整配置、方法参数覆盖、提交号、运行命令、环境及机制曲线。开发扩展种子与结论见研究/评测文档。
