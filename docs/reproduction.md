@@ -60,6 +60,13 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 
 # 延伸方向：固定最后四分之一预算内的云模型参数平均
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase averaging --methods combined_tail_average --seeds 1,2 --output results/zzr_stability_averaging.jsonl
+
+# 冻结平均窗口后的新开发种子（两组并行）
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase averaging_replication --methods combined combined_tail_average --seeds 7,8 --output results/zzr_stability_averaging_78.jsonl
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase averaging_replication --methods combined combined_tail_average --seeds 9,10 --output results/zzr_stability_averaging_910.jsonl
+
+# 汇总完整记录并核对配对计算/通信与训练诊断
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/summarize_study.py
 ```
 
 该入口只运行 `val`，拒绝保留的测试种子和未提交的实验代码。默认将完整记录追加到 `results/zzr_stability.jsonl`，不会覆盖已有记录；每条带完整配置、方法参数覆盖、提交号、运行命令、环境及机制曲线。开发扩展种子与结论见研究/评测文档。
