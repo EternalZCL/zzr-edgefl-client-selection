@@ -40,6 +40,10 @@
 
 正式运行先提交代码，`scripts/dev_study.py` 保存提交号、配置、种子、命令、环境、完整曲线及失败。数值和结论原位更新到 `docs/evaluation.md`，大日志保存在忽略目录 `results/`。
 
+第 1 轮未支持周期覆盖或删除动量，详见评测文档。第 2 轮检验**上传保真度假设**：稀疏残差的延迟释放可能与动量共同放大更新波动，完整低比特上传可能更合适。新增 `combined_dense8` 和 `combined_dense8_no_momentum`，与已跑的 Top-K 有/无动量构成 2×2 对照，仍使用种子 1、2、alpha=0.1、180s；若完整量化不提高同预算终点分数，则不支持这个候选。该实验改变的是编码算法及其真实消息大小，没有修改共享成本公式。
+
+周期参与和服务端动量调度已有相关工作。本轮是对本仓库具体组合的机制检验，不宣称发明这些原则；相关研究也不替代本机对照实验。
+
 ## 4. 核心参考文献
 
 1. McMahan et al., *Communication-Efficient Learning of Deep Networks from Decentralized Data* (FedAvg), AISTATS 2017.
@@ -50,3 +54,5 @@
 6. Reddi et al., *Adaptive Federated Optimization* (FedAdam / FedYogi), ICLR 2021.
 7. Wang et al., *Tackling the Objective Inconsistency Problem in Heterogeneous Federated Optimization* (FedNova), NeurIPS 2020.
 8. Acar et al., *Federated Learning Based on Dynamic Regularization* (FedDyn), ICLR 2021.
+9. Sun et al., [On the Role of Server Momentum in Federated Learning](https://arxiv.org/abs/2312.12670), AAAI 2024：分析服务端动量及阶段式超参数调度。
+10. Crawshaw and Liu, [Federated Learning under Periodic Client Participation and Heterogeneous Data](https://papers.nips.cc/paper/2024/file/0f98645119923217a245735c2c4d23f4-Paper-Conference.pdf), NeurIPS 2024：研究周期参与与异构数据；本文的简单遍历采样并非其 Amplified SCAFFOLD 算法。

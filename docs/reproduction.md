@@ -50,6 +50,9 @@ uv run python scripts/plot.py --input results/pathfind.jsonl
 
 ```powershell
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase diagnosis --methods combined combined_no_momentum combined_cycle fedavg --seeds 1,2
+
+# 第 2 轮：完整 int8 上传及无动量消融
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase fidelity --methods combined_dense8 combined_dense8_no_momentum --seeds 1,2
 ```
 
 该入口只运行 `val`，拒绝保留的测试种子和未提交的实验代码。默认将完整记录追加到 `results/zzr_stability.jsonl`，不会覆盖已有记录；每条带完整配置、方法参数覆盖、提交号、运行命令、环境及机制曲线。开发扩展种子与结论见研究/评测文档。

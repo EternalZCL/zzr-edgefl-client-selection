@@ -13,6 +13,7 @@ from core.model import build_model, clone_state
 from core.network import dense_bytes, sparse_bytes
 from core.runner import RunContext
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
+from tracks.quantization import pack_dense_int8, unpack_dense_int8
 
 
 def run_combined(
@@ -25,10 +26,13 @@ def run_combined(
     server_momentum: float = 0.7,
     prox_mu: float = 0.03,
     client_sampling: str = "uniform",
+    uplink_format: str = "topk",
     diagnostics: list[dict] | None = None,
 ) -> torch.nn.Module:
     if client_sampling not in ("uniform", "cycle"):
         raise ValueError("client_sampling must be 'uniform' or 'cycle'")
+    if uplink_format not in ("topk", "dense_int8"):
+        raise ValueError("uplink_format must be 'topk' or 'dense_int8'")
     tr_cfg = ctx.cfg["training"]
     lr = float(tr_cfg["lr"])
     batch_size = int(tr_cfg["batch_size"])
@@ -52,7 +56,10 @@ def run_combined(
     total_params = sum(int(v.numel()) for v in template.values())
     dense_model_bytes = dense_bytes(template, bits=32)
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
-    wan_up_bytes = sparse_bytes(k_nonzero, total_params, value_bits=value_bits)
+    wan_up_bytes = (
+        dense_bytes(template, bits=8) if uplink_format == "dense_int8"
+        else sparse_bytes(k_nonzero, total_params, value_bits=value_bits)
+    )
 
     edge_states = {eid: clone_state(template) for eid in edge_ids}
     edge_residuals = {eid: torch.zeros(total_params, dtype=torch.float32) for eid in edge_ids}
@@ -121,7 +128,13 @@ def run_combined(
 
         for eid in edge_ids:
             delta = _flatten_state(edge_states[eid]) - old_flat + edge_residuals[eid]
-            sent, _ = _topk_compress(delta, topk_ratio, value_bits=value_bits)
+            if uplink_format == "dense_int8":
+                payload = pack_dense_int8(delta, old_global_state)
+                if len(payload) != wan_up_bytes:
+                    raise RuntimeError("Encoded bytes differ from charged WAN bytes")
+                sent = unpack_dense_int8(payload, old_global_state)
+            else:
+                sent, _ = _topk_compress(delta, topk_ratio, value_bits=value_bits)
             edge_residuals[eid] = delta - sent
             w = max(1.0, edge_weights[eid])
             agg_delta.add_(sent, alpha=w)
