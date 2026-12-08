@@ -56,6 +56,8 @@
 
 先比较 `combined_matched_time`、`combined_matched_decay`、`combined_short_decay`，种子仍为 1、2。前两者检验增加有效训练机会是否让后段退火更有用；`short` 让所有客户端做 4 步并同样归一化，区分收益来自拉齐设备计算，还是只是缩短同步周期。允许真实 SGD 数量增加，但每台设备的实际步数必须按原速度档位计费，不能修改计算成本。尚未运行的 11–14 仍保留给固定候选后与最强开发对照的配对复验，不能把未跑的条件写成已完成。
 
+筛选中最简单的 `combined_short_decay`（统一 4 步、10/4 补偿、后半程云步幅退火）在种子 1、2 均优于末段平均和异构步数匹配，且总 SGD 更少，优先保留。先做两项必要消融：`combined_short` 去掉后半程退火；`combined_short_unnormalized` 保留 4 步和退火但取消 10/4 补偿。然后在尚未使用的 11–14 上固定候选，与末段平均及较强的消融方法配对；不调整 4 步、参考 10 步或退火窗口。
+
 ## 4. 核心参考文献
 
 1. McMahan et al., *Communication-Efficient Learning of Deep Networks from Decentralized Data* (FedAvg), AISTATS 2017.

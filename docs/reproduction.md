@@ -74,6 +74,10 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 # 计算时间匹配、退火配合与短步数对照（可分两组并行）
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase compute_policy --methods combined_matched_time combined_matched_decay combined_short_decay --seeds 1 --output results/zzr_stability_compute_1.jsonl
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase compute_policy --methods combined_matched_time combined_matched_decay combined_short_decay --seeds 2 --output results/zzr_stability_compute_2.jsonl
+
+# 两项机制消融：去掉后段退火，或去掉短步数的更新补偿
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase short_ablation --methods combined_short combined_short_unnormalized --seeds 1 --output results/zzr_stability_short_ablation_1.jsonl
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase short_ablation --methods combined_short combined_short_unnormalized --seeds 2 --output results/zzr_stability_short_ablation_2.jsonl
 ```
 
 该入口只运行 `val`，拒绝保留的测试种子和未提交的实验代码。默认将完整记录追加到 `results/zzr_stability.jsonl`，不会覆盖已有记录；每条带完整配置、方法参数覆盖、提交号、运行命令、环境及机制曲线。开发扩展种子与结论见研究/评测文档。

@@ -33,6 +33,8 @@ VARIANTS = {
     "combined_matched_time": {"local_step_policy": "matched_time"},
     "combined_matched_decay": {"local_step_policy": "matched_time", "decay_server_step": True},
     "combined_short_decay": {"local_step_policy": "short", "decay_server_step": True},
+    "combined_short": {"local_step_policy": "short"},
+    "combined_short_unnormalized": {"local_steps": 4, "decay_server_step": True},
 }
 
 
