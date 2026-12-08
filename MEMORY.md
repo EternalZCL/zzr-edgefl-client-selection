@@ -1,27 +1,18 @@
 # 当前工作记忆 (`MEMORY.md`)
 
-> 仅保留当前环境、未解决问题、下一步与必要链接；阶段推进后原位替换，不累加历史时间线或长结果表。
+## 当前环境与协作起点
 
-## 当前环境
+- 用户为ghj；依用户说明继承zzw用Gemini重构并于2026-12-07进入main的`fce08d9`。当前为Fashion-MNIST + SmallCNN云—边—端底座，旧HAPT在历史与原个人分支中。
+- Windows、Ryzen 9 7940HX、约16GB内存；Python3.11.17、PyTorch2.15.0+cpu，每训练进程4线程、最多2进程。锁定环境与命令见[复现](docs/reproduction.md)。
 
-- 运行时：`uv` + Python `>=3.10,<3.14` + PyTorch CPU 版（训练默认固定 4 CPU 线程；核心模拟预算与评测分数不依赖本机算力）
-- 数据集：Fashion-MNIST 自动缓存于 `data/fashion_mnist/`（不进 Git）
+## 当前状态与边界
 
-## 未解决问题
-
-- 起步融合版 `combined` 在 `alpha=0.1` 两个开发种子间波动偏大（详见 [docs/evaluation.md](docs/evaluation.md)），需排查动量与稀疏压缩叠加引起的稳定性问题。
-- `track_a_hierfl` / `combined` 的端-边局域网总流量较高，需评估分层同步周期与异构慢节点步数策略。
-- `alpha=0.3 / 1.0` 敏感性实验与冻结后的 `test` 集验收（`seeds=101,102,103`）尚未执行。
+- 个人分支`codex/ghj-gemini-stability`通过PR #5供团队审阅；不自动合并主分支。
+- 已完成云FP16+固定B/2尾窗平均，以及端边FP16/云同步间隔2×2消融；后者在`7ccdeea`推送冻结后完成201—205五新种子的配对确认。
+- 本轮候选`combined_lan16_tailavg_k2`节省总通信，整体F1接近上一轮；WAN增加、尾部客户端准确率下降，属于可选折中。数字与负例集中见[评测](docs/evaluation.md)，协议见[设计](docs/design.md)，解释见[研究](docs/research.md)。
+- 历史101—103与本轮201—205测试结果均已知，且复用同一官方test图像；后续调参只能用开发val，不能重用这些结果声称新确认。多alpha只有开发检查，尚无跨数据集/真实硬件证据。
 
 ## 下一步
 
-1. 推送当前干净底座与探路结论到远端 `main`。
-2. 并行推进 `tracks/` 下三条机制赛道（分层聚合、通信压缩、抗漂移优化），收束后合入 `tracks/combined.py` 做消融与多 `alpha` 验证。
-
-## 必要链接
-
-- 长期规范：[AGENTS.md](AGENTS.md)
-- 评测数字与边界：[docs/evaluation.md](docs/evaluation.md)
-- 执行契约与配置：[docs/design.md](docs/design.md)
-- 复现命令：[docs/reproduction.md](docs/reproduction.md)
-- 研究判断与方向：[docs/research.md](docs/research.md)
+1. 团队按实际LAN/WAN约束审阅PR #5，选择需要的显式method；代码保留原默认与各项独立消融入口。
+2. 如继续研究，先在开发val上核验端边带宽或WAN预算变化下的折中，再为收束候选制定新确认设计。

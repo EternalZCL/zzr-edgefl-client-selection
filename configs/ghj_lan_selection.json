@@ -1,0 +1,100 @@
+{
+  "status": "frozen",
+  "method": "combined_lan16_tailavg_k2",
+  "source_hashes": {
+    "core/__init__.py": "5157452076b48bbd85d2399d8d145021ec5cb5a886c96e6acb6c6bc41e8eae0c",
+    "core/dataset.py": "378927e730c2bf383cfe91bc370a33d5ebafac7f253c4ad2624178fb73174d9f",
+    "core/evaluator.py": "93eda57f349f39e4c35f1c6160f14461dced976e1f53a5a0441ec436e040b26e",
+    "core/local_train.py": "7e8492aca789a9f85441e9222adbed64fe5755e3d2cbba494ffdfa3a8638e0c4",
+    "core/model.py": "61ce44ea8fb9adb8407a2db556d3e4982967069cc9947c0391b5f4a9ff3b27ff",
+    "core/network.py": "3a167e68a06dd3ac460b79a37e0e6a72e634ddee51f8de6cea5afecf9d112d4c",
+    "core/runner.py": "ad1053fac1634ace3ae37509812bb98b9adf34590e876e7719f40c5e129d9ddc",
+    "baselines/__init__.py": "9160af9531667cba3ea19df798ed16fa55e222ce4442537034d712da4d44de75",
+    "baselines/centralized.py": "22166785f1f833824c9e301b5803a81d2cc727347dd365ab6cb55328dbfe0258",
+    "baselines/fedavg.py": "95bf7eb5b6555078458d984309a623af808248d25a1c161d9c5e799961d73482",
+    "baselines/fedprox.py": "e966e20326dd4bc90014b574d7d556734dace9a94e86dbddfa330bb91865cbbe",
+    "baselines/local_only.py": "b5dd86570253e48481ce08425c6cdc8fb0a1e76c577156b659a2c84033846c60",
+    "baselines/scaffold.py": "554e3ad1c311a3136f82fd3d5094ab26a2a0d66ef72e2163d649577d58e04424",
+    "tracks/__init__.py": "00a69c50c156443f89c05ecfd68342409b3b40e33e0d16457e079c001c9d0c39",
+    "tracks/combined.py": "fbd2539cba4b295d1684abc9e4b044fea5e38b00b70ee5c5ba4707b4ffb6b6d6",
+    "tracks/temporal_average.py": "a1e1c63b694415d75235b6511687af1342377dbb70fa9a98f813bb13e31de318",
+    "tracks/track_a_hierfl.py": "0fec5d846b202c93eecb74ce871c6dae7e34dd48f6c38fbe39329cb36191d93e",
+    "tracks/track_b_compression.py": "212a9594e8e8763735c3b38b7e1789457dab35e40cf38602b19250e70647f078",
+    "tracks/track_c_antidrift.py": "ced4deb8f516a2c834c0ee044ae339357a5bed17f9ef943f99d7ff5619a9cd1d",
+    "configs/default.yaml": "5e11014f90ef2e75f6391195ad72e8d491d8734a9308931f66e35487d67b0e05",
+    "uv.lock": "028bbbacee9bb2426c3b151da6533e0f2df4619ee0770137a4af68e753169ee4",
+    "pyproject.toml": "dc34f7b990401fc46455d98824baf41723b6f2a534830a8f9ca7e633525d4c24",
+    "scripts/iterate_ghj.py": "04b60eb9024d71917a3ce942c5c7d1fabae2381c74091875d3ca333b9b3d8426",
+    "scripts/iterate_ghj_lan.py": "77a604cf82f7b4454dd6ed6ceca91f107a2a5abe27616dbeeede0a0bd372fa57",
+    "configs/ghj_lan_experiment.json": "a879639d8090bbb0846c7891896a61285d44635faccaacbe075c4fa10537840e"
+  },
+  "experiment": {
+    "control": "combined_fp16_tailavg",
+    "screen_methods": [
+      "combined_fp16_tailavg",
+      "combined_fp16_tailavg_k2",
+      "combined_lan16_tailavg",
+      "combined_lan16_tailavg_k2"
+    ],
+    "development_seeds": [
+      1,
+      2
+    ],
+    "main_alpha": 0.1,
+    "stress_alphas": [
+      0.3,
+      1.0
+    ],
+    "quality_tolerance_mean": 0.01,
+    "quality_tolerance_worst_seed": 0.02,
+    "selection_rule": "Among methods within 0.01 main-val mean and 0.02 minimum of the previous control, select lowest mean total_mb; ties use higher mean macro_f1. If no traffic reduction, retain control. Stress checks do not change selection.",
+    "confirmation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205
+    ],
+    "confirmation_alpha": 0.1,
+    "confirmation_controls": [
+      "combined",
+      "combined_fp16_tailavg"
+    ],
+    "confirmation_scope": "Fresh initialization/partition/speed seeds on the same official test images already used in the preceding iteration; not a fresh held-out dataset. No tuning after confirmation."
+  },
+  "development_screen": {
+    "winner": "combined_lan16_tailavg_k2",
+    "groups": [
+      {
+        "method": "combined_fp16_tailavg",
+        "mean": 0.7783285,
+        "minimum": 0.757914,
+        "total_mb": 378.03955
+      },
+      {
+        "method": "combined_fp16_tailavg_k2",
+        "mean": 0.7810095,
+        "minimum": 0.769451,
+        "total_mb": 359.93735
+      },
+      {
+        "method": "combined_lan16_tailavg",
+        "mean": 0.7835529999999999,
+        "minimum": 0.761369,
+        "total_mb": 205.27564999999998
+      },
+      {
+        "method": "combined_lan16_tailavg_k2",
+        "mean": 0.784562,
+        "minimum": 0.769942,
+        "total_mb": 199.03445
+      }
+    ],
+    "rule": "Among methods within 0.01 main-val mean and 0.02 minimum of the previous control, select lowest mean total_mb; ties use higher mean macro_f1. If no traffic reduction, retain control. Stress checks do not change selection."
+  },
+  "confirmation_methods": [
+    "combined",
+    "combined_fp16_tailavg",
+    "combined_lan16_tailavg_k2"
+  ]
+}

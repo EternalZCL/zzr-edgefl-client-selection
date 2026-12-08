@@ -25,4 +25,6 @@
 
 ## 当前概况
 
-初始 CPU 探路已确认主条件下 `FedAvg` 与 `Centralized` 存在约 `+0.32` Macro-F1 提升空间，三条起步赛道各自有效且融合版已带来显著 Macro-F1 提升与广域网流量下降；完整数字与边界见 [docs/evaluation.md](docs/evaluation.md)。
+当前以zzw使用Gemini重构的`fce08d9`为迭代底座。ghj在固定尾窗模型平均与FP16云下行基础上，
+完成端边双向FP16传输及云同步间隔消融，并冻结后追加五个新随机种子的确认。
+质量、尾部公平性与WAN/LAN通信取舍见[评测与边界](docs/evaluation.md)，命令见[复现说明](docs/reproduction.md)。
