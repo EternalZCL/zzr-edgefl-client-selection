@@ -78,6 +78,13 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 # 两项机制消融：去掉后段退火，或去掉短步数的更新补偿
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase short_ablation --methods combined_short combined_short_unnormalized --seeds 1 --output results/zzr_stability_short_ablation_1.jsonl
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase short_ablation --methods combined_short combined_short_unnormalized --seeds 2 --output results/zzr_stability_short_ablation_2.jsonl
+
+# 固定短步数候选的新开发种子，同时比较两种强对照
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase short_replication --methods combined_tail_average combined_short combined_short_decay --seeds 11,12 --output results/zzr_stability_short_replication_1112.jsonl
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase short_replication --methods combined_tail_average combined_short combined_short_decay --seeds 13,14 --output results/zzr_stability_short_replication_1314.jsonl
+
+# 换用本轮更强的简单对照汇总配对差值
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/summarize_study.py --baseline combined_short --output results/zzr_stability_vs_short.json
 ```
 
 该入口只运行 `val`，拒绝保留的测试种子和未提交的实验代码。默认将完整记录追加到 `results/zzr_stability.jsonl`，不会覆盖已有记录；每条带完整配置、方法参数覆盖、提交号、运行命令、环境及机制曲线。开发扩展种子与结论见研究/评测文档。
