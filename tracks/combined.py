@@ -26,11 +26,14 @@ def run_combined(
     prox_mu: float = 0.03,
     momentum_mode: str = "heavy_ball",
     cloud_downlink_bits: int = 32,
+    lan_bits: int = 32,
 ) -> torch.nn.Module:
     if momentum_mode not in {"heavy_ball", "aligned"}:
         raise ValueError("momentum_mode must be heavy_ball or aligned")
     if cloud_downlink_bits not in {16, 32}:
         raise ValueError("cloud_downlink_bits must be 16 or 32")
+    if lan_bits not in {16, 32}:
+        raise ValueError("lan_bits must be 16 or 32")
     tr_cfg = ctx.cfg["training"]
     lr = float(tr_cfg["lr"])
     batch_size = int(tr_cfg["batch_size"])
@@ -47,7 +50,7 @@ def run_combined(
 
     template = global_model.state_dict()
     total_params = sum(int(v.numel()) for v in template.values())
-    dense_model_bytes = dense_bytes(template, bits=32)
+    lan_model_bytes = dense_bytes(template, bits=lan_bits)
     cloud_downlink_bytes = dense_bytes(template, bits=cloud_downlink_bits)
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
     wan_up_bytes = sparse_bytes(k_nonzero, total_params, value_bits=value_bits)
@@ -71,13 +74,13 @@ def run_combined(
                 selected_by_edge[eid] = chosen
                 for cid in chosen:
                     steps_map[cid] = local_steps
-                    up_bytes[cid] = dense_model_bytes
+                    up_bytes[cid] = lan_model_bytes
 
-            if not ctx.accountant.charge_edge_round(steps_map, dense_model_bytes, up_bytes):
+            if not ctx.accountant.charge_edge_round(steps_map, lan_model_bytes, up_bytes):
                 return global_model
 
             for eid, chosen in selected_by_edge.items():
-                anchor = edge_states[eid]
+                anchor = downlink_state(edge_states[eid], lan_bits)
                 updates, weights = [], []
                 for cid in chosen:
                     local_model.load_state_dict(anchor)
@@ -91,7 +94,8 @@ def run_combined(
                         prox_mu=prox_mu,
                         anchor_state=anchor,
                     )
-                    updates.append(st)
+                    # Quantize the paid client upload before edge aggregation.
+                    updates.append(downlink_state(st, lan_bits))
                     w = float(len(ctx.client_train[cid][1]))
                     weights.append(w)
                     edge_weights[eid] += w
@@ -143,7 +147,7 @@ def positive_alignment(velocity: torch.Tensor, update: torch.Tensor) -> float:
 
 
 def downlink_state(state: dict[str, torch.Tensor], bits: int) -> dict[str, torch.Tensor]:
-    """Decode the actual FP16 broadcast before any edge uses it for local training."""
+    """Round-trip a paid model message through its actual wire precision."""
     if bits == 32:
         return clone_state(state)
     return {name: value.to(torch.float16).to(value.dtype) for name, value in state.items()}
