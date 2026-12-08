@@ -67,6 +67,9 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 
 # 汇总完整记录并核对配对计算/通信与训练诊断
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/summarize_study.py
+
+# 云端步幅退火：前半程不变，后半程线性减小
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase step_decay --methods combined_step_decay --seeds 1,2 --output results/zzr_stability_step_decay.jsonl
 ```
 
 该入口只运行 `val`，拒绝保留的测试种子和未提交的实验代码。默认将完整记录追加到 `results/zzr_stability.jsonl`，不会覆盖已有记录；每条带完整配置、方法参数覆盖、提交号、运行命令、环境及机制曲线。开发扩展种子与结论见研究/评测文档。

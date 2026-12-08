@@ -30,6 +30,7 @@ def run_combined(
     client_sampling: str = "uniform",
     uplink_format: str = "topk",
     average_from_fraction: float | None = None,
+    decay_server_step: bool = False,
     diagnostics: list[dict] | None = None,
 ) -> torch.nn.Module:
     if client_sampling not in ("uniform", "cycle"):
@@ -165,7 +166,11 @@ def run_combined(
                 "delta_velocity_cosine": cosine,
             })
         server_velocity.mul_(server_momentum).add_(avg_delta)
-        new_flat = old_flat + server_velocity
+        server_step_scale = (
+            min(1.0, 2.0 * ctx.accountant.remaining_time_s / ctx.accountant.time_budget_s)
+            if decay_server_step else 1.0
+        )
+        new_flat = old_flat + server_step_scale * server_velocity
         new_global = _unflatten_like(new_flat, old_global_state)
 
         global_model.load_state_dict(new_global)
@@ -187,6 +192,7 @@ def run_combined(
             output_model.load_state_dict(_unflatten_like(averaged_flat, new_global))
         if diagnostics is not None:
             diagnostics[-1]["output_average_count"] = average_count
+            diagnostics[-1]["server_step_scale"] = server_step_scale
         ctx.record_checkpoint(output_model)
 
     return output_model
