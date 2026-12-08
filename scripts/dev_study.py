@@ -28,6 +28,7 @@ VARIANTS = {
     "combined_cycle": {"client_sampling": "cycle"},
     "combined_dense8": {"uplink_format": "dense_int8"},
     "combined_dense8_no_momentum": {"uplink_format": "dense_int8", "server_momentum": 0.0},
+    "combined_tail_average": {"average_from_fraction": 0.75},
 }
 
 

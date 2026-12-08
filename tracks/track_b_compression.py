@@ -37,6 +37,8 @@ def _unflatten_like(vec: torch.Tensor, template: dict[str, torch.Tensor]) -> dic
 
 
 def _topk_compress(vec: torch.Tensor, ratio: float, value_bits: int = 32) -> tuple[torch.Tensor, int]:
+    if value_bits not in (16, 32):
+        raise ValueError("Top-K implements FP16/FP32 only; use an actual codec for other bitwidths")
     total = vec.numel()
     k = max(1, min(total, int(round(total * ratio))))
     if k >= total:

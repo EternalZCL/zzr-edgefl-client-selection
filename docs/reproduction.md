@@ -53,6 +53,15 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 
 # 第 2 轮：完整 int8 上传及无动量消融
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase fidelity --methods combined_dense8 combined_dense8_no_momentum --seeds 1,2
+
+# 第 3 轮：固定候选后的新增开发种子，可分别在两个终端执行
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase replication --methods combined combined_dense8 --seeds 3,4 --output results/zzr_stability_replication_34.jsonl
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase replication --methods combined combined_dense8 --seeds 5,6 --output results/zzr_stability_replication_56.jsonl
+
+# 延伸方向：固定最后四分之一预算内的云模型参数平均
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase averaging --methods combined_tail_average --seeds 1,2 --output results/zzr_stability_averaging.jsonl
 ```
 
 该入口只运行 `val`，拒绝保留的测试种子和未提交的实验代码。默认将完整记录追加到 `results/zzr_stability.jsonl`，不会覆盖已有记录；每条带完整配置、方法参数覆盖、提交号、运行命令、环境及机制曲线。开发扩展种子与结论见研究/评测文档。
+
+新增开发种子分两组并行，每组固定 4 线程并写各自日志；实际等待时间受并发和机器负载影响，不据此宣称算法计算加速。所有主比较都由共享账本按 180 模拟秒计费。

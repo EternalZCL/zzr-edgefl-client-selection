@@ -5,6 +5,8 @@ Integrates best verified ideas from the three tracks for unified ablation & fina
 
 from __future__ import annotations
 
+from copy import deepcopy
+
 import numpy as np
 import torch
 
@@ -27,12 +29,15 @@ def run_combined(
     prox_mu: float = 0.03,
     client_sampling: str = "uniform",
     uplink_format: str = "topk",
+    average_from_fraction: float | None = None,
     diagnostics: list[dict] | None = None,
 ) -> torch.nn.Module:
     if client_sampling not in ("uniform", "cycle"):
         raise ValueError("client_sampling must be 'uniform' or 'cycle'")
     if uplink_format not in ("topk", "dense_int8"):
         raise ValueError("uplink_format must be 'topk' or 'dense_int8'")
+    if average_from_fraction is not None and not 0 <= average_from_fraction < 1:
+        raise ValueError("average_from_fraction must be in [0, 1)")
     tr_cfg = ctx.cfg["training"]
     lr = float(tr_cfg["lr"])
     batch_size = int(tr_cfg["batch_size"])
@@ -64,6 +69,9 @@ def run_combined(
     edge_states = {eid: clone_state(template) for eid in edge_ids}
     edge_residuals = {eid: torch.zeros(total_params, dtype=torch.float32) for eid in edge_ids}
     server_velocity = torch.zeros(total_params, dtype=torch.float32)
+    output_model = global_model
+    averaged_flat = None
+    average_count = 0
     ctx.record_checkpoint(global_model)
 
     while True:
@@ -92,7 +100,7 @@ def run_combined(
                     up_bytes[cid] = dense_model_bytes
 
             if not ctx.accountant.charge_edge_round(steps_map, dense_model_bytes, up_bytes):
-                return global_model
+                return output_model
 
             for eid, chosen in selected_by_edge.items():
                 anchor = edge_states[eid]
@@ -163,6 +171,22 @@ def run_combined(
         global_model.load_state_dict(new_global)
         for eid in edge_ids:
             edge_states[eid] = clone_state(new_global)
-        ctx.record_checkpoint(global_model)
 
-    return global_model
+        # The training trajectory and transmitted models stay unchanged. Average
+        # already-received cloud states for evaluation after a fixed time fraction.
+        if (
+            average_from_fraction is not None
+            and ctx.accountant.total_time_s >= average_from_fraction * ctx.accountant.time_budget_s
+        ):
+            average_count += 1
+            if averaged_flat is None:
+                averaged_flat = new_flat.clone()
+                output_model = deepcopy(global_model)
+            else:
+                averaged_flat.add_(new_flat - averaged_flat, alpha=1.0 / average_count)
+            output_model.load_state_dict(_unflatten_like(averaged_flat, new_global))
+        if diagnostics is not None:
+            diagnostics[-1]["output_average_count"] = average_count
+        ctx.record_checkpoint(output_model)
+
+    return output_model

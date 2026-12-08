@@ -6,9 +6,14 @@ import torch
 
 from core.network import dense_bytes
 from tracks.quantization import pack_dense_int8, unpack_dense_int8
+from tracks.track_b_compression import _topk_compress
 
 
 class TestDenseInt8(unittest.TestCase):
+    def test_topk_rejects_unimplemented_bitwidth(self) -> None:
+        with self.assertRaises(ValueError):
+            _topk_compress(torch.tensor([0.1, 0.2]), ratio=0.5, value_bits=8)
+
     def test_transmitted_bytes_and_per_tensor_error(self) -> None:
         template = {"weight": torch.tensor([[-2.0, -0.013, 0.3, 2.0]]), "bias": torch.tensor([0.001, 0.003]), "zero": torch.zeros(3)}
         vector = torch.cat([t.flatten() for t in template.values()])
