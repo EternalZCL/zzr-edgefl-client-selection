@@ -8,7 +8,7 @@
 
 ```powershell
 # 安装依赖（默认安装 PyTorch CPU 版本）
-uv sync
+uv tool run --from uv==0.12.23 uv sync --locked --python 3.11.17 --default-index https://mirrors.aliyun.com/pypi/simple/
 ```
 
 ## 2. 常用命令
@@ -43,3 +43,29 @@ uv run python scripts/plot.py --input results/pathfind.jsonl
 - `dataset.dirichlet_alpha`：默认 `0.1`（强 Non-IID 主条件），敏感性核验建议加测 `0.3` / `1.0`。
 - `system.time_budget_s`：默认 `180.0`（模拟秒）。
 - `seeds.dev` / `seeds.test`：开发 `[1, 2]`，最终测试 `[101, 102, 103]`。
+
+## 5. ghj 的 Gemini 底座迭代
+
+本轮继承2026-12-07进入main的重构提交`fce08d9`，依用户说明以zzw使用Gemini重构的云—边—端版本为起点。
+旧HAPT研究保留在原分支/历史中，不将旧协议结果混入本轮比较。当前锁文件的普通包来自阿里云PyPI源，
+运行时须同样指定该默认源，避免uv将默认源切换误认为锁文件需要更新。
+
+本机实际环境为Windows、Ryzen 9 7940HX（16核32线程）、约16GB内存、Python 3.11.17、
+PyTorch 2.15.0+cpu、NumPy 2.4.6、scikit-learn 1.9.1；每次训练4线程，最多同时运行两份进程。
+真实耗时会受并行负载影响，本轮只比较相同锁定环境下的质量与模拟预算/字节，真实耗时不用于算法排名。
+数据使用同一Fashion-MNIST官方gzip文件；本机使用TensorFlow公开镜像补充下载，并按官方MD5核对四文件。
+
+```powershell
+uv tool run --from uv==0.12.23 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/iterate_ghj.py screen
+uv tool run --from uv==0.12.23 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/iterate_ghj.py robustness
+uv tool run --from uv==0.12.23 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/iterate_ghj.py freeze
+# 提交configs/ghj_stability_selection.json后，才能执行测试阶段。
+uv tool run --from uv==0.12.23 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/iterate_ghj.py test
+uv tool run --from uv==0.12.23 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/iterate_ghj.py summarize
+```
+
+开发种子固定1/2，alpha=.1/.3/1.0；只依据主条件alpha=.1的开发均值选择方法。
+测试阶段固定alpha=.1、种子101/102/103，比较FedAvg、原融合方案与已冻结候选，不按测试结果改参。
+`results/ghj_iteration_tail/`保存逐运行结果、完整曲线、环境与源码哈希；已有记录不覆盖，源码不一致时拒绝复用。
+第一轮动量/FP16消融保留于`results/ghj_iteration/`，其有用反例整理在evaluation.md。
+绘图：使用相同uv命令前缀执行`python scripts/plot_ghj.py`，输出中文PNG/PDF。

@@ -38,3 +38,17 @@
 6. Reddi et al., *Adaptive Federated Optimization* (FedAdam / FedYogi), ICLR 2021.
 7. Wang et al., *Tackling the Objective Inconsistency Problem in Heterogeneous Federated Optimization* (FedNova), NeurIPS 2020.
 8. Acar et al., *Federated Learning Based on Dynamic Regularization* (FedDyn), ICLR 2021.
+
+## 4. ghj的本轮机制判断
+
+按用户说明，本轮从zzw用Gemini重建的`fce08d9`继续迭代。先检验更新方向约束动量与FP16云下行，
+发现压低动量或仅减少下行字节都降低主条件开发质量，不能把更小种子标准差本身当作成功。
+
+进一步采用固定后半预算云模型平均：不反馈到训练、不读取val决定起止、不增加通信或SGD。
+它利用已有轨迹降低末次非IID更新带来的波动，与随机权重平均/Polyak型迭代平均思想有关，
+但这里是云端已聚合模型的固定时间窗推断平均，不声称新的通用收敛结果。
+FP16与平均相结合在开发种子1/2上优于原融合版，说明节省通信后的新增迭代需要配合输出稳定化，
+不过当前证据不足以把该现象推广到所有划分。数值和反例集中维护在evaluation.md。
+
+继承来源：原融合方案、TopK+误差反馈与分层训练均直接复用zzw/Gemini底座。
+新增点为可消融的方向约束、实际FP16下行解码和云端固定尾窗平均；不修改共享训练、数据划分和记账底座。
