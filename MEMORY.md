@@ -4,7 +4,7 @@
 
 ## 当前环境
 
-- 当前工作分支：`codex/zzr-cloud-stability`，继承同学重构的 `fce08d9`；本轮只保存本地提交，没有 push、合并 main 或晋级 Champion。
+- 当前工作分支：`codex/zzr-cloud-stability`，继承同学重构的 `fce08d9`；用户已授权推送本轮成果到该研究分支，main 与 Champion 保持不变。
 - 本机：Windows、Intel Core Ultra 5 338H、Python 3.11.17、PyTorch 2.15.0+cpu、NumPy 2.4.6。沿用 `.venv` 和 `uv.lock`，显式使用锁文件对应的阿里云镜像；命令见复现文档。
 - 每次训练固定 4 CPU 线程；批次最多两个进程同时运行，结果按模拟预算比较，不比较并行负载下的墙钟速度。
 - 数据集缓存：`data/fashion_mnist/`。完整研究日志：`results/zzr_stability*.jsonl`，汇总：`results/zzr_stability_summary.json`、`results/zzr_stability_vs_short.json`、`results/zzr_stability_vs_average.json`；均为本地产物，不进 Git。
