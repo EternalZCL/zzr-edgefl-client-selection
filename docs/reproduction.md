@@ -85,6 +85,10 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 
 # 换用本轮更强的简单对照汇总配对差值
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/summarize_study.py --baseline combined_short --output results/zzr_stability_vs_short.json
+
+# 固定候选的异构度敏感性：分别重跑简单基线和两个强对照
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase sensitivity --methods fedavg combined_tail_average combined_short combined_short_decay --seeds 1,2 --alpha 0.3 --output results/zzr_stability_alpha03.jsonl
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase sensitivity --methods fedavg combined_tail_average combined_short combined_short_decay --seeds 1,2 --alpha 1.0 --output results/zzr_stability_alpha10.jsonl
 ```
 
 该入口只运行 `val`，拒绝保留的测试种子和未提交的实验代码。默认将完整记录追加到 `results/zzr_stability.jsonl`，不会覆盖已有记录；每条带完整配置、方法参数覆盖、提交号、运行命令、环境及机制曲线。开发扩展种子与结论见研究/评测文档。

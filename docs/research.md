@@ -58,6 +58,8 @@
 
 筛选中最简单的 `combined_short_decay`（统一 4 步、10/4 补偿、后半程云步幅退火）在种子 1、2 均优于末段平均和异构步数匹配，且总 SGD 更少，优先保留。先做两项必要消融：`combined_short` 去掉后半程退火；`combined_short_unnormalized` 保留 4 步和退火但取消 10/4 补偿。然后在尚未使用的 11–14 上固定候选，与末段平均及较强的消融方法配对；不调整 4 步、参考 10 步或退火窗口。
 
+固定候选后的敏感性方案：`alpha=0.3 / 1.0`，开发种子仍为 1、2，180s；同场景重跑 FedAvg、末段平均、无退火短步数和完整短步数候选。它只改变协议允许的客户端异构场景，不改变训练池、平衡验证集、模型或成本公式。所有场景完整保留，不能用较有利的 alpha 替代 alpha=0.1 主条件，也不据此再调候选参数。
+
 ## 4. 核心参考文献
 
 1. McMahan et al., *Communication-Efficient Learning of Deep Networks from Decentralized Data* (FedAvg), AISTATS 2017.
