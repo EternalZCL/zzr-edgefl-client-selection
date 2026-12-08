@@ -83,6 +83,10 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase short_replication --methods combined_tail_average combined_short combined_short_decay --seeds 11,12 --output results/zzr_stability_short_replication_1112.jsonl
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase short_replication --methods combined_tail_average combined_short combined_short_decay --seeds 13,14 --output results/zzr_stability_short_replication_1314.jsonl
 
+# 完整保留 seed 14 回退后，一次性补充四个新开发种子，不调参
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase short_extension --methods combined_short combined_short_decay --seeds 15,16 --output results/zzr_stability_short_extension_1516.jsonl
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/dev_study.py --phase short_extension --methods combined_short combined_short_decay --seeds 17,18 --output results/zzr_stability_short_extension_1718.jsonl
+
 # 换用本轮更强的简单对照汇总配对差值
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/summarize_study.py --baseline combined_short --output results/zzr_stability_vs_short.json
 
