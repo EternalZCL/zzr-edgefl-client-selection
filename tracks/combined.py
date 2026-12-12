@@ -36,6 +36,7 @@ def run_combined(
     decay_server_step: bool = False,
     local_step_policy: str = "fixed",
     diagnostics: list[dict] | None = None,
+    defer_edge_update: bool = False,
 ) -> torch.nn.Module:
     if client_sampling not in ("uniform", "cycle"):
         raise ValueError("client_sampling must be 'uniform' or 'cycle'")
@@ -98,7 +99,8 @@ def run_combined(
     while True:
         edge_weights = {eid: 0.0 for eid in edge_ids}
         cycle_clients = set()
-        for _ in range(edge_rounds_per_cloud):
+        pending = {eid: [] for eid in edge_ids}
+        for batch in range(edge_rounds_per_cloud):
             steps_map: dict[int, int] = {}
             up_bytes: dict[int, int] = {}
             selected_by_edge: dict[int, list[int]] = {}
@@ -125,7 +127,6 @@ def run_combined(
 
             for eid, chosen in selected_by_edge.items():
                 anchor = edge_states[eid]
-                updates, weights = [], []
                 for cid in chosen:
                     local_model.load_state_dict(anchor)
                     st = local_sgd_steps(
@@ -146,11 +147,19 @@ def run_combined(
                             name: anchor[name] + scale * (value - anchor[name])
                             for name, value in st.items()
                         }
-                    updates.append(st)
                     w = float(len(ctx.client_train[cid][1]))
-                    weights.append(w)
+                    pending[eid].append((cid, st, w))
                     edge_weights[eid] += w
+                if defer_edge_update and batch + 1 < edge_rounds_per_cloud:
+                    continue
+                # Fixed client order makes a deferred sweep equivalent to one
+                # parallel batch before the time-based server schedules diverge.
+                if defer_edge_update:
+                    pending[eid].sort(key=lambda entry: entry[0])
+                updates = [st for _, st, _ in pending[eid]]
+                weights = [weight for _, _, weight in pending[eid]]
                 edge_states[eid] = weighted_average(updates, weights)
+                pending[eid].clear()
 
         # Compressed Edge -> Cloud WAN sync + Error Feedback + Server Momentum
         if not ctx.accountant.charge_edge_to_cloud_sync(

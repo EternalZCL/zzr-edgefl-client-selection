@@ -11,16 +11,30 @@ import statistics
 from scipy.stats import t
 
 
-def summarize(pattern: str, baseline_method: str = "combined") -> dict:
+def summarize(
+    pattern: str, baseline_method: str = "combined", *,
+    seeds: list[int] | None = None, candidate: str | None = None, alpha: float | None = None,
+) -> dict:
     records = [
         json.loads(line)
         for path in sorted(Path("results").glob(pattern))
         for line in path.read_text(encoding="utf-8").splitlines()
     ]
+    records = [
+        r for r in records
+        if (seeds is None or r["seed"] in seeds)
+        and (alpha is None or r["alpha"] == alpha)
+        and (candidate is None or r["method"] in (candidate, baseline_method))
+    ]
     complete = [r for r in records if r["status"] == "complete"]
     indexed = {(r["alpha"], r["method"], r["seed"]): r for r in complete}
     if len(indexed) != len(complete):
         raise ValueError("Duplicate method/alpha/seed runs: choose a single campaign before summarizing")
+    if candidate is not None and seeds is not None and alpha is not None:
+        for seed in seeds:
+            for method in (baseline_method, candidate):
+                if (alpha, method, seed) not in indexed:
+                    raise ValueError(f"Missing completed run: alpha={alpha}, method={method}, seed={seed}")
     for r in complete:
         if r["split"] != "val" or r["total_time_s"] > r["time_budget_s"] + 1e-6:
             raise ValueError("Unexpected evaluation split or exceeded budget")
@@ -43,6 +57,9 @@ def summarize(pattern: str, baseline_method: str = "combined") -> dict:
             if r["alpha"] == alpha and r["method"] == method
             and (alpha, baseline_method, r["seed"]) in indexed
         ]
+        pairs.sort(key=lambda pair: pair[0]["seed"])
+        if any(b["config"] != r["config"] or b["num_params"] != r["num_params"] for b, r in pairs):
+            raise ValueError(f"Shared configuration or model size differs for {method}")
         new_seeds = [(b, r) for b, r in pairs if r["seed"] not in (1, 2)]
         for group, selected in [("all_paired", pairs), ("new_development_seeds", new_seeds)]:
             if not selected:
@@ -63,6 +80,7 @@ def summarize(pattern: str, baseline_method: str = "combined") -> dict:
                 "baseline_f1": statistics.mean(b["macro_f1"] for b, _ in selected),
                 "candidate_f1": statistics.mean(r["macro_f1"] for _, r in selected),
                 "paired_delta": mean,
+                "paired_deltas": differences,
                 "positive_seeds": sum(d > 0 for d in differences),
                 "paired_t_95_ci": [mean-radius, mean+radius] if radius is not None else None,
                 "baseline_worst20": statistics.mean(b["worst20_client_acc"] for b, _ in selected),
@@ -72,12 +90,17 @@ def summarize(pattern: str, baseline_method: str = "combined") -> dict:
                 "baseline_local_steps": statistics.mean(b["total_local_steps"] for b, _ in selected),
                 "candidate_local_steps": statistics.mean(r["total_local_steps"] for _, r in selected),
             }
-            if method == "combined_short_decay" and baseline_method in (
-                "combined_short", "combined_short_unnormalized"
-            ):
+            for key in ("total_mb", "cloud_syncs", "worst20_class_f1", "total_time_s"):
+                result[f"baseline_{key}"] = statistics.mean(b[key] for b, _ in selected)
+                result[f"candidate_{key}"] = statistics.mean(r[key] for _, r in selected)
+            if (baseline_method, method) in {
+                ("combined_short", "combined_short_decay"),
+                ("combined_short_unnormalized", "combined_short_decay"),
+                ("short_cycle", "short_deferred"),
+            }:
                 for base, candidate in selected:
-                    assert base["config"] == candidate["config"]
-                    assert all(base[key] == candidate[key] for key in accounting_fields)
+                    if any(base[key] != candidate[key] for key in accounting_fields):
+                        raise ValueError(f"Accounting mismatch for {method} seed {base['seed']}")
                 result["accounting_matches"] = True
                 baseline_variation = []
                 candidate_variation = []
@@ -98,6 +121,22 @@ def summarize(pattern: str, baseline_method: str = "combined") -> dict:
                         c < b for b, c in zip(baseline_variation, candidate_variation)
                     ),
                 }
+            if baseline_method == "short_deferred" and method == "short_parallel":
+                # Under the same anchor, check alignment before either run starts decay.
+                prefix_lengths = []
+                for base, candidate in selected:
+                    prefix = 0
+                    for b, c in zip(base["mechanism_trace"], candidate["mechanism_trace"]):
+                        if min(b["server_step_scale"], c["server_step_scale"]) < 1:
+                            break
+                        for key in ("cloud_sync", "local_steps_so_far", "unique_clients",
+                                    "lan_bytes_so_far", "wan_bytes_so_far", "delta_norm",
+                                    "velocity_norm", "delta_velocity_cosine"):
+                            if b[key] != c[key]:
+                                raise ValueError(f"Different initial {key} at sync {b['cloud_sync']}")
+                        prefix += 1
+                    prefix_lengths.append(prefix)
+                result["matched_pre_decay_syncs"] = prefix_lengths
             if method == "combined_tail_average" and baseline_method == "combined":
                 for base, candidate in selected:
                     assert base["config"] == candidate["config"]
@@ -121,9 +160,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pattern", default="zzr_stability*.jsonl", help="Input glob within results/")
     parser.add_argument("--baseline", default="combined")
+    parser.add_argument("--candidate", help="Restrict to a single paired comparison")
+    parser.add_argument("--alpha", type=float)
+    parser.add_argument("--seeds", help="Comma-separated seed numbers for a fixed cohort")
     parser.add_argument("--output", default="results/zzr_stability_summary.json")
     args = parser.parse_args()
-    result = summarize(args.pattern, args.baseline)
+    result = summarize(
+        args.pattern, args.baseline, candidate=args.candidate, alpha=args.alpha,
+        seeds=[int(s) for s in args.seeds.split(",")] if args.seeds else None,
+    )
     output = Path(args.output)
     output.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(result, indent=2, ensure_ascii=False))

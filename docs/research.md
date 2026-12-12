@@ -64,6 +64,8 @@
 
 以种子 1、2 筛选，复用同环境同配置的既有强对照及 FedAvg。若有方向领先，再用保持同一云起点的分批对照区分聚合和并行吞吐的贡献。后续复验前冻结实现、种子和比较方法，不能把筛选结果混入新种子。不同分支只借鉴机制，不用同学的测试成绩选择方案。
 
+**第 2 轮假设**。无放回遍历初筛领先，全员并行虽完成更多训练却未领先。运行 `short_deferred`，种子仍为 1、2。它与 `short_cycle` 使用相同参与顺序、计费、每客户端小批次和云步幅，三批均在周期初模型上训练，最后一次性按样本量加权。如果质量下降，不能将统一起点视为主要改进。同时用它与并行方案核对开始退火前的同步轨迹，观察额外吞吐的效果。
+
 ## 4. 中期汇报提纲
 
 课程通知仍要求 HAPT 数据准备与 48 维特征；应先交代已完成的旧任务，再说明新框架的研究推进。以下 HAPT 描述已核对 `legacy-hapt-v10` 中的 [数据源码](https://github.com/EternalZCL/zzr-edgefl-client-selection/blob/2148442/benchmark/data.py)、[配置](https://github.com/EternalZCL/zzr-edgefl-client-selection/blob/2148442/configs/benchmark/hapt_v1.json)及模型实现，不表示本轮重跑过 HAPT。

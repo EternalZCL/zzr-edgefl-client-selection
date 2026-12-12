@@ -34,6 +34,9 @@ VARIANTS = {
     "combined_matched_decay": {"local_step_policy": "matched_time", "decay_server_step": True},
     "combined_short_decay": SHORT_SYNC_OPTIONS,
     "short_cycle": {**SHORT_SYNC_OPTIONS, "client_sampling": "cycle"},
+    "short_deferred": {
+        **SHORT_SYNC_OPTIONS, "client_sampling": "cycle", "defer_edge_update": True,
+    },
     "short_parallel": FULL_SYNC_OPTIONS,
     "combined_short": {"local_step_policy": "short"},
     "combined_short_unnormalized": {"local_steps": 4, "decay_server_step": True},
