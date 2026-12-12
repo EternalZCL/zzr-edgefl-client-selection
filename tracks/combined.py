@@ -18,6 +18,7 @@ from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatte
 from tracks.quantization import pack_dense_int8, unpack_dense_int8
 
 SHORT_SYNC_OPTIONS = {"local_step_policy": "short", "decay_server_step": True}
+FULL_SYNC_OPTIONS = {**SHORT_SYNC_OPTIONS, "clients_per_edge": 6, "edge_rounds_per_cloud": 1}
 
 
 def run_combined(
@@ -188,6 +189,9 @@ def run_combined(
                 "cloud_sync": ctx.accountant.cloud_syncs,
                 "time_s": ctx.accountant.total_time_s,
                 "unique_clients": len(cycle_clients),
+                "local_steps_so_far": ctx.accountant.total_local_steps,
+                "lan_bytes_so_far": ctx.accountant.lan_bytes,
+                "wan_bytes_so_far": ctx.accountant.wan_bytes,
                 "delta_norm": delta_norm,
                 "velocity_norm": velocity_norm,
                 "delta_velocity_cosine": cosine,

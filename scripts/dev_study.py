@@ -20,7 +20,7 @@ import torch
 from baselines import BASELINES
 from core.runner import load_config, run_experiment
 from tracks import TRACKS
-from tracks.combined import SHORT_SYNC_OPTIONS, run_combined
+from tracks.combined import FULL_SYNC_OPTIONS, SHORT_SYNC_OPTIONS, run_combined
 
 VARIANTS = {
     "combined": {},
@@ -33,6 +33,8 @@ VARIANTS = {
     "combined_matched_time": {"local_step_policy": "matched_time"},
     "combined_matched_decay": {"local_step_policy": "matched_time", "decay_server_step": True},
     "combined_short_decay": SHORT_SYNC_OPTIONS,
+    "short_cycle": {**SHORT_SYNC_OPTIONS, "client_sampling": "cycle"},
+    "short_parallel": FULL_SYNC_OPTIONS,
     "combined_short": {"local_step_policy": "short"},
     "combined_short_unnormalized": {"local_steps": 4, "decay_server_step": True},
 }
@@ -52,7 +54,8 @@ def main() -> None:
     seeds = [int(s) for s in args.seeds.split(",")]
     cfg = load_config(ROOT / "configs/default.yaml")
     cfg["dataset"]["dirichlet_alpha"] = args.alpha
-    if set(seeds) & set(cfg["seeds"]["test"]):
+    # The other research branch also used 201–205 for official test evaluation.
+    if set(seeds) & (set(cfg["seeds"]["test"]) | set(range(201, 206))):
         raise ValueError("Reserved final-test seeds cannot be used for development")
     relevant_paths = [
         "core", "baselines", "tracks", "scripts", "configs", "tests", "pyproject.toml", "uv.lock",
