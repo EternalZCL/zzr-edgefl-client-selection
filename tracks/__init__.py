@@ -2,7 +2,7 @@
 
 from functools import partial
 
-from tracks.combined import SHORT_SYNC_OPTIONS, run_combined
+from tracks.combined import COMPACT_CYCLE_OPTIONS, COMPACT_OPTIONS, SHORT_SYNC_OPTIONS, run_combined
 from tracks.track_a_hierfl import run_track_a_hierfl
 from tracks.track_b_compression import run_track_b_compression
 from tracks.track_c_antidrift import run_track_c_antidrift
@@ -13,6 +13,8 @@ TRACKS = {
     "track_c_antidrift": run_track_c_antidrift,
     "combined": run_combined,
     "combined_short_decay": partial(run_combined, **SHORT_SYNC_OPTIONS),
+    "short_compact": partial(run_combined, **COMPACT_OPTIONS),
+    "short_compact_cycle": partial(run_combined, **COMPACT_CYCLE_OPTIONS),
 }
 
 __all__ = [

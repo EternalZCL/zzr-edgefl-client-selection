@@ -20,6 +20,7 @@ from tracks.quantization import pack_dense_int8, unpack_dense_int8
 SHORT_SYNC_OPTIONS = {"local_step_policy": "short", "decay_server_step": True}
 FULL_SYNC_OPTIONS = {**SHORT_SYNC_OPTIONS, "clients_per_edge": 6, "edge_rounds_per_cloud": 1}
 COMPACT_OPTIONS = {**SHORT_SYNC_OPTIONS, "compact_dense_links": True}
+COMPACT_CYCLE_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "cycle"}
 
 
 def _roundtrip_int8(

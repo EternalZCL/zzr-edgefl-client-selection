@@ -20,7 +20,9 @@ import torch
 from baselines import BASELINES
 from core.runner import load_config, run_experiment
 from tracks import TRACKS
-from tracks.combined import COMPACT_OPTIONS, FULL_SYNC_OPTIONS, SHORT_SYNC_OPTIONS, run_combined
+from tracks.combined import (
+    COMPACT_CYCLE_OPTIONS, COMPACT_OPTIONS, FULL_SYNC_OPTIONS, SHORT_SYNC_OPTIONS, run_combined,
+)
 
 VARIANTS = {
     "combined": {},
@@ -39,9 +41,8 @@ VARIANTS = {
     },
     "short_parallel": FULL_SYNC_OPTIONS,
     "short_compact": COMPACT_OPTIONS,
-    "short_compact_cycle": {**COMPACT_OPTIONS, "client_sampling": "cycle"},
-    "short_rounded": {**COMPACT_OPTIONS, "rounding_only": True},
-    "short_rounded_cycle": {**COMPACT_OPTIONS, "client_sampling": "cycle", "rounding_only": True},
+    "short_compact_cycle": COMPACT_CYCLE_OPTIONS,
+    "short_rounded_cycle": {**COMPACT_CYCLE_OPTIONS, "rounding_only": True},
     "combined_short": {"local_step_policy": "short"},
     "combined_short_unnormalized": {"local_steps": 4, "decay_server_step": True},
 }

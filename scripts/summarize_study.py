@@ -98,7 +98,6 @@ def summarize(
                 ("combined_short_unnormalized", "combined_short_decay"),
                 ("short_cycle", "short_deferred"),
                 ("short_cycle", "short_rounded_cycle"),
-                ("combined_short_decay", "short_rounded"),
             }:
                 for base, candidate in selected:
                     if any(base[key] != candidate[key] for key in accounting_fields):
@@ -125,7 +124,6 @@ def summarize(
                 }
             if (baseline_method, method) in {
                 ("short_deferred", "short_parallel"),
-                ("short_rounded", "short_compact"),
                 ("short_rounded_cycle", "short_compact_cycle"),
             }:
                 # Under the same anchor, check alignment before either run starts decay.
