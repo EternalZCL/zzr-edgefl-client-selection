@@ -25,4 +25,4 @@
 
 ## 当前概况
 
-继承的云边端框架已完成基线与三条赛道探路。zzr 在短步数退火方案 `combined_short_decay` 上继续比较传输压缩和客户端遍历，原 `combined` 默认行为保留。见[新种子配对图](docs/figures/zzr-transport.png)、[实验结果与负例](docs/evaluation.md)和[复现命令](docs/reproduction.md)。本分支只报告开发验证，团队已用过官方测试集，新的独立验收需另行设计。
+继承的云边端框架已完成基线与三条赛道探路。zzr 当前的开发首选是 `short_compact`。它在短步数退火方案上压缩模型下发与客户端回传，保留普通抽样。强制遍历客户端的额外收益未稳定复现。原 `combined` 默认行为保留。见[新种子配对图](docs/figures/zzr-transport.png)、[实验结果与负例](docs/evaluation.md)和[复现命令](docs/reproduction.md)。本分支只报告开发验证，团队已用过官方测试集，新的独立验收需另行设计。

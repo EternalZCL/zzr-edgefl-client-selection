@@ -149,7 +149,17 @@ foreach ($pair in $pairs) {
     $base, $candidate = $pair
     uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_replication_*.jsonl" --baseline $base --candidate $candidate --alpha 0.1 --seeds 19,20,21,22,23,24 --output "results/zzr_parallel_${candidate}_vs_$base.json"
 }
-uv @uvArgs scripts/plot_transport.py --output docs/figures/zzr-transport.png
+uv @uvArgs scripts/plot_transport.py --output results/figures/zzr-transport-first.png
 ```
 
 图中每格均为相同开发种子下两种方法的终点得分之差乘以 100。图和配对汇总直接读取复验的两个 JSONL 文件，不读取数据集。绘图脚本需要能显示中文的字体，本机使用微软雅黑。
+
+**第二批只复验 int8 下的遍历增量**。在 `f01d025` 登记并运行。与 `4fede00` 相比，算法、训练入口、默认配置和账本代码相同。先仅汇总种子 25–30，再用 19–30 做合并描述。最终图将两批结果分行展示，第二批没有重跑 FP32。用当前提交的汇总和绘图脚本读取两批日志。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --phase sampling_replication --methods short_compact short_compact_cycle --seeds 25,27,29 --alpha 0.1 --output results/zzr_parallel_sampling_odd.jsonl
+uv @uvArgs scripts/dev_study.py --phase sampling_replication --methods short_compact short_compact_cycle --seeds 26,28,30 --alpha 0.1 --output results/zzr_parallel_sampling_even.jsonl
+uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_sampling_*.jsonl" --baseline short_compact --candidate short_compact_cycle --alpha 0.1 --seeds 25,26,27,28,29,30 --output results/zzr_parallel_sampling_only.json
+uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_*.jsonl" --baseline short_compact --candidate short_compact_cycle --alpha 0.1 --seeds 19,20,21,22,23,24,25,26,27,28,29,30 --output results/zzr_parallel_sampling_pooled.json
+uv @uvArgs scripts/plot_transport.py --pattern "zzr_parallel_*.jsonl" --repeat-seeds 25,26,27,28,29,30 --output docs/figures/zzr-transport.png
+```
