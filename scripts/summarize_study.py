@@ -97,6 +97,8 @@ def summarize(
                 ("combined_short", "combined_short_decay"),
                 ("combined_short_unnormalized", "combined_short_decay"),
                 ("short_cycle", "short_deferred"),
+                ("short_cycle", "short_rounded_cycle"),
+                ("combined_short_decay", "short_rounded"),
             }:
                 for base, candidate in selected:
                     if any(base[key] != candidate[key] for key in accounting_fields):
@@ -121,20 +123,30 @@ def summarize(
                         c < b for b, c in zip(baseline_variation, candidate_variation)
                     ),
                 }
-            if baseline_method == "short_deferred" and method == "short_parallel":
+            if (baseline_method, method) in {
+                ("short_deferred", "short_parallel"),
+                ("short_rounded", "short_compact"),
+                ("short_rounded_cycle", "short_compact_cycle"),
+            }:
                 # Under the same anchor, check alignment before either run starts decay.
+                same_fields = [
+                    "cloud_sync", "local_steps_so_far", "unique_clients", "delta_norm",
+                    "velocity_norm", "delta_velocity_cosine",
+                ]
+                if baseline_method == "short_deferred":
+                    same_fields.extend(["lan_bytes_so_far", "wan_bytes_so_far"])
                 prefix_lengths = []
                 for base, candidate in selected:
                     prefix = 0
                     for b, c in zip(base["mechanism_trace"], candidate["mechanism_trace"]):
                         if min(b["server_step_scale"], c["server_step_scale"]) < 1:
                             break
-                        for key in ("cloud_sync", "local_steps_so_far", "unique_clients",
-                                    "lan_bytes_so_far", "wan_bytes_so_far", "delta_norm",
-                                    "velocity_norm", "delta_velocity_cosine"):
+                        for key in same_fields:
                             if b[key] != c[key]:
                                 raise ValueError(f"Different initial {key} at sync {b['cloud_sync']}")
                         prefix += 1
+                    if not prefix:
+                        raise ValueError("No pre-decay syncs available for trajectory comparison")
                     prefix_lengths.append(prefix)
                 result["matched_pre_decay_syncs"] = prefix_lengths
             if method == "combined_tail_average" and baseline_method == "combined":

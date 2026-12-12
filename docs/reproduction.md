@@ -3,7 +3,7 @@
 ## 1. 运行环境
 
 - 依赖管理：`uv` + Python `>=3.10,<3.14` + PyTorch CPU 版（训练默认使用 4 CPU 线程）。
-- 跨设备一致性：模拟时间预算与通信量由公式确定性计费，不同电脑/负载仅影响真实等待耗时（`wall_seconds`），不影响模拟轮数、通信字节与评测分数。
+- 模拟预算与通信量由共享账本计费。真实等待耗时（`wall_seconds`）受机器和并发负载影响；跨设备的浮点结果应实际核对后再比较。
 - 数据集：首次运行自动下载 Fashion-MNIST 到 `data/fashion_mnist/`（已被 `.gitignore` 忽略）。
 
 ```powershell
@@ -26,9 +26,6 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 # 覆盖异构度或时间预算做敏感性核验
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/run.py --method combined --alpha 0.3 --budget 180 --seeds 1,2 --split val
 
-# 算法冻结后的最终测试集验收（seeds=101,102,103）
-uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/run.py --method combined --seeds 101,102,103 --split test
-
 # 按需生成对比曲线（默认输出到 results/figures/）
 uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/plot.py --input results/pathfind.jsonl
 ```
@@ -43,7 +40,7 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 
 - `dataset.dirichlet_alpha`：默认 `0.1`（强 Non-IID 主条件），敏感性核验建议加测 `0.3` / `1.0`。
 - `system.time_budget_s`：默认 `180.0`（模拟秒）。
-- `seeds.dev` / `seeds.test`：开发 `[1, 2]`，最终测试 `[101, 102, 103]`。
+- `seeds.dev` / `seeds.test`：默认开发 `[1, 2]`，原配置的测试种子为 `[101, 102, 103]`。团队已在同一官方测试集上使用这三枚和 201–205，`dev_study.py` 排除这两组。后续独立评估应另行设计和登记。
 
 ## 5. 本轮机制开发研究与固定候选
 
@@ -107,4 +104,25 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 
 每条记录的 `source_commit` 对应实际训练时已提交的版本；各阶段提交号见评测文档。汇总脚本新增的 `posthoc_last_quarter_curve_std` 是对既有曲线的事后统计：135s 后记录点的种子内总体标准差，再对配对种子取平均，不涉及重新训练或挑选最优检查点。
 
-标准入口可用 `scripts/run.py --method combined_short_decay --seeds 1,2 --split val`；需保存提交号和完整研究元数据时优先使用 `scripts/dev_study.py`。正式 test 示例仅供方案冻结并另行登记后的最终验收，本轮没有执行。
+标准入口可用 `scripts/run.py --method combined_short_decay --seeds 1,2 --split val`，需保存提交号和完整研究元数据时优先使用 `scripts/dev_study.py`。
+
+## 6. 12 月 12 日的参与调度和传输研究
+
+沿用第 5 节环境。在项目根目录、实验代码已提交的状态下执行。下方将相同命令按种子合并为 PowerShell 循环。正式记录中每个种子单独写文件，两个种子可在不同终端运行。同名 JSONL 使用追加模式，重跑时请改用空的输出文件名及对应的汇总模式。
+
+```powershell
+$uvArgs = @("run", "--locked", "--default-index", "https://mirrors.aliyun.com/pypi/simple/", "python", "-u")
+foreach ($seed in 1,2) {
+    uv @uvArgs scripts/dev_study.py --phase coverage --methods short_cycle short_parallel --seeds $seed --alpha 0.1 --output "results/zzr_parallel_coverage_$seed.jsonl"
+    uv @uvArgs scripts/dev_study.py --phase anchor --methods short_deferred --seeds $seed --alpha 0.1 --output "results/zzr_parallel_anchor_$seed.jsonl"
+    uv @uvArgs scripts/dev_study.py --phase transport --methods short_compact_cycle short_compact --seeds $seed --alpha 0.1 --output "results/zzr_parallel_transport_$seed.jsonl"
+}
+uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_*.jsonl" --baseline short_cycle --candidate short_deferred --alpha 0.1 --seeds 1,2 --output results/zzr_parallel_defer_vs_cycle.json
+uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_*.jsonl" --baseline short_deferred --candidate short_parallel --alpha 0.1 --seeds 1,2 --output results/zzr_parallel_parallel_vs_deferred.json
+```
+
+前两行基准沿用已有同环境的 FedAvg 与短步数退火。若本机没有对应日志，可执行下列命令补齐种子 1、2。已保留第 5 节完整结果时，直接用 `--pattern "zzr_*.jsonl"` 选入历史记录，避免重复计数。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --phase reference --methods fedavg combined_short_decay --seeds 1,2 --alpha 0.1 --output results/zzr_parallel_reference.jsonl
+```

@@ -70,6 +70,8 @@
 
 种子 1、2 对比普通抽样/无放回遍历和浮点/紧凑传输四种组合，前两组 FP32 已跑过。若紧凑传输的最高开发均值超过两个 FP32 对照，则冻结该组合，复验时至少配对更强的 FP32 对照和已发布的 `combined_short_decay`。同时披露实际新增的训练工作量；若末段分数未改善，只能讨论其带宽价值。先筛选再单独登记开发扩种，不用测试集。
 
+**舍入消融**。紧凑传输配合无放回遍历在种子 1、2 均超过 FP32 遍历，但也多做了 SGD。固定无放回遍历，用 `short_rounded_cycle` 把相同的舍入值以 FP32 传输，按真实字节计费。分别与 FP32 遍历和紧凑遍历对比，判断是舍入本身有利，还是更多训练机会及相应退火进度更重要。该消融仅解释机制，不参与候选排名。
+
 ## 4. 中期汇报提纲
 
 课程通知仍要求 HAPT 数据准备与 48 维特征；应先交代已完成的旧任务，再说明新框架的研究推进。以下 HAPT 描述已核对 `legacy-hapt-v10` 中的 [数据源码](https://github.com/EternalZCL/zzr-edgefl-client-selection/blob/2148442/benchmark/data.py)、[配置](https://github.com/EternalZCL/zzr-edgefl-client-selection/blob/2148442/configs/benchmark/hapt_v1.json)及模型实现，不表示本轮重跑过 HAPT。

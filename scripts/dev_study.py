@@ -40,6 +40,8 @@ VARIANTS = {
     "short_parallel": FULL_SYNC_OPTIONS,
     "short_compact": COMPACT_OPTIONS,
     "short_compact_cycle": {**COMPACT_OPTIONS, "client_sampling": "cycle"},
+    "short_rounded": {**COMPACT_OPTIONS, "rounding_only": True},
+    "short_rounded_cycle": {**COMPACT_OPTIONS, "client_sampling": "cycle", "rounding_only": True},
     "combined_short": {"local_step_policy": "short"},
     "combined_short_unnormalized": {"local_steps": 4, "decay_server_step": True},
 }

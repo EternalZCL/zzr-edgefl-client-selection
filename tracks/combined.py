@@ -22,11 +22,19 @@ FULL_SYNC_OPTIONS = {**SHORT_SYNC_OPTIONS, "clients_per_edge": 6, "edge_rounds_p
 COMPACT_OPTIONS = {**SHORT_SYNC_OPTIONS, "compact_dense_links": True}
 
 
-def _roundtrip_int8(vector: torch.Tensor, template: dict, charged_bytes: int) -> torch.Tensor:
+def _roundtrip_int8(
+    vector: torch.Tensor, template: dict, charged_bytes: int, *, fp32_wire: bool = False
+) -> torch.Tensor:
     payload = pack_dense_int8(vector, template)
+    decoded = unpack_dense_int8(payload, template)
+    if fp32_wire:
+        # Rounding-only ablation: transmit the rounded values as full float32
+        # messages so that the baseline schedule and communication costs apply.
+        payload = decoded.numpy().tobytes()
+        decoded = torch.from_numpy(np.frombuffer(payload, dtype=np.float32).copy())
     if len(payload) != charged_bytes:
         raise RuntimeError("Encoded bytes differ from charged bytes")
-    return unpack_dense_int8(payload, template)
+    return decoded
 
 
 def run_combined(
@@ -46,7 +54,10 @@ def run_combined(
     diagnostics: list[dict] | None = None,
     defer_edge_update: bool = False,
     compact_dense_links: bool = False,
+    rounding_only: bool = False,
 ) -> torch.nn.Module:
+    if rounding_only and not compact_dense_links:
+        raise ValueError("rounding_only applies to the compact dense-link codec")
     if client_sampling not in ("uniform", "cycle"):
         raise ValueError("client_sampling must be 'uniform' or 'cycle'")
     if uplink_format not in ("topk", "dense_int8"):
@@ -90,7 +101,12 @@ def run_combined(
 
     template = global_model.state_dict()
     total_params = sum(int(v.numel()) for v in template.values())
-    dense_model_bytes = dense_bytes(template, bits=8 if compact_dense_links else 32)
+    wire_bits = 8 if compact_dense_links and not rounding_only else 32
+    dense_model_bytes = dense_bytes(template, bits=wire_bits)
+
+    def transmit_dense(vector: torch.Tensor) -> torch.Tensor:
+        return _roundtrip_int8(vector, template, dense_model_bytes, fp32_wire=rounding_only)
+
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
     wan_up_bytes = (
         dense_bytes(template, bits=8) if uplink_format == "dense_int8"
@@ -138,7 +154,7 @@ def run_combined(
             for eid, chosen in selected_by_edge.items():
                 edge_model = edge_states[eid]
                 if compact_dense_links:
-                    received = _roundtrip_int8(_flatten_state(edge_model), template, dense_model_bytes)
+                    received = transmit_dense(_flatten_state(edge_model))
                     anchor = _unflatten_like(received, template)
                 else:
                     anchor = edge_model
@@ -158,7 +174,7 @@ def run_combined(
                         # The client sees only the decoded LAN model. The edge
                         # adds the paid, decoded delta to its own unrounded state.
                         delta = _flatten_state(st) - received
-                        decoded = _roundtrip_int8(delta, template, dense_model_bytes)
+                        decoded = transmit_dense(delta)
                         scale = local_steps / steps_map[cid]
                         st = _unflatten_like(_flatten_state(edge_model) + scale * decoded, template)
                     elif steps_map[cid] != local_steps:
@@ -234,10 +250,7 @@ def run_combined(
         new_global = _unflatten_like(new_flat, old_global_state)
 
         global_model.load_state_dict(new_global)
-        broadcast_flat = (
-            _roundtrip_int8(new_flat, template, dense_model_bytes)
-            if compact_dense_links else new_flat
-        )
+        broadcast_flat = transmit_dense(new_flat) if compact_dense_links else new_flat
         broadcast = _unflatten_like(broadcast_flat, template)
         for eid in edge_ids:
             edge_states[eid] = clone_state(broadcast)
