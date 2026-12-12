@@ -19,6 +19,14 @@ from tracks.quantization import pack_dense_int8, unpack_dense_int8
 
 SHORT_SYNC_OPTIONS = {"local_step_policy": "short", "decay_server_step": True}
 FULL_SYNC_OPTIONS = {**SHORT_SYNC_OPTIONS, "clients_per_edge": 6, "edge_rounds_per_cloud": 1}
+COMPACT_OPTIONS = {**SHORT_SYNC_OPTIONS, "compact_dense_links": True}
+
+
+def _roundtrip_int8(vector: torch.Tensor, template: dict, charged_bytes: int) -> torch.Tensor:
+    payload = pack_dense_int8(vector, template)
+    if len(payload) != charged_bytes:
+        raise RuntimeError("Encoded bytes differ from charged bytes")
+    return unpack_dense_int8(payload, template)
 
 
 def run_combined(
@@ -37,6 +45,7 @@ def run_combined(
     local_step_policy: str = "fixed",
     diagnostics: list[dict] | None = None,
     defer_edge_update: bool = False,
+    compact_dense_links: bool = False,
 ) -> torch.nn.Module:
     if client_sampling not in ("uniform", "cycle"):
         raise ValueError("client_sampling must be 'uniform' or 'cycle'")
@@ -81,7 +90,7 @@ def run_combined(
 
     template = global_model.state_dict()
     total_params = sum(int(v.numel()) for v in template.values())
-    dense_model_bytes = dense_bytes(template, bits=32)
+    dense_model_bytes = dense_bytes(template, bits=8 if compact_dense_links else 32)
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
     wan_up_bytes = (
         dense_bytes(template, bits=8) if uplink_format == "dense_int8"
@@ -89,6 +98,7 @@ def run_combined(
     )
 
     edge_states = {eid: clone_state(template) for eid in edge_ids}
+    broadcast_flat = _flatten_state(template)
     edge_residuals = {eid: torch.zeros(total_params, dtype=torch.float32) for eid in edge_ids}
     server_velocity = torch.zeros(total_params, dtype=torch.float32)
     output_model = global_model
@@ -126,7 +136,12 @@ def run_combined(
                 return output_model
 
             for eid, chosen in selected_by_edge.items():
-                anchor = edge_states[eid]
+                edge_model = edge_states[eid]
+                if compact_dense_links:
+                    received = _roundtrip_int8(_flatten_state(edge_model), template, dense_model_bytes)
+                    anchor = _unflatten_like(received, template)
+                else:
+                    anchor = edge_model
                 for cid in chosen:
                     local_model.load_state_dict(anchor)
                     st = local_sgd_steps(
@@ -139,7 +154,14 @@ def run_combined(
                         prox_mu=prox_mu,
                         anchor_state=anchor,
                     )
-                    if steps_map[cid] != local_steps:
+                    if compact_dense_links:
+                        # The client sees only the decoded LAN model. The edge
+                        # adds the paid, decoded delta to its own unrounded state.
+                        delta = _flatten_state(st) - received
+                        decoded = _roundtrip_int8(delta, template, dense_model_bytes)
+                        scale = local_steps / steps_map[cid]
+                        st = _unflatten_like(_flatten_state(edge_model) + scale * decoded, template)
+                    elif steps_map[cid] != local_steps:
                         # Keep a common first-order update scale when devices do
                         # different amounts of work; sizes still weight clients.
                         scale = local_steps / steps_map[cid]
@@ -173,12 +195,10 @@ def run_combined(
         total_w = 0.0
 
         for eid in edge_ids:
-            delta = _flatten_state(edge_states[eid]) - old_flat + edge_residuals[eid]
+            # The edge can subtract only the model it actually received.
+            delta = _flatten_state(edge_states[eid]) - broadcast_flat + edge_residuals[eid]
             if uplink_format == "dense_int8":
-                payload = pack_dense_int8(delta, old_global_state)
-                if len(payload) != wan_up_bytes:
-                    raise RuntimeError("Encoded bytes differ from charged WAN bytes")
-                sent = unpack_dense_int8(payload, old_global_state)
+                sent = _roundtrip_int8(delta, template, wan_up_bytes)
             else:
                 sent, _ = _topk_compress(delta, topk_ratio, value_bits=value_bits)
             edge_residuals[eid] = delta - sent
@@ -214,8 +234,13 @@ def run_combined(
         new_global = _unflatten_like(new_flat, old_global_state)
 
         global_model.load_state_dict(new_global)
+        broadcast_flat = (
+            _roundtrip_int8(new_flat, template, dense_model_bytes)
+            if compact_dense_links else new_flat
+        )
+        broadcast = _unflatten_like(broadcast_flat, template)
         for eid in edge_ids:
-            edge_states[eid] = clone_state(new_global)
+            edge_states[eid] = clone_state(broadcast)
 
         # The training trajectory and transmitted models stay unchanged. Average
         # already-received cloud states for evaluation after a fixed time fraction.
