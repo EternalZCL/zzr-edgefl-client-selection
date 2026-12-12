@@ -35,6 +35,7 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 - 基线：`centralized`、`local_only`、`fedavg`、`fedprox`、`scaffold`
 - 赛道：`track_a_hierfl`、`track_b_compression`、`track_c_antidrift`、`combined`
 - 固定开发候选：`combined_short_decay`（原 combined 默认行为不变）。
+- 稠密链路压缩方案为 `short_compact` 与 `short_compact_cycle`，分别对应普通抽样和每周期无放回遍历。其余机制消融由开发入口提供。
 
 ## 4. 关键配置项（`configs/default.yaml`）
 
@@ -116,9 +117,12 @@ foreach ($seed in 1,2) {
     uv @uvArgs scripts/dev_study.py --phase coverage --methods short_cycle short_parallel --seeds $seed --alpha 0.1 --output "results/zzr_parallel_coverage_$seed.jsonl"
     uv @uvArgs scripts/dev_study.py --phase anchor --methods short_deferred --seeds $seed --alpha 0.1 --output "results/zzr_parallel_anchor_$seed.jsonl"
     uv @uvArgs scripts/dev_study.py --phase transport --methods short_compact_cycle short_compact --seeds $seed --alpha 0.1 --output "results/zzr_parallel_transport_$seed.jsonl"
+    uv @uvArgs scripts/dev_study.py --phase rounding --methods short_rounded_cycle --seeds $seed --alpha 0.1 --output "results/zzr_parallel_rounding_$seed.jsonl"
 }
 uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_*.jsonl" --baseline short_cycle --candidate short_deferred --alpha 0.1 --seeds 1,2 --output results/zzr_parallel_defer_vs_cycle.json
 uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_*.jsonl" --baseline short_deferred --candidate short_parallel --alpha 0.1 --seeds 1,2 --output results/zzr_parallel_parallel_vs_deferred.json
+uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_*.jsonl" --baseline short_cycle --candidate short_rounded_cycle --alpha 0.1 --seeds 1,2 --output results/zzr_parallel_rounding_cost.json
+uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_*.jsonl" --baseline short_rounded_cycle --candidate short_compact_cycle --alpha 0.1 --seeds 1,2 --output results/zzr_parallel_airtime.json
 ```
 
 前两行基准沿用已有同环境的 FedAvg 与短步数退火。若本机没有对应日志，可执行下列命令补齐种子 1、2。已保留第 5 节完整结果时，直接用 `--pattern "zzr_*.jsonl"` 选入历史记录，避免重复计数。
@@ -126,3 +130,26 @@ uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_*.jsonl" --baselin
 ```powershell
 uv @uvArgs scripts/dev_study.py --phase reference --methods fedavg combined_short_decay --seeds 1,2 --alpha 0.1 --output results/zzr_parallel_reference.jsonl
 ```
+
+**冻结复验**。在提交 `4fede00` 上运行，种子与初筛不重叠，两条训练命令可在各自设置好 `$uvArgs` 的两个终端分别执行。汇总时指定全部六个种子，若指定的配对不完整，脚本会报错。`all_paired` 与 `new_development_seeds` 在本次过滤后指同一组六对数据，不应累计。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --phase frozen_factorial --methods combined_short_decay short_cycle short_compact short_compact_cycle --seeds 19,21,23 --alpha 0.1 --output results/zzr_parallel_replication_odd.jsonl
+uv @uvArgs scripts/dev_study.py --phase frozen_factorial --methods combined_short_decay short_cycle short_compact short_compact_cycle --seeds 20,22,24 --alpha 0.1 --output results/zzr_parallel_replication_even.jsonl
+
+$pairs = @(
+    @("short_compact", "short_compact_cycle"),
+    @("combined_short_decay", "short_compact"),
+    @("combined_short_decay", "short_compact_cycle"),
+    @("combined_short_decay", "short_cycle"),
+    @("short_cycle", "short_compact"),
+    @("short_cycle", "short_compact_cycle")
+)
+foreach ($pair in $pairs) {
+    $base, $candidate = $pair
+    uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_replication_*.jsonl" --baseline $base --candidate $candidate --alpha 0.1 --seeds 19,20,21,22,23,24 --output "results/zzr_parallel_${candidate}_vs_$base.json"
+}
+uv @uvArgs scripts/plot_transport.py --output docs/figures/zzr-transport.png
+```
+
+图中每格均为相同开发种子下两种方法的终点得分之差乘以 100。图和配对汇总直接读取复验的两个 JSONL 文件，不读取数据集。绘图脚本需要能显示中文的字体，本机使用微软雅黑。

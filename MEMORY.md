@@ -4,24 +4,23 @@
 
 ## 当前环境
 
-- 当前工作分支：`codex/zzr-cloud-stability`，继承同学重构的 `fce08d9`；用户已授权推送本轮成果到该研究分支，main 与 Champion 保持不变。
+- 当前工作分支为 `codex/zzr-parallel-coverage`，基于已发布的 `codex/zzr-cloud-stability`（`f2d743d`），沿用 `main` 的 `fce08d9` 框架。本次续研只保存本地提交。
 - 本机：Windows、Intel Core Ultra 5 338H、Python 3.11.17、PyTorch 2.15.0+cpu、NumPy 2.4.6。沿用 `.venv` 和 `uv.lock`，显式使用锁文件对应的阿里云镜像；命令见复现文档。
 - 每次训练固定 4 CPU 线程；批次最多两个进程同时运行，结果按模拟预算比较，不比较并行负载下的墙钟速度。
-- 数据集缓存：`data/fashion_mnist/`。完整研究日志：`results/zzr_stability*.jsonl`，汇总：`results/zzr_stability_summary.json`、`results/zzr_stability_vs_short.json`、`results/zzr_stability_vs_average.json`；均为本地产物，不进 Git。
-- 固定候选：`combined_short_decay`，参数和执行契约见设计文档；原 `combined` 默认保留。已完成本轮开发训练与敏感性，当前没有待续跑的批次。
+- 数据集缓存位于 `data/fashion_mnist/`。历史开发日志为 `results/zzr_stability*.jsonl`，本次续研为 `results/zzr_parallel_*.jsonl`。新种子复验仅读取 `results/zzr_parallel_replication_*.jsonl`。完整输出留在本机，复现入口见[命令第 6 节](docs/reproduction.md)。
+- 复验固定在 `4fede00`，比较了已发布的 `combined_short_decay`、无放回遍历 `short_cycle`、仅压缩 `short_compact` 和组合 `short_compact_cycle`。原 `combined` 默认行为保留。
 - 用户的 `docs/course-requirements.md` 中期要求修改保持原样、未纳入本轮提交；旧 HAPT 分支、历史日志和暂存草稿均保留。不要清掉这些本地内容。
 
 ## 未解决问题
 
-- 主条件开发收益得到扩种支持，但 seed 14 回退仍存在；补偿消融与 alpha 敏感性各只有两个开发种子。详见评测文档，不能推断所有场景都改善。
-- 候选比原 combined 更频繁通信，WAN 和总通信增加；相对无退火短步数强对照，计算/通信账单完全相同。真实多机系统和其他模型的效果未验证。
-- 本轮只评分 `val`，未运行 Fashion-MNIST test 或测试种子 101–103。独立验收尚需登记并核实团队的数据使用历史。
+- 本轮只评分 `val`。同学分支 `3d0e10d` 已记录使用官方 test 及种子 101–103、201–205，开发入口已排除这两组。不能把同一批测试图像当作全新独立数据。
+- 本轮聚焦 α=0.1。其他异构度、带宽、设备和模型上的效果仍待验证。旧版的敏感性结果不能直接套用到压缩版。
 - HAPT 与 Fashion-MNIST 的任务、模型和主指标不同；中期仍应覆盖历史 HAPT 准备与 48 维特征，不能把两套成绩直接比较。
 
 ## 下一步
 
-1. 保持当前候选冻结，用已保存的代码、命令和负例准备中期汇报；简洁提纲在研究文档第 4 节。
-2. 按研究文档提出的独立评估方案完成登记后再做最终验收；不能把本轮扩种视为独立 test。当前不需要继续搜索同一验证集。
+1. 比较方法时使用同一批开发种子，区分初筛、正式开发复验和独立评估。[配对图](docs/figures/zzr-transport.png)与研究文档第 4 节可供汇报使用。
+2. 若进入正式验收，先核实独立样本来源并登记新协议、固定方法及判定规则，再重跑所需对照。
 
 ## 必要链接
 

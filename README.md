@@ -20,9 +20,9 @@
 - `baselines/`：经典对照（`centralized`、`local_only`、`fedavg`、`fedprox`、`scaffold`）。
 - `tracks/`：策略探索入口（`track_a_hierfl.py`、`track_b_compression.py`、`track_c_antidrift.py`、`combined.py`）。
 - `configs/default.yaml`：默认数据集、网络与训练配置。
-- `scripts/`：运行入口（`run.py`）、探路基准（`pathfind.py`）、提交代码后的开发实验（`dev_study.py`）、配对汇总（`summarize_study.py`）、按需绘图（`plot.py`）。
+- `scripts/`：运行入口（`run.py`）、探路基准（`pathfind.py`）、开发实验（`dev_study.py`）、配对汇总（`summarize_study.py`）、曲线与配对图（`plot.py`、`plot_transport.py`）。
 - `tests/test_core.py`：核心记账与隔离校验。
 
 ## 当前概况
 
-继承的云边端底座已完成基线与三条赛道探路。本轮新增 `combined_short_decay`（短本地训练、更新补偿、后段云步幅退火），开发扩种支持其相对强对照的平均提升，负例和通信代价一并保留。原 `combined` 默认行为不变，独立 test 尚未执行；完整数字、归属与适用边界见 [docs/evaluation.md](docs/evaluation.md)。
+继承的云边端框架已完成基线与三条赛道探路。zzr 在短步数退火方案 `combined_short_decay` 上继续比较传输压缩和客户端遍历，原 `combined` 默认行为保留。见[新种子配对图](docs/figures/zzr-transport.png)、[实验结果与负例](docs/evaluation.md)和[复现命令](docs/reproduction.md)。本分支只报告开发验证，团队已用过官方测试集，新的独立验收需另行设计。
