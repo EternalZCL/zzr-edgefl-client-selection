@@ -63,6 +63,8 @@ def run_combined(
 ) -> torch.nn.Module:
     if weight_batch_deltas and defer_edge_update:
         raise ValueError("Batch deltas require sequential edge updates")
+    if defer_edge_update and client_sampling in ("speed_batches", "shuffled_slots"):
+        raise ValueError("An edge may be idle in the final batch of a speed sweep")
     if rounding_only and not compact_dense_links:
         raise ValueError("rounding_only applies to the compact dense-link codec")
     if uplink_format not in ("topk", "dense_int8"):

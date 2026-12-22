@@ -48,6 +48,8 @@ def replay(row: dict) -> dict:
     slow_batches = 0
     groups = {eid: set() for eid in edges}
     synced_compute = 0.0
+    active_batches = 0
+    synced_batches = 0
     trace = row["mechanism_trace"]
     while True:
         seen = set()
@@ -59,6 +61,7 @@ def replay(row: dict) -> dict:
             ):
                 break
             slow_batches += max(speeds[cid] for cid in clients) == max(speeds.values())
+            active_batches += len(selected)
             if meter.cloud_syncs < 50:
                 for eid, group in selected.items():
                     groups[eid].add(tuple(group))
@@ -77,6 +80,7 @@ def replay(row: dict) -> dict:
             ) > 1e-8:
                 raise ValueError(f"Trace mismatch at cloud sync {meter.cloud_syncs}, seed {seed}")
             synced_compute = meter.compute_time_s
+            synced_batches = active_batches
             continue
         break
     if len(trace) != meter.cloud_syncs or any(row[k] != v for k, v in meter.summary().items()):
@@ -86,6 +90,7 @@ def replay(row: dict) -> dict:
         "tail_batches": meter.edge_rounds - rounds * meter.cloud_syncs,
         "slow_batch_fraction": slow_batches / meter.edge_rounds,
         "compute_per_sync_s": synced_compute / meter.cloud_syncs,
+        "updates_per_edge_per_sync": synced_batches / (len(edges) * meter.cloud_syncs),
         "clients_per_sync": mean(p["unique_clients"] for p in trace),
         "distinct_groups_per_edge_first50": mean(len(g) for g in groups.values()),
     }

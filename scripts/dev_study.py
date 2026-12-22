@@ -48,6 +48,8 @@ VARIANTS = {
     "compact_flexible": FLEXIBLE_OPTIONS,
     "aligned_mass": {**ALIGNED_OPTIONS, "weight_batch_deltas": True},
     "cycle_mass": {**COMPACT_CYCLE_OPTIONS, "weight_batch_deltas": True},
+    "speed_batches": {**COMPACT_OPTIONS, "client_sampling": "speed_batches"},
+    "shuffled_slots": {**COMPACT_OPTIONS, "client_sampling": "shuffled_slots"},
     "short_rounded_cycle": {**COMPACT_CYCLE_OPTIONS, "rounding_only": True},
     "combined_short": {"local_step_policy": "short"},
     "combined_short_unnormalized": {"local_steps": 4, "decay_server_step": True},

@@ -19,6 +19,35 @@ def _draw_within_limits(pool, speeds, limits, k, rng):
     return groups
 
 
+def _speed_batches(edge_clients, multipliers, seed, k, rounds, *, shuffle_members):
+    """Keep the global batch size fixed, letting each edge fill its own slots."""
+    width = len(edge_clients) * k
+    owner = {cid: eid for eid, clients in edge_clients.items() for cid in clients}
+    if len(owner) != width * rounds:
+        raise ValueError("Speed batches require exactly one visit per device per cycle")
+    ranked = sorted(owner, key=multipliers.__getitem__)
+    slots = []
+    for start in range(0, len(ranked), width):
+        groups = {}
+        for cid in ranked[start:start + width]:
+            groups.setdefault(owner[cid], []).append(cid)
+        slots.append(groups)
+    order_rng = np.random.default_rng([seed, 0, 31])
+    member_rng = np.random.default_rng(seed * 31 + 7)
+    while True:
+        # The ablation preserves the number of connections on each edge in
+        # every batch. Only the identities filling its slots are randomized.
+        if shuffle_members:
+            queues = {e: iter(member_rng.permutation(pool).tolist())
+                      for e, pool in sorted(edge_clients.items())}
+        for t in order_rng.permutation(rounds):
+            batch = {}
+            for eid, members in sorted(slots[t].items()):
+                batch[eid] = (sorted(next(queues[eid]) for _ in members)
+                              if shuffle_members else sorted(members))
+            yield batch
+
+
 def client_batches(
     edge_clients: dict[int, list[int]],
     multipliers: dict[int, float],
@@ -29,6 +58,12 @@ def client_batches(
     edge_rounds_per_cloud: int,
 ) -> Iterator[dict[int, list[int]]]:
     """Yield one simultaneous batch per edge, with deterministic client order."""
+    if sampling in ("speed_batches", "shuffled_slots"):
+        yield from _speed_batches(
+            edge_clients, multipliers, seed, clients_per_edge, edge_rounds_per_cloud,
+            shuffle_members=sampling == "shuffled_slots",
+        )
+        return
     ranked = sampling in ("tier_local", "tier_aligned", "tier_flexible")
     if not ranked and sampling not in ("uniform", "cycle"):
         raise ValueError(f"Unknown client sampling method: {sampling}")

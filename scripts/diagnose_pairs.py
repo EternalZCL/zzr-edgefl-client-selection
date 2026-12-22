@@ -79,7 +79,7 @@ if __name__ == "__main__":
         raise ValueError("Expected one observation per method on seeds 35 through 46")
     args.output.write_text(json.dumps(rows, indent=2), encoding="utf-8")
     for method in methods:
-        print(method, {k: round(np.mean([r[k] for r in rows if r["method"] == method]), 6)
+        print(method, {k: round(float(np.mean([r[k] for r in rows if r["method"] == method])), 6)
                        for k in ("client_tv", "class_tv", "tail_std", "macro_f1")})
     print("seed, aligned minus cycle: F1, client TV, class TV, tail std (percentage points)")
     for seed in range(35, 47):
