@@ -81,6 +81,9 @@ def summarize(
                 "candidate_f1": statistics.mean(r["macro_f1"] for _, r in selected),
                 "paired_delta": mean,
                 "paired_deltas": differences,
+                "paired_delta_without_best": (
+                    statistics.mean(sorted(differences)[:-1]) if n > 1 else None
+                ),
                 "positive_seeds": sum(d > 0 for d in differences),
                 "paired_t_95_ci": [mean-radius, mean+radius] if radius is not None else None,
                 "baseline_worst20": statistics.mean(b["worst20_client_acc"] for b, _ in selected),
