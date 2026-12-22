@@ -14,6 +14,7 @@ from core.local_train import local_sgd_steps, weighted_average
 from core.model import build_model, clone_state
 from core.network import dense_bytes, sparse_bytes
 from core.runner import RunContext
+from tracks.scheduling import client_batches
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
 from tracks.quantization import pack_dense_int8, unpack_dense_int8
 
@@ -21,6 +22,7 @@ SHORT_SYNC_OPTIONS = {"local_step_policy": "short", "decay_server_step": True}
 FULL_SYNC_OPTIONS = {**SHORT_SYNC_OPTIONS, "clients_per_edge": 6, "edge_rounds_per_cloud": 1}
 COMPACT_OPTIONS = {**SHORT_SYNC_OPTIONS, "compact_dense_links": True}
 COMPACT_CYCLE_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "cycle"}
+ALIGNED_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "tier_aligned"}
 
 
 def _roundtrip_int8(
@@ -59,8 +61,6 @@ def run_combined(
 ) -> torch.nn.Module:
     if rounding_only and not compact_dense_links:
         raise ValueError("rounding_only applies to the compact dense-link codec")
-    if client_sampling not in ("uniform", "cycle"):
-        raise ValueError("client_sampling must be 'uniform' or 'cycle'")
     if uplink_format not in ("topk", "dense_int8"):
         raise ValueError("uplink_format must be 'topk' or 'dense_int8'")
     if average_from_fraction is not None and not 0 <= average_from_fraction < 1:
@@ -78,7 +78,11 @@ def run_combined(
 
     edge_ids = sorted(ctx.edge_clients.keys())
     client_ids = sorted(ctx.client_train.keys())
-    select_rng = np.random.default_rng(ctx.seed * 31 + 7)
+    schedule = client_batches(
+        ctx.edge_clients, ctx.accountant.client_multipliers, seed=ctx.seed,
+        sampling=client_sampling, clients_per_edge=clients_per_edge,
+        edge_rounds_per_cloud=edge_rounds_per_cloud,
+    )
     client_rngs = {cid: torch.Generator().manual_seed(ctx.seed * 1000 + cid) for cid in client_ids}
     client_steps = {cid: local_steps for cid in client_ids}
     if local_step_policy != "fixed":
@@ -94,11 +98,6 @@ def run_combined(
         if local_step_policy == "short":
             shortest = min(client_steps.values())
             client_steps = {cid: shortest for cid in client_ids}
-    client_queues = {eid: [] for eid in edge_ids}
-    if client_sampling == "cycle":
-        for pool in ctx.edge_clients.values():
-            if len(pool) % min(clients_per_edge, len(pool)):
-                raise ValueError("Cycle sampling requires equal-sized batches per edge")
 
     template = global_model.state_dict()
     total_params = sum(int(v.numel()) for v in template.values())
@@ -130,20 +129,8 @@ def run_combined(
         for batch in range(edge_rounds_per_cloud):
             steps_map: dict[int, int] = {}
             up_bytes: dict[int, int] = {}
-            selected_by_edge: dict[int, list[int]] = {}
-            for eid in edge_ids:
-                pool = ctx.edge_clients[eid]
-                sample_size = min(clients_per_edge, len(pool))
-                if client_sampling == "cycle":
-                    if not client_queues[eid]:
-                        client_queues[eid] = select_rng.permutation(pool).tolist()
-                    chosen = sorted(client_queues[eid][:sample_size])
-                    del client_queues[eid][:sample_size]
-                else:
-                    chosen = sorted(
-                        select_rng.choice(pool, size=sample_size, replace=False).tolist()
-                    )
-                selected_by_edge[eid] = chosen
+            selected_by_edge = next(schedule)
+            for chosen in selected_by_edge.values():
                 cycle_clients.update(chosen)
                 for cid in chosen:
                     steps_map[cid] = client_steps[cid]

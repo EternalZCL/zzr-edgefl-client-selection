@@ -1,0 +1,33 @@
+"""Regression check for matching clients and pairs across the timing ablation."""
+
+from itertools import islice
+import unittest
+
+from core.network import build_client_multipliers
+from tracks.scheduling import client_batches
+
+
+class TestTierScheduling(unittest.TestCase):
+    def test_alignment_preserves_pairs_and_attains_minimum_wait(self):
+        edges = {i: list(range(6 * i, 6 * i + 6)) for i in range(4)}
+        speeds = build_client_multipliers(24, [1.0, 2.5, 6.0], seed=1)
+        schedules = [
+            client_batches(edges, speeds, seed=1, sampling=mode, clients_per_edge=2,
+                           edge_rounds_per_cloud=3)
+            for mode in ("tier_aligned", "tier_local")
+        ]
+        by_rank = [sorted(speeds[c] for c in pool)[1::2] for pool in edges.values()]
+        lower_bound = sum(max(rank) for rank in zip(*by_rank))
+        saw_extra_wait = False
+        for _ in range(8):
+            aligned, local = [list(islice(stream, 3)) for stream in schedules]
+            for eid, pool in edges.items():
+                self.assertEqual(sorted(c for batch in aligned for c in batch[eid]), pool)
+                self.assertEqual(sorted(b[eid] for b in aligned), sorted(b[eid] for b in local))
+            costs = [
+                sum(max(speeds[c] for pair in b.values() for c in pair) for b in cycle)
+                for cycle in (aligned, local)
+            ]
+            self.assertEqual(costs[0], lower_bound)
+            saw_extra_wait |= costs[1] > costs[0]
+        self.assertTrue(saw_extra_wait)

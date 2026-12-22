@@ -21,7 +21,8 @@ from baselines import BASELINES
 from core.runner import load_config, run_experiment
 from tracks import TRACKS
 from tracks.combined import (
-    COMPACT_CYCLE_OPTIONS, COMPACT_OPTIONS, FULL_SYNC_OPTIONS, SHORT_SYNC_OPTIONS, run_combined,
+    ALIGNED_OPTIONS, COMPACT_CYCLE_OPTIONS, COMPACT_OPTIONS, FULL_SYNC_OPTIONS, SHORT_SYNC_OPTIONS,
+    run_combined,
 )
 
 VARIANTS = {
@@ -42,6 +43,8 @@ VARIANTS = {
     "short_parallel": FULL_SYNC_OPTIONS,
     "short_compact": COMPACT_OPTIONS,
     "short_compact_cycle": COMPACT_CYCLE_OPTIONS,
+    "compact_local_pairs": {**COMPACT_OPTIONS, "client_sampling": "tier_local"},
+    "compact_aligned": ALIGNED_OPTIONS,
     "short_rounded_cycle": {**COMPACT_CYCLE_OPTIONS, "rounding_only": True},
     "combined_short": {"local_step_policy": "short"},
     "combined_short_unnormalized": {"local_steps": 4, "decay_server_step": True},
