@@ -225,3 +225,23 @@ foreach ($base in "short_compact","short_compact_cycle") {
 uv @uvArgs scripts/check_schedule.py --pattern "zzr_scope_aligned_*.jsonl"
 uv @uvArgs scripts/plot_schedule.py --pattern "zzr_scope_*.jsonl" --output docs/figures/zzr-scheduling.png
 ```
+
+## 8. 速度调度稳定性
+
+沿用第 7 节的环境、日志追加规则与两个并行进程的配置。以下在仓库根目录执行，先保证第 7 节种子 35–46 的 `zzr_scope_paired_*.jsonl` 和 `zzr_scope_aligned_*.jsonl` 可用。若只重做新种子复验，可跳过历史诊断和初筛。所有新增训练仅评分 `val`。完整日志留在本地，汇总命令遇到缺失或重复配对会报错。
+
+**历史回放及两项初筛。** 回放最初在 `d4b06ce` 登记，样本权重干预为 `13afbc9`，全局分批为 `766e00d`。用当前分支即可执行这些命令，确认提交号时以实际运行记录为准。
+
+```powershell
+$uvArgs = @("run", "--locked", "--default-index", "https://mirrors.aliyun.com/pypi/simple/", "python", "-u")
+uv @uvArgs scripts/diagnose_pairs.py
+uv @uvArgs scripts/dev_study.py --phase mass --methods aligned_mass cycle_mass --seeds 41,43 --alpha 0.1 --output results/zzr_speed_mass_odd.jsonl
+uv @uvArgs scripts/dev_study.py --phase mass --methods aligned_mass cycle_mass --seeds 42,44 --alpha 0.1 --output results/zzr_speed_mass_even.jsonl
+uv @uvArgs scripts/dev_study.py --phase slots --methods speed_batches shuffled_slots --seeds 41,43 --alpha 0.1 --output results/zzr_speed_slots_odd.jsonl
+uv @uvArgs scripts/dev_study.py --phase slots --methods speed_batches shuffled_slots --seeds 42,44 --alpha 0.1 --output results/zzr_speed_slots_even.jsonl
+uv @uvArgs scripts/summarize_study.py --pattern "zzr_*.jsonl" --baseline compact_aligned --candidate aligned_mass --alpha 0.1 --seeds 41,42,43,44 --output results/zzr_speed_aligned_mass.json
+uv @uvArgs scripts/summarize_study.py --pattern "zzr_*.jsonl" --baseline short_compact_cycle --candidate cycle_mass --alpha 0.1 --seeds 41,42,43,44 --output results/zzr_speed_cycle_mass.json
+foreach ($base in "short_compact","short_compact_cycle","compact_aligned","shuffled_slots") {
+    uv @uvArgs scripts/summarize_study.py --pattern "zzr_*.jsonl" --baseline $base --candidate speed_batches --alpha 0.1 --seeds 41,42,43,44 --output "results/zzr_speed_slots_vs_$base.json"
+}
+```
