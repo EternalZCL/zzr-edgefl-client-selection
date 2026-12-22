@@ -23,6 +23,7 @@ FULL_SYNC_OPTIONS = {**SHORT_SYNC_OPTIONS, "clients_per_edge": 6, "edge_rounds_p
 COMPACT_OPTIONS = {**SHORT_SYNC_OPTIONS, "compact_dense_links": True}
 COMPACT_CYCLE_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "cycle"}
 ALIGNED_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "tier_aligned"}
+FLEXIBLE_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "tier_flexible"}
 
 
 def _roundtrip_int8(

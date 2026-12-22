@@ -35,7 +35,7 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 - 基线：`centralized`、`local_only`、`fedavg`、`fedprox`、`scaffold`
 - 赛道：`track_a_hierfl`、`track_b_compression`、`track_c_antidrift`、`combined`
 - 已发布的开发对照为 `combined_short_decay`，原 `combined` 默认行为不变。
-- 压缩方案 `short_compact`、`short_compact_cycle`、`compact_aligned` 分别采用普通抽样、每周期随机遍历和按速度配对后共同换序。其余机制消融由开发入口提供。
+- 压缩方案 `short_compact`、`short_compact_cycle`、`compact_aligned`、`compact_flexible` 分别采用普通抽样、每周期随机遍历、按速度配对后共同换序和等用时的随机配对。其余机制消融由开发入口提供。
 
 ## 4. 关键配置项（`configs/default.yaml`）
 

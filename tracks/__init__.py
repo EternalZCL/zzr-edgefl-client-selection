@@ -3,7 +3,8 @@
 from functools import partial
 
 from tracks.combined import (
-    ALIGNED_OPTIONS, COMPACT_CYCLE_OPTIONS, COMPACT_OPTIONS, SHORT_SYNC_OPTIONS, run_combined,
+    ALIGNED_OPTIONS, COMPACT_CYCLE_OPTIONS, COMPACT_OPTIONS, FLEXIBLE_OPTIONS, SHORT_SYNC_OPTIONS,
+    run_combined,
 )
 from tracks.track_a_hierfl import run_track_a_hierfl
 from tracks.track_b_compression import run_track_b_compression
@@ -18,6 +19,7 @@ TRACKS = {
     "short_compact": partial(run_combined, **COMPACT_OPTIONS),
     "short_compact_cycle": partial(run_combined, **COMPACT_CYCLE_OPTIONS),
     "compact_aligned": partial(run_combined, **ALIGNED_OPTIONS),
+    "compact_flexible": partial(run_combined, **FLEXIBLE_OPTIONS),
 }
 
 __all__ = [
