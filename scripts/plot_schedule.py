@@ -57,7 +57,7 @@ def draw(pattern: str, output: Path) -> None:
     records = [row for path in sorted(Path("results").glob(pattern)) for row in load_records(path)]
     data = {}
     for row in records:
-        if row["phase"] in ("compact_sensitivity", "schedule_replication"):
+        if row["phase"] in ("compact_sensitivity", "schedule_replication", "aligned_replication"):
             if row["status"] != "complete" or row["split"] != "val" or row["time_budget_s"] != 180:
                 raise ValueError("Expected completed 180-second validation runs")
             alpha = row["alpha"]
@@ -65,59 +65,70 @@ def draw(pattern: str, output: Path) -> None:
                 raise ValueError("Mismatched judge configurations")
     ordinary, cycle = "short_compact", "short_compact_cycle"
     local, aligned, flexible = "compact_local_pairs", "compact_aligned", "compact_flexible"
+    sensitivity = list(range(31, 35))
+    first = list(range(35, 41))
+    repeat = list(range(41, 47))
     comparisons = [
-        ("压缩 − 上一版（α = 0.3）", "combined_short_decay", ordinary, .3),
-        ("压缩 − 上一版（α = 1.0）", "combined_short_decay", ordinary, 1.),
-        ("等用时随机配对 − 普通抽样", ordinary, flexible, .1),
-        ("等用时随机配对 − 随机遍历", cycle, flexible, .1),
-        ("共同换序 − 独立换序", local, aligned, .1),
-        ("等用时随机配对 − 共同换序", aligned, flexible, .1),
+        ("压缩 − 上一版（α = 0.3）", "combined_short_decay", ordinary, .3, sensitivity),
+        ("压缩 − 上一版（α = 1.0）", "combined_short_decay", ordinary, 1., sensitivity),
+        ("等用时随机配对 − 普通抽样", ordinary, flexible, .1, first),
+        ("等用时随机配对 − 共同换序", aligned, flexible, .1, first),
+        ("共同换序 − 独立换序", local, aligned, .1, first),
+        ("共同换序 − 普通抽样", ordinary, aligned, .1, first),
+        ("共同换序 − 随机遍历", cycle, aligned, .1, first),
+        ("共同换序 − 普通抽样", ordinary, aligned, .1, repeat),
+        ("共同换序 − 随机遍历", cycle, aligned, .1, repeat),
     ]
     ink, grey = "#172f46", "#48607a"
     plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "Noto Sans CJK SC", "SimHei", "DejaVu Sans"]
-    fig = plt.figure(figsize=(13.6, 10.1), facecolor="white")
+    fig = plt.figure(figsize=(14.2, 11.6), facecolor="white")
 
     def label(x, y, text, size=13, color=ink, bold=False, align="left"):
         fig.text(x, y, text, fontsize=size, color=color, ha=align, va="center",
                  fontweight="bold" if bold else "normal")
 
-    label(.045, .95, "设备配对、同步等待与验证得分", 22, bold=True)
-    label(.045, .894, "种子 35 的首个云周期    /    左右两图的搭档相同，每台设备训练 4 步。每批都要等最慢的一对，图中不含通信时间。", 12, grey)
+    label(.045, .952, "设备配对、同步等待与验证得分", 22, bold=True)
+    label(.045, .905, "种子 35 的首个云周期    /    左右两图的搭档相同，每台设备训练 4 步。每批都要等最慢的一对，图中不含通信时间。", 12, grey)
     for j, (method, title) in enumerate([(local, "各边缘独立换序"), (aligned, "各边缘共同换序")]):
         record, = [r for r in records if r["seed"] == 35 and r["method"] == method and r["alpha"] == .1]
-        first_cycle(fig.add_axes([.045 + j*.475, .547, .43, .303]), record, title)
+        first_cycle(fig.add_axes([.045 + j*.475, .605, .43, .269]), record, title)
 
-    label(.045, .51, "配对比较", 14, bold=True)
-    label(.322, .51, "Macro-F1 差值（百分点）", 14, bold=True)
-    label(.819, .51, "均值", 13, grey, True, "center")
-    label(.921, .51, "胜出", 13, grey, True, "center")
-    ax = fig.add_axes([.322, .15, .43, .33])
-    ax.set_ylim(-.5, 5.5)
+    label(.045, .571, "种子", 13, grey, True)
+    label(.127, .571, "配对比较", 14, bold=True)
+    label(.36, .571, "Macro-F1 差值（百分点）", 14, bold=True)
+    label(.827, .571, "均值", 13, grey, True, "center")
+    label(.921, .571, "胜出", 13, grey, True, "center")
+    ax = fig.add_axes([.36, .132, .414, .415])
+    n = len(comparisons)
+    ax.set_ylim(-.5, n - .5)
     ax.set_yticks([])
     ax.spines[:].set_visible(False)
     ax.grid(axis="x", color="#dfe7ed")
     ax.tick_params(axis="x", length=0, colors=grey, labelsize=11)
     ax.axvline(0, color=ink, lw=1)
-    ax.axhline(3.5, color="#cbd7df", lw=.9)
-    for i, (title, base, method, alpha) in enumerate(comparisons):
-        seeds = list(range(31, 35) if i < 2 else range(35, 41))
+    for i, (title, base, method, alpha, seeds) in enumerate(comparisons):
+        if i and comparisons[i - 1][-1] != seeds:
+            yline = .132 + .415 * (n - i) / n
+            fig.add_artist(plt.Line2D([.045, .946], [yline, yline], transform=fig.transFigure,
+                                     color="#cbd7df", lw=.9))
         result = summarize(pattern, base, candidate=method, seeds=seeds, alpha=alpha)["comparisons"][0]
-        y = .15 + .33 * (5.5 - i) / 6
-        label(.045, y, title, 12)
+        y = .132 + .415 * (n - .5 - i) / n
+        label(.045, y, f"{seeds[0]}–{seeds[-1]}", 11, grey)
+        label(.127, y, title, 12)
         values = np.array(result["paired_deltas"]) * 100
         # The vertical offsets separate seeds from the mean diamond. Only
         # horizontal position encodes the paired Macro-F1 change.
         offsets = np.linspace(-.36, .36, len(values))
         positions = np.empty_like(values)
         positions[np.argsort(abs(values - values.mean()))] = offsets[np.argsort(-abs(offsets))]
-        ax.scatter(values, 5 - i + positions, s=45, color=np.where(values > 0, "#007f76", "#ba4d27"),
+        ax.scatter(values, n - 1 - i + positions, s=45, color=np.where(values > 0, "#007f76", "#ba4d27"),
                    linewidths=.6, edgecolors="white", zorder=3)
-        ax.scatter(values.mean(), 5 - i, s=98, marker="D", c=ink,
+        ax.scatter(values.mean(), n - 1 - i, s=98, marker="D", c=ink,
                    linewidths=1.2, edgecolors="white", zorder=4)
-        label(.819, y, f"{values.mean():+.2f}", 14, ink, True, "center")
+        label(.827, y, f"{values.mean():+.2f}", 14, ink, True, "center")
         label(.921, y, f"{result['positive_seeds']}/{len(values)}", 13, ink, False, "center")
-    label(.045, .076, "圆点表示同种子下两种方法的终点得分差，菱形表示均值。前两行使用种子 31–34，后四行使用种子 35–40、α = 0.1。", 11, grey)
-    label(.045, .039, "Fashion-MNIST 开放验证集    /    180 模拟秒    /    等用时随机配对允许更换搭档，保持共同换序的每批用时。", 11, grey)
+    label(.045, .066, "圆点表示每个种子下两种方法的得分差，菱形表示均值。种子 35–46 使用 α = 0.1，最后六个种子是看过首批结果后追加的复验。", 11, grey)
+    label(.045, .032, "Fashion-MNIST 开放验证集    /    180 模拟秒    /    等用时随机配对允许更换搭档，保持共同换序的每批用时。", 11, grey)
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, dpi=145)
     plt.close(fig)

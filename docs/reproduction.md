@@ -191,7 +191,7 @@ foreach ($base in "short_compact","short_compact_cycle","compact_local_pairs","c
         uv @uvArgs scripts/summarize_study.py --pattern "zzr_*.jsonl" --baseline $base --candidate $candidate --alpha 0.1 --seeds 1,2 --output "results/zzr_scope_${candidate}_vs_$base.json"
     }
 }
-uv @uvArgs scripts/check_schedule.py --pattern "zzr_scope_*.jsonl"
+uv @uvArgs scripts/check_schedule.py --pattern "zzr_scope_screen_*.jsonl"
 ```
 
 **第三轮**使用 `35ab36b` 冻结的五种调度。按奇偶种子分开写入两个文件。下面两条训练命令可以并行执行，每个进程固定使用 4 个 CPU 线程。训练完成后用本分支最新的汇总与绘图脚本读取结果。
@@ -209,7 +209,19 @@ for ($i = 0; $i -lt $methods.Count - 1; $i++) {
     }
 }
 uv @uvArgs scripts/check_schedule.py --pattern "zzr_scope_paired_*.jsonl"
-uv @uvArgs scripts/plot_schedule.py --pattern "zzr_scope_*.jsonl" --output docs/figures/zzr-scheduling.png
 ```
 
-汇总包含所有两两比较，方向为列表中后一个方法减前一个。主比较是 `compact_flexible` 减 `short_compact`。联合图需要第一轮和第三轮的原始记录，以种子 35 的首个云周期演示设备换序。第三轮种子 35、36 的普通抽样运行跨过系统待机，原始 `wall_seconds` 保留待机时间。模拟时间取自共享账本，复现时不需要模拟待机。
+汇总包含所有两两比较，方向为列表中后一个方法减前一个。主比较是 `compact_flexible` 减 `short_compact`。第三轮种子 35、36 的普通抽样运行跨过系统待机，原始 `wall_seconds` 保留待机时间。模拟时间取自共享账本，复现时不需要模拟待机。
+
+**共同换序补充复验**在 `b1d4ea1` 登记，运行提交为 `9081b48`。和 `35ab36b` 的算法、训练入口、评测配置完全相同。先单独汇总第二批，再列出合并后的描述性差值。联合图需要第一轮和第三轮两批的原始记录，以种子 35 的首个云周期演示设备换序。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --phase aligned_replication --methods short_compact short_compact_cycle compact_aligned --seeds 41,43,45 --alpha 0.1 --output results/zzr_scope_aligned_odd.jsonl
+uv @uvArgs scripts/dev_study.py --phase aligned_replication --methods short_compact short_compact_cycle compact_aligned --seeds 42,44,46 --alpha 0.1 --output results/zzr_scope_aligned_even.jsonl
+foreach ($base in "short_compact","short_compact_cycle") {
+    uv @uvArgs scripts/summarize_study.py --pattern "zzr_scope_aligned_*.jsonl" --baseline $base --candidate compact_aligned --alpha 0.1 --seeds 41,42,43,44,45,46 --output "results/zzr_scope_repeat_vs_$base.json"
+    uv @uvArgs scripts/summarize_study.py --pattern "zzr_scope_*.jsonl" --baseline $base --candidate compact_aligned --alpha 0.1 --seeds 35,36,37,38,39,40,41,42,43,44,45,46 --output "results/zzr_scope_pooled_vs_$base.json"
+}
+uv @uvArgs scripts/check_schedule.py --pattern "zzr_scope_aligned_*.jsonl"
+uv @uvArgs scripts/plot_schedule.py --pattern "zzr_scope_*.jsonl" --output docs/figures/zzr-scheduling.png
+```

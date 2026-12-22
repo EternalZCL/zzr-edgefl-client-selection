@@ -20,9 +20,11 @@
 - `baselines/`：经典对照（`centralized`、`local_only`、`fedavg`、`fedprox`、`scaffold`）。
 - `tracks/`：策略探索入口（`track_a_hierfl.py`、`track_b_compression.py`、`track_c_antidrift.py`、`combined.py`）。
 - `configs/default.yaml`：默认数据集、网络与训练配置。
-- `scripts/`：运行入口（`run.py`）、探路基准（`pathfind.py`）、开发实验（`dev_study.py`）、配对汇总（`summarize_study.py`）、曲线与配对图（`plot.py`、`plot_transport.py`）。
+- `scripts/` 提供运行入口（`run.py`）、探路基准（`pathfind.py`）、开发实验（`dev_study.py`）、配对汇总（`summarize_study.py`）、计费回放（`check_schedule.py`）及作图脚本（`plot*.py`）。
 - `tests/test_core.py`：核心记账与隔离校验。
 
 ## 当前概况
 
-继承的云边端框架已完成基线与三条赛道探路。zzr 当前的开发首选是 `short_compact`。它在短步数退火方案上压缩模型下发与客户端回传，保留普通抽样。强制遍历客户端的额外收益未稳定复现。原 `combined` 默认行为保留。见[新种子配对图](docs/figures/zzr-transport.png)、[实验结果与负例](docs/evaluation.md)和[复现命令](docs/reproduction.md)。本分支只报告开发验证，团队已用过官方测试集，新的独立验收需另行设计。
+zzr 的开发首选是普通抽样压缩版 `short_compact`。在团队的云边端框架上，压缩模型下发与客户端回传的收益在三种数据异构度下均得到开发验证。按设备速度调整出场顺序可以减少等待，额外的得分提升未稳定复现。原 `combined` 默认行为保留。
+
+见[传输压缩](docs/figures/zzr-transport.png)、[设备调度与配对结果](docs/figures/zzr-scheduling.png)、[实验结果与负例](docs/evaluation.md)和[复现命令](docs/reproduction.md)。团队已用过官方测试集，新的独立验收需另行设计。
