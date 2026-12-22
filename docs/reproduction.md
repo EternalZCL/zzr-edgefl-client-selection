@@ -281,4 +281,7 @@ uv @uvArgs scripts/plot_speed.py
 
 ```powershell
 uv @uvArgs scripts/diagnose_pairs.py --pattern "zzr_speed_replicate_*.jsonl" --methods short_compact_cycle speed_batches --seeds 47 58 --output results/zzr_speed_weights.json
+foreach ($base in "short_compact_cycle","short_compact") {
+    uv @uvArgs scripts/summarize_study.py --pattern "zzr_speed_replicate_*.jsonl" --baseline $base --candidate compact_aligned --alpha 0.1 --seeds 47,48,49,50,51,52,53,54,55,56,57,58 --output "results/zzr_speed_old_vs_$base.json"
+}
 ```
