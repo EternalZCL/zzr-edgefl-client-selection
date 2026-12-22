@@ -34,8 +34,8 @@ uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python s
 
 - 基线：`centralized`、`local_only`、`fedavg`、`fedprox`、`scaffold`
 - 赛道：`track_a_hierfl`、`track_b_compression`、`track_c_antidrift`、`combined`
-- 固定开发候选：`combined_short_decay`（原 combined 默认行为不变）。
-- 稠密链路压缩方案为 `short_compact` 与 `short_compact_cycle`，分别对应普通抽样和每周期无放回遍历。其余机制消融由开发入口提供。
+- 已发布的开发对照为 `combined_short_decay`，原 `combined` 默认行为不变。
+- 压缩方案 `short_compact`、`short_compact_cycle`、`compact_aligned` 分别采用普通抽样、每周期随机遍历和按速度配对后共同换序。其余机制消融由开发入口提供。
 
 ## 4. 关键配置项（`configs/default.yaml`）
 
@@ -162,4 +162,34 @@ uv @uvArgs scripts/dev_study.py --phase sampling_replication --methods short_com
 uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_sampling_*.jsonl" --baseline short_compact --candidate short_compact_cycle --alpha 0.1 --seeds 25,26,27,28,29,30 --output results/zzr_parallel_sampling_only.json
 uv @uvArgs scripts/summarize_study.py --pattern "zzr_parallel_*.jsonl" --baseline short_compact --candidate short_compact_cycle --alpha 0.1 --seeds 19,20,21,22,23,24,25,26,27,28,29,30 --output results/zzr_parallel_sampling_pooled.json
 uv @uvArgs scripts/plot_transport.py --pattern "zzr_parallel_*.jsonl" --repeat-seeds 25,26,27,28,29,30 --output docs/figures/zzr-transport.png
+```
+
+## 7. 12 月 22 日的异构度复验和批次调度
+
+沿用第 5 节锁定环境。每次正式记录前提交算法与配置。实验记录包含命令、种子、版本、参数、计费和轨迹。以下命令从项目根目录运行，训练结果会追加到指定文件。已有完整日志时可以直接做汇总。再次训练时请为整批换用新的输出目录或文件前缀，并调整汇总匹配模式，以免将相同的配对重复计入。
+
+**第一轮**在 `7bd2680` 启动。每个异构度的四对结果单独汇总。
+
+```powershell
+$uvArgs = @("run", "--locked", "--default-index", "https://mirrors.aliyun.com/pypi/simple/", "python", "-u")
+uv @uvArgs scripts/dev_study.py --phase compact_sensitivity --methods combined_short_decay short_compact --seeds 31,32,33,34 --alpha 0.3 --output results/zzr_scope_alpha03.jsonl
+uv @uvArgs scripts/dev_study.py --phase compact_sensitivity --methods combined_short_decay short_compact --seeds 31,32,33,34 --alpha 1.0 --output results/zzr_scope_alpha10.jsonl
+uv @uvArgs scripts/summarize_study.py --pattern "zzr_scope_alpha*.jsonl" --baseline combined_short_decay --candidate short_compact --alpha 0.3 --seeds 31,32,33,34 --output results/zzr_scope_a03.json
+uv @uvArgs scripts/summarize_study.py --pattern "zzr_scope_alpha*.jsonl" --baseline combined_short_decay --candidate short_compact --alpha 1.0 --seeds 31,32,33,34 --output results/zzr_scope_a10.json
+```
+
+**第二轮**使用 `bbfb560`。初筛沿用第 6 节的 `zzr_parallel_transport_1.jsonl` 和 `zzr_parallel_transport_2.jsonl` 两个对照文件。若尚无这些历史日志，先用第 6 节中的 `--phase transport` 两种子命令生成。旧记录的回放诊断还需要第 6 节的两批复验日志。
+
+```powershell
+uv @uvArgs scripts/check_schedule.py --pattern "zzr_parallel_*.jsonl" --methods short_compact short_compact_cycle
+foreach ($seed in 1,2) {
+    uv @uvArgs scripts/dev_study.py --phase pair_timing --methods compact_aligned compact_flexible compact_local_pairs --seeds $seed --alpha 0.1 --output "results/zzr_scope_screen_$seed.jsonl"
+}
+foreach ($base in "short_compact","short_compact_cycle","compact_local_pairs","compact_aligned") {
+    foreach ($candidate in "compact_aligned","compact_flexible") {
+        if ($candidate -eq $base) { continue }
+        uv @uvArgs scripts/summarize_study.py --pattern "zzr_*.jsonl" --baseline $base --candidate $candidate --alpha 0.1 --seeds 1,2 --output "results/zzr_scope_${candidate}_vs_$base.json"
+    }
+}
+uv @uvArgs scripts/check_schedule.py --pattern "zzr_scope_*.jsonl"
 ```
