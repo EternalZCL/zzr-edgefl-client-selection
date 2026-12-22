@@ -39,11 +39,16 @@ def first_cycle(ax, record: dict, title: str) -> None:
         ax.text(-.1, 3.5-i, f"边缘 {i+1}", ha="right", va="center", color="#48607a", fontsize=12)
     for j, batch in enumerate(batches):
         ax.text(j+.5, 4.39, f"第 {j+1} 批", ha="center", color="#48607a", fontsize=12)
-        for i, group in batch.items():
-            pair = sorted(speeds[c] for c in group)
+        for i in edges:
+            tiers = sorted(speeds[c] for c in batch.get(i, ()))
+            fill = colors[max(tiers)] if tiers else "#eef2f5"
+            if len(tiers) > 2 and len(set(tiers)) == 1:
+                caption = f"{labels[tiers[0]]} × {len(tiers)}"
+            else:
+                caption = " + ".join(labels[t] for t in tiers) or "空闲"
             ax.add_patch(plt.Rectangle((j+.018, 3.04-i), .964, .92,
-                                       color=colors[max(pair)], lw=0))
-            ax.text(j+.5, 3.5-i, " + ".join(labels[t] for t in pair), ha="center",
+                                       color=fill, lw=0))
+            ax.text(j+.5, 3.5-i, caption, ha="center",
                     va="center", fontsize=12, color="#172f46")
         times.append(step * max(speeds[c] for pair in batch.values() for c in pair))
         ax.text(j+.5, -.56, f"{times[-1]:.2f} 秒", ha="center", fontsize=12, fontweight="bold")
