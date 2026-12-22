@@ -4,7 +4,7 @@
 
 ## 当前环境
 
-- 当前工作分支为 `codex/zzr-compact-generalization`，从本地 `codex/zzr-parallel-coverage`（`70f24e6`）继续，沿用 `main` 的 `fce08d9` 框架。压缩与调度两阶段都只保存在本地。已发布的 zzr 分支为 `codex/zzr-cloud-stability`（`f2d743d`）。
+- 两轮成果均已发布到同名远端研究分支。压缩研究见 [`codex/zzr-parallel-coverage`](https://github.com/EternalZCL/zzr-edgefl-client-selection/tree/codex/zzr-parallel-coverage)（`70f24e6`），后续复验与调度研究见当前分支 [`codex/zzr-compact-generalization`](https://github.com/EternalZCL/zzr-edgefl-client-selection/tree/codex/zzr-compact-generalization)（结果提交 `21f8b42`）。两轮沿用 `main` 的 `fce08d9` 框架和 `codex/zzr-cloud-stability` 的 `f2d743d` 基线。
 - 本机：Windows、Intel Core Ultra 5 338H、Python 3.11.17、PyTorch 2.15.0+cpu、NumPy 2.4.6。沿用 `.venv` 和 `uv.lock`，显式使用锁文件对应的阿里云镜像；命令见复现文档。
 - 每次训练固定 4 CPU 线程；批次最多两个进程同时运行，结果按模拟预算比较，不比较并行负载下的墙钟速度。
 - 数据集缓存在 `data/fashion_mnist/`。历史日志为 `results/zzr_stability*.jsonl` 和 `results/zzr_parallel_*.jsonl`，本次为 `results/zzr_scope_*.jsonl`。复现命令见[第 7 节](docs/reproduction.md)。种子 35、36 的普通抽样运行跨过待机，原始实际时长保留，不用于机器速度比较。
