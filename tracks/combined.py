@@ -59,7 +59,10 @@ def run_combined(
     defer_edge_update: bool = False,
     compact_dense_links: bool = False,
     rounding_only: bool = False,
+    weight_batch_deltas: bool = False,
 ) -> torch.nn.Module:
+    if weight_batch_deltas and defer_edge_update:
+        raise ValueError("Batch deltas require sequential edge updates")
     if rounding_only and not compact_dense_links:
         raise ValueError("rounding_only applies to the compact dense-link codec")
     if uplink_format not in ("topk", "dense_int8"):
@@ -125,6 +128,8 @@ def run_combined(
 
     while True:
         edge_weights = {eid: 0.0 for eid in edge_ids}
+        if weight_batch_deltas:
+            weighted_deltas = {eid: torch.zeros_like(broadcast_flat) for eid in edge_ids}
         cycle_clients = set()
         pending = {eid: [] for eid in edge_ids}
         for batch in range(edge_rounds_per_cloud):
@@ -186,6 +191,11 @@ def run_combined(
                 updates = [st for _, st, _ in pending[eid]]
                 weights = [weight for _, _, weight in pending[eid]]
                 edge_states[eid] = weighted_average(updates, weights)
+                if weight_batch_deltas:
+                    # Keep the original intermediate model for the next pair.
+                    # The edge already knows the sizes of these paid uploads.
+                    change = _flatten_state(edge_states[eid]) - _flatten_state(edge_model)
+                    weighted_deltas[eid].add_(change, alpha=sum(weights))
                 pending[eid].clear()
 
         # Compressed Edge -> Cloud WAN sync + Error Feedback + Server Momentum
@@ -201,7 +211,12 @@ def run_combined(
 
         for eid in edge_ids:
             # The edge can subtract only the model it actually received.
-            delta = _flatten_state(edge_states[eid]) - broadcast_flat + edge_residuals[eid]
+            if weight_batch_deltas:
+                # Preserve the scale of a sum of sequential batch updates.
+                delta = weighted_deltas[eid] * (edge_rounds_per_cloud / edge_weights[eid])
+                delta = delta + edge_residuals[eid]
+            else:
+                delta = _flatten_state(edge_states[eid]) - broadcast_flat + edge_residuals[eid]
             if uplink_format == "dense_int8":
                 sent = _roundtrip_int8(delta, template, wan_up_bytes)
             else:

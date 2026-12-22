@@ -93,18 +93,22 @@ def summarize(
             for key in ("total_mb", "cloud_syncs", "worst20_class_f1", "total_time_s"):
                 result[f"baseline_{key}"] = statistics.mean(b[key] for b, _ in selected)
                 result[f"candidate_{key}"] = statistics.mean(r[key] for _, r in selected)
-            if (baseline_method, method) in {
+            matched_schedule = (baseline_method, method) in {
+                ("compact_aligned", "compact_flexible"),
+                ("compact_aligned", "aligned_mass"),
+                ("short_compact_cycle", "cycle_mass"),
+            }
+            if matched_schedule or (baseline_method, method) in {
                 ("combined_short", "combined_short_decay"),
                 ("combined_short_unnormalized", "combined_short_decay"),
                 ("short_cycle", "short_deferred"),
                 ("short_cycle", "short_rounded_cycle"),
-                ("compact_aligned", "compact_flexible"),
             }:
                 for base, candidate in selected:
                     if any(base[key] != candidate[key] for key in accounting_fields):
                         raise ValueError(f"Accounting mismatch for {method} seed {base['seed']}")
                 result["accounting_matches"] = True
-                if (baseline_method, method) == ("compact_aligned", "compact_flexible"):
+                if matched_schedule:
                     for base, variant in selected:
                         fields = ("time_s", "unique_clients", "local_steps_so_far",
                                   "lan_bytes_so_far", "wan_bytes_so_far", "server_step_scale")
