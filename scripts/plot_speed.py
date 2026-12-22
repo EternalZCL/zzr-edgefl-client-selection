@@ -93,7 +93,7 @@ def draw(pattern: str, output: Path, seeds: list[int]) -> None:
             label(x+width/2, y, f"{100*delta:+.2f}", 10.5, fg, align="center")
         lo, hi = row["paired_t_95_ci"]
         label(.742, y, f"{100*row['paired_delta']:+.2f}", 13, bold=True, align="center")
-        label(.843, y, f"[{100*lo:+.2f}, {100*hi:+.2f}]", 12, align="center")
+        label(.843, y, f"[{100*lo:+.3f}, {100*hi:+.3f}]", 11.5, align="center")
         label(.938, y, f"{row['positive_seeds']}/{len(seeds)}", 13, bold=True, align="center")
 
     label(.043, .121, "* 表示至少一个边缘缺少某档设备。前四行是事先登记的比较，末两行在看到前四组结果后追加。", 11.5, grey)

@@ -230,7 +230,7 @@ uv @uvArgs scripts/plot_schedule.py --pattern "zzr_scope_*.jsonl" --output docs/
 
 沿用第 7 节的环境、日志追加规则与两个并行进程的配置。以下在仓库根目录执行，先保证第 7 节种子 35–46 的 `zzr_scope_paired_*.jsonl` 和 `zzr_scope_aligned_*.jsonl` 可用。若只重做新种子复验，可跳过历史诊断和初筛。所有新增训练仅评分 `val`。完整日志留在本地，汇总命令遇到缺失或重复配对会报错。
 
-**历史回放及两项初筛。** 回放最初在 `d4b06ce` 登记，样本权重干预为 `13afbc9`，全局分批为 `766e00d`。下面是从空输出目录完整复现的命令。首次实跑暂停时已写出 6 条全局分批与消融记录。暂停期间两个进程退出，`shuffled_slots` 的 43、44 没有写出终点，之后在 `607ff3b` 从头补跑这两项。两次提交之间算法、入口与配置相同。中断尝试不计入完成数。
+**历史回放及两项初筛。** 回放最初在 `d4b06ce` 登记，样本权重干预为 `13afbc9`，全局分批为 `766e00d`。以下命令假定历史日志可用，且本节的输出文件尚不存在。首次实跑暂停时已写出 6 条全局分批与消融记录。暂停期间两个进程退出，`shuffled_slots` 的 43、44 没有写出终点，之后在 `607ff3b` 从头补跑这两项。两次提交之间算法、入口与配置相同。中断尝试不计入完成数。
 
 ```powershell
 $uvArgs = @("run", "--locked", "--default-index", "https://mirrors.aliyun.com/pypi/simple/", "python", "-u")
@@ -277,11 +277,12 @@ uv @uvArgs scripts/plot_speed.py
 
 结果取 JSON 中的 `all_paired` 组。`paired_deltas` 顺序与 `seeds` 一致，`paired_delta_without_best` 去掉该对照下最高的一个配对差再求平均。差值与区间乘 100 为百分点。后处理脚本用本分支当前版本，训练固定在上述提交的算法。作图从原始日志重算，默认输出 `docs/figures/zzr-speed-stability.png`。
 
-**补充解释。** 在看到种子 47、48 方向相反后，把第一轮的离线权重回放拓展到可空闲的边缘。此处 `--seeds` 为含首尾的区间。结果仅用于解释，不纳入稳定性判据。
+**补充解释。** 在看到种子 47、48 方向相反后，把第一轮的离线权重回放拓展到可空闲的边缘。`diagnose_pairs.py` 的 `--seeds` 为含首尾的区间。看过前四组后追加旧配对的两项比较，另列剩余八组。补充分析不改变主候选和稳定性判据。
 
 ```powershell
 uv @uvArgs scripts/diagnose_pairs.py --pattern "zzr_speed_replicate_*.jsonl" --methods short_compact_cycle speed_batches --seeds 47 58 --output results/zzr_speed_weights.json
 foreach ($base in "short_compact_cycle","short_compact") {
     uv @uvArgs scripts/summarize_study.py --pattern "zzr_speed_replicate_*.jsonl" --baseline $base --candidate compact_aligned --alpha 0.1 --seeds 47,48,49,50,51,52,53,54,55,56,57,58 --output "results/zzr_speed_old_vs_$base.json"
+    uv @uvArgs scripts/summarize_study.py --pattern "zzr_speed_replicate_*.jsonl" --baseline $base --candidate compact_aligned --alpha 0.1 --seeds 51,52,53,54,55,56,57,58 --output "results/zzr_speed_remaining_vs_$base.json"
 }
 ```

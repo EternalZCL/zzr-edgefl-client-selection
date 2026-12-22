@@ -4,11 +4,11 @@
 
 ## 当前环境
 
-- 两轮成果均已发布到同名远端研究分支。压缩研究见 [`codex/zzr-parallel-coverage`](https://github.com/EternalZCL/zzr-edgefl-client-selection/tree/codex/zzr-parallel-coverage)（`70f24e6`），后续复验与调度研究见当前分支 [`codex/zzr-compact-generalization`](https://github.com/EternalZCL/zzr-edgefl-client-selection/tree/codex/zzr-compact-generalization)（结果提交 `21f8b42`）。两轮沿用 `main` 的 `fce08d9` 框架和 `codex/zzr-cloud-stability` 的 `f2d743d` 基线。
+- 当前在本地分支 `codex/zzr-speed-stability`，从已发布的 [`codex/zzr-compact-generalization`](https://github.com/EternalZCL/zzr-edgefl-client-selection/tree/codex/zzr-compact-generalization)（`983f2f9`）继续。沿用 `main` 的 `fce08d9` 框架和此前的[压缩研究](https://github.com/EternalZCL/zzr-edgefl-client-selection/tree/codex/zzr-parallel-coverage)。本轮没有推送、合并或更换默认算法。
 - 本机：Windows、Intel Core Ultra 5 338H、Python 3.11.17、PyTorch 2.15.0+cpu、NumPy 2.4.6。沿用 `.venv` 和 `uv.lock`，显式使用锁文件对应的阿里云镜像；命令见复现文档。
 - 每次训练固定 4 CPU 线程；批次最多两个进程同时运行，结果按模拟预算比较，不比较并行负载下的墙钟速度。
-- 数据集缓存在 `data/fashion_mnist/`。历史日志为 `results/zzr_stability*.jsonl` 和 `results/zzr_parallel_*.jsonl`，本次为 `results/zzr_scope_*.jsonl`。复现命令见[第 7 节](docs/reproduction.md)。种子 35、36 的普通抽样运行跨过待机，原始实际时长保留，不用于机器速度比较。
-- 开发首选仍是普通抽样压缩版 `short_compact`。`combined_short_decay` 为上一版压缩前对照，`short_compact_cycle` 为同传输下的随机遍历对照。`compact_aligned` 减少了等待，但额外提分未稳定复现。原 `combined` 默认行为保留。
+- 数据集缓存在 `data/fashion_mnist/`。本轮完整日志为 `results/zzr_speed_*.jsonl`。暂停时未完成的两项消融已补齐，种子 47–58 的 60 次复验均由 `607ff3b` 启动，详见[复现第 8 节](docs/reproduction.md)。已有日志时只做汇总，整批复跑应换用新文件名。
+- 本批优先保留原速度配对 `compact_aligned`。全局分批 `speed_batches` 进一步减少等待，未达到预设的稳定提分标准。普通抽样 `short_compact` 与随机遍历 `short_compact_cycle` 继续作为开发对照。见[评测第 6 节](docs/evaluation.md#speed-replication)。
 - 用户的 `docs/course-requirements.md` 中期要求修改保持原样、未纳入本轮提交；旧 HAPT 分支、历史日志和暂存草稿均保留。不要清掉这些本地内容。
 
 ## 未解决问题
@@ -19,8 +19,8 @@
 
 ## 下一步
 
-1. 汇报用[传输图](docs/figures/zzr-transport.png)、[调度图](docs/figures/zzr-scheduling.png)和研究文档第 4 节。两批调度复验分别登记，合并仅作描述。
-2. 已完成本阶段全部开发种子，未安排后续任务。继续研究时可按预先登记的设备布局分析反复结对与局部更新分歧的关系。若进入正式验收，先核实独立样本来源并登记新协议、固定方法及判定规则，再重跑所需对照。
+1. 汇报用[传输图](docs/figures/zzr-transport.png)、[速度调度复验图](docs/figures/zzr-speed-stability.png)和研究文档第 4 节。原速度配对与两种常规对照的比较在前四组后追加。保留上一阶段的回退和本轮全局分批的负例。
+2. 本阶段已结束，没有遗留训练。建议下一阶段先固定原速度配对为主候选，配对两种常规对照，检验不同设备布局与异构度。正式验收另行核实独立样本来源、登记协议和判定规则。
 
 ## 必要链接
 

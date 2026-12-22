@@ -25,6 +25,6 @@
 
 ## 当前概况
 
-zzr 的开发首选是普通抽样压缩版 `short_compact`。在团队的云边端框架上，压缩模型下发与客户端回传的收益在三种数据异构度下均得到开发验证。按设备速度调整出场顺序可以减少等待，额外的得分提升未稳定复现。原 `combined` 默认行为保留。
+压缩模型下发和客户端回传的收益已在三种数据异构度下得到开发验证。在最新的 12 组云边端调度复验中，原速度配对 `compact_aligned` 表现最好，值得优先保留。新方案 `speed_batches` 在同一预算内完成了更多训练，相对随机遍历的提分仍有波动。两种方案均保留，原 `combined` 默认行为不变。
 
-见[传输压缩](docs/figures/zzr-transport.png)、[设备调度与配对结果](docs/figures/zzr-scheduling.png)、[实验结果与负例](docs/evaluation.md)和[复现命令](docs/reproduction.md)。团队已用过官方测试集，新的独立验收需另行设计。
+见[传输压缩](docs/figures/zzr-transport.png)、[速度调度复验图](docs/figures/zzr-speed-stability.png)、[实验结果与负例](docs/evaluation.md#speed-replication)和[复现命令](docs/reproduction.md)。原速度配对对两种常规对照的直接比较属于补充分析。团队已用过官方测试集，新的独立验收需另行设计。
