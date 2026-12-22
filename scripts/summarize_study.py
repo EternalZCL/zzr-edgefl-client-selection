@@ -98,11 +98,20 @@ def summarize(
                 ("combined_short_unnormalized", "combined_short_decay"),
                 ("short_cycle", "short_deferred"),
                 ("short_cycle", "short_rounded_cycle"),
+                ("compact_aligned", "compact_flexible"),
             }:
                 for base, candidate in selected:
                     if any(base[key] != candidate[key] for key in accounting_fields):
                         raise ValueError(f"Accounting mismatch for {method} seed {base['seed']}")
                 result["accounting_matches"] = True
+                if (baseline_method, method) == ("compact_aligned", "compact_flexible"):
+                    for base, variant in selected:
+                        fields = ("time_s", "unique_clients", "local_steps_so_far",
+                                  "lan_bytes_so_far", "wan_bytes_so_far", "server_step_scale")
+                        for a, b in zip(base["mechanism_trace"], variant["mechanism_trace"], strict=True):
+                            if any(a[k] != b[k] for k in fields):
+                                raise ValueError(f"Different schedule costs at sync {a['cloud_sync']}")
+                    result["per_sync_accounting_matches"] = True
                 baseline_variation = []
                 candidate_variation = []
                 for base, candidate in selected:

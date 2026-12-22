@@ -46,6 +46,7 @@ def replay(row: dict) -> dict:
     sparse = sparse_bytes(k, params, opts.get("value_bits", 16))
 
     slow_batches = 0
+    groups = {eid: set() for eid in edges}
     synced_compute = 0.0
     trace = row["mechanism_trace"]
     while True:
@@ -58,6 +59,9 @@ def replay(row: dict) -> dict:
             ):
                 break
             slow_batches += max(speeds[cid] for cid in clients) == max(speeds.values())
+            if meter.cloud_syncs < 50:
+                for eid, group in selected.items():
+                    groups[eid].add(tuple(group))
             seen.update(clients)
         else:
             if not meter.charge_edge_to_cloud_sync(list(edges), dense, dict.fromkeys(edges, sparse)):
@@ -83,6 +87,7 @@ def replay(row: dict) -> dict:
         "slow_batch_fraction": slow_batches / meter.edge_rounds,
         "compute_per_sync_s": synced_compute / meter.cloud_syncs,
         "clients_per_sync": mean(p["unique_clients"] for p in trace),
+        "distinct_groups_per_edge_first50": mean(len(g) for g in groups.values()),
     }
 
 
