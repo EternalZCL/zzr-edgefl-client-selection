@@ -276,3 +276,9 @@ uv @uvArgs scripts/plot_speed.py
 ```
 
 结果取 JSON 中的 `all_paired` 组。`paired_deltas` 顺序与 `seeds` 一致，`paired_delta_without_best` 去掉该对照下最高的一个配对差再求平均。差值与区间乘 100 为百分点。后处理脚本用本分支当前版本，训练固定在上述提交的算法。作图从原始日志重算，默认输出 `docs/figures/zzr-speed-stability.png`。
+
+**补充解释。** 在看到种子 47、48 方向相反后，把第一轮的离线权重回放拓展到可空闲的边缘。此处 `--seeds` 为含首尾的区间。结果仅用于解释，不纳入稳定性判据。
+
+```powershell
+uv @uvArgs scripts/diagnose_pairs.py --pattern "zzr_speed_replicate_*.jsonl" --methods short_compact_cycle speed_batches --seeds 47 58 --output results/zzr_speed_weights.json
+```
