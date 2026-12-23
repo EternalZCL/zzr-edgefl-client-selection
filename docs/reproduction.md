@@ -311,3 +311,36 @@ foreach ($method in "aligned_polar","aligned_root") {
     uv @uvArgs scripts/summarize_study.py --pattern "zzr_*.jsonl" --baseline compact_aligned --candidate $method --alpha 0.1 --seeds 47,48,49,50 --output "results/zzr_gain_matrix_$method.json"
 }
 ```
+
+### 复验方向变换与速度调度
+
+训练提交 `dfdc755`。复验可单独运行，不需要旧对照。沿用上文的 `$uvArgs`，奇偶两条命令各跑一次，每个进程各 4 线程。每组固定先执行主对照，再执行方向拉齐和四项对照。主比较在 59–70 全部完成后计算。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --phase replication --methods compact_aligned aligned_polar aligned_root aligned_raw_anchor short_compact_cycle cycle_polar --seeds 59,61,63,65,67,69 --alpha 0.1 --output results/zzr_gain_replication_odd.jsonl
+uv @uvArgs scripts/dev_study.py --phase replication --methods compact_aligned aligned_polar aligned_root aligned_raw_anchor short_compact_cycle cycle_polar --seeds 60,62,64,66,68,70 --alpha 0.1 --output results/zzr_gain_replication_even.jsonl
+```
+
+在含最新汇总脚本的分支上读取已有日志。下列第一对为主比较，其余是解释机制的对照。每次读取明确指定方法和种子，缺少完整配对或有重复终点时会报错。汇总文件中的 `paired_delta` 为原单位，展示为百分点时乘 100。使用 `all_paired` 一项即可，`new_development_seeds` 剔除 1、2 后在这里是同一组。
+
+```powershell
+$pairs = @(
+    "compact_aligned aligned_polar"
+    "compact_aligned aligned_root"
+    "compact_aligned aligned_raw_anchor"
+    "aligned_root aligned_polar"
+    "aligned_raw_anchor aligned_polar"
+    "short_compact_cycle cycle_polar"
+    "short_compact_cycle compact_aligned"
+    "cycle_polar aligned_polar"
+    "short_compact_cycle aligned_polar"
+)
+foreach ($pair in $pairs) {
+    $base, $method = $pair.Split(" ")
+    uv @uvArgs scripts/summarize_study.py --pattern "zzr_gain_replication_*.jsonl" --baseline $base --candidate $method --alpha 0.1 --seeds 59,60,61,62,63,64,65,66,67,68,69,70 --output "results/zzr_gain_cmp_59_70_0.1_${base}_vs_$method.json"
+}
+uv @uvArgs scripts/check_schedule.py --pattern "zzr_gain_*.jsonl"
+uv @uvArgs scripts/plot_directions.py
+```
+
+包含变换的比较额外输出 `direction_diagnostics`。能量份额按同步平均，耗时先在每次训练内累加，再按种子平均。时间余量检验按账本定位首次达到 170 秒的已评分同步，取该点候选减对照终点，另把该次训练全部方向变换的实测耗时加到该点时刻，主分数和模拟时钟不变。早期没有变换计时的记录只给能量和范数。

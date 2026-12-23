@@ -11,6 +11,42 @@ import statistics
 from scipy.stats import binomtest, t
 
 
+def direction_diagnostics(pairs: list[tuple[dict, dict]]) -> dict:
+    """Describe the transform and compare a fixed early checkpoint with the full baseline."""
+    traces = [r["mechanism_trace"] for _, r in pairs]
+    points = [p for trace in traces for p in trace]
+    stats = {
+        "syncs": len(points),
+        "mean_top_energy_before": statistics.mean(p["top_energy_before"] for p in points),
+        "mean_top_energy_after": statistics.mean(p["top_energy_after"] for p in points),
+        "max_norm_ratio_error": max(abs(p["direction_norm_ratio"] - 1) for p in points),
+    }
+    if not all("matrix_wall_s" in p for p in points):
+        return stats
+
+    # Charge even the transforms *after* the earlier checkpoint to this
+    # sensitivity check. The shared clock and the training path stay intact.
+    elapsed = [sum(p["matrix_wall_s"] for p in trace) for trace in traces]
+    times = []
+    differences = []
+    for baseline, candidate in pairs:
+        cutoff = candidate["time_budget_s"] - candidate["config"]["training"]["eval_interval_s"]
+        sync = next(p for p in candidate["mechanism_trace"] if p["time_s"] + 1e-9 >= cutoff)
+        point = next(p for p in candidate["curve"] if p["time_s"] == round(sync["time_s"], 2))
+        times.append(sync["time_s"])
+        differences.append(point["macro_f1"] - baseline["macro_f1"])
+    stats.update(
+        mean_matrix_wall_s=statistics.mean(elapsed),
+        mean_wall_ms_per_sync=1000 * sum(elapsed) / len(points),
+        early_candidate_times_s=times,
+        early_vs_full_deltas=differences,
+        early_vs_full_mean=statistics.mean(differences),
+        early_vs_full_wins=sum(d > 0 for d in differences),
+        max_early_time_plus_all_transforms_s=max(t + s for t, s in zip(times, elapsed)),
+    )
+    return stats
+
+
 def summarize(
     pattern: str, baseline_method: str = "combined", *,
     seeds: list[int] | None = None, candidate: str | None = None, alpha: float | None = None,
@@ -101,6 +137,8 @@ def summarize(
             for key in ("total_mb", "cloud_syncs", "worst20_class_f1", "total_time_s"):
                 result[f"baseline_{key}"] = statistics.mean(b[key] for b, _ in selected)
                 result[f"candidate_{key}"] = statistics.mean(r[key] for _, r in selected)
+            if all(r["method_kwargs"].get("matrix_mode") for _, r in selected):
+                result["direction_diagnostics"] = direction_diagnostics(selected)
             matched_schedule = (baseline_method, method) in {
                 ("compact_aligned", "compact_flexible"),
                 ("compact_aligned", "aligned_mass"),
