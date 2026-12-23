@@ -146,3 +146,5 @@ Top-K 编码仅实现 FP16/FP32。显式拒绝未实现的 4/8 位值，避免�
 `tracks/server_direction.py` 保留供下一轮使用的原始动量。计算当前步方向时，把各权重张量按输出通道展成矩阵 `V = U diag(s) Vh`，偏置保持原样。数值秩阈值为最大奇异值乘矩阵最大边长再乘该精度的机器 epsilon。全零矩阵保持全零，低于或等于阈值的方向不加步幅。对其余奇异值，`polar` 取 `q_i=1`，`root` 取 `q_i=√s_i`。实际方向为 `U diag(q × ‖s‖₂ / ‖q‖₂) Vh`，再使用相同的云端时间退火。因此单次变换保持各层 Frobenius 范数，后续模型和梯度轨迹可能改变。
 
 轨迹中 `top_energy_before` 与 `top_energy_after` 分别为变换前后，各权重矩阵最大奇异值的平方和除以所有矩阵的总平方和。另记含偏置的方向范数之比。云端每次同步额外做四次小矩阵分解，不增加端侧 SGD 或传输。共享协议不对云端算术计模拟时间，真实墙钟耗时仍记录。
+
+公开入口 `aligned_polar` 只在 `compact_aligned` 上启用 `matrix_mode="polar"`。开发对照 `aligned_root` 改用平方根，`cycle_polar` 在 `short_compact_cycle` 的随机配对上启用同一变换。自新种子复验起，`matrix_wall_s` 实测每次方向变换和相应诊断的耗时，包含分解、缩放、重建和诊断统计。未做变换或未计时的历史记录不填该字段。

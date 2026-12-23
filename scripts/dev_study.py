@@ -21,8 +21,8 @@ from baselines import BASELINES
 from core.runner import load_config, run_experiment
 from tracks import TRACKS
 from tracks.combined import (
-    ALIGNED_OPTIONS, COMPACT_CYCLE_OPTIONS, COMPACT_OPTIONS, FLEXIBLE_OPTIONS, FULL_SYNC_OPTIONS,
-    SHORT_SYNC_OPTIONS, run_combined,
+    ALIGNED_OPTIONS, ALIGNED_POLAR_OPTIONS, COMPACT_CYCLE_OPTIONS, COMPACT_OPTIONS,
+    FLEXIBLE_OPTIONS, FULL_SYNC_OPTIONS, SHORT_SYNC_OPTIONS, run_combined,
 )
 
 VARIANTS = {
@@ -47,8 +47,9 @@ VARIANTS = {
     "compact_aligned": ALIGNED_OPTIONS,
     "aligned_raw_anchor": {**ALIGNED_OPTIONS, "compensate_at_uplink": True},
     "aligned_nesterov": {**ALIGNED_OPTIONS, "nesterov_server": True},
-    "aligned_polar": {**ALIGNED_OPTIONS, "matrix_mode": "polar"},
+    "aligned_polar": ALIGNED_POLAR_OPTIONS,
     "aligned_root": {**ALIGNED_OPTIONS, "matrix_mode": "root"},
+    "cycle_polar": {**COMPACT_CYCLE_OPTIONS, "matrix_mode": "polar"},
     "compact_flexible": FLEXIBLE_OPTIONS,
     "aligned_mass": {**ALIGNED_OPTIONS, "weight_batch_deltas": True},
     "cycle_mass": {**COMPACT_CYCLE_OPTIONS, "weight_batch_deltas": True},

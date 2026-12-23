@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import statistics
 
-from scipy.stats import t
+from scipy.stats import binomtest, t
 
 
 def summarize(
@@ -67,6 +67,8 @@ def summarize(
             differences = [r["macro_f1"] - b["macro_f1"] for b, r in selected]
             n = len(differences)
             mean = statistics.mean(differences)
+            wins = sum(d > 0 for d in differences)
+            nonzero = sum(d != 0 for d in differences)
             radius = (
                 float(t.ppf(0.975, n - 1)) * statistics.stdev(differences) / n**0.5
                 if n > 1 else None
@@ -84,7 +86,10 @@ def summarize(
                 "paired_delta_without_best": (
                     statistics.mean(sorted(differences)[:-1]) if n > 1 else None
                 ),
-                "positive_seeds": sum(d > 0 for d in differences),
+                "positive_seeds": wins,
+                "tied_seeds": n - nonzero,
+                "paired_median": statistics.median(differences),
+                "two_sided_sign_p": binomtest(wins, nonzero).pvalue if nonzero else None,
                 "paired_t_95_ci": [mean-radius, mean+radius] if radius is not None else None,
                 "baseline_worst20": statistics.mean(b["worst20_client_acc"] for b, _ in selected),
                 "candidate_worst20": statistics.mean(r["worst20_client_acc"] for _, r in selected),
@@ -103,6 +108,9 @@ def summarize(
                 ("compact_aligned", "aligned_nesterov"),
                 ("compact_aligned", "aligned_polar"),
                 ("compact_aligned", "aligned_root"),
+                ("aligned_root", "aligned_polar"),
+                ("aligned_raw_anchor", "aligned_polar"),
+                ("short_compact_cycle", "cycle_polar"),
                 ("short_compact_cycle", "cycle_mass"),
             }
             if matched_schedule or (baseline_method, method) in {
@@ -117,7 +125,7 @@ def summarize(
                 result["accounting_matches"] = True
                 if matched_schedule:
                     for base, variant in selected:
-                        fields = ("time_s", "unique_clients", "local_steps_so_far",
+                        fields = ("cloud_sync", "time_s", "unique_clients", "local_steps_so_far",
                                   "lan_bytes_so_far", "wan_bytes_so_far", "server_step_scale")
                         for a, b in zip(base["mechanism_trace"], variant["mechanism_trace"], strict=True):
                             if any(a[k] != b[k] for k in fields):

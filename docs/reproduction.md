@@ -301,3 +301,13 @@ foreach ($method in "aligned_raw_anchor","aligned_nesterov") {
     uv @uvArgs scripts/summarize_study.py --pattern "zzr_*.jsonl" --baseline compact_aligned --candidate $method --alpha 0.1 --seeds 47,48,49,50 --output "results/zzr_gain_paths_$method.json"
 }
 ```
+
+第二轮运行提交 `240f872`，以同一主对照检验两种层内变换。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --phase matrix --methods aligned_polar aligned_root --seeds 47,49 --alpha 0.1 --output results/zzr_gain_matrix_odd.jsonl
+uv @uvArgs scripts/dev_study.py --phase matrix --methods aligned_polar aligned_root --seeds 48,50 --alpha 0.1 --output results/zzr_gain_matrix_even.jsonl
+foreach ($method in "aligned_polar","aligned_root") {
+    uv @uvArgs scripts/summarize_study.py --pattern "zzr_*.jsonl" --baseline compact_aligned --candidate $method --alpha 0.1 --seeds 47,48,49,50 --output "results/zzr_gain_matrix_$method.json"
+}
+```

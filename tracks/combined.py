@@ -6,6 +6,7 @@ Default arguments preserve the inherited combined method.
 from __future__ import annotations
 
 from copy import deepcopy
+from time import perf_counter
 
 import numpy as np
 import torch
@@ -24,6 +25,7 @@ FULL_SYNC_OPTIONS = {**SHORT_SYNC_OPTIONS, "clients_per_edge": 6, "edge_rounds_p
 COMPACT_OPTIONS = {**SHORT_SYNC_OPTIONS, "compact_dense_links": True}
 COMPACT_CYCLE_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "cycle"}
 ALIGNED_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "tier_aligned"}
+ALIGNED_POLAR_OPTIONS = {**ALIGNED_OPTIONS, "matrix_mode": "polar"}
 FLEXIBLE_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "tier_flexible"}
 
 
@@ -268,9 +270,12 @@ def run_combined(
         )
         direction = avg_delta + server_momentum * server_velocity if nesterov_server else server_velocity
         if matrix_mode is not None:
+            started = perf_counter()
             direction = matrix_direction(
                 direction, template, matrix_mode, diagnostics[-1] if diagnostics is not None else None
             )
+            if diagnostics is not None:
+                diagnostics[-1]["matrix_wall_s"] = perf_counter() - started
         new_flat = old_flat + server_step_scale * direction
         new_global = _unflatten_like(new_flat, old_global_state)
 
