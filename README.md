@@ -25,6 +25,6 @@
 
 ## 当前概况
 
-压缩模型下发和客户端回传的收益已在三种数据异构度下得到开发验证。在最新的 12 组云边端调度复验中，原速度配对 `compact_aligned` 表现最好，值得优先保留。新方案 `speed_batches` 在同一预算内完成了更多训练，相对随机遍历的提分仍有波动。两种方案均保留，原 `combined` 默认行为不变。
+当前开发候选 `aligned_polar` 沿用压缩传输和速度配对，只在云端调整每层的更新方向。在强异构条件下，12 组新开发种子的终点 Macro-F1 均高于原速度配对。固定排班时，客户端训练步数与传输量相同，云端额外计算另计实耗。速度配对本身的额外收益仍有波动。原 `combined` 默认行为不变。
 
-见[传输压缩](docs/figures/zzr-transport.png)、[速度调度复验图](docs/figures/zzr-speed-stability.png)、[实验结果与负例](docs/evaluation.md#speed-replication)和[复现命令](docs/reproduction.md)。原速度配对对两种常规对照的直接比较属于补充分析。团队已用过官方测试集，新的独立验收需另行设计。
+见[传输压缩](docs/figures/zzr-transport.png)、[速度调度](docs/figures/zzr-speed-stability.png)、[云端更新与排班对照](docs/figures/zzr-cloud-direction.png)、[实验结果与负例](docs/evaluation.md#cloud-direction)和[复现命令](docs/reproduction.md)。团队已用过官方测试集，新的独立验收需另行设计。
