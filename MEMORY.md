@@ -4,7 +4,7 @@
 
 ## 当前环境
 
-- 当前本地分支 `codex/zzr-aligned-gain`，从 `codex/zzr-speed-stability` 的 `27d3d9f` 继续，沿用 `main` 的 `fce08d9` 框架。已发布的前序工作在 [`codex/zzr-compact-generalization`](https://github.com/EternalZCL/zzr-edgefl-client-selection/tree/codex/zzr-compact-generalization)。本轮没有推送、合并或更换默认算法。
+- 当前研究分支 [`codex/zzr-aligned-gain`](https://github.com/EternalZCL/zzr-edgefl-client-selection/tree/codex/zzr-aligned-gain) 包含云端更新与速度调度两阶段的代码和逐种子结果。速度调度阶段单独保留在 [`codex/zzr-speed-stability`](https://github.com/EternalZCL/zzr-edgefl-client-selection/tree/codex/zzr-speed-stability)（`27d3d9f`），前序工作见 [`codex/zzr-compact-generalization`](https://github.com/EternalZCL/zzr-edgefl-client-selection/tree/codex/zzr-compact-generalization)。沿用 `main` 的 `fce08d9` 框架，未合并到主分支或更换默认算法。
 - 本机：Windows、Intel Core Ultra 5 338H、Python 3.11.17、PyTorch 2.15.0+cpu、NumPy 2.4.6。沿用 `.venv` 和 `uv.lock`，显式使用锁文件对应的阿里云镜像；命令见复现文档。
 - 每次训练固定 4 CPU 线程；批次最多两个进程同时运行，结果按模拟预算比较，不比较并行负载下的墙钟速度。
 - 数据缓存位于 `data/fashion_mnist/`。本轮日志为 `results/zzr_gain_*.jsonl`，旧日志包含初筛所需的 `results/zzr_speed_*.jsonl`。见[复现第 9 节](docs/reproduction.md)。已有日志时可以直接汇总，整批复跑应换用新文件名。
