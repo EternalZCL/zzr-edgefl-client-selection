@@ -286,3 +286,18 @@ foreach ($base in "short_compact_cycle","short_compact") {
     uv @uvArgs scripts/summarize_study.py --pattern "zzr_speed_replicate_*.jsonl" --baseline $base --candidate compact_aligned --alpha 0.1 --seeds 51,52,53,54,55,56,57,58 --output "results/zzr_speed_remaining_vs_$base.json"
 }
 ```
+
+## 9. 以原速度配对为强对照
+
+保持第 8 节环境与开发入口。以下命令在仓库根目录运行，训练按行追加，已有对应日志时跳过训练。初筛复用第 8 节同一环境下 `607ff3b` 的原速度配对日志。没有历史日志时，在空白结果目录先按第 8 节生成所需基线。后续新种子复验重新训练对照。
+
+第一轮运行提交 `68eada5`。开发日志中的 `delta_velocity_cosine` 在本次动量更新前计算。诊断按云同步的实际时刻分组，取左开右闭区间，忽略没有历史方向的第一轮。
+
+```powershell
+$uvArgs = @("run", "--locked", "--default-index", "https://mirrors.aliyun.com/pypi/simple/", "python", "-u")
+uv @uvArgs scripts/dev_study.py --phase paths --methods aligned_raw_anchor aligned_nesterov --seeds 47,49 --alpha 0.1 --output results/zzr_gain_paths_odd.jsonl
+uv @uvArgs scripts/dev_study.py --phase paths --methods aligned_raw_anchor aligned_nesterov --seeds 48,50 --alpha 0.1 --output results/zzr_gain_paths_even.jsonl
+foreach ($method in "aligned_raw_anchor","aligned_nesterov") {
+    uv @uvArgs scripts/summarize_study.py --pattern "zzr_*.jsonl" --baseline compact_aligned --candidate $method --alpha 0.1 --seeds 47,48,49,50 --output "results/zzr_gain_paths_$method.json"
+}
+```

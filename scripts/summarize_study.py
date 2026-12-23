@@ -101,6 +101,8 @@ def summarize(
                 ("compact_aligned", "aligned_mass"),
                 ("compact_aligned", "aligned_raw_anchor"),
                 ("compact_aligned", "aligned_nesterov"),
+                ("compact_aligned", "aligned_polar"),
+                ("compact_aligned", "aligned_root"),
                 ("short_compact_cycle", "cycle_mass"),
             }
             if matched_schedule or (baseline_method, method) in {

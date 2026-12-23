@@ -47,6 +47,8 @@ VARIANTS = {
     "compact_aligned": ALIGNED_OPTIONS,
     "aligned_raw_anchor": {**ALIGNED_OPTIONS, "compensate_at_uplink": True},
     "aligned_nesterov": {**ALIGNED_OPTIONS, "nesterov_server": True},
+    "aligned_polar": {**ALIGNED_OPTIONS, "matrix_mode": "polar"},
+    "aligned_root": {**ALIGNED_OPTIONS, "matrix_mode": "root"},
     "compact_flexible": FLEXIBLE_OPTIONS,
     "aligned_mass": {**ALIGNED_OPTIONS, "weight_batch_deltas": True},
     "cycle_mass": {**COMPACT_CYCLE_OPTIONS, "weight_batch_deltas": True},

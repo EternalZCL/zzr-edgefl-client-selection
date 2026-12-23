@@ -15,6 +15,7 @@ from core.model import build_model, clone_state
 from core.network import dense_bytes, sparse_bytes
 from core.runner import RunContext
 from tracks.scheduling import client_batches
+from tracks.server_direction import matrix_direction
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
 from tracks.quantization import pack_dense_int8, unpack_dense_int8
 
@@ -62,6 +63,7 @@ def run_combined(
     weight_batch_deltas: bool = False,
     compensate_at_uplink: bool = False,
     nesterov_server: bool = False,
+    matrix_mode: str | None = None,
 ) -> torch.nn.Module:
     if compensate_at_uplink and (
         local_step_policy != "short" or not compact_dense_links
@@ -265,6 +267,10 @@ def run_combined(
             if decay_server_step else 1.0
         )
         direction = avg_delta + server_momentum * server_velocity if nesterov_server else server_velocity
+        if matrix_mode is not None:
+            direction = matrix_direction(
+                direction, template, matrix_mode, diagnostics[-1] if diagnostics is not None else None
+            )
         new_flat = old_flat + server_step_scale * direction
         new_global = _unflatten_like(new_flat, old_global_state)
 
