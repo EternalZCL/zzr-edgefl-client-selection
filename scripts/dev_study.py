@@ -45,6 +45,8 @@ VARIANTS = {
     "short_compact_cycle": COMPACT_CYCLE_OPTIONS,
     "compact_local_pairs": {**COMPACT_OPTIONS, "client_sampling": "tier_local"},
     "compact_aligned": ALIGNED_OPTIONS,
+    "aligned_raw_anchor": {**ALIGNED_OPTIONS, "compensate_at_uplink": True},
+    "aligned_nesterov": {**ALIGNED_OPTIONS, "nesterov_server": True},
     "compact_flexible": FLEXIBLE_OPTIONS,
     "aligned_mass": {**ALIGNED_OPTIONS, "weight_batch_deltas": True},
     "cycle_mass": {**COMPACT_CYCLE_OPTIONS, "weight_batch_deltas": True},

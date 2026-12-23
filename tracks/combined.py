@@ -60,7 +60,14 @@ def run_combined(
     compact_dense_links: bool = False,
     rounding_only: bool = False,
     weight_batch_deltas: bool = False,
+    compensate_at_uplink: bool = False,
+    nesterov_server: bool = False,
 ) -> torch.nn.Module:
+    if compensate_at_uplink and (
+        local_step_policy != "short" or not compact_dense_links
+        or weight_batch_deltas or defer_edge_update
+    ):
+        raise ValueError("Uplink compensation requires equal short steps and sequential compact updates")
     if weight_batch_deltas and defer_edge_update:
         raise ValueError("Batch deltas require sequential edge updates")
     if defer_edge_update and client_sampling in ("speed_batches", "shuffled_slots"):
@@ -171,7 +178,7 @@ def run_combined(
                         # adds the paid, decoded delta to its own unrounded state.
                         delta = _flatten_state(st) - received
                         decoded = transmit_dense(delta)
-                        scale = local_steps / steps_map[cid]
+                        scale = 1.0 if compensate_at_uplink else local_steps / steps_map[cid]
                         st = _unflatten_like(_flatten_state(edge_model) + scale * decoded, template)
                     elif steps_map[cid] != local_steps:
                         # Keep a common first-order update scale when devices do
@@ -218,7 +225,12 @@ def run_combined(
                 delta = weighted_deltas[eid] * (edge_rounds_per_cloud / edge_weights[eid])
                 delta = delta + edge_residuals[eid]
             else:
-                delta = _flatten_state(edge_states[eid]) - broadcast_flat + edge_residuals[eid]
+                delta = _flatten_state(edge_states[eid]) - broadcast_flat
+                if compensate_at_uplink:
+                    # Short steps are equal across clients. Rescale this sweep
+                    # exactly once, leaving last round's residual untouched.
+                    delta.mul_(local_steps / shortest)
+                delta = delta + edge_residuals[eid]
             if uplink_format == "dense_int8":
                 sent = _roundtrip_int8(delta, template, wan_up_bytes)
             else:
@@ -252,7 +264,8 @@ def run_combined(
             min(1.0, 2.0 * ctx.accountant.remaining_time_s / ctx.accountant.time_budget_s)
             if decay_server_step else 1.0
         )
-        new_flat = old_flat + server_step_scale * server_velocity
+        direction = avg_delta + server_momentum * server_velocity if nesterov_server else server_velocity
+        new_flat = old_flat + server_step_scale * direction
         new_global = _unflatten_like(new_flat, old_global_state)
 
         global_model.load_state_dict(new_global)

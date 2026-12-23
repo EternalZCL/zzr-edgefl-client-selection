@@ -99,6 +99,8 @@ def summarize(
             matched_schedule = (baseline_method, method) in {
                 ("compact_aligned", "compact_flexible"),
                 ("compact_aligned", "aligned_mass"),
+                ("compact_aligned", "aligned_raw_anchor"),
+                ("compact_aligned", "aligned_nesterov"),
                 ("short_compact_cycle", "cycle_mass"),
             }
             if matched_schedule or (baseline_method, method) in {
