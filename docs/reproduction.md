@@ -344,3 +344,52 @@ uv @uvArgs scripts/plot_directions.py
 ```
 
 包含变换的比较额外输出 `direction_diagnostics`。能量份额按同步平均，耗时先在每次训练内累加，再按种子平均。时间余量检验按账本定位首次达到 170 秒的已评分同步，取该点候选减对照终点，另把该次训练全部方向变换的实测耗时加到该点时刻，主分数和模拟时钟不变。早期没有变换计时的记录只给能量和范数。
+
+### 复核较均匀的客户端数据分布
+
+按 `dfdc755` 登记的方案，在 `2926104` 启动。两次提交之间只改分析脚本和复现说明。两档在同样的 71–76 上各比较两种方法，分别汇总。每次只改协议已有的 `--alpha` 选项，保持训练池和验证集不变。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --phase scope03 --methods compact_aligned aligned_polar --seeds 71,73,75 --alpha 0.3 --output results/zzr_gain_scope03_odd.jsonl
+uv @uvArgs scripts/dev_study.py --phase scope03 --methods compact_aligned aligned_polar --seeds 72,74,76 --alpha 0.3 --output results/zzr_gain_scope03_even.jsonl
+uv @uvArgs scripts/dev_study.py --phase scope10 --methods compact_aligned aligned_polar --seeds 71,73,75 --alpha 1 --output results/zzr_gain_scope10_odd.jsonl
+uv @uvArgs scripts/dev_study.py --phase scope10 --methods compact_aligned aligned_polar --seeds 72,74,76 --alpha 1 --output results/zzr_gain_scope10_even.jsonl
+uv @uvArgs scripts/summarize_study.py --pattern "zzr_gain_scope03_*.jsonl" --baseline compact_aligned --candidate aligned_polar --seeds 71,72,73,74,75,76 --alpha 0.3 --output results/zzr_gain_cmp_71_76_0.3_compact_aligned_vs_aligned_polar.json
+uv @uvArgs scripts/summarize_study.py --pattern "zzr_gain_scope10_*.jsonl" --baseline compact_aligned --candidate aligned_polar --seeds 71,72,73,74,75,76 --alpha 1 --output results/zzr_gain_cmp_71_76_1_compact_aligned_vs_aligned_polar.json
+uv @uvArgs scripts/check_schedule.py --pattern "zzr_gain_*.jsonl"
+```
+
+各阶段按输出文件名区分。旧研究中也有名为 `replication` 的阶段，复验只读 `zzr_gain_replication_*.jsonl`。源提交、参数、种子、环境、账本、曲线和复现命令保存在每条本地 JSONL 中，原始大日志不纳入 Git。评分均来自 `val`。
+
+### 关闭诊断后检查公开入口
+
+额外复现种子 59，单列检查，不计入配对检验。直接调用 `scripts/run.py` 注册的两种方法，用默认配置各训练一次。允许时间戳和墙钟时间不同，其余字段逐一核对，包含评分曲线和最终账本。沿用本节开头的 `$uvArgs`。
+
+```powershell
+$replay = @'
+import json
+import subprocess
+import sys
+from pathlib import Path
+from scripts.run import ALL_METHODS, load_config, run_experiment
+
+method = sys.argv[1]
+seed = 59
+path = Path("results/zzr_gain_replication_odd.jsonl")
+rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+[reference] = [r for r in rows if r["seed"] == seed and r["method"] == method]
+cfg = load_config("configs/default.yaml")
+assert reference["config"] == cfg and reference["split"] == "val"
+revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+run = run_experiment(method, ALL_METHODS[method], cfg, seed, split="val", log_path=None)
+different = [k for k in run if k not in ("timestamp", "wall_seconds") and run[k] != reference[k]]
+report = dict(source_commit=revision, reference_commit=reference["source_commit"], config=cfg,
+              command=f"$replay | uv @uvArgs - {method}",
+              method_kwargs=ALL_METHODS[method].keywords, run=run, differences=different)
+Path(f"results/zzr_gain_replay_{method}_59.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+print(method, run["macro_f1"], len(run["curve"]), run["wall_seconds"], different)
+assert not different
+'@
+$replay | uv @uvArgs - compact_aligned
+$replay | uv @uvArgs - aligned_polar
+```
