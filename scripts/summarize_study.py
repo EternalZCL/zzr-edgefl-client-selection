@@ -166,8 +166,10 @@ def compare_records(
                 for row in pair:
                     if sum(len(t["responding_edges"]) for t in row["mechanism_trace"]) != budget:
                         raise ValueError("Incomplete report budget in paired run")
+            totals = ("local_steps_so_far", "lan_bytes_so_far", "wan_bytes_so_far")
             result["same_steps_and_bytes"] = all(
-                b[k] == r[k] for b, r in pairs for k in ("total_local_steps", "lan_mb", "wan_mb")
+                b["mechanism_trace"][-1][k] == r["mechanism_trace"][-1][k]
+                for b, r in pairs for k in totals
             )
         if all(r.get("curve") and r["curve"][0]["time_s"] == 0 for pair in pairs for r in pair):
             baseline_curve = [time_mean_f1(b) for b, _ in pairs]
@@ -216,6 +218,8 @@ def compare_records(
                         if any(a[k] != b[k] for k in fields):
                             raise ValueError(f"Different schedule costs at sync {a['cloud_sync']}")
                 result["per_sync_accounting_matches"] = True
+        # A report-capped run can finish before the last quarter of the clock.
+        if result.get("accounting_matches") and budget is None:
             baseline_variation = []
             candidate_variation = []
             for base, candidate in pairs:
