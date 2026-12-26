@@ -50,9 +50,10 @@ def replay(row: dict) -> dict:
         clients_per_edge=opts.get("clients_per_edge", 2), edge_rounds_per_cloud=rounds,
     )
     model = build_model(cfg["model"]["num_classes"]).state_dict()
-    lan = dense_bytes(model, 32 if opts.get("rounding_only") else opts.get("lan_bits", 32))
     params = sum(t.numel() for t in model.values())
     block_int4 = (params + 1) // 2 + 4 * ((params + 63) // 64)
+    lan_bits = 32 if opts.get("rounding_only") else opts.get("lan_bits", 32)
+    lan = block_int4 if lan_bits == 4 else dense_bytes(model, lan_bits)
     down_bits = 32 if opts.get("rounding_only") else opts.get("cloud_downlink_bits", 32)
     down = block_int4 if down_bits == 4 else dense_bytes(model, down_bits)
     lan_upload = lan

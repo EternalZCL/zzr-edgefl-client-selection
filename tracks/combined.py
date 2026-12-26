@@ -20,7 +20,7 @@ from tracks.server_direction import matrix_direction, positive_alignment
 from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
 from tracks.quantization import (
-    bitmap_bytes, downlink_state, int4_bytes, pack_bitmap_topk, roundtrip_int4,
+    bitmap_bytes, broadcast_int4, downlink_state, int4_bytes, pack_bitmap_topk, roundtrip_int4,
     roundtrip_int8, unpack_bitmap_topk,
 )
 
@@ -72,6 +72,7 @@ def run_combined(
     matrix_mode: str | None = None,
     lan_topk_ratio: float | None = None,
     lan_int4_uplink: bool = False,
+    lan_int4_target: str = "delta",
     cloud_int4_target: str = "delta",
     cloud_buffer: int | None = None,
     discount_stale: bool = False,
@@ -82,20 +83,17 @@ def run_combined(
     smooth_output: bool = False,
     prior_strength: float = 0.0,
 ) -> torch.nn.Module:
-    if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
-        raise ValueError("Downlinks support INT8, FP16 or FP32, plus block INT4 on the cloud link")
-    if cloud_int4_target not in ("delta", "model"):
-        raise ValueError("Cloud INT4 must encode a delta or a model")
+    if lan_bits not in (4, 8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
+        raise ValueError("Downlinks support block INT4, INT8, FP16 or FP32")
+    if lan_int4_target not in ("delta", "model") or cloud_int4_target not in ("delta", "model"):
+        raise ValueError("INT4 must encode a delta or a model")
     if lan_topk_ratio is not None and (lan_bits != 8 or rounding_only or not 0 < lan_topk_ratio <= 1):
         raise ValueError("Sparse LAN deltas require an INT8 link and a ratio in (0, 1]")
-    if lan_int4_uplink and (lan_bits != 8 or rounding_only or lan_topk_ratio is not None):
-        raise ValueError("Dense INT4 deltas require INT8 downlink and no LAN sparsification")
+    if lan_int4_uplink and (lan_bits not in (4, 8) or rounding_only or lan_topk_ratio is not None):
+        raise ValueError("Dense INT4 deltas require a quantized LAN downlink and no LAN sparsification")
     if momentum_mode not in ("heavy_ball", "aligned"):
         raise ValueError("momentum_mode must be heavy_ball or aligned")
-    if compensate_at_uplink and (
-        local_step_policy != "short" or lan_bits != 8
-        or defer_edge_update
-    ):
+    if compensate_at_uplink and (local_step_policy != "short" or lan_bits not in (4, 8) or defer_edge_update):
         raise ValueError("Uplink compensation requires equal short steps and sequential compact updates")
     if weight_batch_deltas and defer_edge_update:
         raise ValueError("Batch deltas require sequential edge updates")
@@ -140,7 +138,10 @@ def run_combined(
 
     template = global_model.state_dict()
     total_params = sum(int(v.numel()) for v in template.values())
-    lan_down_bytes = dense_bytes(template, 32 if rounding_only else lan_bits)
+    if lan_bits == 4:
+        lan_down_bytes = int4_bytes(total_params)
+    else:
+        lan_down_bytes = dense_bytes(template, 32 if rounding_only else lan_bits)
     lan_up_bytes = lan_down_bytes
     if lan_topk_ratio is not None:
         lan_k = max(1, round(total_params * lan_topk_ratio))
@@ -162,6 +163,8 @@ def run_combined(
     edge_states = {eid: clone_state(template) for eid in edge_ids}
     initial_flat = _flatten_state(template)
     broadcasts = dict.fromkeys(edge_ids, initial_flat)
+    if lan_bits == 4:
+        client_broadcasts = dict.fromkeys(client_ids, initial_flat)
     versions = dict.fromkeys(edge_ids, 0)
     edge_residuals = {eid: torch.zeros(total_params, dtype=torch.float32) for eid in edge_ids}
     server_velocity = torch.zeros(total_params, dtype=torch.float32)
@@ -192,31 +195,36 @@ def run_combined(
             for eid, chosen in selected_by_edge.items():
                 participants[eid].update(chosen)
                 edge_model = edge_states[eid]
-                if lan_bits == 8:
-                    received = roundtrip_int8(
-                        _flatten_state(edge_model), template, lan_down_bytes, fp32_wire=rounding_only
-                    )
+                if lan_bits == 4:
+                    edge_flat = _flatten_state(edge_model)
+                    broadcast_int4(edge_flat, chosen, client_broadcasts, lan_down_bytes, lan_int4_target)
+                elif lan_bits == 8:
+                    edge_flat = _flatten_state(edge_model)
+                    received = roundtrip_int8(edge_flat, template, lan_down_bytes, fp32_wire=rounding_only)
                     anchor = _unflatten_like(received, template)
                 else:
                     anchor = downlink_state(edge_model, lan_bits)
                 for cid in chosen:
+                    if lan_bits == 4:
+                        received = client_broadcasts[cid]
+                        anchor = _unflatten_like(received, template)
                     local = (anchor, ctx.client_train[cid], client_steps[cid], client_rngs[cid])
                     if prior_strength:
                         st = train_with_local_prior(trainer, *local, prior_strength)
                     else:
                         st = trainer.train(*local)
-                    if lan_bits == 8:
+                    if lan_bits in (4, 8):
                         # The client sees only the decoded LAN model. The edge
                         # adds the paid, decoded delta to its own unrounded state.
                         delta = _flatten_state(st) - received
                         if lan_topk_ratio is not None:
                             decoded = unpack_bitmap_topk(pack_bitmap_topk(delta, lan_k, 8))
-                        elif lan_int4_uplink:
+                        elif lan_bits == 4 or lan_int4_uplink:
                             decoded = roundtrip_int4(delta, lan_up_bytes)
                         else:
                             decoded = roundtrip_int8(delta, template, lan_up_bytes, fp32_wire=rounding_only)
                         scale = 1.0 if compensate_at_uplink else local_steps / client_steps[cid]
-                        st = _unflatten_like(_flatten_state(edge_model) + scale * decoded, template)
+                        st = _unflatten_like(edge_flat + scale * decoded, template)
                     else:
                         st = downlink_state(st, lan_bits)
                         if client_steps[cid] != local_steps:
@@ -332,19 +340,10 @@ def run_combined(
         new_global = _unflatten_like(new_flat, old_global_state)
 
         global_model.load_state_dict(new_global)
-        if cloud_downlink_bits == 4 and cloud_int4_target == "delta":
-            # Different anchors can yield different decoded values even at one version.
-            decoded_by_anchor = {}
-            for eid in responding:
-                anchor_flat = broadcasts[eid]
-                if anchor_flat not in decoded_by_anchor:
-                    change = roundtrip_int4(new_flat - anchor_flat, cloud_down_bytes)
-                    decoded_by_anchor[anchor_flat] = anchor_flat + change
-                broadcasts[eid] = decoded_by_anchor[anchor_flat]
+        if cloud_downlink_bits == 4:
+            broadcast_int4(new_flat, responding, broadcasts, cloud_down_bytes, cloud_int4_target)
         else:
-            if cloud_downlink_bits == 4:
-                received = roundtrip_int4(new_flat, cloud_down_bytes)
-            elif cloud_downlink_bits == 8:
+            if cloud_downlink_bits == 8:
                 received = roundtrip_int8(new_flat, template, cloud_down_bytes, fp32_wire=rounding_only)
             elif cloud_downlink_bits == 16:
                 received = new_flat.half().float()

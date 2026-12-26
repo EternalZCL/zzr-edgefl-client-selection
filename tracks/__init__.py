@@ -73,6 +73,8 @@ COMBINED_METHODS = {
     "edge_buffer2_decay": BUFFERED,
     "edge_buffer4_ema": {**UPLINK_SCALE, "cloud_buffer": 4, "smooth_output": True},
     "edge_buffer2_ema": SMOOTH_BUFFER,
+    "edge_lan4": {**SMOOTH_BUFFER, "lan_bits": 4},
+    "edge_lan4_model": {**SMOOTH_BUFFER, "lan_bits": 4, "lan_int4_target": "model"},
     "edge_batch_mass": {**SMOOTH_BUFFER, "weight_batch_deltas": True},
     "edge_prior": {**SMOOTH_BUFFER, "prior_strength": 1.0},
     "edge_prior_sqrt": {**SMOOTH_BUFFER, "prior_strength": 0.5},

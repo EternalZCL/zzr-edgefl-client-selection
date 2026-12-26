@@ -10,13 +10,27 @@ from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, spar
 from core.runner import RunContext, load_config
 from tracks.combined import COMPACT_OPTIONS, run_combined
 from tracks.quantization import (
-    pack_bitmap_topk, pack_dense_int4, pack_dense_int8,
+    broadcast_int4, int4_bytes, pack_bitmap_topk, pack_dense_int4, pack_dense_int8,
     unpack_bitmap_topk, unpack_dense_int4, unpack_dense_int8,
 )
 from tracks.track_b_compression import _topk_compress
 
 
 class TestQuantization(unittest.TestCase):
+    def test_rejoining_device_uses_its_own_decoded_anchor(self):
+        initial = torch.zeros(3)
+        received = dict.fromkeys(range(3), initial)
+        first = torch.tensor([7.0, 2.25, 0.78])
+        second = torch.tensor([7.07, 2.14, 1.35])
+        size = int4_bytes(3)
+        broadcast_int4(first, [0, 1], received, size, "delta")
+        old = unpack_dense_int4(pack_dense_int4(first), 3)
+        broadcast_int4(second, [0, 2], received, size, "delta")
+        self.assertTrue(torch.equal(received[0], old + unpack_dense_int4(pack_dense_int4(second - old), 3)))
+        self.assertTrue(torch.equal(received[1], old))
+        self.assertTrue(torch.equal(received[2], unpack_dense_int4(pack_dense_int4(second), 3)))
+        self.assertFalse(torch.equal(received[0], received[2]))
+
     def test_int4_sign_order_zero_block_and_odd_length(self):
         delta = torch.zeros(131)
         delta[:2] = torch.tensor([-7.0, 7.0])

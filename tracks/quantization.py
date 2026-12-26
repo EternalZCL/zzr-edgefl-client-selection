@@ -53,6 +53,29 @@ def roundtrip_int4(delta: torch.Tensor, charged_bytes: int) -> torch.Tensor:
     return unpack_dense_int4(payload, delta.numel())
 
 
+def broadcast_int4(
+    model: torch.Tensor,
+    recipients: list[int],
+    received: dict[int, torch.Tensor],
+    charged_bytes: int,
+    target: str,
+) -> None:
+    """Update only the addressed receivers, relative to each one's last decoded model."""
+    if target == "model":
+        decoded = roundtrip_int4(model, charged_bytes)
+        for rid in recipients:
+            received[rid] = decoded
+        return
+
+    # Recipients last served together can share the encoding while paying for separate deliveries.
+    decoded_by_anchor = {}
+    for rid in recipients:
+        previous = received[rid]
+        if previous not in decoded_by_anchor:
+            decoded_by_anchor[previous] = previous + roundtrip_int4(model - previous, charged_bytes)
+        received[rid] = decoded_by_anchor[previous]
+
+
 def bitmap_bytes(length: int, k: int, value_bits: int) -> int:
     if value_bits not in (8, 16):
         raise ValueError("Bitmap Top-K supports FP16 or block INT8")
