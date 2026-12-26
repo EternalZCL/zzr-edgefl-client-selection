@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 import json
+from math import log1p
 from pathlib import Path
 from statistics import mean
 import sys
@@ -38,6 +39,16 @@ def add_gateway_reference(rows: list[dict], reference: list[dict], policy: str =
         replay(candidate)
         result.append(candidate)
     return result
+
+
+def log_update_score(row: dict) -> float:
+    """Offline sensitivity check, integrating log(1 + completed updates) over time."""
+    horizon = row["time_budget_s"]
+    # At update i, the log score grows by log(i + 1) - log(i) for the remaining time.
+    return sum(
+        log1p(1 / i) * (horizon - point["time_s"])
+        for i, point in enumerate(row["mechanism_trace"], start=1)
+    ) / horizon
 
 
 def assess(rows: list[dict], policy: str = "adaptive") -> dict:
@@ -82,8 +93,10 @@ def assess(rows: list[dict], policy: str = "adaptive") -> dict:
         runs[policy].append(selected)
         best = max(pair[direct]["macro_f1"], pair[gateway]["macro_f1"])
         held = {name: convergence([pair[name]], targets=())["held_time_mean_f1"] for name in (direct, gateway)}
+        log_choice = max((direct, gateway), key=lambda name: log_update_score(pair[name]))
         decisions.append({
             "seed": seed, "chosen": chosen,
+            "log_choice": log_choice, "log_gap_to_best_held": max(held.values()) - held[log_choice],
             "direct_updates": pair[direct]["cloud_syncs"], "gateway_updates": pair[gateway]["cloud_syncs"],
             "direct_f1": pair[direct]["macro_f1"], "gateway_f1": pair[gateway]["macro_f1"],
             "gap_to_best": best - selected["macro_f1"],
@@ -106,6 +119,7 @@ def assess(rows: list[dict], policy: str = "adaptive") -> dict:
         "mean_gap_to_best": mean(d["gap_to_best"] for d in decisions),
         "best_held_count": sum(d["gap_to_best_held"] == 0 for d in decisions),
         "mean_gap_to_best_held": mean(d["gap_to_best_held"] for d in decisions),
+        "log_best_held_count": sum(d["log_gap_to_best_held"] == 0 for d in decisions),
         "metrics": metrics,
     }
 
