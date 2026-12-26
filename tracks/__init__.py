@@ -169,6 +169,7 @@ DIRECT_METHODS = {
     "direct_pipeline": {**DIRECT_RANK, "pipeline": True},
     "direct_pipeline_decay": PIPELINE,
     "direct_pipeline_long": {**PIPELINE, "local_steps": 12},
+    "direct_pipeline_scaled": {**PIPELINE, "local_steps": 12, "scale_local_lr": True},
     "direct_pipeline_small": {**PIPELINE, "clients_per_edge": 1},
     "direct_polar4_full": {"clients_per_edge": 6},
 }

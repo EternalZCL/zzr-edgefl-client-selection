@@ -73,11 +73,20 @@ def run_direct(
     ema_updates: float | None = None,
     diagnostics: list[dict] | None = None,
     local_steps: int = 4,
+    scale_local_lr: bool = False,
 ) -> torch.nn.Module:
     """Use the physical sites as sampling strata only. Every device pays WAN rates."""
     model = deepcopy(ctx.initial_model)
     average = TailAverage(model, 0.0)
-    trainer = LocalTrainer(ctx.initial_model, ctx.cfg, prox_mu=0.03)
+    cfg = ctx.cfg
+    reference_steps = local_steps
+    if scale_local_lr:
+        # Keep the cumulative client learning rate equal to the four-step visit.
+        reference_steps = 4
+        training = cfg["training"]
+        lr = training["lr"] * reference_steps / local_steps
+        cfg = {**cfg, "training": {**training, "lr": lr}}
+    trainer = LocalTrainer(ctx.initial_model, cfg, prox_mu=0.03)
     clients = sorted(ctx.client_train)
     template = model.state_dict()
     flat = _flatten_state(template)
@@ -116,7 +125,7 @@ def run_direct(
             samples += len(data[1])
 
         # Normalize each visit to the same ten-step reference before momentum.
-        gain = 10 / local_steps
+        gain = 10 / reference_steps
         if discount_stale:
             gain /= 1 + lag
         velocity.mul_(0.7).add_(delta_sum, alpha=gain / samples)
