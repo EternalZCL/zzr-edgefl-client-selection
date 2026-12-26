@@ -50,12 +50,14 @@ def direction_diagnostics(pairs: list[tuple[dict, dict]]) -> dict:
 
 
 def summarize(
-    pattern: str, baseline_method: str = "combined", *,
+    pattern: str | list[str], baseline_method: str = "combined", *,
     seeds: list[int] | None = None, candidate: str | None = None, alpha: float | None = None,
 ) -> dict:
+    patterns = [pattern] if isinstance(pattern, str) else pattern
+    paths = {path for glob in patterns for path in Path("results").glob(glob)}
     records = [
         json.loads(line)
-        for path in sorted(Path("results").glob(pattern))
+        for path in sorted(paths)
         for line in path.read_text(encoding="utf-8").splitlines()
     ]
     return compare_records(records, baseline_method, seeds=seeds, candidate=candidate, alpha=alpha)
@@ -247,7 +249,8 @@ def compare_records(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pattern", default="team_val.jsonl", help="Input glob within results/")
+    parser.add_argument("--pattern", nargs="+", default=["team_val.jsonl"],
+                        help="One or more input files or globs within results/")
     parser.add_argument("--baseline", default="combined")
     parser.add_argument("--candidate", help="Restrict to a single paired comparison")
     parser.add_argument("--alpha", type=float)
