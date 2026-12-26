@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 import json
 from pathlib import Path
 import platform
@@ -59,7 +59,9 @@ def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
             raise RuntimeError("CUDA requires a GPU-enabled PyTorch environment")
         metadata["environment"]["gpu"] = torch.cuda.get_device_name()
     records = []
-    with output.open("x", encoding="utf-8") as log, ProcessPoolExecutor(max_workers=jobs) as pool:
+    # Serial GPU runs can reuse the interpreter and avoid loading PyTorch twice.
+    executor = ThreadPoolExecutor if jobs == 1 else ProcessPoolExecutor
+    with output.open("x", encoding="utf-8") as log, executor(max_workers=jobs) as pool:
         trials = {
             pool.submit(run_trial, cfg, method, seed): (method, seed)
             for method in methods for seed in seeds

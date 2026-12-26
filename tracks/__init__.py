@@ -18,6 +18,7 @@ LAN16_TAIL_K2 = {**LAN16_TAIL, "edge_rounds_per_cloud": 2}
 POLAR_BITMAP8 = {**ALIGNED_POLAR_OPTIONS, "uplink_format": "bitmap", "value_bits": 8}
 POLAR_LAN_INT4 = {**POLAR_BITMAP8, "lan_int4_uplink": True}
 POLAR_DELTA4 = {**POLAR_LAN_INT4, "cloud_downlink_bits": 4}
+PARALLEL_DELTA4 = {**POLAR_DELTA4, **FULL_SYNC_OPTIONS}
 
 COMBINED_METHODS = {
     "combined": {},
@@ -60,6 +61,9 @@ COMBINED_METHODS = {
     "aligned_polar_bitmap8_lan_int4": POLAR_LAN_INT4,
     "aligned_polar_delta4": POLAR_DELTA4,
     "aligned_polar_model4": {**POLAR_DELTA4, "cloud_int4_target": "model"},
+    "flexible_delta4": {**POLAR_DELTA4, "client_sampling": "tier_flexible"},
+    "parallel_delta4": PARALLEL_DELTA4,
+    "parallel_delta4_long": {**PARALLEL_DELTA4, "local_step_policy": "fixed"},
     "aligned_root": {**ALIGNED_OPTIONS, "matrix_mode": "root"},
     "cycle_polar": {**COMPACT_CYCLE_OPTIONS, "matrix_mode": "polar"},
     "compact_flexible": FLEXIBLE_OPTIONS,
