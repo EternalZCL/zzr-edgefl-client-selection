@@ -109,8 +109,10 @@ def run_combined(
         raise ValueError("An edge may be idle in the final batch of a speed sweep")
     if rounding_only and (lan_bits != 8 or cloud_downlink_bits != 8):
         raise ValueError("rounding_only applies to the compact dense-link codec")
-    if uplink_format not in ("topk", "bitmap", "dense_int8"):
-        raise ValueError("uplink_format must be 'topk', 'bitmap' or 'dense_int8'")
+    if uplink_format not in ("topk", "bitmap", "dense_int8", "client"):
+        raise ValueError("uplink_format must be 'topk', 'bitmap', 'dense_int8' or 'client'")
+    if uplink_format == "client" and lan_bits > 8:
+        raise ValueError("Matching uplinks require a quantized client encoder")
     if average_from_fraction is not None and not 0 <= average_from_fraction < 1:
         raise ValueError("average_from_fraction must be in [0, 1)")
     if local_step_policy not in ("fixed", "matched_time", "short"):
@@ -153,7 +155,9 @@ def run_combined(
     else:
         cloud_down_bytes = dense_bytes(template, 32 if rounding_only else cloud_downlink_bits)
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
-    if uplink_format == "dense_int8":
+    if uplink_format == "client":
+        wan_up_bytes = client_upload.size
+    elif uplink_format == "dense_int8":
         wan_up_bytes = dense_bytes(template, bits=8)
     elif uplink_format == "bitmap":
         wan_up_bytes = bitmap_bytes(total_params, k_nonzero, value_bits)
@@ -273,7 +277,10 @@ def run_combined(
                 # Scale the current sweep once, leaving the previous residual untouched.
                 delta.mul_(local_steps / shortest)
             delta = delta + edge_residuals[eid]
-            if uplink_format == "dense_int8":
+            if uplink_format == "client":
+                # Share the wire format only. The gateway owns a separate residual.
+                sent = client_upload.encode_decode(delta)
+            elif uplink_format == "dense_int8":
                 sent = roundtrip_int8(delta, template, wan_up_bytes)
             elif uplink_format == "bitmap":
                 payload = pack_bitmap_topk(delta, k_nonzero, value_bits)

@@ -118,6 +118,8 @@ COMBINED_METHODS = {
     "edge_packed_sync": {**EDGE_PACKED, "cloud_buffer": 4},
     "edge_packed_k1": {**EDGE_PACKED, "edge_rounds_per_cloud": 1},
     "edge_packed_k2": {**EDGE_PACKED, "edge_rounds_per_cloud": 2},
+    "edge_dual_rank_k2": {**EDGE_PACKED, "edge_rounds_per_cloud": 2, "uplink_format": "client"},
+    "edge_dual_rank": {**EDGE_PACKED, "uplink_format": "client"},
     "edge_eager_packed": {**EDGE_EAGER, "pack_trits": True},
     "edge_cache_half": {**LINKS_EMA, "cache_strength": 0.5},
     "edge_cache_full": {**LINKS_EMA, "cache_strength": 1.0},

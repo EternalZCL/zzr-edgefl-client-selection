@@ -144,7 +144,9 @@ def replay(row: dict) -> dict:
     elif opts.get("lan_int4_uplink"):
         lan_upload = blocks[4]
     k = max(1, round(params * opts.get("topk_ratio", 0.15)))
-    if opts.get("uplink_format") == "dense_int8":
+    if opts.get("uplink_format") == "client":
+        upload = lan_upload
+    elif opts.get("uplink_format") == "dense_int8":
         upload = dense_bytes(model, 8)
     elif opts.get("uplink_format") == "bitmap":
         upload = bitmap_size(params, k, opts.get("value_bits", 16))
