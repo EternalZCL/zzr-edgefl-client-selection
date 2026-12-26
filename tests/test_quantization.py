@@ -10,12 +10,23 @@ from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, spar
 from core.runner import RunContext, load_config
 from tracks.combined import COMPACT_OPTIONS, run_combined
 from tracks.quantization import (
-    pack_bitmap_topk, pack_dense_int8, unpack_bitmap_topk, unpack_dense_int8,
+    pack_bitmap_topk, pack_dense_int4, pack_dense_int8,
+    unpack_bitmap_topk, unpack_dense_int4, unpack_dense_int8,
 )
 from tracks.track_b_compression import _topk_compress
 
 
 class TestQuantization(unittest.TestCase):
+    def test_int4_sign_order_zero_block_and_odd_length(self):
+        delta = torch.zeros(131)
+        delta[:2] = torch.tensor([-7.0, 7.0])
+        delta[128:] = torch.tensor([0.5, -0.25, 1.75])
+        packet = pack_dense_int4(delta)
+        self.assertEqual(len(packet), 3 * 4 + 66)
+        self.assertEqual(packet[12], 0xF1)
+        self.assertEqual(packet[-1], 0x0F)
+        self.assertTrue(torch.equal(unpack_dense_int4(packet, len(delta)), delta))
+
     def test_bitmap_keeps_topk_order_and_charges_partial_bytes_and_blocks(self):
         delta = torch.linspace(-1, 1, 141)
         k = 67

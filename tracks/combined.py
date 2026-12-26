@@ -19,7 +19,8 @@ from tracks.server_direction import matrix_direction, positive_alignment
 from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
 from tracks.quantization import (
-    bitmap_bytes, downlink_state, pack_bitmap_topk, roundtrip_int8, unpack_bitmap_topk,
+    bitmap_bytes, downlink_state, int4_bytes, pack_bitmap_topk, roundtrip_int4,
+    roundtrip_int8, unpack_bitmap_topk,
 )
 
 SHORT_SYNC_OPTIONS = {"local_step_policy": "short", "decay_server_step": True}
@@ -56,11 +57,14 @@ def run_combined(
     nesterov_server: bool = False,
     matrix_mode: str | None = None,
     lan_topk_ratio: float | None = None,
+    lan_int4_uplink: bool = False,
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (8, 16, 32):
         raise ValueError("Dense links support INT8, FP16 or FP32")
     if lan_topk_ratio is not None and (lan_bits != 8 or rounding_only or not 0 < lan_topk_ratio <= 1):
         raise ValueError("Sparse LAN deltas require an INT8 link and a ratio in (0, 1]")
+    if lan_int4_uplink and (lan_bits != 8 or rounding_only or lan_topk_ratio is not None):
+        raise ValueError("Dense INT4 deltas require INT8 downlink and no LAN sparsification")
     if momentum_mode not in ("heavy_ball", "aligned"):
         raise ValueError("momentum_mode must be heavy_ball or aligned")
     if compensate_at_uplink and (
@@ -116,6 +120,8 @@ def run_combined(
     if lan_topk_ratio is not None:
         lan_k = max(1, round(total_params * lan_topk_ratio))
         lan_up_bytes = bitmap_bytes(total_params, lan_k, 8)
+    elif lan_int4_uplink:
+        lan_up_bytes = int4_bytes(total_params)
     cloud_down_bytes = dense_bytes(template, 32 if rounding_only else cloud_downlink_bits)
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
     if uplink_format == "dense_int8":
@@ -171,6 +177,8 @@ def run_combined(
                         delta = _flatten_state(st) - received
                         if lan_topk_ratio is not None:
                             decoded = unpack_bitmap_topk(pack_bitmap_topk(delta, lan_k, 8))
+                        elif lan_int4_uplink:
+                            decoded = roundtrip_int4(delta, lan_up_bytes)
                         else:
                             decoded = roundtrip_int8(delta, template, lan_up_bytes, fp32_wire=rounding_only)
                         scale = 1.0 if compensate_at_uplink else local_steps / steps_map[cid]

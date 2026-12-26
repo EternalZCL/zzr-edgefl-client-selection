@@ -55,6 +55,8 @@ def replay(row: dict) -> dict:
     lan_upload = lan
     if opts.get("lan_topk_ratio") is not None:
         lan_upload = bitmap_size(params, max(1, round(params * opts["lan_topk_ratio"])), 8)
+    elif opts.get("lan_int4_uplink"):
+        lan_upload = (params + 1) // 2 + 4 * ((params + 63) // 64)
     k = max(1, round(params * opts.get("topk_ratio", 0.15)))
     if opts.get("uplink_format") == "dense_int8":
         upload = dense_bytes(model, 8)

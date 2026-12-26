@@ -12,6 +12,45 @@ BITMAP_HEADER = struct.Struct("<4I")  # vector length, selected count, value bit
 BLOCK_SIZE = 64
 
 
+def _quantize_blocks(values: np.ndarray, limit: int) -> tuple[np.ndarray, np.ndarray]:
+    maxima = np.maximum.reduceat(np.abs(values), np.arange(0, len(values), BLOCK_SIZE))
+    scales = (maxima / limit).astype("<f4")
+    scales[scales == 0] = 1
+    codes = np.rint(values / np.repeat(scales, BLOCK_SIZE)[:len(values)]).astype(np.int8)
+    return scales, codes
+
+
+def int4_bytes(length: int) -> int:
+    return (length + 1) // 2 + 4 * ((length + BLOCK_SIZE - 1) // BLOCK_SIZE)
+
+
+def pack_dense_int4(delta: torch.Tensor) -> bytes:
+    scales, codes = _quantize_blocks(delta.numpy(), 7)
+    # An offset of 8 puts signed values in [1, 15]. Zero is reserved for padding.
+    codes += 8
+    packed = codes[::2].astype(np.uint8)
+    packed[:len(codes) // 2] |= codes[1::2].view(np.uint8) << 4
+    return scales.tobytes() + packed.tobytes()
+
+
+def unpack_dense_int4(payload: bytes, length: int) -> torch.Tensor:
+    count = (length + BLOCK_SIZE - 1) // BLOCK_SIZE
+    scales = np.frombuffer(payload, "<f4", count=count)
+    packed = np.frombuffer(payload, np.uint8, offset=scales.nbytes)
+    codes = np.empty(2 * len(packed), dtype=np.int8)
+    codes[::2] = packed & 15
+    codes[1::2] = packed >> 4
+    codes -= 8
+    return torch.from_numpy(codes[:length] * np.repeat(scales, BLOCK_SIZE)[:length])
+
+
+def roundtrip_int4(delta: torch.Tensor, charged_bytes: int) -> torch.Tensor:
+    payload = pack_dense_int4(delta)
+    if len(payload) != charged_bytes:
+        raise RuntimeError("INT4 payload size differs from the scheduled upload")
+    return unpack_dense_int4(payload, delta.numel())
+
+
 def bitmap_bytes(length: int, k: int, value_bits: int) -> int:
     if value_bits not in (8, 16):
         raise ValueError("Bitmap Top-K supports FP16 or block INT8")
@@ -33,10 +72,7 @@ def pack_bitmap_topk(delta: torch.Tensor, k: int, value_bits: int) -> bytes:
     if value_bits == 16:
         body = values.astype("<f2").tobytes()
     else:
-        maxima = np.maximum.reduceat(np.abs(values), np.arange(0, k, block))
-        scales = (maxima / 127).astype("<f4")
-        scales[scales == 0] = 1
-        codes = np.rint(values / np.repeat(scales, block)[:k]).astype(np.int8)
+        scales, codes = _quantize_blocks(values, 127)
         body = scales.tobytes() + codes.tobytes()
     payload = header + np.packbits(mask).tobytes() + body
     if len(payload) != expected:
