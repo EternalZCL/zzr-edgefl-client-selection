@@ -117,6 +117,7 @@ COMBINED_METHODS = {
 
 DIRECT_METHODS = {
     "direct_polar4": {"clients_per_edge": 2},
+    "direct_ternary_down": {"clients_per_edge": 2, "downlink_bits": 2},
     "direct_polar4_full": {"clients_per_edge": 6},
 }
 

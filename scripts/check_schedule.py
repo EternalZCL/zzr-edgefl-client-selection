@@ -25,6 +25,12 @@ def bitmap_size(params: int, k: int, bits: int) -> int:
     return 16 + (params + 7) // 8 + k * (bits // 8) + 4 * scales
 
 
+def packed_size(length: int, bits: int) -> int:
+    scales = 4 * ((length + 63) // 64)
+    values = (length + 1) // 2 if bits == 4 else bits * ((length + 7) // 8)
+    return scales + values
+
+
 def replay(row: dict) -> dict:
     cfg, opts, seed = row["config"], row["method_kwargs"], row["seed"]
     if row["split"] != "val" or row["status"] != "complete":
@@ -42,12 +48,13 @@ def replay(row: dict) -> dict:
             edges, speeds, seed=seed, sampling="tier_aligned",
             clients_per_edge=width, edge_rounds_per_cloud=count // width,
         )
-        size = (row["num_params"] + 1) // 2 + 4 * ((row["num_params"] + 63) // 64)
+        down_size = packed_size(row["num_params"], opts.get("downlink_bits", 4))
+        up_size = packed_size(row["num_params"], 4)
         trace = row["mechanism_trace"]
         for groups in schedule:
             selected = sorted(cid for group in groups.values() for cid in group)
             if not meter.charge_direct_cloud_round(
-                dict.fromkeys(selected, 4), size, dict.fromkeys(selected, size + SAMPLE_COUNT_BYTES),
+                dict.fromkeys(selected, 4), down_size, dict.fromkeys(selected, up_size + SAMPLE_COUNT_BYTES),
             ):
                 break
             point = trace[meter.cloud_syncs - 1]
@@ -78,11 +85,6 @@ def replay(row: dict) -> dict:
     )
     model = build_model(cfg["model"]["num_classes"]).state_dict()
     params = sum(t.numel() for t in model.values())
-    def packed_size(length, bits):
-        scales = 4 * ((length + 63) // 64)
-        values = (length + 1) // 2 if bits == 4 else bits * ((length + 7) // 8)
-        return scales + values
-
     blocks = {bits: packed_size(params, bits) for bits in (2, 3, 4)}
     lan_bits = 32 if opts.get("rounding_only") else opts.get("lan_bits", 32)
     lan = blocks[lan_bits] if lan_bits in blocks else dense_bytes(model, lan_bits)

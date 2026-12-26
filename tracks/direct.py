@@ -19,6 +19,7 @@ from tracks.track_b_compression import _flatten_state, _unflatten_like
 def run_direct(
     ctx: RunContext,
     clients_per_edge: int,
+    downlink_bits: int = 4,
     diagnostics: list[dict] | None = None,
 ) -> torch.nn.Module:
     """Use the physical sites as sampling strata only. Every device pays WAN rates."""
@@ -30,7 +31,8 @@ def run_direct(
     flat = _flatten_state(template)
     received = dict.fromkeys(clients, flat)
     velocity = torch.zeros_like(flat)
-    size = block_bytes(flat.numel(), 4)
+    down_size = block_bytes(flat.numel(), downlink_bits)
+    up_size = block_bytes(flat.numel(), 4)
     meter = ctx.accountant
     rngs = {cid: torch.Generator().manual_seed(ctx.seed * 1000 + cid) for cid in clients}
     sweep = len(clients) // (len(ctx.edge_clients) * clients_per_edge)
@@ -43,18 +45,18 @@ def run_direct(
     for groups in schedule:
         selected = sorted(cid for group in groups.values() for cid in group)
         if not meter.charge_direct_cloud_round(
-            dict.fromkeys(selected, 4), size, dict.fromkeys(selected, size + SAMPLE_COUNT_BYTES),
+            dict.fromkeys(selected, 4), down_size, dict.fromkeys(selected, up_size + SAMPLE_COUNT_BYTES),
         ):
             break
 
-        broadcast_blocks(flat, selected, received, 4, size, "delta")
+        broadcast_blocks(flat, selected, received, downlink_bits, down_size, "delta")
         delta_sum = torch.zeros_like(flat)
         samples = 0
         for cid in selected:
             data = ctx.client_train[cid]
             anchor = _unflatten_like(received[cid], template)
             state = trainer.train(anchor, data, 4, rngs[cid])
-            update = roundtrip_blocks(_flatten_state(state) - received[cid], 4, size)
+            update = roundtrip_blocks(_flatten_state(state) - received[cid], 4, up_size)
             delta_sum.add_(update, alpha=len(data[1]))
             samples += len(data[1])
 
