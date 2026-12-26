@@ -11,6 +11,17 @@ import statistics
 from scipy.stats import binomtest, t
 
 
+def time_mean_f1(record: dict) -> float:
+    """Trapezoids between checkpoints, then hold the last model until the deadline."""
+    points = record["curve"]
+    budget = record["time_budget_s"]
+    area = sum(
+        (b["time_s"] - a["time_s"]) * (a["macro_f1"] + b["macro_f1"]) / 2
+        for a, b in zip(points, points[1:])
+    )
+    return (area + (budget - points[-1]["time_s"]) * points[-1]["macro_f1"]) / budget
+
+
 def direction_diagnostics(pairs: list[tuple[dict, dict]]) -> dict:
     """Describe the transform and compare a fixed early checkpoint with the full baseline."""
     traces = [r["mechanism_trace"] for _, r in pairs]
@@ -148,6 +159,12 @@ def compare_records(
         for key in ("total_mb", "cloud_syncs", "worst20_class_f1", "total_time_s"):
             result[f"baseline_{key}"] = statistics.mean(b[key] for b, _ in pairs)
             result[f"candidate_{key}"] = statistics.mean(r[key] for _, r in pairs)
+        if all(r.get("curve") and r["curve"][0]["time_s"] == 0 for pair in pairs for r in pair):
+            baseline_curve = [time_mean_f1(b) for b, _ in pairs]
+            candidate_curve = [time_mean_f1(r) for _, r in pairs]
+            result["baseline_time_mean_f1"] = statistics.mean(baseline_curve)
+            result["candidate_time_mean_f1"] = statistics.mean(candidate_curve)
+            result["time_mean_f1_deltas"] = [c - b for b, c in zip(baseline_curve, candidate_curve)]
         if all(r["method_kwargs"].get("matrix_mode") and r["mechanism_trace"] for _, r in pairs):
             result["direction_diagnostics"] = direction_diagnostics(pairs)
         # Changing cloud arithmetic or only averaging the output cannot affect
