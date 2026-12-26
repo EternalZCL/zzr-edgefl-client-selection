@@ -6,6 +6,15 @@ import torch
 import torch.nn as nn
 
 
+class _FinalPool(nn.AdaptiveAvgPool2d):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if x.is_cuda and torch.are_deterministic_algorithms_enabled():
+            # For 7 -> 4, both axes use [0:2], [1:4], [3:6], [5:7].
+            # Excluding padding reproduces those bins without CUDA adaptive backward.
+            return nn.functional.avg_pool2d(x, 3, stride=2, padding=1, count_include_pad=False)
+        return super().forward(x)
+
+
 class SmallCNN(nn.Module):
     """2-layer CNN (~38K params, ~153 KB float32) without stateful BatchNorm."""
 
@@ -18,7 +27,7 @@ class SmallCNN(nn.Module):
             nn.Conv2d(16, 32, kernel_size=3, padding=1),
             nn.ReLU(inplace=True),
             nn.MaxPool2d(2),  # 14 -> 7
-            nn.AdaptiveAvgPool2d((4, 4)),  # -> 32 * 4 * 4 = 512
+            _FinalPool((4, 4)),  # -> 32 * 4 * 4 = 512
         )
         self.classifier = nn.Sequential(
             nn.Flatten(),

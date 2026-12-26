@@ -48,6 +48,7 @@ def configure_cpu(num_threads: int = 4) -> None:
 
 def configure_runtime(cfg: dict) -> None:
     configure_cpu(4)
+    torch.use_deterministic_algorithms(cfg.get("deterministic", False))
     if cfg.get("device", "cpu") == "cuda":
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA requires a GPU-enabled PyTorch environment")

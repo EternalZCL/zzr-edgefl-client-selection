@@ -60,9 +60,12 @@ def main() -> None:
     parser.add_argument("--budget", type=float, default=None, help="Override time_budget_s.")
     parser.add_argument("--no-log", action="store_true", help="Do not append to results/experiments.jsonl.")
     parser.add_argument("--device", choices=["cpu", "cuda"])
+    parser.add_argument("--deterministic", action="store_true", help="Require deterministic PyTorch operations")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    if args.deterministic:
+        cfg["deterministic"] = True
     if args.device:
         cfg["device"] = args.device
     if args.alpha is not None:

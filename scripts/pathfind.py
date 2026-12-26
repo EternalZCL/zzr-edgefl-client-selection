@@ -105,6 +105,7 @@ if __name__ == "__main__":
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--output", type=Path, default=Path("results/team_val.jsonl"))
     parser.add_argument("--device", choices=["cpu", "cuda"])
+    parser.add_argument("--deterministic", action="store_true", help="Require deterministic PyTorch operations")
     parser.add_argument("--summarize", nargs="+", type=Path, metavar="LOG", help="Read existing logs without training.")
     args = parser.parse_args()
     if args.summarize:
@@ -114,6 +115,8 @@ if __name__ == "__main__":
         ]
     else:
         cfg = load_config()
+        if args.deterministic:
+            cfg["deterministic"] = True
         if args.device:
             cfg["device"] = args.device
         records = run_study(cfg, METHODS, cfg["seeds"]["dev"], "team_val", args.output, args.jobs)

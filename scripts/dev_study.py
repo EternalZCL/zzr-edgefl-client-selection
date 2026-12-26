@@ -99,8 +99,11 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path)
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--device", choices=["cpu", "cuda"])
+    parser.add_argument("--deterministic", action="store_true", help="Require deterministic PyTorch operations")
     args = parser.parse_args()
     cfg = load_config()
+    if args.deterministic:
+        cfg["deterministic"] = True
     if args.device:
         cfg["device"] = args.device
     if args.alpha is not None:
