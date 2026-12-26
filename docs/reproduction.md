@@ -61,10 +61,33 @@ foreach ($phase in "gpu_rep441", "gpu_ready441", "gpu_slowrep441") {
 }
 & $gpu scripts/summarize_study.py --pattern gpu_rep441.jsonl gpu_ready441.jsonl --baseline direct_rank8_ef --output results/normal_pairs.json
 & $gpu scripts/summarize_study.py --pattern gpu_slowrep441.jsonl --baseline direct_rank8_ef --output results/weak_pairs.json
-& .venv/Scripts/python.exe scripts/plot_topology.py
 ```
 
 `dev_study.py` 只运行验证集。`--every-update` 逐次评分，`--cuda-curve` 让中间评分也用 GPU。`check_schedule.py` 依据每次运行的配置和编码长度回放排班与计费。`summarize_study.py` 只配对同配置、同种子且都完成的训练，`failed_runs` 单列失败。`baseline_convergence` 与 `candidate_convergence` 中的 `first` 是首次达到，`sustained` 是最后一次低于目标后的首次达到，均列次数和达标者的平均耗时。某一阈值无人达到时均值留空。同名原始日志会阻止覆盖，重跑时更换 `--phase` 并同步调整复核文件名。
+
+### 流水直连与拓扑选择
+
+使用上面的 `$gpu`、`$study`、`$curve`。前两组复用 441–448 和上面两档带宽的基准记录。第三条命令独立复核修复过的低秩基向量计算，保留原失败行，445 重跑用于对比轨迹。
+
+```powershell
+& $gpu @study @curve --phase gpu_pipeweak441 --wan-mbps 1 2 --methods direct_pipeline direct_pipeline_decay
+& $gpu @study @curve --phase gpu_pipe441 --methods direct_pipeline_decay direct_pipeline
+& $gpu @study --every-update --cuda-curve --phase gpu_basis446 --methods edge_rank8 --seeds 446,445
+& $gpu scripts/check_schedule.py --pattern "gpu_pipe*441.jsonl"
+& .venv/Scripts/python.exe scripts/plot_topology.py
+& $gpu scripts/summarize_study.py --pattern gpu_pipe441.jsonl gpu_rep441.jsonl --baseline direct_pipeline_decay --output results/pipe_fast.json
+& $gpu scripts/summarize_study.py --pattern gpu_pipeweak441.jsonl gpu_slowrep441.jsonl --baseline direct_pipeline_decay --output results/pipe_weak.json
+```
+
+新开发种子 449–452 用于在未参与规则设计的排班上验证。两个固定方法都运行，按预测选中其中一条的轨迹。中间带宽还通过 `adaptive` 入口再独立训练一次，验证选择与整条曲线。从单个任务开始可运行 `& $gpu scripts/run.py --device cuda --deterministic --method adaptive --seeds 449 --no-log`。
+
+```powershell
+$probe = @("--every-update", "--cuda-curve", "--seeds", "449,450,451,452")
+& $gpu @study @probe --phase gpu_routemid449 --wan-mbps 1.5 3 --methods direct_pipeline_decay edge_rank8_ef adaptive
+& $gpu @study @probe --phase gpu_routeweak449 --wan-mbps 1 2 --methods direct_pipeline_decay edge_rank8_ef
+& $gpu @study @probe --phase gpu_routefast449 --wan-mbps 5 10 --methods direct_pipeline_decay edge_rank8_ef
+& $gpu scripts/check_schedule.py --pattern "gpu_route*449.jsonl"
+```
 
 <a name="replay"></a>
 

@@ -10,11 +10,12 @@ from summarize_study import convergence
 def main() -> None:
     plt.rcParams["font.family"] = ["DejaVu Sans", "Microsoft YaHei"]
     ink, muted, blue, teal = "#102c40", "#496476", "#175681", "#047767"
-    methods = ["direct_rank8_ef", "edge_rank8_ef"]
+    methods = ["direct_pipeline_decay", "edge_rank8_ef"]
     networks = [(5, "gpu_rep441"), (1, "gpu_slowrep441")]
     groups = []
     for rate, phase in networks:
-        rows = load_records(Path(f"results/{phase}.jsonl"))
+        pipe = "gpu_pipe441" if rate == 5 else "gpu_pipeweak441"
+        rows = load_records(Path(f"results/{phase}.jsonl")) + load_records(Path(f"results/{pipe}.jsonl"))
         for method in methods:
             runs = sorted((r for r in rows if r["method"] == method), key=lambda r: r["seed"])
             assert [r["seed"] for r in runs] == list(range(441, 449))
@@ -29,7 +30,7 @@ def main() -> None:
 
     fig = plt.figure(figsize=(13.5, 6.6), facecolor="white")
     fig.text(.048, .907, "回传带宽降低后，两站缓冲的相对得分上升", color=ink, size=20, weight="bold")
-    fig.text(.049, .844, "Fashion-MNIST 验证集   /   441–448 同一组开发种子   /   180 模拟秒   /   终端秩 8 上传并保留残差",
+    fig.text(.049, .844, "Fashion-MNIST 验证集   /   441–448 同一组开发种子   /   180 模拟秒   /   终端秩 8 上传、残差反馈、按版本降权",
              color=muted, size=11.5)
     score = fig.add_axes([.086, .223, .297, .476])
     costs = fig.add_axes([.592, .223, .218, .476])
@@ -37,7 +38,7 @@ def main() -> None:
         panel.spines[:].set_visible(False)
         panel.tick_params(length=0, pad=6, colors=muted, labelsize=10.5)
         panel.set_axisbelow(True)
-    for x, title in ((.048, "两站缓冲相对同步直连的终点差（百分点）"), (.441, "链路和拓扑"),
+    for x, title in ((.048, "两站缓冲相对流水直连的 F1 差（百分点）"), (.441, "链路和拓扑"),
                      (.591, "平均流量（MiB）"), (.823, "WAN / 总计"), (.919, "稳达 0.88")):
         fig.text(x, .755, title, color=ink, size=11.3, weight="bold")
     deltas = [
@@ -45,7 +46,7 @@ def main() -> None:
         for i in (0, 2)
     ]
     score.grid(axis="y", color="#e2eaf0")
-    score.set(ylim=(-1, 2.85), yticks=[-1, 0, 1, 2], xlim=(-.32, 1.32))
+    score.set(ylim=(-2, 2.15), yticks=[-2, -1, 0, 1, 2], xlim=(-.32, 1.32))
     score.set_xticks([0, 1], ["默认  5/10", "弱回传  1/2"])
     score.axhline(0, color="#7c8f9d", lw=1.3)
     for pair in zip(*deltas, strict=True):
@@ -58,7 +59,7 @@ def main() -> None:
     costs.set(xlim=(0, 105), xticks=range(0, 101, 25), ylim=(-.7, 4.1), yticks=[])
     costs.grid(axis="x", color="#e2eaf0")
     for i, (y, runs) in enumerate(zip((3.55, 2.62, .9, -.03), groups, strict=True)):
-        site = ("同步直连", "两站缓冲")[i % 2]
+        site = ("流水直连", "两站缓冲")[i % 2]
         rate = "5/10" if i < 2 else "1/2"
         wan = mean(r["wan_mb"] for r in runs)
         total = mean(r["total_mb"] for r in runs)
