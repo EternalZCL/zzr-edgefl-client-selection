@@ -1,4 +1,4 @@
-"""Replay short-step selection and billing from validation logs without training."""
+"""Replay edge selection and billing from validation logs without training."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,18 +21,22 @@ def replay(row: dict) -> dict:
     cfg, opts, seed = row["config"], row["method_kwargs"], row["seed"]
     if row["split"] != "val" or row["status"] != "complete":
         raise ValueError("Only completed validation runs can be replayed")
-    if opts.get("local_step_policy") != "short" or opts.get("uplink_format", "topk") != "topk":
-        raise ValueError("Expected short-step training and sparse WAN uploads")
+    if not row["mechanism_trace"]:
+        raise ValueError("Expected a fusion run with completed cloud syncs")
     ds = cfg["dataset"]
     count = ds["num_clients"] // ds["num_edges"]
     edges = {i: list(range(i * count, (i + 1) * count)) for i in range(ds["num_edges"])}
     meter = build_accountant(cfg, edges, seed)
     speeds = meter.client_multipliers
-    # For the fixed three equally populated tiers the slowest client sets
-    # the common short-step count. Each completed batch must pay for all clients.
-    middle = sorted(speeds.values())[len(speeds) // 2]
-    steps = int(opts.get("local_steps", 10) * middle / max(speeds.values()))
-    steps = max(1, min(steps, meter.max_local_steps_per_sync))
+    policy = opts.get("local_step_policy", "fixed")
+    steps = dict.fromkeys(speeds, opts.get("local_steps", 10))
+    if policy != "fixed":
+        middle = median(speeds.values())
+        for cid, speed in speeds.items():
+            count = int(steps[cid] * middle / speed)
+            steps[cid] = max(1, min(count, meter.max_local_steps_per_sync))
+        if policy == "short":
+            steps = dict.fromkeys(speeds, min(steps.values()))
     rounds = opts.get("edge_rounds_per_cloud", 3)
     schedule = client_batches(
         edges, speeds, seed=seed, sampling=opts.get("client_sampling", "uniform"),
@@ -43,7 +47,11 @@ def replay(row: dict) -> dict:
     down = dense_bytes(model, 32 if opts.get("rounding_only") else opts.get("cloud_downlink_bits", 32))
     params = sum(t.numel() for t in model.values())
     k = max(1, round(params * opts.get("topk_ratio", 0.15)))
-    sparse = sparse_bytes(k, params, opts.get("value_bits", 16))
+    if opts.get("uplink_format") == "dense_int8":
+        upload = dense_bytes(model, 8)
+    else:
+        upload = sparse_bytes(k, params, opts.get("value_bits", 16))
+    edge_uploads = dict.fromkeys(edges, upload + SAMPLE_COUNT_BYTES)
 
     slow_batches = 0
     groups = {eid: set() for eid in edges}
@@ -51,13 +59,15 @@ def replay(row: dict) -> dict:
     active_batches = 0
     synced_batches = 0
     trace = row["mechanism_trace"]
+    average_start = opts.get("average_from_fraction")
+    average_count = 0
     while True:
         seen = set()
         for _ in range(rounds):
             selected = next(schedule)
             clients = [cid for group in selected.values() for cid in group]
             if not meter.charge_edge_round(
-                dict.fromkeys(clients, steps), lan, dict.fromkeys(clients, lan + SAMPLE_COUNT_BYTES)
+                {cid: steps[cid] for cid in clients}, lan, dict.fromkeys(clients, lan + SAMPLE_COUNT_BYTES)
             ):
                 break
             slow_batches += max(speeds[cid] for cid in clients) == max(speeds.values())
@@ -67,10 +77,13 @@ def replay(row: dict) -> dict:
                     groups[eid].add(tuple(group))
             seen.update(clients)
         else:
-            if not meter.charge_edge_to_cloud_sync(list(edges), down, dict.fromkeys(edges, sparse + SAMPLE_COUNT_BYTES)):
+            if not meter.charge_edge_to_cloud_sync(list(edges), down, edge_uploads):
                 break
             point = trace[meter.cloud_syncs - 1]
+            if average_start is not None and meter.total_time_s >= average_start * meter.time_budget_s:
+                average_count += 1
             expected = {
+                "output_average_count": average_count,
                 "cloud_sync": meter.cloud_syncs, "unique_clients": len(seen),
                 "local_steps_so_far": meter.total_local_steps,
                 "lan_bytes_so_far": meter.lan_bytes, "wan_bytes_so_far": meter.wan_bytes,
@@ -98,14 +111,14 @@ def replay(row: dict) -> dict:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pattern", default="zzr_scope_*.jsonl", help="Glob under results/")
+    parser.add_argument("--pattern", default="team_val.jsonl", help="Glob under results/")
     parser.add_argument("--methods", nargs="+")
     args = parser.parse_args()
     groups = defaultdict(list)
     for path in sorted((ROOT / "results").glob(args.pattern)):
         for line in path.read_text(encoding="utf-8").splitlines():
             record = json.loads(line)
-            if args.methods is None or record["method"] in args.methods:
+            if record.get("mechanism_trace") and (args.methods is None or record["method"] in args.methods):
                 groups[record["alpha"], record["method"]].append(replay(record))
     if not groups:
         parser.error("No matching records")

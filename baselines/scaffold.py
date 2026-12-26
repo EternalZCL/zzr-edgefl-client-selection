@@ -21,7 +21,8 @@ def run_scaffold(ctx: RunContext) -> torch.nn.Module:
 
     global_model = build_model(num_classes=num_classes)
     global_model.load_state_dict(clone_state(ctx.initial_model.state_dict()))
-    local_model = build_model(num_classes=num_classes)
+    device = ctx.cfg.get("device", "cpu")
+    local_model = build_model(num_classes=num_classes).to(device)
 
     client_ids = sorted(ctx.client_train.keys())
     num_clients = len(client_ids)
@@ -49,6 +50,7 @@ def run_scaffold(ctx: RunContext) -> torch.nn.Module:
         sum_delta_y = clone_state(zero_state)
         sum_delta_c = clone_state(zero_state)
 
+        control = {k: v.to(device) for k, v in server_c.items()}
         for cid in selected:
             local_model.load_state_dict(old_state)
             local_model.train()
@@ -56,17 +58,18 @@ def run_scaffold(ctx: RunContext) -> torch.nn.Module:
             n = len(y_data)
             ci = client_c[cid]
 
-            for _ in range(local_steps):
-                idx = torch.randint(0, n, (min(batch_size, n),), generator=client_rngs[cid])
+            local_control = {k: v.to(device) for k, v in ci.items()}
+            indices = torch.randint(n, (local_steps, min(batch_size, n)), generator=client_rngs[cid])
+            for xb, yb in zip(x_data[indices].to(device), y_data[indices].to(device)):
                 local_model.zero_grad(set_to_none=True)
-                loss = F.cross_entropy(local_model(x_data[idx]), y_data[idx])
+                loss = F.cross_entropy(local_model(xb), yb)
                 loss.backward()
                 with torch.no_grad():
                     for name, param in local_model.named_parameters():
                         if param.grad is not None:
-                            param.sub_(lr * (param.grad + server_c[name] - ci[name]))
+                            param.sub_(lr * (param.grad + control[name] - local_control[name]))
 
-            new_state = clone_state(local_model.state_dict())
+            new_state = {k: v.cpu() for k, v in local_model.state_dict().items()}
             scale = 1.0 / (local_steps * lr)
             for k in old_state:
                 dy = new_state[k] - old_state[k]

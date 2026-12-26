@@ -21,9 +21,7 @@ class CombinedStabilityTests(unittest.TestCase):
         self.assertTrue(torch.equal(decoded["weight"], state["weight"].half().float()))
         self.assertFalse(torch.equal(decoded["weight"], state["weight"]))
         self.assertEqual(dense_bytes(state, 16), state["weight"].numel() * 2)
-        copied = downlink_state(state, 32)
-        self.assertTrue(torch.equal(copied["weight"], state["weight"]))
-
+        self.assertTrue(torch.equal(downlink_state(state, 32)["weight"], state["weight"]))
 
     def test_lan_payload_and_both_decoded_directions_reach_training_and_aggregation(self):
         from types import SimpleNamespace
@@ -57,7 +55,7 @@ class CombinedStabilityTests(unittest.TestCase):
                     return uploaded
 
                 with patch("tracks.combined.build_model", side_effect=lambda **kw: torch.nn.Linear(3, 1, bias=False)), \
-                     patch("tracks.combined.local_sgd_steps", side_effect=train), \
+                     patch("core.local_train.local_sgd_steps", side_effect=train), \
                      patch("tracks.combined.weighted_average", wraps=weighted_average) as aggregate:
                     run_combined(ctx, clients_per_edge=1, edge_rounds_per_cloud=1, lan_bits=bits)
                 call = accountant.charge_edge_round.call_args_list[0]

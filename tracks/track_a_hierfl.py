@@ -15,7 +15,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from core.local_train import local_sgd_steps, weighted_average
+from core.local_train import LocalTrainer, weighted_average
 from core.model import build_model, clone_state
 from core.network import SAMPLE_COUNT_BYTES, dense_bytes
 from core.runner import RunContext
@@ -28,14 +28,11 @@ def run_track_a_hierfl(
     local_steps: int = 10,
     prox_mu: float = 0.02,
 ) -> torch.nn.Module:
-    tr_cfg = ctx.cfg["training"]
-    lr = float(tr_cfg["lr"])
-    batch_size = int(tr_cfg["batch_size"])
     num_classes = int(ctx.cfg["model"]["num_classes"])
 
     global_model = build_model(num_classes=num_classes)
     global_model.load_state_dict(clone_state(ctx.initial_model.state_dict()))
-    local_model = build_model(num_classes=num_classes)
+    trainer = LocalTrainer(ctx.initial_model, ctx.cfg, prox_mu)
 
     edge_ids = sorted(ctx.edge_clients.keys())
     client_ids = sorted(ctx.client_train.keys())
@@ -72,17 +69,7 @@ def run_track_a_hierfl(
                 updates = []
                 weights = []
                 for cid in chosen:
-                    local_model.load_state_dict(anchor)
-                    st = local_sgd_steps(
-                        local_model,
-                        ctx.client_train[cid],
-                        steps=local_steps,
-                        lr=lr,
-                        batch_size=batch_size,
-                        rng=client_rngs[cid],
-                        prox_mu=prox_mu,
-                        anchor_state=anchor,
-                    )
+                    st = trainer.train(anchor, ctx.client_train[cid], local_steps, client_rngs[cid])
                     updates.append(st)
                     w = float(len(ctx.client_train[cid][1]))
                     weights.append(w)

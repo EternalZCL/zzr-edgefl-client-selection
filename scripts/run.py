@@ -30,7 +30,6 @@ def check_seeds(cfg: dict, seeds: list[int], split: str) -> None:
 
 
 def run_method(method: str, cfg: dict, seed: int, split: str, *, diagnostics: bool = False) -> dict:
-    check_seeds(cfg, [seed], split)
     trace = []
     if method == "local_only":
         record = run_local_only_reference(cfg, seed, split=split)
@@ -60,9 +59,12 @@ def main() -> None:
     parser.add_argument("--alpha", type=float, default=None, help="Override Dirichlet alpha.")
     parser.add_argument("--budget", type=float, default=None, help="Override time_budget_s.")
     parser.add_argument("--no-log", action="store_true", help="Do not append to results/experiments.jsonl.")
+    parser.add_argument("--device", choices=["cpu", "cuda"])
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    if args.device:
+        cfg["device"] = args.device
     if args.alpha is not None:
         cfg["dataset"]["dirichlet_alpha"] = args.alpha
     if args.budget is not None:

@@ -16,7 +16,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from core.local_train import local_sgd_steps
+from core.local_train import LocalTrainer
 from core.model import build_model, clone_state
 from core.network import SAMPLE_COUNT_BYTES, dense_bytes, sparse_bytes
 from core.runner import RunContext
@@ -64,13 +64,11 @@ def run_track_b_compression(
     tr_cfg = ctx.cfg["training"]
     k_clients = int(tr_cfg["clients_per_round"])
     local_steps = int(tr_cfg["local_steps"])
-    lr = float(tr_cfg["lr"])
-    batch_size = int(tr_cfg["batch_size"])
     num_classes = int(ctx.cfg["model"]["num_classes"])
 
     global_model = build_model(num_classes=num_classes)
     global_model.load_state_dict(clone_state(ctx.initial_model.state_dict()))
-    local_model = build_model(num_classes=num_classes)
+    trainer = LocalTrainer(ctx.initial_model, ctx.cfg)
 
     client_ids = sorted(ctx.client_train.keys())
     select_rng = np.random.default_rng(ctx.seed * 31 + 7)
@@ -99,15 +97,7 @@ def run_track_b_compression(
         total_weight = 0.0
 
         for cid in selected:
-            local_model.load_state_dict(old_state)
-            new_state = local_sgd_steps(
-                local_model,
-                ctx.client_train[cid],
-                steps=local_steps,
-                lr=lr,
-                batch_size=batch_size,
-                rng=client_rngs[cid],
-            )
+            new_state = trainer.train(old_state, ctx.client_train[cid], local_steps, client_rngs[cid])
             delta = _flatten_state(new_state) - old_flat
             if use_error_feedback:
                 delta = delta + residuals[cid]

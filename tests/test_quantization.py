@@ -16,27 +16,30 @@ from tracks.track_b_compression import _topk_compress
 class TestDenseInt8(unittest.TestCase):
     def test_zero_training_delta_does_not_feed_downlink_rounding_back_to_cloud(self):
         cfg = load_config()
-        cfg["system"]["time_budget_s"] = 5.0
+        cfg["system"]["time_budget_s"] = 10.0
         edges = {e: list(range(6 * e, 6 * e + 6)) for e in range(4)}
-        meter = build_accountant(cfg, edges, seed=1)
         initial = build_model(seed=1)
         data = {i: (torch.empty(0), torch.zeros(1, dtype=torch.long)) for i in range(24)}
-        ctx = RunContext(cfg, 1, data, edges, meter, initial, lambda model: None)
 
         def no_update(model, local_data, **kwargs):
             return clone_state(model.state_dict())
 
-        with patch("tracks.combined.local_sgd_steps", side_effect=no_update):
-            output = run_combined(ctx, **COMPACT_OPTIONS)
-        self.assertGreaterEqual(meter.cloud_syncs, 2)
         state = initial.state_dict()
-        for name, value in output.state_dict().items():
-            self.assertTrue(torch.equal(value, state[name]), name)
-        size = dense_bytes(state, bits=8)
         n = sum(t.numel() for t in state.values())
         up = sparse_bytes(round(n * 0.15), n, value_bits=16)
-        self.assertEqual(meter.lan_bytes, meter.edge_rounds * 8 * (2 * size + SAMPLE_COUNT_BYTES))
-        self.assertEqual(meter.wan_bytes, meter.cloud_syncs * 4 * (size + up + SAMPLE_COUNT_BYTES))
+        for options in (COMPACT_OPTIONS, {"cloud_downlink_bits": 16}):
+            with self.subTest(options=options):
+                meter = build_accountant(cfg, edges, seed=1)
+                ctx = RunContext(cfg, 1, data, edges, meter, initial, lambda model: None)
+                with patch("core.local_train.local_sgd_steps", side_effect=no_update):
+                    output = run_combined(ctx, **options)
+                self.assertGreaterEqual(meter.cloud_syncs, 2)
+                for name, value in output.state_dict().items():
+                    self.assertTrue(torch.equal(value, state[name]), name)
+                lan = dense_bytes(state, options.get("lan_bits", 32))
+                down = dense_bytes(state, options["cloud_downlink_bits"])
+                self.assertEqual(meter.lan_bytes, meter.edge_rounds * 8 * (2 * lan + SAMPLE_COUNT_BYTES))
+                self.assertEqual(meter.wan_bytes, meter.cloud_syncs * 4 * (down + up + SAMPLE_COUNT_BYTES))
 
     def test_topk_rejects_unimplemented_bitwidth(self) -> None:
         with self.assertRaises(ValueError):

@@ -46,6 +46,17 @@ def configure_cpu(num_threads: int = 4) -> None:
     torch.set_num_threads(max(1, min(num_threads, torch.get_num_threads())))
 
 
+def configure_runtime(cfg: dict) -> None:
+    configure_cpu(4)
+    if cfg.get("device", "cpu") == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA requires a GPU-enabled PyTorch environment")
+        if cfg["dataset"]["min_samples_per_client"] < cfg["training"]["batch_size"]:
+            raise ValueError("CUDA graph replay requires a full batch at every client")
+        torch.backends.cudnn.allow_tf32 = False
+        torch.backends.cudnn.deterministic = True
+
+
 def run_experiment(
     method_name: str,
     method_fn: Callable[[RunContext], torch.nn.Module],
@@ -63,7 +74,7 @@ def run_experiment(
     if budget_override is not None:
         run_cfg["system"]["time_budget_s"] = float(budget_override)
 
-    configure_cpu(4)
+    configure_runtime(run_cfg)
     np.random.seed(seed)
     torch.manual_seed(seed)
 

@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.dev_study import load_config, run_study
+from core.runner import load_config
+from scripts.dev_study import run_study
+from scripts.summarize_study import compare_records
 
 
 METHODS = [
@@ -27,13 +29,19 @@ METHODS = [
 ]
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--jobs", type=int, default=1)
-    parser.add_argument("--output", type=Path, default=Path("results/team_val.jsonl"))
-    args = parser.parse_args()
-    cfg = load_config()
-    records = run_study(cfg, METHODS, cfg["seeds"]["dev"], "team_val", args.output, args.jobs)
+def summarize_team(records: list[dict]) -> dict:
+    cfg = records[0]["config"]
+    seeds = sorted(cfg["seeds"]["dev"])
+    expected = {(method, seed) for method in METHODS for seed in seeds}
+    observed = {(row["method"], row["seed"]) for row in records}
+    if observed != expected or len(records) != len(expected):
+        raise ValueError(f"Expected one run per method and seed. Missing: {expected - observed}")
+    for row in records:
+        if row["status"] != "complete" or row["split"] != "val" or row["config"] != cfg:
+            raise ValueError("Team results must share the same validation protocol")
+        if row["total_time_s"] > cfg["system"]["time_budget_s"]:
+            raise ValueError(f"Over budget: {row['method']}, seed {row['seed']}")
+
     summary_rows = []
     for name in METHODS:
         recs = sorted((r for r in records if r["method"] == name), key=lambda r: r["seed"])
@@ -44,6 +52,7 @@ def main() -> None:
             "f1_std": float(np.std([r["macro_f1"] for r in recs])),
             "acc_mean": float(np.mean([r["accuracy"] for r in recs])),
             "worst20_cli": float(np.mean([r["worst20_client_acc"] for r in recs])),
+            "lan_mb": float(np.mean([r["lan_mb"] for r in recs])),
             "wan_mb": float(np.mean([r["wan_mb"] for r in recs])),
             "total_mb": float(np.mean([r["total_mb"] for r in recs])),
             "cloud_syncs": float(np.mean([r.get("cloud_syncs", 0) for r in recs])),
@@ -58,9 +67,51 @@ def main() -> None:
             f"Syncs={row['cloud_syncs']:4.1f}/{row['edge_rounds']:4.1f} | Wall={row['wall_s']:4.1f}s"
         )
 
-    summary = args.output.with_name(args.output.stem + "_summary.json")
-    summary.write_text(json.dumps(summary_rows, indent=2), encoding="utf-8")
+    comparisons = {}
+    for name, base, candidate in [
+        ("polar", "compact_aligned", "aligned_polar"),
+        ("average", "compact_aligned", "aligned_tailavg"),
+        ("polar_after_average", "aligned_tailavg", "aligned_polar_tailavg"),
+        ("average_after_polar", "aligned_polar", "aligned_polar_tailavg"),
+        ("lan16", "combined_fp16_tailavg", "combined_lan16_tailavg"),
+        ("period", "combined_lan16_tailavg", "combined_lan16_tailavg_k2"),
+        ("polar_on_lan16", "combined_lan16_tailavg_k2", "lan16_polar_tailavg_k2"),
+    ]:
+        comparison = compare_records(
+            records, base, candidate=candidate, seeds=seeds, alpha=cfg["dataset"]["dirichlet_alpha"],
+        )
+        [pair] = comparison["comparisons"]
+        comparisons[name] = pair
+        print(f"{name}: {100 * pair['paired_delta']:+.3f} pp, {pair['positive_seeds']}/{len(seeds)} wins")
+
+    # Difference in differences, evaluated within each seed before averaging.
+    interaction = [
+        joint - alone for joint, alone in zip(
+            comparisons["average_after_polar"]["paired_deltas"],
+            comparisons["average"]["paired_deltas"], strict=True,
+        )
+    ]
+    return {
+        "config": cfg, "seeds": seeds, "methods": summary_rows, "comparisons": comparisons,
+        "interaction_by_seed": dict(zip(seeds, interaction)),
+        "mean_interaction": float(np.mean(interaction)),
+    }
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--output", type=Path, default=Path("results/team_val.jsonl"))
+    parser.add_argument("--device", choices=["cpu", "cuda"])
+    parser.add_argument("--summarize-only", action="store_true", help="Read the existing --output log.")
+    args = parser.parse_args()
+    if args.summarize_only:
+        records = [json.loads(line) for line in args.output.read_text(encoding="utf-8").splitlines()]
+    else:
+        cfg = load_config()
+        if args.device:
+            cfg["device"] = args.device
+        records = run_study(cfg, METHODS, cfg["seeds"]["dev"], "team_val", args.output, args.jobs)
+
+    summary = args.output.with_name(args.output.stem + "_summary.json")
+    summary.write_text(json.dumps(summarize_team(records), indent=2), encoding="utf-8")

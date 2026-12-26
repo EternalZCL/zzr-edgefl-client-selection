@@ -19,8 +19,11 @@ def run_centralized(ctx: RunContext) -> torch.nn.Module:
     ys = torch.cat([xy[1] for xy in ctx.client_train.values()], dim=0)
     n = len(ys)
 
+    device = ctx.cfg.get("device", "cpu")
+    xs, ys = xs.to(device), ys.to(device)
     model = build_model(num_classes=int(ctx.cfg["model"]["num_classes"]), seed=ctx.seed)
     model.load_state_dict(ctx.initial_model.state_dict())
+    model.to(device)
     optimizer = torch.optim.SGD(model.parameters(), lr=lr, momentum=0.9)
     rng = torch.Generator().manual_seed(ctx.seed + 101)
 
@@ -28,7 +31,7 @@ def run_centralized(ctx: RunContext) -> torch.nn.Module:
     epochs = 10
     model.train()
     for _ in range(epochs):
-        perm = torch.randperm(n, generator=rng)
+        perm = torch.randperm(n, generator=rng).to(device)
         for start in range(0, n, batch_size):
             idx = perm[start : start + batch_size]
             optimizer.zero_grad(set_to_none=True)
@@ -37,4 +40,4 @@ def run_centralized(ctx: RunContext) -> torch.nn.Module:
             optimizer.step()
 
     ctx.accountant.total_local_steps += epochs * ((n + batch_size - 1) // batch_size)
-    return model
+    return model.cpu()

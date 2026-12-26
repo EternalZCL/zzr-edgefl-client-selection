@@ -9,9 +9,9 @@ import torch
 
 from core.dataset import load_federated_dataset
 from core.evaluator import evaluate_model
-from core.local_train import local_sgd_steps
+from core.local_train import LocalTrainer
 from core.model import build_model
-from core.runner import configure_cpu
+from core.runner import configure_runtime
 
 
 def run_local_only_reference(
@@ -22,34 +22,24 @@ def run_local_only_reference(
     steps_per_client: int = 120,
 ) -> dict:
     """Train each client independently without communication and return mean single-client metrics."""
-    configure_cpu(4)
+    configure_runtime(cfg)
     np.random.seed(seed)
     torch.manual_seed(seed)
 
     dataset = load_federated_dataset(cfg, seed=seed, alpha_override=alpha_override, split=split)
     eval_data = dataset.eval_data
     num_classes = int(cfg["model"]["num_classes"])
-    tr_cfg = cfg["training"]
 
     init_model = build_model(num_classes=num_classes, seed=seed)
     init_state = {k: v.detach().clone() for k, v in init_model.state_dict().items()}
 
     wall_start = time.perf_counter()
+    trainer = LocalTrainer(init_model, cfg)
     f1s, accs, worst_classes = [], [], []
     for cid, cdata in sorted(dataset.client_train.items()):
-        m = build_model(num_classes=num_classes)
-        m.load_state_dict(init_state)
         gen = torch.Generator().manual_seed(seed * 1000 + cid)
-        updated = local_sgd_steps(
-            m,
-            cdata,
-            steps=steps_per_client,
-            lr=float(tr_cfg["lr"]),
-            batch_size=int(tr_cfg["batch_size"]),
-            rng=gen,
-        )
-        m.load_state_dict(updated)
-        res = evaluate_model(m, eval_data, dataset.client_class_dist, num_classes=num_classes)
+        init_model.load_state_dict(trainer.train(init_state, cdata, steps_per_client, gen))
+        res = evaluate_model(init_model, eval_data, dataset.client_class_dist, num_classes=num_classes)
         f1s.append(res["macro_f1"])
         accs.append(res["accuracy"])
         worst_classes.append(res["worst20_class_f1"])

@@ -29,7 +29,7 @@ def load_records(path: Path) -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate comparison plots from JSONL results.")
-    parser.add_argument("--input", default="results/pathfind.jsonl", help="Input JSONL file.")
+    parser.add_argument("--input", default="results/team_val.jsonl", help="Input JSONL file.")
     parser.add_argument("--outdir", default="results/figures", help="Output directory for figures.")
     args = parser.parse_args()
 
@@ -79,7 +79,7 @@ def main() -> None:
         f1 = float(np.mean([r["macro_f1"] for r in rs]))
         ax.scatter(wan, f1, s=90, label=method)
         ax.annotate(method, (wan, f1), textcoords="offset points", xytext=(6, 4), fontsize=8.5)
-    ax.set_xlabel("累计边-云广域网通信量 WAN (MB)")
+    ax.set_xlabel("累计边-云广域网通信量 WAN (MiB)")
     ax.set_ylabel("最终验证集 Macro-F1")
     ax.set_title("精度与广域网通信开销权衡（越靠左上越优）")
     ax.grid(True, alpha=0.3)

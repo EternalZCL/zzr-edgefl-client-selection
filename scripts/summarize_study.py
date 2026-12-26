@@ -31,6 +31,8 @@ def direction_diagnostics(pairs: list[tuple[dict, dict]]) -> dict:
     differences = []
     for baseline, candidate in pairs:
         cutoff = candidate["time_budget_s"] - candidate["config"]["training"]["eval_interval_s"]
+        if cutoff <= 0 or candidate["mechanism_trace"][-1]["time_s"] < cutoff:
+            return stats
         sync = next(p for p in candidate["mechanism_trace"] if p["time_s"] + 1e-9 >= cutoff)
         point = next(p for p in candidate["curve"] if p["time_s"] == round(sync["time_s"], 2))
         times.append(sync["time_s"])
@@ -56,6 +58,13 @@ def summarize(
         for path in sorted(Path("results").glob(pattern))
         for line in path.read_text(encoding="utf-8").splitlines()
     ]
+    return compare_records(records, baseline_method, seeds=seeds, candidate=candidate, alpha=alpha)
+
+
+def compare_records(
+    records: list[dict], baseline_method: str, *,
+    seeds: list[int] | None = None, candidate: str | None = None, alpha: float | None = None,
+) -> dict:
     records = [
         r for r in records
         if (seeds is None or r["seed"] in seeds)
@@ -63,6 +72,8 @@ def summarize(
         and (candidate is None or r["method"] in (candidate, baseline_method))
     ]
     complete = [r for r in records if r["status"] == "complete"]
+    if not complete:
+        raise ValueError("No completed validation runs match this selection")
     indexed = {(r["alpha"], r["method"], r["seed"]): r for r in complete}
     if len(indexed) != len(complete):
         raise ValueError("Duplicate method/alpha/seed runs: choose a single campaign before summarizing")
@@ -96,134 +107,131 @@ def summarize(
         pairs.sort(key=lambda pair: pair[0]["seed"])
         if any(b["config"] != r["config"] or b["num_params"] != r["num_params"] for b, r in pairs):
             raise ValueError(f"Shared configuration or model size differs for {method}")
-        new_seeds = [(b, r) for b, r in pairs if r["seed"] not in (1, 2)]
-        for group, selected in [("all_paired", pairs), ("new_development_seeds", new_seeds)]:
-            if not selected:
-                continue
-            differences = [r["macro_f1"] - b["macro_f1"] for b, r in selected]
-            n = len(differences)
-            mean = statistics.mean(differences)
-            wins = sum(d > 0 for d in differences)
-            nonzero = sum(d != 0 for d in differences)
-            radius = (
-                float(t.ppf(0.975, n - 1)) * statistics.stdev(differences) / n**0.5
-                if n > 1 else None
-            )
-            result = {
-                "alpha": alpha,
-                "baseline_method": baseline_method,
-                "method": method,
-                "group": group,
-                "seeds": sorted(r["seed"] for _, r in selected),
-                "baseline_f1": statistics.mean(b["macro_f1"] for b, _ in selected),
-                "candidate_f1": statistics.mean(r["macro_f1"] for _, r in selected),
-                "paired_delta": mean,
-                "paired_deltas": differences,
-                "paired_delta_without_best": (
-                    statistics.mean(sorted(differences)[:-1]) if n > 1 else None
+        if not pairs:
+            raise ValueError(f"No paired runs for {baseline_method} and {method} at alpha={alpha}")
+        differences = [r["macro_f1"] - b["macro_f1"] for b, r in pairs]
+        n = len(differences)
+        mean = statistics.mean(differences)
+        wins = sum(d > 0 for d in differences)
+        nonzero = sum(d != 0 for d in differences)
+        radius = (
+            float(t.ppf(0.975, n - 1)) * statistics.stdev(differences) / n**0.5
+            if n > 1 else None
+        )
+        result = {
+            "alpha": alpha,
+            "baseline_method": baseline_method,
+            "method": method,
+            "group": "all_paired",
+            "seeds": sorted(r["seed"] for _, r in pairs),
+            "baseline_f1": statistics.mean(b["macro_f1"] for b, _ in pairs),
+            "candidate_f1": statistics.mean(r["macro_f1"] for _, r in pairs),
+            "paired_delta": mean,
+            "paired_deltas": differences,
+            "paired_delta_without_best": (
+                statistics.mean(sorted(differences)[:-1]) if n > 1 else None
+            ),
+            "positive_seeds": wins,
+            "tied_seeds": n - nonzero,
+            "paired_median": statistics.median(differences),
+            "two_sided_sign_p": binomtest(wins, nonzero).pvalue if nonzero else None,
+            "paired_t_95_ci": [mean-radius, mean+radius] if radius is not None else None,
+            "baseline_worst20": statistics.mean(b["worst20_client_acc"] for b, _ in pairs),
+            "candidate_worst20": statistics.mean(r["worst20_client_acc"] for _, r in pairs),
+            "baseline_wan_mb": statistics.mean(b["wan_mb"] for b, _ in pairs),
+            "candidate_wan_mb": statistics.mean(r["wan_mb"] for _, r in pairs),
+            "baseline_local_steps": statistics.mean(b["total_local_steps"] for b, _ in pairs),
+            "candidate_local_steps": statistics.mean(r["total_local_steps"] for _, r in pairs),
+        }
+        for key in ("total_mb", "cloud_syncs", "worst20_class_f1", "total_time_s"):
+            result[f"baseline_{key}"] = statistics.mean(b[key] for b, _ in pairs)
+            result[f"candidate_{key}"] = statistics.mean(r[key] for _, r in pairs)
+        if all(r["method_kwargs"].get("matrix_mode") and r["mechanism_trace"] for _, r in pairs):
+            result["direction_diagnostics"] = direction_diagnostics(pairs)
+        # Changing cloud arithmetic or only averaging the output cannot affect
+        # the charged schedule. Infer this from options, including new variants.
+        base_opts, variant_opts = (row["method_kwargs"] for row in pairs[0])
+        changed = {
+            key for key in base_opts.keys() | variant_opts.keys()
+            if base_opts.get(key) != variant_opts.get(key)
+        }
+        output_only = changed == {"average_from_fraction"}
+        same_schedule = bool(changed) and changed <= {
+            "average_from_fraction", "matrix_mode", "server_momentum", "momentum_mode",
+            "compensate_at_uplink", "nesterov_server", "weight_batch_deltas",
+        }
+        matched_schedule = (baseline_method, method) == ("compact_aligned", "compact_flexible") or (
+            same_schedule and all(a["mechanism_trace"] and b["mechanism_trace"] for a, b in pairs)
+        )
+        if matched_schedule or (baseline_method, method) in {
+            ("combined_short", "combined_short_decay"),
+            ("combined_short_unnormalized", "combined_short_decay"),
+            ("short_cycle", "short_deferred"),
+            ("short_cycle", "short_rounded_cycle"),
+        }:
+            for base, candidate in pairs:
+                if any(base[key] != candidate[key] for key in accounting_fields):
+                    raise ValueError(f"Accounting mismatch for {method} seed {base['seed']}")
+            result["accounting_matches"] = True
+            if matched_schedule:
+                for base, variant in pairs:
+                    fields = ("cloud_sync", "time_s", "unique_clients", "local_steps_so_far",
+                              "lan_bytes_so_far", "wan_bytes_so_far", "server_step_scale")
+                    for a, b in zip(base["mechanism_trace"], variant["mechanism_trace"], strict=True):
+                        if any(a[k] != b[k] for k in fields):
+                            raise ValueError(f"Different schedule costs at sync {a['cloud_sync']}")
+                result["per_sync_accounting_matches"] = True
+            baseline_variation = []
+            candidate_variation = []
+            for base, candidate in pairs:
+                cutoff = 0.75 * base["time_budget_s"]
+                for record, variations in (
+                    (base, baseline_variation), (candidate, candidate_variation)
+                ):
+                    scores = [
+                        point["macro_f1"] for point in record["curve"]
+                        if point["time_s"] >= cutoff
+                    ]
+                    variations.append(statistics.pstdev(scores))
+            result["posthoc_last_quarter_curve_std"] = {
+                "baseline_mean": statistics.mean(baseline_variation),
+                "candidate_mean": statistics.mean(candidate_variation),
+                "lower_variation_seeds": sum(
+                    c < b for b, c in zip(baseline_variation, candidate_variation)
                 ),
-                "positive_seeds": wins,
-                "tied_seeds": n - nonzero,
-                "paired_median": statistics.median(differences),
-                "two_sided_sign_p": binomtest(wins, nonzero).pvalue if nonzero else None,
-                "paired_t_95_ci": [mean-radius, mean+radius] if radius is not None else None,
-                "baseline_worst20": statistics.mean(b["worst20_client_acc"] for b, _ in selected),
-                "candidate_worst20": statistics.mean(r["worst20_client_acc"] for _, r in selected),
-                "baseline_wan_mb": statistics.mean(b["wan_mb"] for b, _ in selected),
-                "candidate_wan_mb": statistics.mean(r["wan_mb"] for _, r in selected),
-                "baseline_local_steps": statistics.mean(b["total_local_steps"] for b, _ in selected),
-                "candidate_local_steps": statistics.mean(r["total_local_steps"] for _, r in selected),
             }
-            for key in ("total_mb", "cloud_syncs", "worst20_class_f1", "total_time_s"):
-                result[f"baseline_{key}"] = statistics.mean(b[key] for b, _ in selected)
-                result[f"candidate_{key}"] = statistics.mean(r[key] for _, r in selected)
-            if all(r["method_kwargs"].get("matrix_mode") for _, r in selected):
-                result["direction_diagnostics"] = direction_diagnostics(selected)
-            matched_schedule = (baseline_method, method) in {
-                ("compact_aligned", "compact_flexible"),
-                ("compact_aligned", "aligned_mass"),
-                ("compact_aligned", "aligned_raw_anchor"),
-                ("compact_aligned", "aligned_nesterov"),
-                ("compact_aligned", "aligned_polar"),
-                ("compact_aligned", "aligned_root"),
-                ("aligned_root", "aligned_polar"),
-                ("aligned_raw_anchor", "aligned_polar"),
-                ("short_compact_cycle", "cycle_polar"),
-                ("short_compact_cycle", "cycle_mass"),
-            }
-            if matched_schedule or (baseline_method, method) in {
-                ("combined_short", "combined_short_decay"),
-                ("combined_short_unnormalized", "combined_short_decay"),
-                ("short_cycle", "short_deferred"),
-                ("short_cycle", "short_rounded_cycle"),
-            }:
-                for base, candidate in selected:
-                    if any(base[key] != candidate[key] for key in accounting_fields):
-                        raise ValueError(f"Accounting mismatch for {method} seed {base['seed']}")
-                result["accounting_matches"] = True
-                if matched_schedule:
-                    for base, variant in selected:
-                        fields = ("cloud_sync", "time_s", "unique_clients", "local_steps_so_far",
-                                  "lan_bytes_so_far", "wan_bytes_so_far", "server_step_scale")
-                        for a, b in zip(base["mechanism_trace"], variant["mechanism_trace"], strict=True):
-                            if any(a[k] != b[k] for k in fields):
-                                raise ValueError(f"Different schedule costs at sync {a['cloud_sync']}")
-                    result["per_sync_accounting_matches"] = True
-                baseline_variation = []
-                candidate_variation = []
-                for base, candidate in selected:
-                    cutoff = 0.75 * base["time_budget_s"]
-                    for record, variations in (
-                        (base, baseline_variation), (candidate, candidate_variation)
-                    ):
-                        scores = [
-                            point["macro_f1"] for point in record["curve"]
-                            if point["time_s"] >= cutoff
-                        ]
-                        variations.append(statistics.pstdev(scores))
-                result["posthoc_last_quarter_curve_std"] = {
-                    "baseline_mean": statistics.mean(baseline_variation),
-                    "candidate_mean": statistics.mean(candidate_variation),
-                    "lower_variation_seeds": sum(
-                        c < b for b, c in zip(baseline_variation, candidate_variation)
-                    ),
-                }
-            if (baseline_method, method) in {
-                ("short_deferred", "short_parallel"),
-                ("short_rounded_cycle", "short_compact_cycle"),
-            }:
-                # Under the same anchor, check alignment before either run starts decay.
-                same_fields = [
-                    "cloud_sync", "local_steps_so_far", "unique_clients", "delta_norm",
-                    "velocity_norm", "delta_velocity_cosine",
-                ]
-                if baseline_method == "short_deferred":
-                    same_fields.extend(["lan_bytes_so_far", "wan_bytes_so_far"])
-                prefix_lengths = []
-                for base, candidate in selected:
-                    prefix = 0
-                    for b, c in zip(base["mechanism_trace"], candidate["mechanism_trace"]):
-                        if min(b["server_step_scale"], c["server_step_scale"]) < 1:
-                            break
-                        for key in same_fields:
-                            if b[key] != c[key]:
-                                raise ValueError(f"Different initial {key} at sync {b['cloud_sync']}")
-                        prefix += 1
-                    if not prefix:
-                        raise ValueError("No pre-decay syncs available for trajectory comparison")
-                    prefix_lengths.append(prefix)
-                result["matched_pre_decay_syncs"] = prefix_lengths
-            if method == "combined_tail_average" and baseline_method == "combined":
-                for base, candidate in selected:
-                    assert base["config"] == candidate["config"]
-                    assert all(base[key] == candidate[key] for key in accounting_fields)
-                    assert len(base["mechanism_trace"]) == len(candidate["mechanism_trace"])
-                    assert all(
-                        all(b[key] == c[key] for key in trace_fields)
-                        for b, c in zip(base["mechanism_trace"], candidate["mechanism_trace"])
-                    )
-                result["accounting_and_training_diagnostics_match"] = True
-            comparisons.append(result)
+        if (baseline_method, method) in {
+            ("short_deferred", "short_parallel"),
+            ("short_rounded_cycle", "short_compact_cycle"),
+        }:
+            # Under the same anchor, check alignment before either run starts decay.
+            same_fields = [
+                "cloud_sync", "local_steps_so_far", "unique_clients", "delta_norm",
+                "velocity_norm", "delta_velocity_cosine",
+            ]
+            if baseline_method == "short_deferred":
+                same_fields.extend(["lan_bytes_so_far", "wan_bytes_so_far"])
+            prefix_lengths = []
+            for base, candidate in pairs:
+                prefix = 0
+                for b, c in zip(base["mechanism_trace"], candidate["mechanism_trace"]):
+                    if min(b["server_step_scale"], c["server_step_scale"]) < 1:
+                        break
+                    for key in same_fields:
+                        if b[key] != c[key]:
+                            raise ValueError(f"Different initial {key} at sync {b['cloud_sync']}")
+                    prefix += 1
+                if not prefix:
+                    raise ValueError("No pre-decay syncs available for trajectory comparison")
+                prefix_lengths.append(prefix)
+            result["matched_pre_decay_syncs"] = prefix_lengths
+        if matched_schedule and output_only:
+            for base, candidate in pairs:
+                for a, b in zip(base["mechanism_trace"], candidate["mechanism_trace"], strict=True):
+                    if any(a[key] != b[key] for key in trace_fields):
+                        raise ValueError(f"Averaged output affected training at sync {a['cloud_sync']}")
+            result["accounting_and_training_diagnostics_match"] = True
+        comparisons.append(result)
     return {
         "complete_runs": len(complete),
         "failed_runs": [r for r in records if r["status"] != "complete"],
@@ -234,12 +242,12 @@ def summarize(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pattern", default="zzr_stability*.jsonl", help="Input glob within results/")
+    parser.add_argument("--pattern", default="team_val.jsonl", help="Input glob within results/")
     parser.add_argument("--baseline", default="combined")
     parser.add_argument("--candidate", help="Restrict to a single paired comparison")
     parser.add_argument("--alpha", type=float)
     parser.add_argument("--seeds", help="Comma-separated seed numbers for a fixed cohort")
-    parser.add_argument("--output", default="results/zzr_stability_summary.json")
+    parser.add_argument("--output", default="results/team_pairs.json")
     args = parser.parse_args()
     result = summarize(
         args.pattern, args.baseline, candidate=args.candidate, alpha=args.alpha,

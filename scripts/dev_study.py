@@ -17,7 +17,9 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import torch
 
-from scripts.run import ALL_METHODS, check_seeds, load_config, run_method
+from core.dataset import prepare_data
+from core.runner import load_config
+from scripts.run import ALL_METHODS, check_seeds, run_method
 
 
 def run_trial(cfg: dict, method: str, seed: int) -> dict:
@@ -30,8 +32,6 @@ def run_trial(cfg: dict, method: str, seed: int) -> dict:
 def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
               output: Path, jobs: int) -> list[dict]:
     check_seeds(cfg, seeds, "val")
-    if output.exists():
-        raise FileExistsError(f"Choose a new study log to keep paired runs separate: {output}")
     relevant_paths = [
         "core", "baselines", "tracks", "scripts", "configs", "tests", "pyproject.toml", "uv.lock",
     ]
@@ -44,6 +44,7 @@ def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
             "Commit experiment code and configuration before recording runs:\n" + dirty
         )
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    prepare_data(Path(cfg["dataset"]["data_dir"]), "val")
     output.parent.mkdir(parents=True, exist_ok=True)
     metadata = {
         "phase": phase, "source_commit": revision,
@@ -53,6 +54,10 @@ def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
             "numpy": np.__version__, "platform": platform.platform(), "threads": 4,
         },
     }
+    if cfg.get("device") == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA requires a GPU-enabled PyTorch environment")
+        metadata["environment"]["gpu"] = torch.cuda.get_device_name()
     records = []
     with output.open("x", encoding="utf-8") as log, ProcessPoolExecutor(max_workers=jobs) as pool:
         trials = {
@@ -93,8 +98,11 @@ if __name__ == "__main__":
     parser.add_argument("--phase", required=True)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--device", choices=["cpu", "cuda"])
     args = parser.parse_args()
     cfg = load_config()
+    if args.device:
+        cfg["device"] = args.device
     if args.alpha is not None:
         cfg["dataset"]["dirichlet_alpha"] = args.alpha
     seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else cfg["seeds"]["dev"]

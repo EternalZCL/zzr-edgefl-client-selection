@@ -73,6 +73,7 @@ class TestCoreJudge(unittest.TestCase):
 
     def test_run_context_has_no_val_or_test_fields(self) -> None:
         field_names = set(RunContext.__dataclass_fields__.keys())
+        self.assertNotIn("eval_data", field_names)
         self.assertNotIn("val_data", field_names)
         self.assertNotIn("test_data", field_names)
 

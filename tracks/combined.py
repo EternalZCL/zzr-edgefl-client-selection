@@ -10,7 +10,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from core.local_train import local_sgd_steps, weighted_average
+from core.local_train import LocalTrainer, weighted_average
 from core.model import build_model, clone_state
 from core.network import SAMPLE_COUNT_BYTES, dense_bytes, sparse_bytes
 from core.runner import RunContext
@@ -75,14 +75,11 @@ def run_combined(
         raise ValueError("average_from_fraction must be in [0, 1)")
     if local_step_policy not in ("fixed", "matched_time", "short"):
         raise ValueError("local_step_policy must be 'fixed', 'matched_time' or 'short'")
-    tr_cfg = ctx.cfg["training"]
-    lr = float(tr_cfg["lr"])
-    batch_size = int(tr_cfg["batch_size"])
     num_classes = int(ctx.cfg["model"]["num_classes"])
 
     global_model = build_model(num_classes=num_classes)
     global_model.load_state_dict(clone_state(ctx.initial_model.state_dict()))
-    local_model = build_model(num_classes=num_classes)
+    trainer = LocalTrainer(ctx.initial_model, ctx.cfg, prox_mu)
 
     edge_ids = sorted(ctx.edge_clients.keys())
     client_ids = sorted(ctx.client_train.keys())
@@ -156,17 +153,7 @@ def run_combined(
                 else:
                     anchor = downlink_state(edge_model, lan_bits)
                 for cid in chosen:
-                    local_model.load_state_dict(anchor)
-                    st = local_sgd_steps(
-                        local_model,
-                        ctx.client_train[cid],
-                        steps=steps_map[cid],
-                        lr=lr,
-                        batch_size=batch_size,
-                        rng=client_rngs[cid],
-                        prox_mu=prox_mu,
-                        anchor_state=anchor,
-                    )
+                    st = trainer.train(anchor, ctx.client_train[cid], steps_map[cid], client_rngs[cid])
                     if lan_bits == 8:
                         # The client sees only the decoded LAN model. The edge
                         # adds the paid, decoded delta to its own unrounded state.

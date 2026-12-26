@@ -62,6 +62,15 @@ def _download_file(filename: str, dest: Path) -> None:
     raise RuntimeError(f"Failed to download {filename} from all mirrors: {last_err}")
 
 
+def prepare_data(data_dir: Path, split: str) -> None:
+    """Populate shared files once before launching parallel workers."""
+    if split not in ("val", "test"):
+        raise ValueError("split must be 'val' or 'test'")
+    for name, filename in FASHION_MNIST_FILES.items():
+        if split == "test" or name.startswith("train_"):
+            _download_file(filename, data_dir / filename)
+
+
 def _read_idx_images(path: Path) -> np.ndarray:
     with gzip.open(path, "rb") as f:
         magic, n, rows, cols = struct.unpack(">IIII", f.read(16))
@@ -126,17 +135,9 @@ def load_federated_dataset(
     """Download (if needed) and build deterministic Cloud-Edge-End dataset split."""
     ds_cfg = cfg["dataset"]
     data_dir = Path(ds_cfg["data_dir"])
-    if split not in ("val", "test"):
-        raise ValueError("split must be 'val' or 'test'")
-
-    def read_split(name: str) -> tuple[np.ndarray, np.ndarray]:
-        images = data_dir / FASHION_MNIST_FILES[f"{name}_images"]
-        labels = data_dir / FASHION_MNIST_FILES[f"{name}_labels"]
-        _download_file(images.name, images)
-        _download_file(labels.name, labels)
-        return _read_idx_images(images), _read_idx_labels(labels)
-
-    train_x_raw, train_y_raw = read_split("train")
+    prepare_data(data_dir, split)
+    train_x_raw = _read_idx_images(data_dir / FASHION_MNIST_FILES["train_images"])
+    train_y_raw = _read_idx_labels(data_dir / FASHION_MNIST_FILES["train_labels"])
     num_classes = int(cfg["model"]["num_classes"])
     val_total = int(ds_cfg["val_samples"])
     train_total = int(ds_cfg["train_samples"])
@@ -195,7 +196,8 @@ def load_federated_dataset(
     if split == "val":
         eval_x, eval_y = train_x_raw[val_idx], train_y_raw[val_idx]
     else:
-        eval_x, eval_y = read_split("test")
+        eval_x = _read_idx_images(data_dir / FASHION_MNIST_FILES["test_images"])
+        eval_y = _read_idx_labels(data_dir / FASHION_MNIST_FILES["test_labels"])
 
     return FederatedDataset(
         client_train=client_train,
