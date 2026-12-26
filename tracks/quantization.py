@@ -14,6 +14,8 @@ BLOCK_SIZE = 64
 
 def _quantize_blocks(values: np.ndarray, limit: int) -> tuple[np.ndarray, np.ndarray]:
     maxima = np.maximum.reduceat(np.abs(values), np.arange(0, len(values), BLOCK_SIZE))
+    if not np.isfinite(maxima).all():
+        raise FloatingPointError("Non-finite update before block quantization")
     scales = (maxima / limit).astype("<f4")
     scales[scales == 0] = 1
     codes = np.rint(values / np.repeat(scales, BLOCK_SIZE)[:len(values)]).astype(np.int8)

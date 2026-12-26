@@ -61,6 +61,7 @@ def run_combined(
     lan_int4_uplink: bool = False,
     cloud_int4_target: str = "delta",
     cloud_buffer: int | None = None,
+    discount_stale: bool = False,
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
         raise ValueError("Downlinks support INT8, FP16 or FP32, plus block INT4 on the cloud link")
@@ -242,7 +243,12 @@ def run_combined(
                 sent, _ = _topk_compress(delta, topk_ratio, value_bits=value_bits)
             edge_residuals[eid] = delta - sent
             w = max(1.0, edge_weights[eid])
-            agg_delta.add_(sent, alpha=w)
+            # Keep the original denominator so a lone stale update is attenuated too.
+            gain = 1.0
+            if discount_stale:
+                lag = ctx.accountant.cloud_syncs - 1 - versions[eid]
+                gain = 1.0 / (1 + lag)
+            agg_delta.add_(sent, alpha=w * gain)
             total_w += w
 
         avg_delta = agg_delta / max(1.0, total_w)

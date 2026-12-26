@@ -77,6 +77,9 @@ def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
                     "split": "val", "error": repr(exc),
                 }
                 print(json.dumps(failure), file=log, flush=True)
+                if isinstance(exc, FloatingPointError):
+                    print(f"{method} seed={seed} diverged: {exc}", flush=True)
+                    continue
                 for pending in trials:
                     pending.cancel()
                 raise

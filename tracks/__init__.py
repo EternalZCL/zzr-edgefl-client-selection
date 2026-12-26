@@ -68,6 +68,8 @@ COMBINED_METHODS = {
     "edge_buffer4": {**UPLINK_SCALE, "cloud_buffer": 4},
     "edge_buffer2": {**UPLINK_SCALE, "cloud_buffer": 2},
     "edge_async": {**UPLINK_SCALE, "cloud_buffer": 1},
+    "edge_buffer2_decay": {**UPLINK_SCALE, "cloud_buffer": 2, "discount_stale": True},
+    "edge_async_decay": {**UPLINK_SCALE, "cloud_buffer": 1, "discount_stale": True},
     "parallel_delta4": PARALLEL_DELTA4,
     "parallel_delta4_long": {**PARALLEL_DELTA4, "local_step_policy": "fixed"},
     "aligned_root": {**ALIGNED_OPTIONS, "matrix_mode": "root"},
