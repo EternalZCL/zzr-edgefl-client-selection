@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from core.model import build_model
-from core.network import build_accountant, dense_bytes, sparse_bytes
+from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, sparse_bytes
 from tracks.scheduling import client_batches
 
 
@@ -39,8 +39,8 @@ def replay(row: dict) -> dict:
         clients_per_edge=opts.get("clients_per_edge", 2), edge_rounds_per_cloud=rounds,
     )
     model = build_model(cfg["model"]["num_classes"]).state_dict()
-    compact = opts.get("compact_dense_links") and not opts.get("rounding_only")
-    dense = dense_bytes(model, 8 if compact else 32)
+    lan = dense_bytes(model, 32 if opts.get("rounding_only") else opts.get("lan_bits", 32))
+    down = dense_bytes(model, 32 if opts.get("rounding_only") else opts.get("cloud_downlink_bits", 32))
     params = sum(t.numel() for t in model.values())
     k = max(1, round(params * opts.get("topk_ratio", 0.15)))
     sparse = sparse_bytes(k, params, opts.get("value_bits", 16))
@@ -57,7 +57,7 @@ def replay(row: dict) -> dict:
             selected = next(schedule)
             clients = [cid for group in selected.values() for cid in group]
             if not meter.charge_edge_round(
-                dict.fromkeys(clients, steps), dense, dict.fromkeys(clients, dense)
+                dict.fromkeys(clients, steps), lan, dict.fromkeys(clients, lan + SAMPLE_COUNT_BYTES)
             ):
                 break
             slow_batches += max(speeds[cid] for cid in clients) == max(speeds.values())
@@ -67,7 +67,7 @@ def replay(row: dict) -> dict:
                     groups[eid].add(tuple(group))
             seen.update(clients)
         else:
-            if not meter.charge_edge_to_cloud_sync(list(edges), dense, dict.fromkeys(edges, sparse)):
+            if not meter.charge_edge_to_cloud_sync(list(edges), down, dict.fromkeys(edges, sparse + SAMPLE_COUNT_BYTES)):
                 break
             point = trace[meter.cloud_syncs - 1]
             expected = {

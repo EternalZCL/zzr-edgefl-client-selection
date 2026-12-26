@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+from functools import partial
+import json
 import sys
 from pathlib import Path
 
@@ -14,9 +16,34 @@ if str(ROOT) not in sys.path:
 
 from baselines import BASELINES, run_local_only_reference
 from core.runner import load_config, run_experiment
-from tracks import TRACKS
+from tracks import COMBINED_METHODS, TRACKS
 
 ALL_METHODS = {**BASELINES, **TRACKS}
+
+
+def check_seeds(cfg: dict, seeds: list[int], split: str) -> None:
+    held_out = set(cfg["seeds"]["test"])
+    if split == "test" and not set(seeds) <= held_out:
+        raise ValueError("Use the registered test seeds for final evaluation")
+    if split == "val" and set(seeds) & held_out.union(cfg["seeds"]["previous_test"]):
+        raise ValueError("Test seeds cannot be used for development")
+
+
+def run_method(method: str, cfg: dict, seed: int, split: str, *, diagnostics: bool = False) -> dict:
+    check_seeds(cfg, [seed], split)
+    trace = []
+    if method == "local_only":
+        record = run_local_only_reference(cfg, seed, split=split)
+        record["config"] = cfg
+    else:
+        fn = ALL_METHODS[method]
+        if diagnostics and method in COMBINED_METHODS:
+            fn = partial(fn, diagnostics=trace)
+        record = run_experiment(method, fn, cfg, seed, split=split, log_path=None)
+    record["method_kwargs"] = COMBINED_METHODS.get(method, {})
+    if diagnostics:
+        record["mechanism_trace"] = trace
+    return record
 
 
 def main() -> None:
@@ -28,7 +55,7 @@ def main() -> None:
         help="Method name to execute.",
     )
     parser.add_argument("--config", default="configs/default.yaml", help="YAML config path.")
-    parser.add_argument("--seeds", default="1,2", help="Comma-separated seeds (dev: 1,2; test: 101,102,103).")
+    parser.add_argument("--seeds", help="Comma-separated seeds, defaults to config for the split.")
     parser.add_argument("--split", default="val", choices=["val", "test"], help="Evaluation split.")
     parser.add_argument("--alpha", type=float, default=None, help="Override Dirichlet alpha.")
     parser.add_argument("--budget", type=float, default=None, help="Override time_budget_s.")
@@ -36,30 +63,28 @@ def main() -> None:
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
-    log_path = None if args.no_log else "results/experiments.jsonl"
+    if args.alpha is not None:
+        cfg["dataset"]["dirichlet_alpha"] = args.alpha
+    if args.budget is not None:
+        cfg["system"]["time_budget_s"] = args.budget
+    cohort = "dev" if args.split == "val" else "test"
+    seeds = [int(seed) for seed in args.seeds.split(",")] if args.seeds else cfg["seeds"][cohort]
+    check_seeds(cfg, seeds, args.split)
 
     records = []
     for seed in seeds:
-        if args.method == "local_only":
-            rec = run_local_only_reference(cfg, seed=seed, split=args.split, alpha_override=args.alpha)
-        else:
-            rec = run_experiment(
-                method_name=args.method,
-                method_fn=ALL_METHODS[args.method],
-                cfg=cfg,
-                seed=seed,
-                split=args.split,
-                alpha_override=args.alpha,
-                budget_override=args.budget,
-                log_path=log_path,
-            )
+        rec = run_method(args.method, cfg, seed, args.split)
+        if not args.no_log:
+            output = Path("results/experiments.jsonl")
+            output.parent.mkdir(parents=True, exist_ok=True)
+            with output.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(rec) + "\n")
         records.append(rec)
         print(
             f"[{rec['method']} | split={rec['split']} | seed={seed} | alpha={rec['alpha']}] "
             f"Macro-F1={rec['macro_f1']:.4f} | Acc={rec['accuracy']:.4f} | "
             f"Worst20Cli={rec['worst20_client_acc']:.4f} | "
-            f"WAN={rec['wan_mb']:.2f}MB | Total={rec['total_mb']:.2f}MB | "
+            f"WAN={rec['wan_mb']:.2f}MiB | Total={rec['total_mb']:.2f}MiB | "
             f"Wall={rec['wall_seconds']:.1f}s"
         )
 
@@ -76,7 +101,7 @@ def main() -> None:
             f"Macro-F1={np.mean(f1s):.4f}±{np.std(f1s):.4f} | "
             f"Acc={np.mean(accs):.4f}±{np.std(accs):.4f} | "
             f"Worst20Cli={np.mean(w20s):.4f} | "
-            f"WAN={np.mean(wans):.2f}MB | Total={np.mean(tots):.2f}MB | "
+            f"WAN={np.mean(wans):.2f}MiB | Total={np.mean(tots):.2f}MiB | "
             f"AvgWall={np.mean(walls):.1f}s"
         )
 

@@ -9,14 +9,17 @@ import numpy as np
 import torch
 
 
+SAMPLE_COUNT_BYTES = 4  # uint32 in each sample-weighted upload
+
+
 def dense_bytes(state: dict[str, torch.Tensor], bits: int = 32) -> int:
     """Exact payload bytes for dense tensor transmission (bits in {4, 8, 16, 32})."""
     if bits not in (4, 8, 16, 32):
         raise ValueError(f"Unsupported bitwidth: {bits}. Choose from 4, 8, 16, 32.")
     total_params = sum(int(t.numel()) for t in state.values())
     raw = math.ceil(total_params * bits / 8)
-    # Add realistic per-tensor metadata overhead (scale + zero_point = 8 bytes/tensor) for quantized formats
-    overhead = 8 * len(state) if bits < 32 else 0
+    # Integer codecs send scale and zero point. IEEE FP16 and FP32 need neither.
+    overhead = 8 * len(state) if bits < 16 else 0
     return raw + overhead
 
 
@@ -100,6 +103,10 @@ class BudgetAccountant:
         if num_bytes == 0:
             return 0.0
         return (num_bytes * 8.0) / (mbps * 1e6) + rtt_s
+
+    def charge_dataset_upload(self, images: torch.Tensor, labels: torch.Tensor) -> None:
+        """Centralized reference only: original uint8 images and one uint8 label each."""
+        self.wan_bytes += images.numel() + labels.numel()
 
     def charge_direct_cloud_round(
         self,

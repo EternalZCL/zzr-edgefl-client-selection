@@ -1,0 +1,25 @@
+"""Cloud-side tail model averaging using only already charged global updates."""
+from __future__ import annotations
+
+import copy
+
+import torch
+
+
+class TailAverage:
+    def __init__(self, initial_model: torch.nn.Module, start_time_s: float):
+        self.model = copy.deepcopy(initial_model)
+        self.start_time_s = start_time_s
+        self.count = 0
+
+    def observe(self, model: torch.nn.Module, time_s: float) -> torch.nn.Module:
+        if time_s < self.start_time_s:
+            return model
+        self.count += 1
+        if self.count == 1:
+            self.model.load_state_dict(model.state_dict())
+        else:
+            current = model.state_dict()
+            for name, average in self.model.state_dict().items():
+                average.add_(current[name] - average, alpha=1.0 / self.count)
+        return self.model

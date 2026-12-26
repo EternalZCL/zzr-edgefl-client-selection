@@ -24,7 +24,7 @@ def run_centralized(ctx: RunContext) -> torch.nn.Module:
     optimizer = torch.optim.SGD(model.parameters(), lr=lr, momentum=0.9)
     rng = torch.Generator().manual_seed(ctx.seed + 101)
 
-    # 10 full epochs over pooled dataset (~3750 steps for 12k samples, batch 32)
+    ctx.accountant.charge_dataset_upload(xs, ys)
     epochs = 10
     model.train()
     for _ in range(epochs):
@@ -36,7 +36,5 @@ def run_centralized(ctx: RunContext) -> torch.nn.Module:
             loss.backward()
             optimizer.step()
 
-    # Account for raw image upload bytes (uint8 28x28 per sample) without consuming FL time budget
-    ctx.accountant.wan_bytes += n * 28 * 28
     ctx.accountant.total_local_steps += epochs * ((n + batch_size - 1) // batch_size)
     return model

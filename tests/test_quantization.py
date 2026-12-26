@@ -6,7 +6,7 @@ from unittest.mock import patch
 import torch
 
 from core.model import build_model, clone_state
-from core.network import build_accountant, dense_bytes, sparse_bytes
+from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, sparse_bytes
 from core.runner import RunContext, load_config
 from tracks.combined import COMPACT_OPTIONS, run_combined
 from tracks.quantization import pack_dense_int8, unpack_dense_int8
@@ -35,8 +35,8 @@ class TestDenseInt8(unittest.TestCase):
         size = dense_bytes(state, bits=8)
         n = sum(t.numel() for t in state.values())
         up = sparse_bytes(round(n * 0.15), n, value_bits=16)
-        self.assertEqual(meter.lan_bytes, meter.edge_rounds * 8 * 2 * size)
-        self.assertEqual(meter.wan_bytes, meter.cloud_syncs * 4 * (size + up))
+        self.assertEqual(meter.lan_bytes, meter.edge_rounds * 8 * (2 * size + SAMPLE_COUNT_BYTES))
+        self.assertEqual(meter.wan_bytes, meter.cloud_syncs * 4 * (size + up + SAMPLE_COUNT_BYTES))
 
     def test_topk_rejects_unimplemented_bitwidth(self) -> None:
         with self.assertRaises(ValueError):

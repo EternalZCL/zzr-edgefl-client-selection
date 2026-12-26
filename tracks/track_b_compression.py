@@ -18,7 +18,7 @@ import torch
 
 from core.local_train import local_sgd_steps
 from core.model import build_model, clone_state
-from core.network import dense_bytes, sparse_bytes
+from core.network import SAMPLE_COUNT_BYTES, dense_bytes, sparse_bytes
 from core.runner import RunContext
 
 
@@ -88,7 +88,7 @@ def run_track_b_compression(
     while True:
         selected = sorted(select_rng.choice(client_ids, size=k_clients, replace=False).tolist())
         steps_map = {cid: local_steps for cid in selected}
-        up_bytes = {cid: up_compressed_bytes for cid in selected}
+        up_bytes = dict.fromkeys(selected, up_compressed_bytes + SAMPLE_COUNT_BYTES)
         if not ctx.accountant.charge_direct_cloud_round(steps_map, down_bytes, up_bytes):
             break
 

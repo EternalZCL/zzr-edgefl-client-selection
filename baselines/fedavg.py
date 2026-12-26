@@ -7,11 +7,11 @@ import torch
 
 from core.local_train import local_sgd_steps, weighted_average
 from core.model import build_model, clone_state
-from core.network import dense_bytes
+from core.network import SAMPLE_COUNT_BYTES, dense_bytes
 from core.runner import RunContext
 
 
-def run_fedavg(ctx: RunContext) -> torch.nn.Module:
+def run_fedavg(ctx: RunContext, *, prox_mu: float = 0.0) -> torch.nn.Module:
     tr_cfg = ctx.cfg["training"]
     k_clients = int(tr_cfg["clients_per_round"])
     local_steps = int(tr_cfg["local_steps"])
@@ -33,7 +33,7 @@ def run_fedavg(ctx: RunContext) -> torch.nn.Module:
     while True:
         selected = sorted(select_rng.choice(client_ids, size=k_clients, replace=False).tolist())
         steps_map = {cid: local_steps for cid in selected}
-        up_bytes = {cid: model_bytes for cid in selected}
+        up_bytes = dict.fromkeys(selected, model_bytes + SAMPLE_COUNT_BYTES)
         if not ctx.accountant.charge_direct_cloud_round(steps_map, model_bytes, up_bytes):
             break
 
@@ -49,6 +49,8 @@ def run_fedavg(ctx: RunContext) -> torch.nn.Module:
                 lr=lr,
                 batch_size=batch_size,
                 rng=client_rngs[cid],
+                prox_mu=prox_mu,
+                anchor_state=global_state,
             )
             updates.append(st)
             weights.append(float(len(ctx.client_train[cid][1])))

@@ -36,8 +36,7 @@ class FederatedDataset:
     client_train: dict[int, tuple[torch.Tensor, torch.Tensor]]
     client_class_dist: dict[int, np.ndarray]
     edge_clients: dict[int, list[int]]
-    val_data: tuple[torch.Tensor, torch.Tensor]
-    test_data: tuple[torch.Tensor, torch.Tensor]
+    eval_data: tuple[torch.Tensor, torch.Tensor]
     num_classes: int = 10
 
 
@@ -121,18 +120,23 @@ def load_federated_dataset(
     cfg: dict,
     seed: int,
     alpha_override: float | None = None,
+    *,
+    split: str = "val",
 ) -> FederatedDataset:
     """Download (if needed) and build deterministic Cloud-Edge-End dataset split."""
     ds_cfg = cfg["dataset"]
     data_dir = Path(ds_cfg["data_dir"])
-    for key, fname in FASHION_MNIST_FILES.items():
-        _download_file(fname, data_dir / fname)
+    if split not in ("val", "test"):
+        raise ValueError("split must be 'val' or 'test'")
 
-    train_x_raw = _read_idx_images(data_dir / FASHION_MNIST_FILES["train_images"])
-    train_y_raw = _read_idx_labels(data_dir / FASHION_MNIST_FILES["train_labels"])
-    test_x_raw = _read_idx_images(data_dir / FASHION_MNIST_FILES["test_images"])
-    test_y_raw = _read_idx_labels(data_dir / FASHION_MNIST_FILES["test_labels"])
+    def read_split(name: str) -> tuple[np.ndarray, np.ndarray]:
+        images = data_dir / FASHION_MNIST_FILES[f"{name}_images"]
+        labels = data_dir / FASHION_MNIST_FILES[f"{name}_labels"]
+        _download_file(images.name, images)
+        _download_file(labels.name, labels)
+        return _read_idx_images(images), _read_idx_labels(labels)
 
+    train_x_raw, train_y_raw = read_split("train")
     num_classes = int(cfg["model"]["num_classes"])
     val_total = int(ds_cfg["val_samples"])
     train_total = int(ds_cfg["train_samples"])
@@ -143,6 +147,11 @@ def load_federated_dataset(
 
     if num_clients % num_edges != 0:
         raise ValueError("num_clients must be divisible by num_edges")
+
+    if train_total % num_classes or val_total % num_classes:
+        raise ValueError("Balanced train and validation sizes must be divisible by num_classes")
+    if min(train_total, val_total) <= 0 or train_total + val_total > len(train_y_raw):
+        raise ValueError("Train and validation sizes must fit the official training set")
 
     # Fixed data split RNG for val reservation (independent of training seed so val is fixed)
     split_rng = np.random.default_rng(20260101)
@@ -183,14 +192,15 @@ def load_federated_dataset(
         for eid in range(num_edges)
     }
 
-    val_data = (_normalize_images(train_x_raw[val_idx]), torch.from_numpy(train_y_raw[val_idx].copy()))
-    test_data = (_normalize_images(test_x_raw), torch.from_numpy(test_y_raw.copy()))
+    if split == "val":
+        eval_x, eval_y = train_x_raw[val_idx], train_y_raw[val_idx]
+    else:
+        eval_x, eval_y = read_split("test")
 
     return FederatedDataset(
         client_train=client_train,
         client_class_dist=client_class_dist,
         edge_clients=edge_clients,
-        val_data=val_data,
-        test_data=test_data,
+        eval_data=(_normalize_images(eval_x), torch.from_numpy(eval_y)),
         num_classes=num_classes,
     )

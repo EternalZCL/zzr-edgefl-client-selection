@@ -26,8 +26,8 @@ def run_local_only_reference(
     np.random.seed(seed)
     torch.manual_seed(seed)
 
-    dataset = load_federated_dataset(cfg, seed=seed, alpha_override=alpha_override)
-    eval_data = dataset.val_data if split == "val" else dataset.test_data
+    dataset = load_federated_dataset(cfg, seed=seed, alpha_override=alpha_override, split=split)
+    eval_data = dataset.eval_data
     num_classes = int(cfg["model"]["num_classes"])
     tr_cfg = cfg["training"]
 
@@ -35,7 +35,7 @@ def run_local_only_reference(
     init_state = {k: v.detach().clone() for k, v in init_model.state_dict().items()}
 
     wall_start = time.perf_counter()
-    f1s, accs = [], []
+    f1s, accs, worst_classes = [], [], []
     for cid, cdata in sorted(dataset.client_train.items()):
         m = build_model(num_classes=num_classes)
         m.load_state_dict(init_state)
@@ -52,6 +52,7 @@ def run_local_only_reference(
         res = evaluate_model(m, eval_data, dataset.client_class_dist, num_classes=num_classes)
         f1s.append(res["macro_f1"])
         accs.append(res["accuracy"])
+        worst_classes.append(res["worst20_class_f1"])
 
     return {
         "method": "local_only",
@@ -61,6 +62,14 @@ def run_local_only_reference(
         "macro_f1": round(float(np.mean(f1s)), 6),
         "accuracy": round(float(np.mean(accs)), 6),
         "worst20_client_acc": round(float(np.mean(np.sort(accs)[: max(1, len(accs) // 5)])), 6),
+        "worst20_class_f1": round(float(np.mean(worst_classes)), 6),
+        "num_params": sum(p.numel() for p in init_model.parameters()),
+        "total_local_steps": steps_per_client * len(dataset.client_train),
+        "total_time_s": 0.0,
+        "time_budget_s": cfg["system"]["time_budget_s"],
+        "cloud_syncs": 0,
+        "edge_rounds": 0,
+        "lan_mb": 0.0,
         "wan_mb": 0.0,
         "total_mb": 0.0,
         "wall_seconds": round(time.perf_counter() - wall_start, 2),

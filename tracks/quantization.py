@@ -1,4 +1,4 @@
-"""Dense int8 transport: one float32 scale and int32 zero point per tensor."""
+"""Dense transport for floating-point models and per-tensor integer messages."""
 
 from __future__ import annotations
 
@@ -36,3 +36,25 @@ def unpack_dense_int8(payload: bytes, template: dict[str, torch.Tensor]) -> torc
     if offset != len(payload):
         raise ValueError("Payload length does not match model template")
     return torch.cat(parts)
+
+
+def roundtrip_int8(
+    vector: torch.Tensor, template: dict, charged_bytes: int, *, fp32_wire: bool = False
+) -> torch.Tensor:
+    payload = pack_dense_int8(vector, template)
+    decoded = unpack_dense_int8(payload, template)
+    if fp32_wire:
+        # Rounding-only ablation: transmit the rounded values as full float32
+        # messages so that the baseline schedule and communication costs apply.
+        payload = decoded.numpy().tobytes()
+        decoded = torch.from_numpy(np.frombuffer(payload, dtype=np.float32).copy())
+    if len(payload) != charged_bytes:
+        raise RuntimeError("Encoded bytes differ from charged bytes")
+    return decoded
+
+
+def downlink_state(state: dict[str, torch.Tensor], bits: int) -> dict[str, torch.Tensor]:
+    """Full-model LAN messages; the receiver trains or aggregates in FP32."""
+    if bits == 32:
+        return state
+    return {name: value.half().float() for name, value in state.items()}

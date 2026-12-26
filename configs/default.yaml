@@ -4,13 +4,13 @@ dataset:
   data_dir: data/fashion_mnist
   num_clients: 24
   num_edges: 4              # 4 个边缘节点，每个边缘节点下辖 6 个终端
-  train_samples: 12000      # 从 60k 训练集确定性采样，兼顾 CPU 速度与真实 CNN 泛化
+  train_samples: 55000      # 官方训练集每类保留 500 张验证，其余全部用于训练
   val_samples: 5000         # 平衡验证集（AI Loop 唯一允许读取的评价指标来源）
   dirichlet_alpha: 0.1      # 强 Non-IID 主条件（敏感性实验另测 0.3 / 1.0）
   min_samples_per_client: 40
 
 model:
-  name: small_cnn           # 固定 2 层轻量 CNN（~35K 参数，约 140 KB float32）
+  name: small_cnn           # 固定 2 层轻量 CNN（38,282 参数，约 153 KB float32）
   num_classes: 10
 
 system:
@@ -39,5 +39,6 @@ training:
   eval_interval_s: 10.0     # 曲线记录采样间隔（模拟秒）
 
 seeds:
-  dev: [1, 2]               # AI Loop 开发迭代专用种子（仅看 val）
-  test: [101, 102, 103]     # 最终验收专用种子（冻结算法后在 test 上跑一次）
+  dev: [1, 2, 3, 4]               # AI Loop 开发迭代专用种子（仅看 val）
+  previous_test: [101, 102, 103, 201, 202, 203, 204, 205]
+  test: [301, 302, 303, 304, 305]     # 最终验收专用种子（冻结算法后在 test 上跑一次）

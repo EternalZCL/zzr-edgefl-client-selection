@@ -5,7 +5,6 @@ Default arguments preserve the inherited combined method.
 
 from __future__ import annotations
 
-from copy import deepcopy
 from time import perf_counter
 
 import numpy as np
@@ -13,35 +12,21 @@ import torch
 
 from core.local_train import local_sgd_steps, weighted_average
 from core.model import build_model, clone_state
-from core.network import dense_bytes, sparse_bytes
+from core.network import SAMPLE_COUNT_BYTES, dense_bytes, sparse_bytes
 from core.runner import RunContext
 from tracks.scheduling import client_batches
-from tracks.server_direction import matrix_direction
+from tracks.server_direction import matrix_direction, positive_alignment
+from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
-from tracks.quantization import pack_dense_int8, unpack_dense_int8
+from tracks.quantization import downlink_state, roundtrip_int8
 
 SHORT_SYNC_OPTIONS = {"local_step_policy": "short", "decay_server_step": True}
 FULL_SYNC_OPTIONS = {**SHORT_SYNC_OPTIONS, "clients_per_edge": 6, "edge_rounds_per_cloud": 1}
-COMPACT_OPTIONS = {**SHORT_SYNC_OPTIONS, "compact_dense_links": True}
+COMPACT_OPTIONS = {**SHORT_SYNC_OPTIONS, "lan_bits": 8, "cloud_downlink_bits": 8}
 COMPACT_CYCLE_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "cycle"}
 ALIGNED_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "tier_aligned"}
 ALIGNED_POLAR_OPTIONS = {**ALIGNED_OPTIONS, "matrix_mode": "polar"}
 FLEXIBLE_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "tier_flexible"}
-
-
-def _roundtrip_int8(
-    vector: torch.Tensor, template: dict, charged_bytes: int, *, fp32_wire: bool = False
-) -> torch.Tensor:
-    payload = pack_dense_int8(vector, template)
-    decoded = unpack_dense_int8(payload, template)
-    if fp32_wire:
-        # Rounding-only ablation: transmit the rounded values as full float32
-        # messages so that the baseline schedule and communication costs apply.
-        payload = decoded.numpy().tobytes()
-        decoded = torch.from_numpy(np.frombuffer(payload, dtype=np.float32).copy())
-    if len(payload) != charged_bytes:
-        raise RuntimeError("Encoded bytes differ from charged bytes")
-    return decoded
 
 
 def run_combined(
@@ -60,15 +45,21 @@ def run_combined(
     local_step_policy: str = "fixed",
     diagnostics: list[dict] | None = None,
     defer_edge_update: bool = False,
-    compact_dense_links: bool = False,
+    lan_bits: int = 32,
+    cloud_downlink_bits: int = 32,
+    momentum_mode: str = "heavy_ball",
     rounding_only: bool = False,
     weight_batch_deltas: bool = False,
     compensate_at_uplink: bool = False,
     nesterov_server: bool = False,
     matrix_mode: str | None = None,
 ) -> torch.nn.Module:
+    if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (8, 16, 32):
+        raise ValueError("Dense links support INT8, FP16 or FP32")
+    if momentum_mode not in ("heavy_ball", "aligned"):
+        raise ValueError("momentum_mode must be heavy_ball or aligned")
     if compensate_at_uplink and (
-        local_step_policy != "short" or not compact_dense_links
+        local_step_policy != "short" or lan_bits != 8
         or weight_batch_deltas or defer_edge_update
     ):
         raise ValueError("Uplink compensation requires equal short steps and sequential compact updates")
@@ -76,7 +67,7 @@ def run_combined(
         raise ValueError("Batch deltas require sequential edge updates")
     if defer_edge_update and client_sampling in ("speed_batches", "shuffled_slots"):
         raise ValueError("An edge may be idle in the final batch of a speed sweep")
-    if rounding_only and not compact_dense_links:
+    if rounding_only and (lan_bits != 8 or cloud_downlink_bits != 8):
         raise ValueError("rounding_only applies to the compact dense-link codec")
     if uplink_format not in ("topk", "dense_int8"):
         raise ValueError("uplink_format must be 'topk' or 'dense_int8'")
@@ -118,12 +109,8 @@ def run_combined(
 
     template = global_model.state_dict()
     total_params = sum(int(v.numel()) for v in template.values())
-    wire_bits = 8 if compact_dense_links and not rounding_only else 32
-    dense_model_bytes = dense_bytes(template, bits=wire_bits)
-
-    def transmit_dense(vector: torch.Tensor) -> torch.Tensor:
-        return _roundtrip_int8(vector, template, dense_model_bytes, fp32_wire=rounding_only)
-
+    lan_bytes = dense_bytes(template, 32 if rounding_only else lan_bits)
+    cloud_down_bytes = dense_bytes(template, 32 if rounding_only else cloud_downlink_bits)
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
     wan_up_bytes = (
         dense_bytes(template, bits=8) if uplink_format == "dense_int8"
@@ -135,8 +122,9 @@ def run_combined(
     edge_residuals = {eid: torch.zeros(total_params, dtype=torch.float32) for eid in edge_ids}
     server_velocity = torch.zeros(total_params, dtype=torch.float32)
     output_model = global_model
-    averaged_flat = None
-    average_count = 0
+    average = None
+    if average_from_fraction is not None:
+        average = TailAverage(global_model, average_from_fraction * ctx.accountant.time_budget_s)
     ctx.record_checkpoint(global_model)
 
     while True:
@@ -153,18 +141,20 @@ def run_combined(
                 cycle_clients.update(chosen)
                 for cid in chosen:
                     steps_map[cid] = client_steps[cid]
-                    up_bytes[cid] = dense_model_bytes
+                    up_bytes[cid] = lan_bytes + SAMPLE_COUNT_BYTES
 
-            if not ctx.accountant.charge_edge_round(steps_map, dense_model_bytes, up_bytes):
+            if not ctx.accountant.charge_edge_round(steps_map, lan_bytes, up_bytes):
                 return output_model
 
             for eid, chosen in selected_by_edge.items():
                 edge_model = edge_states[eid]
-                if compact_dense_links:
-                    received = transmit_dense(_flatten_state(edge_model))
+                if lan_bits == 8:
+                    received = roundtrip_int8(
+                        _flatten_state(edge_model), template, lan_bytes, fp32_wire=rounding_only
+                    )
                     anchor = _unflatten_like(received, template)
                 else:
-                    anchor = edge_model
+                    anchor = downlink_state(edge_model, lan_bits)
                 for cid in chosen:
                     local_model.load_state_dict(anchor)
                     st = local_sgd_steps(
@@ -177,21 +167,21 @@ def run_combined(
                         prox_mu=prox_mu,
                         anchor_state=anchor,
                     )
-                    if compact_dense_links:
+                    if lan_bits == 8:
                         # The client sees only the decoded LAN model. The edge
                         # adds the paid, decoded delta to its own unrounded state.
                         delta = _flatten_state(st) - received
-                        decoded = transmit_dense(delta)
+                        decoded = roundtrip_int8(delta, template, lan_bytes, fp32_wire=rounding_only)
                         scale = 1.0 if compensate_at_uplink else local_steps / steps_map[cid]
                         st = _unflatten_like(_flatten_state(edge_model) + scale * decoded, template)
-                    elif steps_map[cid] != local_steps:
-                        # Keep a common first-order update scale when devices do
-                        # different amounts of work; sizes still weight clients.
-                        scale = local_steps / steps_map[cid]
-                        st = {
-                            name: anchor[name] + scale * (value - anchor[name])
-                            for name, value in st.items()
-                        }
+                    else:
+                        st = downlink_state(st, lan_bits)
+                        if steps_map[cid] != local_steps:
+                            scale = local_steps / steps_map[cid]
+                            st = {
+                                name: anchor[name] + scale * (value - anchor[name])
+                                for name, value in st.items()
+                            }
                     w = float(len(ctx.client_train[cid][1]))
                     pending[eid].append((cid, st, w))
                     edge_weights[eid] += w
@@ -213,7 +203,7 @@ def run_combined(
 
         # Compressed Edge -> Cloud WAN sync + Error Feedback + Server Momentum
         if not ctx.accountant.charge_edge_to_cloud_sync(
-            edge_ids, dense_model_bytes, {eid: wan_up_bytes for eid in edge_ids}
+            edge_ids, cloud_down_bytes, dict.fromkeys(edge_ids, wan_up_bytes + SAMPLE_COUNT_BYTES)
         ):
             break
 
@@ -236,7 +226,7 @@ def run_combined(
                     delta.mul_(local_steps / shortest)
                 delta = delta + edge_residuals[eid]
             if uplink_format == "dense_int8":
-                sent = _roundtrip_int8(delta, template, wan_up_bytes)
+                sent = roundtrip_int8(delta, template, wan_up_bytes)
             else:
                 sent, _ = _topk_compress(delta, topk_ratio, value_bits=value_bits)
             edge_residuals[eid] = delta - sent
@@ -263,12 +253,15 @@ def run_combined(
                 "velocity_norm": velocity_norm,
                 "delta_velocity_cosine": cosine,
             })
-        server_velocity.mul_(server_momentum).add_(avg_delta)
+        momentum = server_momentum
+        if momentum_mode == "aligned":
+            momentum *= positive_alignment(server_velocity, avg_delta)
+        server_velocity.mul_(momentum).add_(avg_delta)
         server_step_scale = (
             min(1.0, 2.0 * ctx.accountant.remaining_time_s / ctx.accountant.time_budget_s)
             if decay_server_step else 1.0
         )
-        direction = avg_delta + server_momentum * server_velocity if nesterov_server else server_velocity
+        direction = avg_delta + momentum * server_velocity if nesterov_server else server_velocity
         if matrix_mode is not None:
             started = perf_counter()
             direction = matrix_direction(
@@ -280,26 +273,20 @@ def run_combined(
         new_global = _unflatten_like(new_flat, old_global_state)
 
         global_model.load_state_dict(new_global)
-        broadcast_flat = transmit_dense(new_flat) if compact_dense_links else new_flat
+        if cloud_downlink_bits == 8:
+            broadcast_flat = roundtrip_int8(new_flat, template, cloud_down_bytes, fp32_wire=rounding_only)
+        elif cloud_downlink_bits == 16:
+            broadcast_flat = new_flat.half().float()
+        else:
+            broadcast_flat = new_flat
         broadcast = _unflatten_like(broadcast_flat, template)
         for eid in edge_ids:
             edge_states[eid] = clone_state(broadcast)
 
-        # The training trajectory and transmitted models stay unchanged. Average
-        # already-received cloud states for evaluation after a fixed time fraction.
-        if (
-            average_from_fraction is not None
-            and ctx.accountant.total_time_s >= average_from_fraction * ctx.accountant.time_budget_s
-        ):
-            average_count += 1
-            if averaged_flat is None:
-                averaged_flat = new_flat.clone()
-                output_model = deepcopy(global_model)
-            else:
-                averaged_flat.add_(new_flat - averaged_flat, alpha=1.0 / average_count)
-            output_model.load_state_dict(_unflatten_like(averaged_flat, new_global))
+        if average is not None:
+            output_model = average.observe(global_model, ctx.accountant.total_time_s)
         if diagnostics is not None:
-            diagnostics[-1]["output_average_count"] = average_count
+            diagnostics[-1]["output_average_count"] = average.count if average else 0
             diagnostics[-1]["server_step_scale"] = server_step_scale
         ctx.record_checkpoint(output_model)
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import json
 import time
 from dataclasses import dataclass
@@ -56,10 +57,7 @@ def run_experiment(
     log_path: str | Path | None = "results/experiments.jsonl",
 ) -> dict:
     """Execute one seeded run under immutable judge rules and optionally append JSONL summary."""
-    if split not in ("val", "test"):
-        raise ValueError("split must be 'val' or 'test'")
-
-    run_cfg = yaml.safe_load(yaml.safe_dump(cfg))
+    run_cfg = deepcopy(cfg)
     if alpha_override is not None:
         run_cfg["dataset"]["dirichlet_alpha"] = float(alpha_override)
     if budget_override is not None:
@@ -70,10 +68,10 @@ def run_experiment(
     torch.manual_seed(seed)
 
     dataset: FederatedDataset = load_federated_dataset(
-        run_cfg, seed=seed, alpha_override=alpha_override
+        run_cfg, seed=seed, split=split
     )
     accountant = build_accountant(run_cfg, dataset.edge_clients, seed=seed)
-    eval_data = dataset.val_data if split == "val" else dataset.test_data
+    eval_data = dataset.eval_data
     num_classes = int(run_cfg["model"]["num_classes"])
     eval_interval_s = float(run_cfg["training"]["eval_interval_s"])
 
@@ -82,6 +80,8 @@ def run_experiment(
 
     def _checkpoint_hook(model: torch.nn.Module) -> None:
         nonlocal next_eval_t
+        if split == "test":
+            return
         t_now = accountant.total_time_s
         if t_now + 1e-9 >= next_eval_t:
             metrics = evaluate_model(model, eval_data, dataset.client_class_dist, num_classes)
@@ -133,11 +133,14 @@ def run_experiment(
         )
 
     # Time to reach 0.75 Macro-F1 (None if never reached)
-    time_to_75 = next((pt["time_s"] for pt in curve if pt["macro_f1"] >= 0.75), None)
+    time_to_75 = None
+    if split == "val" and accountant.cloud_syncs:
+        time_to_75 = next((pt["time_s"] for pt in curve if pt["macro_f1"] >= 0.75), None)
 
     record = {
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         "method": method_name,
+        "config": run_cfg,
         "split": split,
         "seed": seed,
         "alpha": float(run_cfg["dataset"]["dirichlet_alpha"]),

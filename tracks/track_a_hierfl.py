@@ -17,7 +17,7 @@ import torch
 
 from core.local_train import local_sgd_steps, weighted_average
 from core.model import build_model, clone_state
-from core.network import dense_bytes
+from core.network import SAMPLE_COUNT_BYTES, dense_bytes
 from core.runner import RunContext
 
 
@@ -47,7 +47,6 @@ def run_track_a_hierfl(
     ctx.record_checkpoint(global_model)
 
     while True:
-        completed_any_edge_round = False
         edge_data_weights = {eid: 0.0 for eid in edge_ids}
 
         for _ in range(edge_rounds_per_cloud):
@@ -63,12 +62,11 @@ def run_track_a_hierfl(
                 selected_by_edge[eid] = chosen
                 for cid in chosen:
                     steps_map[cid] = local_steps
-                    up_bytes[cid] = model_bytes
+                    up_bytes[cid] = model_bytes + SAMPLE_COUNT_BYTES
 
             if not ctx.accountant.charge_edge_round(steps_map, model_bytes, up_bytes):
                 return global_model
 
-            completed_any_edge_round = True
             for eid, chosen in selected_by_edge.items():
                 anchor = edge_states[eid]
                 updates = []
@@ -91,11 +89,8 @@ def run_track_a_hierfl(
                     edge_data_weights[eid] += w
                 edge_states[eid] = weighted_average(updates, weights)
 
-        if not completed_any_edge_round:
-            break
-
         # Edge <-> Cloud WAN synchronization (upload edge models + broadcast new global model)
-        up_edge_bytes = {eid: model_bytes for eid in edge_ids}
+        up_edge_bytes = dict.fromkeys(edge_ids, model_bytes + SAMPLE_COUNT_BYTES)
         if not ctx.accountant.charge_edge_to_cloud_sync(edge_ids, model_bytes, up_edge_bytes):
             break
 

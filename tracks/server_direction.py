@@ -46,3 +46,12 @@ def matrix_direction(
             direction_norm_ratio=float(result.norm() / velocity.norm()),
         )
     return result
+
+
+def positive_alignment(velocity: torch.Tensor, update: torch.Tensor) -> float:
+    """Retain historical momentum in proportion to positive directional agreement."""
+    denominator = float(torch.linalg.vector_norm(velocity) * torch.linalg.vector_norm(update))
+    if denominator == 0.0:
+        return 0.0
+    cosine = float(torch.dot(velocity, update)) / denominator
+    return max(0.0, min(1.0, cosine))
