@@ -10,8 +10,8 @@ from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, spar
 from core.runner import RunContext, load_config
 from tracks.combined import COMPACT_OPTIONS, run_combined
 from tracks.quantization import (
-    broadcast_int4, int4_bytes, pack_bitmap_topk, pack_dense_int4, pack_dense_int8,
-    unpack_bitmap_topk, unpack_dense_int4, unpack_dense_int8,
+    block_bytes, broadcast_blocks, pack_bitmap_topk, pack_dense_int4, pack_dense_int8, pack_ternary,
+    unpack_bitmap_topk, unpack_dense_int4, unpack_dense_int8, unpack_ternary,
 )
 from tracks.track_b_compression import _topk_compress
 
@@ -22,14 +22,23 @@ class TestQuantization(unittest.TestCase):
         received = dict.fromkeys(range(3), initial)
         first = torch.tensor([7.0, 2.25, 0.78])
         second = torch.tensor([7.07, 2.14, 1.35])
-        size = int4_bytes(3)
-        broadcast_int4(first, [0, 1], received, size, "delta")
+        size = block_bytes(3, 4)
+        broadcast_blocks(first, [0, 1], received, 4, size, "delta")
         old = unpack_dense_int4(pack_dense_int4(first), 3)
-        broadcast_int4(second, [0, 2], received, size, "delta")
+        broadcast_blocks(second, [0, 2], received, 4, size, "delta")
         self.assertTrue(torch.equal(received[0], old + unpack_dense_int4(pack_dense_int4(second - old), 3)))
         self.assertTrue(torch.equal(received[1], old))
         self.assertTrue(torch.equal(received[2], unpack_dense_int4(pack_dense_int4(second), 3)))
         self.assertFalse(torch.equal(received[0], received[2]))
+
+    def test_ternary_last_threshold_excludes_padding_and_charges_both_masks(self):
+        delta = torch.zeros(67)
+        delta[-3:] = torch.tensor([-2.0, 0.25, 4.0])
+        packet = pack_ternary(delta)
+        self.assertEqual(len(packet), 2 * 4 + 2 * 9)
+        self.assertEqual(len(packet), block_bytes(len(delta), 2))
+        delta[-3:] = torch.tensor([-3.0, 0.0, 3.0])
+        self.assertTrue(torch.equal(unpack_ternary(packet, len(delta)), delta))
 
     def test_int4_sign_order_zero_block_and_odd_length(self):
         delta = torch.zeros(131)

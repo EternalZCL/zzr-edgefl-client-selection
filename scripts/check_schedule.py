@@ -51,16 +51,19 @@ def replay(row: dict) -> dict:
     )
     model = build_model(cfg["model"]["num_classes"]).state_dict()
     params = sum(t.numel() for t in model.values())
-    block_int4 = (params + 1) // 2 + 4 * ((params + 63) // 64)
+    scales = 4 * ((params + 63) // 64)
+    blocks = {2: 2 * ((params + 7) // 8) + scales, 4: (params + 1) // 2 + scales}
     lan_bits = 32 if opts.get("rounding_only") else opts.get("lan_bits", 32)
-    lan = block_int4 if lan_bits == 4 else dense_bytes(model, lan_bits)
+    lan = blocks[lan_bits] if lan_bits in blocks else dense_bytes(model, lan_bits)
     down_bits = 32 if opts.get("rounding_only") else opts.get("cloud_downlink_bits", 32)
-    down = block_int4 if down_bits == 4 else dense_bytes(model, down_bits)
+    down = blocks[down_bits] if down_bits in blocks else dense_bytes(model, down_bits)
     lan_upload = lan
     if opts.get("lan_topk_ratio") is not None:
         lan_upload = bitmap_size(params, max(1, round(params * opts["lan_topk_ratio"])), 8)
+    elif "lan_uplink_bits" in opts:
+        lan_upload = blocks[opts["lan_uplink_bits"]]
     elif opts.get("lan_int4_uplink"):
-        lan_upload = block_int4
+        lan_upload = blocks[4]
     k = max(1, round(params * opts.get("topk_ratio", 0.15)))
     if opts.get("uplink_format") == "dense_int8":
         upload = dense_bytes(model, 8)

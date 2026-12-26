@@ -16,12 +16,14 @@ CLOUD16_TAIL = {**TAIL, "cloud_downlink_bits": 16}
 LAN16_TAIL = {**CLOUD16_TAIL, "lan_bits": 16}
 LAN16_TAIL_K2 = {**LAN16_TAIL, "edge_rounds_per_cloud": 2}
 POLAR_BITMAP8 = {**ALIGNED_POLAR_OPTIONS, "uplink_format": "bitmap", "value_bits": 8}
-POLAR_LAN_INT4 = {**POLAR_BITMAP8, "lan_int4_uplink": True}
+POLAR_LAN_INT4 = {**POLAR_BITMAP8, "lan_uplink_bits": 4}
 POLAR_DELTA4 = {**POLAR_LAN_INT4, "cloud_downlink_bits": 4}
 PARALLEL_DELTA4 = {**POLAR_DELTA4, **FULL_SYNC_OPTIONS}
 UPLINK_SCALE = {**POLAR_DELTA4, "compensate_at_uplink": True}
 BUFFERED = {**UPLINK_SCALE, "cloud_buffer": 2, "discount_stale": True}
 SMOOTH_BUFFER = {**BUFFERED, "smooth_output": True}
+BUFFER_LAN4 = {**SMOOTH_BUFFER, "lan_bits": 4}
+BUFFER_LAN2 = {**SMOOTH_BUFFER, "lan_bits": 2, "lan_uplink_bits": 2}
 
 COMBINED_METHODS = {
     "combined": {},
@@ -73,8 +75,12 @@ COMBINED_METHODS = {
     "edge_buffer2_decay": BUFFERED,
     "edge_buffer4_ema": {**UPLINK_SCALE, "cloud_buffer": 4, "smooth_output": True},
     "edge_buffer2_ema": SMOOTH_BUFFER,
-    "edge_lan4": {**SMOOTH_BUFFER, "lan_bits": 4},
-    "edge_lan4_model": {**SMOOTH_BUFFER, "lan_bits": 4, "lan_int4_target": "model"},
+    "edge_lan4": BUFFER_LAN4,
+    "edge_lan4_model": {**BUFFER_LAN4, "lan_int4_target": "model"},
+    "edge_ternary_up": {**BUFFER_LAN4, "lan_uplink_bits": 2},
+    "edge_ternary_down": {**SMOOTH_BUFFER, "lan_bits": 2},
+    "edge_ternary_lan": BUFFER_LAN2,
+    "edge_ternary": {**BUFFER_LAN2, "cloud_downlink_bits": 2},
     "edge_batch_mass": {**SMOOTH_BUFFER, "weight_batch_deltas": True},
     "edge_prior": {**SMOOTH_BUFFER, "prior_strength": 1.0},
     "edge_prior_sqrt": {**SMOOTH_BUFFER, "prior_strength": 0.5},

@@ -22,8 +22,44 @@ def _quantize_blocks(values: np.ndarray, limit: int) -> tuple[np.ndarray, np.nda
     return scales, codes
 
 
-def int4_bytes(length: int) -> int:
-    return (length + 1) // 2 + 4 * ((length + BLOCK_SIZE - 1) // BLOCK_SIZE)
+def block_bytes(length: int, bits: int) -> int:
+    scales = 4 * ((length + BLOCK_SIZE - 1) // BLOCK_SIZE)
+    if bits == 2:
+        return scales + 2 * ((length + 7) // 8)
+    if bits == 4:
+        return scales + (length + 1) // 2
+    raise ValueError("Block encoding supports 2 or 4 bits")
+
+
+def pack_ternary(delta: torch.Tensor) -> bytes:
+    length = delta.numel()
+    rows = (length + BLOCK_SIZE - 1) // BLOCK_SIZE
+    blocks = np.zeros((rows, BLOCK_SIZE), dtype="<f4")
+    blocks.ravel()[:length] = delta.numpy()
+    magnitude = np.abs(blocks)
+    threshold = magnitude.mean(axis=1) * 0.75
+    threshold[-1] *= BLOCK_SIZE / (length - (rows - 1) * BLOCK_SIZE)
+    if not np.isfinite(threshold).all():
+        raise FloatingPointError("Non-finite update before ternary encoding")
+    positive = blocks > threshold[:, None]
+    negative = blocks < -threshold[:, None]
+    active = positive | negative
+    count = active.sum(axis=1, dtype=np.float32)
+    scales = (magnitude * active).sum(axis=1) / np.maximum(count, 1)
+    return (
+        scales.astype("<f4", copy=False).tobytes()
+        + np.packbits(positive.ravel()[:length]).tobytes()
+        + np.packbits(negative.ravel()[:length]).tobytes()
+    )
+
+
+def unpack_ternary(payload: bytes, length: int) -> torch.Tensor:
+    count = (length + BLOCK_SIZE - 1) // BLOCK_SIZE
+    scales = np.frombuffer(payload, "<f4", count=count)
+    masks = np.frombuffer(payload, np.uint8, offset=scales.nbytes).reshape(2, -1)
+    positive, negative = np.unpackbits(masks, axis=1, count=length)
+    codes = positive.astype(np.int8) - negative.astype(np.int8)
+    return torch.from_numpy(codes * np.repeat(scales, BLOCK_SIZE)[:length])
 
 
 def pack_dense_int4(delta: torch.Tensor) -> bytes:
@@ -46,23 +82,25 @@ def unpack_dense_int4(payload: bytes, length: int) -> torch.Tensor:
     return torch.from_numpy(codes[:length] * np.repeat(scales, BLOCK_SIZE)[:length])
 
 
-def roundtrip_int4(delta: torch.Tensor, charged_bytes: int) -> torch.Tensor:
-    payload = pack_dense_int4(delta)
+def roundtrip_blocks(delta: torch.Tensor, bits: int, charged_bytes: int) -> torch.Tensor:
+    pack, unpack = (pack_ternary, unpack_ternary) if bits == 2 else (pack_dense_int4, unpack_dense_int4)
+    payload = pack(delta)
     if len(payload) != charged_bytes:
-        raise RuntimeError("INT4 payload size differs from the scheduled upload")
-    return unpack_dense_int4(payload, delta.numel())
+        raise RuntimeError("Block payload size differs from the scheduled transfer")
+    return unpack(payload, delta.numel())
 
 
-def broadcast_int4(
+def broadcast_blocks(
     model: torch.Tensor,
     recipients: list[int],
     received: dict[int, torch.Tensor],
+    bits: int,
     charged_bytes: int,
     target: str,
 ) -> None:
     """Update only the addressed receivers, relative to each one's last decoded model."""
     if target == "model":
-        decoded = roundtrip_int4(model, charged_bytes)
+        decoded = roundtrip_blocks(model, bits, charged_bytes)
         for rid in recipients:
             received[rid] = decoded
         return
@@ -72,7 +110,7 @@ def broadcast_int4(
     for rid in recipients:
         previous = received[rid]
         if previous not in decoded_by_anchor:
-            decoded_by_anchor[previous] = previous + roundtrip_int4(model - previous, charged_bytes)
+            decoded_by_anchor[previous] = previous + roundtrip_blocks(model - previous, bits, charged_bytes)
         received[rid] = decoded_by_anchor[previous]
 
 
