@@ -59,8 +59,8 @@ def run_combined(
     lan_topk_ratio: float | None = None,
     lan_int4_uplink: bool = False,
 ) -> torch.nn.Module:
-    if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (8, 16, 32):
-        raise ValueError("Dense links support INT8, FP16 or FP32")
+    if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
+        raise ValueError("Downlinks support INT8, FP16 or FP32, plus INT4 deltas on the cloud link")
     if lan_topk_ratio is not None and (lan_bits != 8 or rounding_only or not 0 < lan_topk_ratio <= 1):
         raise ValueError("Sparse LAN deltas require an INT8 link and a ratio in (0, 1]")
     if lan_int4_uplink and (lan_bits != 8 or rounding_only or lan_topk_ratio is not None):
@@ -122,7 +122,10 @@ def run_combined(
         lan_up_bytes = bitmap_bytes(total_params, lan_k, 8)
     elif lan_int4_uplink:
         lan_up_bytes = int4_bytes(total_params)
-    cloud_down_bytes = dense_bytes(template, 32 if rounding_only else cloud_downlink_bits)
+    if cloud_downlink_bits == 4:
+        cloud_down_bytes = int4_bytes(total_params)
+    else:
+        cloud_down_bytes = dense_bytes(template, 32 if rounding_only else cloud_downlink_bits)
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
     if uplink_format == "dense_int8":
         wan_up_bytes = dense_bytes(template, bits=8)
@@ -285,7 +288,11 @@ def run_combined(
         new_global = _unflatten_like(new_flat, old_global_state)
 
         global_model.load_state_dict(new_global)
-        if cloud_downlink_bits == 8:
+        if cloud_downlink_bits == 4:
+            # Edges cache the last decoded broadcast, not the cloud's FP32 master.
+            change = roundtrip_int4(new_flat - broadcast_flat, cloud_down_bytes)
+            broadcast_flat = broadcast_flat + change
+        elif cloud_downlink_bits == 8:
             broadcast_flat = roundtrip_int8(new_flat, template, cloud_down_bytes, fp32_wire=rounding_only)
         elif cloud_downlink_bits == 16:
             broadcast_flat = new_flat.half().float()
