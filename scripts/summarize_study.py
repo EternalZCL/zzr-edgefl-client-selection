@@ -159,6 +159,16 @@ def compare_records(
         for key in ("total_mb", "cloud_syncs", "worst20_class_f1", "total_time_s"):
             result[f"baseline_{key}"] = statistics.mean(b[key] for b, _ in pairs)
             result[f"candidate_{key}"] = statistics.mean(r[key] for _, r in pairs)
+        budget = pairs[0][0]["config"]["system"].get("report_budget")
+        if budget is not None:
+            result["report_budget"] = budget
+            for pair in pairs:
+                for row in pair:
+                    if sum(len(t["responding_edges"]) for t in row["mechanism_trace"]) != budget:
+                        raise ValueError("Incomplete report budget in paired run")
+            result["same_steps_and_bytes"] = all(
+                b[k] == r[k] for b, r in pairs for k in ("total_local_steps", "lan_mb", "wan_mb")
+            )
         if all(r.get("curve") and r["curve"][0]["time_s"] == 0 for pair in pairs for r in pair):
             baseline_curve = [time_mean_f1(b) for b, _ in pairs]
             candidate_curve = [time_mean_f1(r) for _, r in pairs]
@@ -178,7 +188,7 @@ def compare_records(
         same_schedule = bool(changed) and changed <= {
             "average_from_fraction", "matrix_mode", "server_momentum", "momentum_mode",
             "compensate_at_uplink", "nesterov_server", "weight_batch_deltas", "cloud_int4_target",
-            "defer_edge_update", "discount_stale", "cloud_gain",
+            "defer_edge_update", "discount_stale", "cloud_gain", "correct_frequency",
         }
         same_slots = changed == {"client_sampling"} and {
             base_opts.get("client_sampling"), variant_opts.get("client_sampling")

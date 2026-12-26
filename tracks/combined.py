@@ -65,6 +65,7 @@ def run_combined(
     cloud_gain: float = 1.0,
     sync_first_half: bool = False,
     balance_sites: bool = False,
+    correct_frequency: bool = False,
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
         raise ValueError("Downlinks support INT8, FP16 or FP32, plus block INT4 on the cloud link")
@@ -162,6 +163,7 @@ def run_combined(
         weighted_deltas = {eid: torch.zeros_like(initial_flat) for eid in edge_ids}
     report_budget = ctx.cfg["system"].get("report_budget") if cloud_buffer is not None else None
     reports = 0
+    visits = dict.fromkeys(edge_ids, 0)
     events = training_events(
         ctx.accountant, schedule, edge_ids, client_steps, edge_rounds_per_cloud,
         lan_down_bytes, lan_up_bytes + SAMPLE_COUNT_BYTES,
@@ -226,6 +228,10 @@ def run_combined(
         old_flat = _flatten_state(old_global_state)
         agg_delta = torch.zeros(total_params, dtype=torch.float32)
         total_w = 0.0
+        reports += len(responding)
+        if correct_frequency:
+            for eid in responding:
+                visits[eid] += 1
 
         for eid in responding:
             # The edge can subtract only the model it actually received.
@@ -254,6 +260,8 @@ def run_combined(
             if discount_stale and cloud_buffer is not None:
                 lag = ctx.accountant.cloud_syncs - 1 - versions[eid]
                 gain /= 1 + lag
+            if correct_frequency and all(visits.values()):
+                gain *= reports / (len(edge_ids) * visits[eid])
             agg_delta.add_(sent, alpha=w * gain)
             total_w += w
 
@@ -285,10 +293,9 @@ def run_combined(
         if momentum_mode == "aligned":
             momentum *= positive_alignment(server_velocity, avg_delta)
         server_velocity.mul_(momentum).add_(avg_delta)
-        reports += len(responding)
         server_step_scale = 1.0
         if decay_server_step:
-            if report_budget is None:
+            if report_budget is None or ctx.cfg["training"].get("keep_clock_decay"):
                 remaining = ctx.accountant.remaining_time_s / ctx.accountant.time_budget_s
             else:
                 # Evaluate decay at the midpoint of this group of reports.

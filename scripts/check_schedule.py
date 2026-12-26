@@ -98,10 +98,13 @@ def replay(row: dict) -> dict:
             if any(point[k] != v for k, v in expected.items()) or abs(point["time_s"] - meter.total_time_s) > 1e-8:
                 raise ValueError(f"Event mismatch at update {index + 1} for {row['method']}, seed {seed}")
             lags.extend(ages)
-            if report_budget and opts.get("decay_server_step"):
-                progress = (len(lags) - len(ages) / 2) / report_budget
+            if opts.get("decay_server_step"):
+                if report_budget and not cfg["training"].get("keep_clock_decay"):
+                    progress = (len(lags) - len(ages) / 2) / report_budget
+                else:
+                    progress = meter.total_time_s / meter.time_budget_s
                 if abs(point["server_step_scale"] - min(1, 2 * (1 - progress))) > 1e-8:
-                    raise ValueError(f"Report decay mismatch at update {index + 1}")
+                    raise ValueError(f"Step scale mismatch at update {index + 1}")
             for eid in responding:
                 versions[eid] = index + 1
                 visits[eid] += 1

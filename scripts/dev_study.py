@@ -106,6 +106,8 @@ if __name__ == "__main__":
     parser.add_argument("--seeds")
     parser.add_argument("--alpha", type=float)
     parser.add_argument("--reports", type=int, help="Fix total site reports and anneal by report progress")
+    parser.add_argument("--keep-clock-decay", action="store_true",
+                        help="Retain the original time-based decay when capping site reports")
     parser.add_argument("--wan-mbps", type=float, nargs=2, metavar=("UP", "DOWN"),
                         help="Shared WAN uplink and downlink rates in Mbps")
     parser.add_argument("--phase", required=True)
@@ -121,6 +123,8 @@ if __name__ == "__main__":
             if not size or args.reports <= 0 or args.reports % size:
                 parser.error(f"--reports requires complete groups for each buffered method ({method})")
         cfg["system"]["report_budget"] = args.reports
+        if args.keep_clock_decay:
+            cfg["training"]["keep_clock_decay"] = True
     if args.deterministic:
         cfg["deterministic"] = True
     if args.device:
