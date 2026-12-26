@@ -108,7 +108,8 @@ def assess(rows: list[dict], policy: str = "adaptive") -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="+", type=Path, help="Paired validation logs grouped by WAN setting")
-    parser.add_argument("--gateway-reference", type=Path, help="Replay uncapped gateway logs under the requested cap")
+    parser.add_argument("--gateway-reference", type=Path, action="append",
+                        help="Replay uncapped gateway logs under the requested cap. Repeat for multiple files.")
     parser.add_argument("--policy", choices=ROUTES, default="adaptive")
     parser.add_argument("--combine", action="store_true", help="Pair trajectories from multiple files for one setting")
     args = parser.parse_args()
@@ -124,14 +125,15 @@ if __name__ == "__main__":
             cap = rows[0]["config"]["system"]["wan_budget_bytes"]
             key = f"{cap / 2**20:g} MiB"
         groups[key].extend(rows)
-    if args.gateway_reference:
-        with args.gateway_reference.open(encoding="utf-8") as stream:
-            reference = [json.loads(line) for line in stream]
+    reference = []
+    for path in args.gateway_reference or []:
+        with path.open(encoding="utf-8") as stream:
+            reference.extend(map(json.loads, stream))
     results = {}
     for key, rows in groups.items():
         if args.gateway_reference:
             rows = add_gateway_reference(rows, reference, args.policy)
         results[key] = assess(rows, args.policy)
         if args.gateway_reference:
-            results[key]["gateway_reference"] = str(args.gateway_reference)
+            results[key]["gateway_reference"] = [str(path) for path in args.gateway_reference]
     print(json.dumps(results, indent=2))
