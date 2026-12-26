@@ -46,6 +46,16 @@ def direction_diagnostics(pairs: list[tuple[dict, dict]]) -> dict:
         early_vs_full_wins=sum(d > 0 for d in differences),
         max_early_time_plus_all_transforms_s=max(t + s for t, s in zip(times, elapsed)),
     )
+    if all("int4_wall_s" in p for p in points):
+        # Stress the earlier checkpoint with the entire run's measured INT4
+        # work as well. This does not replace the protocol's simulated clock.
+        codec = [sum(p["int4_wall_s"] for p in trace) for trace in traces]
+        stats.update(
+            mean_int4_wall_s=statistics.mean(codec),
+            max_early_time_plus_matrix_and_int4_s=max(
+                t + m + c for t, m, c in zip(times, elapsed, codec, strict=True)
+            ),
+        )
     return stats
 
 

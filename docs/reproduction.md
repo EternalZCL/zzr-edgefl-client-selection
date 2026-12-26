@@ -1,6 +1,6 @@
 # 环境与复现
 
-查看[评测结果](evaluation.md)无需安装环境。本机可直接[用已有日志复核](#replay)。从头运行时，在仓库根目录打开 PowerShell，选择 CPU 或 GPU。数据、环境和日志均不随 Git 分发。
+查看[评测结果](evaluation.md)无需安装环境。持有原始日志时可[直接复核团队主表](#replay)或[复核后续实验](#zzr55)。从头运行时，在仓库根目录打开 PowerShell，选择 CPU 或 GPU。数据、环境和日志均不随 Git 分发。
 
 ## CPU
 
@@ -43,7 +43,7 @@ GPU 加速本地训练，聚合、编解码和评测仍用 CPU。CUDA Graph 要�
 
 ## 已有日志，直接复核主表
 
-本机首批 17 种方法和追加的三批同步对照分别存放。下面的命令读取两份日志，重算 18 种方法的汇总、九组配对差异和交互效应，回放融合方法的通信账本，并在 `results/` 生成图。无需训练。
+团队首批 17 种方法和追加的三批同步对照分别存放。下面的命令读取两份日志，重算 18 种方法的汇总、九组配对差异和交互效应，回放融合方法的通信账本，并在 `results/` 生成图。无需训练。
 
 ```powershell
 $cpu = ".venv/Scripts/python.exe"
@@ -69,6 +69,22 @@ $cpu = ".venv/Scripts/python.exe"
 ```
 
 每批自动生成以 `_summary.json` 结尾的摘要。绘图使用 CPU 环境中的 Matplotlib，例如 `& $cpu scripts/plot_team.py --input results/team_cuda_summary.json --output results/team_cuda.png`。
+
+<a id="zzr55"></a>
+
+## zzr 的 55k 续研
+
+Windows 11，Intel Core Ultra 5 338H，Python 3.11.17、PyTorch 2.15.0+cpu、NumPy 2.4.6。沿用锁定的 `.venv` 和训练文件，每个进程最多 4 个 PyTorch 线程。两条路线在两棵工作树各用一个进程，复核时将对应的 `zzr55_*.jsonl` 放在同一个 `results/` 目录。实耗受并发、机器负载影响。已有日志时跳过训练行，避免覆盖，重跑时使用干净的输出目录或新文件名。
+
+先在 `2403929` 运行本机主对照，再在 `89f133b` 加入边缘消融。也可直接在包含两者的后续版本运行，保留日志中的实际提交号。
+
+```powershell
+$uvArgs = @("run", "--locked", "--default-index", "https://mirrors.aliyun.com/pypi/simple/", "python", "-u")
+uv @uvArgs scripts/dev_study.py --device cpu --phase anchor --methods aligned_polar --seeds 1,2,3,4 --alpha 0.1 --jobs 1 --output results/zzr55_anchor.jsonl
+uv @uvArgs scripts/dev_study.py --device cpu --phase edges --methods polar_raw polar_raw_mass polar_common_sum polar_common --seeds 1,2,3,4 --alpha 0.1 --jobs 1 --output results/zzr55_edges.jsonl
+uv @uvArgs scripts/check_schedule.py --pattern "zzr55_*.jsonl"
+uv @uvArgs scripts/summarize_study.py --pattern "zzr55_*.jsonl" --baseline aligned_polar --candidate polar_raw --alpha 0.1 --seeds 1,2,3,4 --output results/zzr55_raw.json
+```
 
 ## 只跑一组配对对照
 
