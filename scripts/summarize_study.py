@@ -170,9 +170,11 @@ def compare_records(
             "average_from_fraction", "matrix_mode", "server_momentum", "momentum_mode",
             "compensate_at_uplink", "nesterov_server", "weight_batch_deltas", "defer_edge_update",
         }
-        matched_schedule = (baseline_method, method) == ("compact_aligned", "compact_flexible") or (
-            same_schedule and all(a["mechanism_trace"] and b["mechanism_trace"] for a, b in pairs)
-        )
+        matched_schedule = (baseline_method, method) in {
+            ("compact_aligned", "compact_flexible"),
+            ("aligned_polar", "polar_up4_frame"),
+            ("aligned_polar", "polar_wan4_frame"),
+        } or (same_schedule and all(a["mechanism_trace"] and b["mechanism_trace"] for a, b in pairs))
         if matched_schedule or (baseline_method, method) in {
             ("combined_short", "combined_short_decay"),
             ("combined_short_unnormalized", "combined_short_decay"),
@@ -213,6 +215,8 @@ def compare_records(
         if (baseline_method, method) in {
             ("short_deferred", "short_parallel"),
             ("short_rounded_cycle", "short_compact_cycle"),
+            ("polar_up4_frame", "polar_up4"),
+            ("polar_wan4_frame", "polar_wan4"),
         }:
             # Under the same anchor, check alignment before either run starts decay.
             same_fields = [
@@ -221,6 +225,9 @@ def compare_records(
             ]
             if baseline_method == "short_deferred":
                 same_fields.extend(["lan_bytes_so_far", "wan_bytes_so_far"])
+            if baseline_method in ("polar_up4_frame", "polar_wan4_frame"):
+                same_fields.extend(["lan_bytes_so_far", "top_energy_before", "top_energy_after",
+                                    "direction_norm_ratio"])
             prefix_lengths = []
             for base, candidate in pairs:
                 prefix = 0

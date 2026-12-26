@@ -15,6 +15,8 @@ TAIL = {"average_from_fraction": 0.5}
 CLOUD16_TAIL = {**TAIL, "cloud_downlink_bits": 16}
 LAN16_TAIL = {**CLOUD16_TAIL, "lan_bits": 16}
 LAN16_TAIL_K2 = {**LAN16_TAIL, "edge_rounds_per_cloud": 2}
+POLAR_UP4 = {**ALIGNED_POLAR_OPTIONS, "uplink_format": "dense_int4"}
+POLAR_WAN4 = {**POLAR_UP4, "cloud_downlink_bits": 4}
 
 COMBINED_METHODS = {
     "combined": {},
@@ -59,6 +61,11 @@ COMBINED_METHODS = {
         **ALIGNED_POLAR_OPTIONS, "defer_edge_update": True, "weight_batch_deltas": True,
     },
     "polar_common": {**ALIGNED_POLAR_OPTIONS, "defer_edge_update": True},
+    "polar_up4": POLAR_UP4,
+    "polar_down4": {**ALIGNED_POLAR_OPTIONS, "cloud_downlink_bits": 4},
+    "polar_wan4": POLAR_WAN4,
+    "polar_up4_frame": {**POLAR_UP4, "wan4_full_frame": True},
+    "polar_wan4_frame": {**POLAR_WAN4, "wan4_full_frame": True},
     "aligned_root": {**ALIGNED_OPTIONS, "matrix_mode": "root"},
     "cycle_polar": {**COMPACT_CYCLE_OPTIONS, "matrix_mode": "polar"},
     "compact_flexible": FLEXIBLE_OPTIONS,
