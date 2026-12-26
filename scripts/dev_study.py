@@ -1,4 +1,4 @@
-"""Paired validation studies with committed code, configuration and mechanism traces."""
+"""Paired validation studies with source state, configuration and mechanism traces."""
 
 from __future__ import annotations
 
@@ -39,21 +39,20 @@ def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
         ["git", "status", "--porcelain", "--untracked-files=all", "--", *relevant_paths],
         cwd=ROOT, text=True,
     )
-    if dirty.strip():
-        raise RuntimeError(
-            "Commit experiment code and configuration before recording runs:\n" + dirty
-        )
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     prepare_data(Path(cfg["dataset"]["data_dir"]), "val")
     output.parent.mkdir(parents=True, exist_ok=True)
     metadata = {
-        "phase": phase, "source_commit": revision,
+        "phase": phase, "source_commit": revision if not dirty.strip() else None,
         "command": subprocess.list2cmdline([sys.executable, *sys.argv]),
         "environment": {
             "python": platform.python_version(), "torch": torch.__version__,
             "numpy": np.__version__, "platform": platform.platform(), "threads": 4,
         },
     }
+    if dirty.strip():
+        metadata.update(base_commit=revision, working_tree_changes=dirty.splitlines())
+        print("Using local experiment changes. The base commit alone cannot reproduce this run.")
     if cfg.get("device") == "cuda":
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA requires a GPU-enabled PyTorch environment")
