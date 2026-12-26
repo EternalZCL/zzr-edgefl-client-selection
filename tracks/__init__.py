@@ -81,6 +81,8 @@ COMBINED_METHODS = {
     "edge_ternary_down": {**SMOOTH_BUFFER, "lan_bits": 2},
     "edge_ternary_lan": BUFFER_LAN2,
     "edge_ternary": {**BUFFER_LAN2, "cloud_downlink_bits": 2},
+    "edge_ternary_lan_ef": {**BUFFER_LAN2, "lan_error_feedback": True},
+    "edge_ternary_ef": {**BUFFER_LAN2, "cloud_downlink_bits": 2, "lan_error_feedback": True},
     "edge_batch_mass": {**SMOOTH_BUFFER, "weight_batch_deltas": True},
     "edge_prior": {**SMOOTH_BUFFER, "prior_strength": 1.0},
     "edge_prior_sqrt": {**SMOOTH_BUFFER, "prior_strength": 0.5},

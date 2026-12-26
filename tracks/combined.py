@@ -72,6 +72,7 @@ def run_combined(
     matrix_mode: str | None = None,
     lan_topk_ratio: float | None = None,
     lan_uplink_bits: int | None = None,
+    lan_error_feedback: bool = False,
     lan_int4_target: str = "delta",
     cloud_int4_target: str = "delta",
     cloud_buffer: int | None = None,
@@ -169,6 +170,8 @@ def run_combined(
     broadcasts = dict.fromkeys(edge_ids, initial_flat)
     if lan_bits in (2, 4):
         client_broadcasts = dict.fromkeys(client_ids, initial_flat)
+    if lan_error_feedback:
+        client_residuals = dict.fromkeys(client_ids, torch.zeros_like(initial_flat))
     versions = dict.fromkeys(edge_ids, 0)
     edge_residuals = {eid: torch.zeros(total_params, dtype=torch.float32) for eid in edge_ids}
     server_velocity = torch.zeros(total_params, dtype=torch.float32)
@@ -229,12 +232,16 @@ def run_combined(
                         # The client sees only the decoded LAN model. The edge
                         # adds the paid, decoded delta to its own unrounded state.
                         delta = _flatten_state(st) - received
+                        if lan_error_feedback:
+                            delta = delta + client_residuals[cid]
                         if lan_topk_ratio is not None:
                             decoded = unpack_bitmap_topk(pack_bitmap_topk(delta, lan_k, 8))
                         elif upload_bits in (2, 4):
                             decoded = roundtrip_blocks(delta, upload_bits, lan_up_bytes)
                         else:
                             decoded = roundtrip_int8(delta, template, lan_up_bytes, fp32_wire=rounding_only)
+                        if lan_error_feedback:
+                            client_residuals[cid] = delta - decoded
                         scale = 1.0 if compensate_at_uplink else local_steps / client_steps[cid]
                         st = _unflatten_like(edge_flat + scale * decoded, template)
                     else:
