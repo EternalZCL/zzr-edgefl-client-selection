@@ -21,8 +21,8 @@ def replay(row: dict) -> dict:
     cfg, opts, seed = row["config"], row["method_kwargs"], row["seed"]
     if row["split"] != "val" or row["status"] != "complete":
         raise ValueError("Only completed validation runs can be replayed")
-    if opts.get("local_step_policy") != "short" or opts.get("uplink_format", "topk") != "topk":
-        raise ValueError("Expected short-step training and sparse WAN uploads")
+    if opts.get("local_step_policy") != "short":
+        raise ValueError("Expected short-step training")
     ds = cfg["dataset"]
     count = ds["num_clients"] // ds["num_edges"]
     edges = {i: list(range(i * count, (i + 1) * count)) for i in range(ds["num_edges"])}
@@ -43,7 +43,12 @@ def replay(row: dict) -> dict:
     dense = dense_bytes(model, 8 if compact else 32)
     params = sum(t.numel() for t in model.values())
     k = max(1, round(params * opts.get("topk_ratio", 0.15)))
-    sparse = sparse_bytes(k, params, opts.get("value_bits", 16))
+    down = dense_bytes(model, 4) if opts.get("downlink_delta4") else dense
+    up = {
+        "topk": sparse_bytes(k, params, opts.get("value_bits", 16)),
+        "dense_int8": dense_bytes(model, 8),
+        "dense_int4": dense_bytes(model, 4),
+    }[opts.get("uplink_format", "topk")]
 
     slow_batches = 0
     groups = {eid: set() for eid in edges}
@@ -67,7 +72,7 @@ def replay(row: dict) -> dict:
                     groups[eid].add(tuple(group))
             seen.update(clients)
         else:
-            if not meter.charge_edge_to_cloud_sync(list(edges), dense, dict.fromkeys(edges, sparse)):
+            if not meter.charge_edge_to_cloud_sync(list(edges), down, dict.fromkeys(edges, up)):
                 break
             point = trace[meter.cloud_syncs - 1]
             expected = {

@@ -9,8 +9,21 @@ from core.model import build_model, clone_state
 from core.network import build_accountant, dense_bytes, sparse_bytes
 from core.runner import RunContext, load_config
 from tracks.combined import COMPACT_OPTIONS, run_combined
-from tracks.quantization import pack_dense_int8, unpack_dense_int8
+from tracks.quantization import (
+    pack_dense_int4, pack_dense_int8, unpack_dense_int4, unpack_dense_int8,
+)
 from tracks.track_b_compression import _topk_compress
+
+
+class TestDenseInt4(unittest.TestCase):
+    def test_signed_levels_cross_tensors_and_pad_once(self):
+        template = {"a": torch.tensor([-49., 0., 4.]), "b": torch.tensor([-8., 32., 98.]),
+                    "zero": torch.zeros(3)}
+        x = torch.cat(list(template.values()))
+        payload = pack_dense_int4(x, template)
+        self.assertEqual(len(payload), dense_bytes(template, 4))
+        self.assertEqual(payload[24:], bytes([0x70, 0x59, 0xEB, 0x77, 0x07]))
+        torch.testing.assert_close(unpack_dense_int4(payload, template), x)
 
 
 class TestDenseInt8(unittest.TestCase):
