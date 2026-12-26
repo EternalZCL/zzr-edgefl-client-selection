@@ -84,6 +84,6 @@ $cpu = ".venv/Scripts/python.exe"
 
 ## 测试与历史复现
 
-开发种子默认为 1–4，可增加新的开发种子。101–103、201–205 已用于旧协议测试，301–305 留给新协议。冻结方法后通过 `run.py --split test` 对每个入选方法运行同一组测试种子，不指定 `--seeds` 时自动使用配置中的测试组。测试入口只评价最终模型。
+开发种子默认为 1–4，扩展时避开[配置](../configs/default.yaml)中的保留种子。冻结方法后，对每个入选方法运行 `run.py --split test`，不指定 `--seeds` 时自动使用 301–305。测试入口只评价最终模型。
 
 12k 历史结果保留原来的两套运行环境、脚本和参数，按[云端方向与调度分支](https://github.com/EternalZCL/zzr-edgefl-client-selection/blob/a5a55ce/docs/reproduction.md)和[低精度传输与尾段平均分支](https://github.com/EternalZCL/zzr-edgefl-client-selection/blob/3d0e10d/docs/reproduction.md)对应的提交复现。新框架变更了消息计费和 FP16 广播起点，仅改回训练样本数不能复原旧实验。
