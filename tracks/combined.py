@@ -54,6 +54,7 @@ def run_combined(
     nesterov_server: bool = False,
     matrix_mode: str | None = None,
     wan4_full_frame: bool = False,
+    mask_int4_uplink: bool = False,
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
         raise ValueError("INT4 deltas are supported only over WAN, alongside INT8, FP16 or FP32")
@@ -67,6 +68,8 @@ def run_combined(
         raise ValueError("rounding_only applies to the compact dense-link codec")
     if uplink_format not in ("topk", "dense_int8", "dense_int4"):
         raise ValueError("Unknown WAN uplink format")
+    if mask_int4_uplink and uplink_format != "dense_int4":
+        raise ValueError("The coordinate mask applies only to the INT4 uplink")
     if average_from_fraction is not None and not 0 <= average_from_fraction < 1:
         raise ValueError("average_from_fraction must be in [0, 1)")
     if local_step_policy not in ("fixed", "matched_time", "short"):
@@ -204,6 +207,8 @@ def run_combined(
         agg_delta = torch.zeros(total_params, dtype=torch.float32)
         total_w = 0.0
         int4_wall_s = 0.0
+        nonzero = 0
+        input_energy = residual_energy = 0.0
 
         for eid in edge_ids:
             # The edge can subtract only the model it actually received.
@@ -222,13 +227,24 @@ def run_combined(
                 sent = roundtrip_int8(delta, template, wan_up_bytes)
             elif uplink_format == "dense_int4":
                 started = perf_counter()
+                # Use the original FP32 magnitudes to select coordinates.
+                # Zeros are physically encoded, and omitted values stay in
+                # the residual of the original (unmasked) message.
+                encoded = delta
+                if mask_int4_uplink:
+                    encoded, _ = _topk_compress(delta, topk_ratio, value_bits=32)
                 sent, weight = roundtrip_int4(
-                    delta, template, wan_up_bytes, padded=wan4_full_frame, sample_count=int(weight)
+                    encoded, template, wan_up_bytes, padded=wan4_full_frame, sample_count=int(weight)
                 )
                 int4_wall_s += perf_counter() - started
             else:
                 sent, _ = _topk_compress(delta, topk_ratio, value_bits=value_bits)
             edge_residuals[eid] = delta - sent
+            if diagnostics is not None:
+                nonzero += int(torch.count_nonzero(sent))
+                input_energy += float(torch.dot(delta, delta))
+                error = edge_residuals[eid]
+                residual_energy += float(torch.dot(error, error))
             w = max(1.0, weight)
             agg_delta.add_(sent, alpha=w)
             total_w += w
@@ -251,6 +267,9 @@ def run_combined(
                 "delta_norm": delta_norm,
                 "velocity_norm": velocity_norm,
                 "delta_velocity_cosine": cosine,
+                "uplink_nonzero_fraction": nonzero / (len(edge_ids) * total_params),
+                "uplink_input_energy": input_energy,
+                "uplink_residual_energy": residual_energy,
             })
         momentum = server_momentum
         if momentum_mode == "aligned":

@@ -66,9 +66,13 @@ COMBINED_METHODS = {
     "polar_down4": {**ALIGNED_POLAR_OPTIONS, "cloud_downlink_bits": 4},
     "polar_wan4": POLAR_WAN4,
     "polar_up4_frame": {**POLAR_UP4, "wan4_full_frame": True},
+    "polar_mask4_frame": {
+        **POLAR_UP4, "wan4_full_frame": True, "mask_int4_uplink": True,
+    },
     "polar_wan4_frame": {**POLAR_WAN4, "wan4_full_frame": True},
     "polar_raw_wan4": {**POLAR_WAN4, "compensate_at_uplink": True},
     "polar_common_wan4": COMMON_WAN4,
+    "polar_common_wan4_frame": {**COMMON_WAN4, "wan4_full_frame": True},
     "polar_speed_wan4": {**COMMON_WAN4, "client_sampling": "speed_batches"},
     "aligned_root": {**ALIGNED_OPTIONS, "matrix_mode": "root"},
     "cycle_polar": {**COMPACT_CYCLE_OPTIONS, "matrix_mode": "polar"},

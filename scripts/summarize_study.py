@@ -23,6 +23,17 @@ def direction_diagnostics(pairs: list[tuple[dict, dict]]) -> dict:
     }
     if not all("matrix_wall_s" in p for p in points):
         return stats
+    if all("uplink_input_energy" in p for p in points):
+        # Give each seed equal weight, even if a faster schedule has more syncs.
+        stats["mean_uplink_nonzero_fraction"] = statistics.mean(
+            statistics.mean(p["uplink_nonzero_fraction"] for p in trace) for trace in traces
+        )
+        totals = [sum(p["uplink_input_energy"] for p in trace) for trace in traces]
+        if all(totals):
+            stats["mean_uplink_residual_energy_ratio"] = statistics.mean(
+                sum(p["uplink_residual_energy"] for p in trace) / total
+                for trace, total in zip(traces, totals, strict=True)
+            )
 
     # Charge even the transforms *after* the earlier checkpoint to this
     # sensitivity check. The shared clock and the training path stay intact.
@@ -169,10 +180,15 @@ def compare_records(
         same_schedule = bool(changed) and changed <= {
             "average_from_fraction", "matrix_mode", "server_momentum", "momentum_mode",
             "compensate_at_uplink", "nesterov_server", "weight_batch_deltas", "defer_edge_update",
+            "mask_int4_uplink",
         }
         matched_schedule = (baseline_method, method) in {
             ("compact_aligned", "compact_flexible"),
             ("aligned_polar", "polar_up4_frame"),
+            ("aligned_polar", "polar_mask4_frame"),
+            ("polar_up4_frame", "polar_wan4_frame"),
+            ("polar_common_sum", "polar_common_wan4_frame"),
+            ("aligned_polar", "polar_common_wan4_frame"),
             ("aligned_polar", "polar_wan4_frame"),
         } or (same_schedule and all(a["mechanism_trace"] and b["mechanism_trace"] for a, b in pairs))
         if matched_schedule or (baseline_method, method) in {
@@ -217,6 +233,7 @@ def compare_records(
             ("short_rounded_cycle", "short_compact_cycle"),
             ("polar_up4_frame", "polar_up4"),
             ("polar_wan4_frame", "polar_wan4"),
+            ("polar_common_wan4_frame", "polar_common_wan4"),
             ("polar_common_wan4", "polar_speed_wan4"),
         }:
             # Under the same anchor, check alignment before either run starts decay.
@@ -228,7 +245,7 @@ def compare_records(
                 same_fields.extend(["lan_bytes_so_far", "wan_bytes_so_far"])
             if baseline_method == "polar_common_wan4":
                 same_fields.extend(["top_energy_before", "top_energy_after", "direction_norm_ratio"])
-            if baseline_method in ("polar_up4_frame", "polar_wan4_frame"):
+            if baseline_method in ("polar_up4_frame", "polar_wan4_frame", "polar_common_wan4_frame"):
                 same_fields.extend(["lan_bytes_so_far", "top_energy_before", "top_energy_after",
                                     "direction_norm_ratio"])
             prefix_lengths = []

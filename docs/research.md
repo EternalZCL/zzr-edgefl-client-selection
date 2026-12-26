@@ -57,6 +57,12 @@
 - `polar_raw_wan4` 和 `polar_common_wan4` 分别检验延后放大、固定共同起点并保留三批总量能否与四位传输互补。
 - `polar_speed_wan4` 对比 `polar_common_wan4` 检验消除批次顺序对更新的干扰后，减少等待能否提高终点成绩。重点观察增加的训练量和总通信，单列速度效应。
 
+### 第三轮冻结与复验
+
+在 α=0.1、180 模拟秒、同一 CPU 环境下使用新开发种子 77–88。原定主比较为 `polar_wan4` 对 `aligned_polar`。另将延后放大、共同起点、共同起点配合全局速度分批三个组合同时与强基线配对。四个对照均报告均值、去掉最大收益后的均差、胜出数、95% 配对 t 区间和双侧符号检验。另对四次符号检验做 Holm 校正。沿用前述三个稳定性标准，每个配置与种子只计一次。优先看终点 Macro-F1，再查单位代价。速度收益只用 `polar_speed_wan4` 与 `polar_common_wan4` 相减。
+
+同一组种子再固定五个机制对照。用 `polar_mask4_frame` 和 `polar_up4_frame` 区分上行精度和覆盖，用 `polar_wan4_frame` 检查下行表示与缩短帧长的贡献。用 `polar_common_sum` 和 `polar_common_wan4_frame` 补齐共同起点与编码的同账本四格比较。比较四位作用能否迁移到共同起点，另查紧凑版的额外同步、最弱两类、尾部代理和 170 秒检查点。这些比较用于解释，主比较保持不变。相同验证图像只提供开发依据。
+
 ## 相关工作
 
 1. McMahan et al., *Communication-Efficient Learning of Deep Networks from Decentralized Data* (FedAvg), AISTATS 2017.

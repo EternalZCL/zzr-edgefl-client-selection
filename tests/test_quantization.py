@@ -16,6 +16,35 @@ from tracks.track_b_compression import _topk_compress
 
 
 class TestDenseInt4(unittest.TestCase):
+    def test_masked_uplink_retains_omitted_coordinates_for_the_next_sync(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        initial = torch.nn.Linear(10, 1, bias=False)
+        torch.nn.init.zeros_(initial.weight)
+        meter = SimpleNamespace(
+            client_multipliers={0: 1.0},
+            charge_edge_round=Mock(side_effect=[True, True, False]),
+            charge_edge_to_cloud_sync=Mock(return_value=True),
+        )
+        data = {0: (torch.empty(0), torch.zeros(1, dtype=torch.long))}
+        ctx = RunContext(load_config(), 1, data, {0: [0]}, meter, initial, lambda model: None)
+        updates = iter([torch.arange(1, 11, dtype=torch.float32), torch.zeros(10)])
+
+        def train(model, data, **kwargs):
+            return {"weight": model.weight.detach() + next(updates)}
+
+        with patch("tracks.combined.build_model", return_value=torch.nn.Linear(10, 1, bias=False)), \
+             patch("core.local_train.local_sgd_steps", side_effect=train):
+            output = run_combined(
+                ctx, clients_per_edge=1, edge_rounds_per_cloud=1, server_momentum=0.0,
+                topk_ratio=0.2, uplink_format="dense_int4", wan4_full_frame=True,
+                mask_int4_uplink=True,
+            )
+        # Sync 1 sends the two largest entries. Sync 2 has zero fresh update,
+        # so its two new entries can only come from the unsent residual.
+        self.assertEqual(torch.nonzero(output.weight[0]).flatten().tolist(), [6, 7, 8, 9])
+
     def test_signed_levels_cross_tensors_and_pad_once(self):
         template = {"a": torch.tensor([-49., 0., 4.]), "b": torch.tensor([-8., 32., 98.]),
                     "zero": torch.zeros(3)}

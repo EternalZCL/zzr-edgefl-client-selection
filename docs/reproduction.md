@@ -76,14 +76,26 @@ $cpu = ".venv/Scripts/python.exe"
 
 Windows 11，Intel Core Ultra 5 338H，Python 3.11.17、PyTorch 2.15.0+cpu、NumPy 2.4.6。沿用锁定的 `.venv` 和训练文件，每个进程最多 4 个 PyTorch 线程。两条路线在两棵工作树各用一个进程，复核时将对应的 `zzr55_*.jsonl` 放在同一个 `results/` 目录。实耗受并发、机器负载影响。已有日志时跳过训练行，避免覆盖，重跑时使用干净的输出目录或新文件名。
 
-先在 `2403929` 运行本机主对照，再在 `89f133b` 加入边缘消融。也可直接在包含两者的后续版本运行，保留日志中的实际提交号。
+先在 `2403929` 运行本机主对照。边缘消融使用 `89f133b`，四位边云筛选使用 `48f78fd`，FedAvg 复核使用 `c4db349`。联合比较和余下三组参照同为 `f304b37`。也可直接在包含这些方法的后续版本运行，保留日志中的实际提交号。下列开发实验使用同一批种子 1–4，主对照只运行一次。
 
 ```powershell
 $uvArgs = @("run", "--locked", "--default-index", "https://mirrors.aliyun.com/pypi/simple/", "python", "-u")
 uv @uvArgs scripts/dev_study.py --device cpu --phase anchor --methods aligned_polar --seeds 1,2,3,4 --alpha 0.1 --jobs 1 --output results/zzr55_anchor.jsonl
 uv @uvArgs scripts/dev_study.py --device cpu --phase edges --methods polar_raw polar_raw_mass polar_common_sum polar_common --seeds 1,2,3,4 --alpha 0.1 --jobs 1 --output results/zzr55_edges.jsonl
+uv @uvArgs scripts/dev_study.py --device cpu --phase wire --methods polar_up4 polar_wan4 polar_down4 polar_up4_frame --seeds 1,2,3,4 --alpha 0.1 --jobs 1 --output results/zzr55_wire.jsonl
+uv @uvArgs scripts/dev_study.py --device cpu --phase plain --methods fedavg --seeds 1,2,3,4 --alpha 0.1 --jobs 1 --output results/zzr55_plain.jsonl
+uv @uvArgs scripts/dev_study.py --device cpu --phase joint --methods polar_wan4_frame polar_raw_wan4 polar_common_wan4 polar_speed_wan4 --seeds 1,2,3,4 --alpha 0.1 --jobs 1 --output results/zzr55_joint.jsonl
+uv @uvArgs scripts/dev_study.py --device cpu --phase refs --methods scaffold lan16_polar_tailavg compact_aligned --seeds 1,2,3,4 --alpha 0.1 --jobs 1 --output results/zzr55_refs.jsonl
+```
+
+收齐上述日志后回放融合方法的逐次计费。对新种子另指定相应范围。脚本对显式指定的方法和种子要求成对完整，缺失或重复会报错。
+
+```powershell
 uv @uvArgs scripts/check_schedule.py --pattern "zzr55_*.jsonl"
-uv @uvArgs scripts/summarize_study.py --pattern "zzr55_*.jsonl" --baseline aligned_polar --candidate polar_raw --alpha 0.1 --seeds 1,2,3,4 --output results/zzr55_raw.json
+foreach ($pair in "aligned_polar polar_raw", "aligned_polar polar_up4_frame", "polar_up4_frame polar_up4", "aligned_polar polar_wan4_frame", "polar_wan4_frame polar_wan4", "polar_common_wan4 polar_speed_wan4") {
+    $base, $candidate = $pair.Split(" ")
+    uv @uvArgs scripts/summarize_study.py --pattern "zzr55_*.jsonl" --baseline $base --candidate $candidate --alpha 0.1 --seeds 1,2,3,4 --output "results/zzr55_${base}_vs_${candidate}.json"
+}
 ```
 
 ## 只跑一组配对对照
@@ -100,16 +112,7 @@ uv @uvArgs scripts/summarize_study.py --pattern "zzr55_*.jsonl" --baseline align
 
 ## 四位广域网增量筛选
 
-CPU 锁定环境为 Python 3.11.17、PyTorch 2.15.0+cpu、NumPy 2.4.6。原始对照与候选分别写入 `zzr55_anchor.jsonl` 和 `zzr55_wire.jsonl`，均为单进程、4 线程，先按方法和种子配对再比较。下列复现命令把同一批方法写入一个新文件，便于回放与汇总。已同步的共享环境可在 `--locked` 后加 `--no-sync`。
-
-```powershell
-uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python -u scripts/dev_study.py --device cpu --phase wire --methods aligned_polar polar_up4 polar_wan4 polar_down4 polar_up4_frame --seeds 1,2,3,4 --alpha 0.1 --jobs 1 --output results/zzr55_replay.jsonl
-& $cpu scripts/check_schedule.py --pattern zzr55_replay.jsonl
-& $cpu scripts/summarize_study.py --pattern zzr55_replay.jsonl --baseline aligned_polar --seeds 1,2,3,4 --alpha 0.1 --output results/zzr55_wire_pairs.json
-& $cpu scripts/summarize_study.py --pattern zzr55_replay.jsonl --baseline polar_up4_frame --candidate polar_up4 --seeds 1,2,3,4 --alpha 0.1 --output results/zzr55_frame_pairs.json
-```
-
-首次汇总检查补帧上行与参照逐次同步计费和退火一致，第二次检查补帧与紧凑上行在双方未退火时的更新诊断。使用已有完整日志时仅执行回放与汇总，两份原日志在同一目录可将 `--pattern` 改为 `'zzr55_[aw]*.jsonl'`，确保没有同方法同种子的重复记录。
+只复核四位边云筛选时使用[上面命令](#zzr55)中的 `anchor` 和 `wire`，每组一个进程、4 线程。第二棵工作树用 `UV_PROJECT_ENVIRONMENT` 指向已同步的同一环境，在 `--locked` 后加 `--no-sync`，沿用相同的训练缓存。补帧对参照逐次检查计费和退火，补帧对紧凑版检查双方未退火时的更新诊断。
 
 时间余量复核取每次训练首次达到 170 模拟秒的云同步时刻，加上该次全程 `mechanism_trace` 中 `matrix_wall_s` 和 `int4_wall_s` 的总和，再按方法取四个种子的最大值。四位编解码耗时按每次训练先求和、再跨种子求均值。用该检查点的分数与参照完整终点比较。
 
