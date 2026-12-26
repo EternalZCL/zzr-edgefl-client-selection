@@ -7,9 +7,9 @@
 ## 从哪里开始
 
 - **了解小组成果**　先看[验证集结论与对照图](docs/evaluation.md)，再看[为什么选这些组合](docs/research.md)和[课程要求](docs/course-requirements.md)。
-- **运行实验**　默认用 [CPU](docs/reproduction.md#cpu)，可选 [GPU 加速](docs/reproduction.md#gpu)（`--device cuda`）。已有原始日志可[直接复核主表](docs/reproduction.md#replay)。
+- **运行实验**　默认用 [CPU](docs/reproduction.md#cpu)，可选 [GPU 加速](docs/reproduction.md#gpu)（`--device cuda`）。按[同预算的拓扑对照](docs/reproduction.md#复核拓扑和带宽)复现当前开发实验，或用已有日志[复核 CPU 主表](docs/reproduction.md#replay)。
 - **接手开发**　查阅[当前进度与下一步](MEMORY.md)、[数据划分与通信记账](docs/design.md)和[协作规范](AGENTS.md)。
 
 ## 代码入口
 
-[默认配置](configs/default.yaml)定义共享条件。[运行器](core/runner.py)负责训练和评分，[网络账本](core/network.py)约束模拟开销。[基线](baselines/)与[组合方法](tracks/__init__.py)通过同一入口运行。[团队实验](scripts/pathfind.py)定义需要比较的组合，支持从原始日志重算配对差异。
+[默认配置](configs/default.yaml)定义共享条件。[运行器](core/runner.py)负责训练和评分，[网络账本](core/network.py)约束模拟开销。[基线](baselines/)与[组合方法](tracks/__init__.py)通过同一入口运行。[基础组合](scripts/pathfind.py)和[机制对照](scripts/dev_study.py)共用方法表，支持从原始日志[重算配对差异](scripts/summarize_study.py)。
