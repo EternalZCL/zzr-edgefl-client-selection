@@ -22,6 +22,47 @@ def time_mean_f1(record: dict) -> float:
     return (area + (budget - points[-1]["time_s"]) * points[-1]["macro_f1"]) / budget
 
 
+def convergence(records: list[dict], targets=(0.75, 0.85, 0.88, 0.89)) -> dict:
+    """Score the model actually available between updates, including time after training stops."""
+    time_means = []
+    for row in records:
+        curve = row["curve"]
+        budget = row["time_budget_s"]
+        area = sum(
+            point["macro_f1"] * (following["time_s"] - point["time_s"])
+            for point, following in zip(curve, curve[1:])
+        )
+        area += curve[-1]["macro_f1"] * (budget - curve[-1]["time_s"])
+        time_means.append(area / budget)
+
+    def summarize_hits(points: list[dict]) -> dict:
+        return {
+            "count": len(points),
+            **{
+                name: statistics.mean(p[name] for p in points) if points else None
+                for name in ("time_s", "wan_mb", "total_mb")
+            },
+        }
+
+    thresholds = {}
+    for target in targets:
+        first_hits, stable_hits = [], []
+        for row in records:
+            curve = row["curve"]
+            first = next((p for p in curve if p["macro_f1"] >= target), None)
+            if first is None:
+                continue
+            first_hits.append(first)
+            last_miss = max((i for i, p in enumerate(curve) if p["macro_f1"] < target), default=-1)
+            if last_miss + 1 < len(curve):
+                stable_hits.append(curve[last_miss + 1])
+        thresholds[str(target)] = {
+            "first": summarize_hits(first_hits),
+            "sustained": summarize_hits(stable_hits),
+        }
+    return {"runs": len(records), "held_time_mean_f1": statistics.mean(time_means), "thresholds": thresholds}
+
+
 def direction_diagnostics(pairs: list[tuple[dict, dict]]) -> dict:
     """Describe the transform and compare a fixed early checkpoint with the full baseline."""
     traces = [r["mechanism_trace"] for _, r in pairs]
@@ -177,6 +218,9 @@ def compare_records(
             result["baseline_time_mean_f1"] = statistics.mean(baseline_curve)
             result["candidate_time_mean_f1"] = statistics.mean(candidate_curve)
             result["time_mean_f1_deltas"] = [c - b for b, c in zip(baseline_curve, candidate_curve)]
+            if all(r["config"]["training"]["eval_interval_s"] == 0 for pair in pairs for r in pair):
+                result["baseline_convergence"] = convergence([b for b, _ in pairs])
+                result["candidate_convergence"] = convergence([r for _, r in pairs])
         if all(r["method_kwargs"].get("matrix_mode") and r["mechanism_trace"] for _, r in pairs):
             result["direction_diagnostics"] = direction_diagnostics(pairs)
         # Changing cloud arithmetic or only averaging the output cannot affect
