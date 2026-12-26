@@ -41,6 +41,60 @@ GPU 加速本地训练，聚合、编解码和终点评测仍用 CPU。中间评
 
 单次、配对和整组训练都可加 `--deterministic` 开启 PyTorch 严格确定性检查。当前 GPU 环境下，默认自适应池化的反向计算可能产生微小差异。严格模式在 GPU 上使用[相同池化区域](design.md#可选的确定性计算)的固定窗口实现。同一对照组使用同一开关，旧日志未设置时保持默认行为。
 
+## 弱回传同条件对照
+
+[八种方法的对照](evaluation.md#弱回传同条件对照)使用开发种子 441–448、确定性 CUDA 和逐次更新评分。新机器可以在同一批中直接训练八种方法。已有本机日志时，只需运行第二段。绘图使用装有 Matplotlib 的 CPU 环境。
+
+```powershell
+$cpu = ".venv/Scripts/python.exe"
+$gpu = "results/cuda-env/Scripts/python.exe"
+$weak = @("scripts/dev_study.py", "--device", "cuda", "--deterministic", "--every-update", "--cuda-curve", "--wan-mbps", "1", "2")
+$methods = @("fedavg", "fedprox", "scaffold", "track_a_hierfl", "direct_packed", "direct_pipeline_packed", "edge_packed_sync", "edge_packed")
+& $gpu @weak --phase weak_matched --seeds 441,442,443,444,445,446,447,448 --methods @methods
+& $cpu scripts/plot_course.py results/weak_matched.jsonl
+```
+
+本机复用了[紧凑封装实验](#弱回传下的封装和本地步数)的两种并行部署，`gpu_course441` 只补跑其余六种。下面的入口检查配置、环境、完成状态和配对种子，打印均值并生成 `docs/figures/service.png`。
+
+```powershell
+& .venv/Scripts/python.exe scripts/plot_course.py results/gpu_course441.jsonl results/gpu_weakpack441.jsonl results/gpu_weakpack445.jsonl
+```
+
+## 总流量与上报频率
+
+[同一条弱回传链路](evaluation.md#总流量与上报频率)上，可以用以下三条命令单独验证开训选择。默认执行 180 模拟秒。省略 `--device cuda` 可使用 CPU 环境。预测和实际部署的计费约定见[设计](design.md#时间与回传流量双重限制)。
+
+```powershell
+$example = @("scripts/run.py", "--method", "adaptive_packed", "--device", "cuda", "--deterministic", "--wan-mbps", "1", "2", "--seeds", "461", "--no-log")
+& $gpu @example
+& $gpu @example --total-mib 32
+& $gpu @example --total-mib 32 --wan-mib 12
+```
+
+批量复现沿用上节的 `$weak` 和两个解释器。457–460 初筛，再用 461–464 复核。K 是网关每次上报前完成的本地批数，默认 3。复核时省去初筛的 K=1 和不受额外 WAN 限制影响的网关重复训练。
+
+```powershell
+$pair = @("direct_pipeline_packed", "edge_packed", "edge_packed_k2")
+& $gpu @weak --phase gpu_total32_457 --seeds 457,458,459,460 --total-mib 32 --methods @pair edge_packed_k1
+& $gpu @weak --phase gpu_open457 --seeds 457,458,459,460 --methods @pair
+& $gpu @weak --phase gpu_joint457 --seeds 457,458,459,460 --total-mib 32 --wan-mib 12 --methods direct_pipeline_packed edge_packed_k2
+& $gpu @weak --phase gpu_total32_461 --seeds 461,462,463,464 --total-mib 32 --methods @pair
+& $gpu @weak --phase gpu_joint461 --seeds 461,462,463,464 --total-mib 32 --wan-mib 12 --methods direct_pipeline_packed
+& $gpu @weak --phase gpu_open461 --seeds 461,462,463,464 --methods @pair
+```
+
+`--policy adaptive_packed` 在两种紧凑封装固定部署之间选择。K=2 的独立对照交给配对汇总。联合限额的三批网关引用同种子总量实验，先回放并验证新增 WAN 限制不改变轨迹。
+
+```powershell
+foreach ($start in 457,461) {
+    & $cpu scripts/assess_topology.py --policy adaptive_packed "results/gpu_open$start.jsonl" "results/gpu_total32_$start.jsonl"
+    & $cpu scripts/assess_topology.py --policy adaptive_packed "results/gpu_joint$start.jsonl" --gateway-reference "results/gpu_total32_$start.jsonl"
+}
+foreach ($prefix in "gpu_open", "gpu_total32_") {
+    & $cpu scripts/summarize_study.py --pattern "${prefix}457.jsonl" "${prefix}461.jsonl" --baseline edge_packed --candidate edge_packed_k2 --output "results/${prefix}period.json"
+}
+```
+
 ## 复核拓扑和带宽
 
 以下配对在确定性 GPU 环境中逐次对验证集评分，终点由 CPU 复核。只想快速走通流程时，把 `$repeat` 改成单个开发种子，并换个输出名。已有日志时定义好 `$gpu` 后直接执行回放命令。作图需要完整的八个种子和含 Matplotlib 的 CPU 环境。
