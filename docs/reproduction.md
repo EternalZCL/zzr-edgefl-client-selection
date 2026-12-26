@@ -393,3 +393,18 @@ assert not different
 $replay | uv @uvArgs - compact_aligned
 $replay | uv @uvArgs - aligned_polar
 ```
+
+## 10. 四位传输的 12k 历史筛选
+
+本节仅适用于原 12k 协议，使用 `42b9f89` 启动训练。独立工作树用 `UV_PROJECT_ENVIRONMENT` 指向既有锁定环境，数据目录复用本机缓存。每次只启动一个四线程研究进程。并行的另一工作树也有训练负载。若复用现有环境，先确认锁文件与环境一致。已有日志时跳过训练行。
+
+```powershell
+$uvArgs = @("run", "--locked", "--no-sync", "--default-index", "https://mirrors.aliyun.com/pypi/simple/", "python", "-u")
+uv @uvArgs scripts/dev_study.py --phase factorial --methods polar_up4 polar_down4 polar_wan4 --seeds 59,60,61,62 --alpha 0.1 --output results/zzr_wire_factorial.jsonl
+uv @uvArgs scripts/check_schedule.py --pattern "zzr_wire_factorial.jsonl"
+foreach ($method in "polar_up4","polar_down4","polar_wan4") {
+    uv @uvArgs scripts/summarize_study.py --pattern "zzr_*.jsonl" --baseline aligned_polar --candidate $method --alpha 0.1 --seeds 59,60,61,62 --output "results/zzr_wire_aligned_polar_vs_$method.json"
+}
+```
+
+汇总要求同一结果目录内存在第 9 节中 `dfdc755` 的 `aligned_polar` 原始记录，每组恰好一条。旧工作树只从原目录两份 `zzr_gain_replication_*.jsonl` 复用这四条记录，无需重新训练。共享计费和训练池变更后，按新协议重新比较所有方案，不能拼接两套成绩。
