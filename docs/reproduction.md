@@ -393,3 +393,12 @@ assert not different
 $replay | uv @uvArgs - compact_aligned
 $replay | uv @uvArgs - aligned_polar
 ```
+
+## 10. 12k 旧协议最后一批边缘起点初筛
+
+提交 `81b2e60`，结果见评测第 8 节。使用上节的 CPU 环境。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --phase anchors --methods polar_raw polar_common --seeds 59,60,61,62 --alpha 0.1 --output results/zzr_refine_anchors.jsonl
+uv @uvArgs scripts/check_schedule.py --pattern zzr_refine_anchors.jsonl
+```
