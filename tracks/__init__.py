@@ -33,6 +33,8 @@ EDGE_EAGER = {**EDGE_RANK, "eager_upload": True}
 EDGE_PACKED = {**EDGE_RANK, "pack_trits": True}
 EDGE_PAIR = {**EDGE_PACKED, "edge_rounds_per_cloud": 2}
 DUAL_PAIR = {**EDGE_PAIR, "uplink_format": "client"}
+# Double the short-visit reference for eight SGD steps at the same nominal displacement.
+DUAL_LONG = {**DUAL_PAIR, "local_steps": 20, "local_lr_scale": 0.5}
 
 
 def scaled_momentum(buffer_size: int) -> dict:
@@ -123,8 +125,8 @@ COMBINED_METHODS = {
     "edge_factor4_k2": {**EDGE_PAIR, "factor_bits": 4},
     "edge_dual_rank_k2": DUAL_PAIR,
     "edge_dual4_k2": {**DUAL_PAIR, "factor_bits": 4},
-    # Doubling the short-visit reference buys eight SGD steps with the same nominal displacement.
-    "edge_dual_long": {**DUAL_PAIR, "local_steps": 20, "local_lr_scale": 0.5},
+    "edge_dual_long": DUAL_LONG,
+    "edge_dual4_long": {**DUAL_LONG, "factor_bits": 4},
     "edge_dual_rank": {**EDGE_PACKED, "uplink_format": "client"},
     "edge_eager_packed": {**EDGE_EAGER, "pack_trits": True},
     "edge_cache_half": {**LINKS_EMA, "cache_strength": 0.5},
@@ -188,6 +190,7 @@ DIRECT_METHODS = {
     "direct_pipeline_short_fixed": {**PIPELINE, "local_steps": 2, "cloud_gain": 2.5},
     "direct_pipeline_packed": {**PIPELINE, "pack_trits": True},
     "direct_factor4": {**PIPELINE, "pack_trits": True, "factor_bits": 4},
+    "direct_packed_scaled8": {**PIPELINE, "pack_trits": True, "local_steps": 8, "scale_local_lr": True},
     "direct_pipeline_long": {**PIPELINE, "local_steps": 12},
     "direct_pipeline_scaled": {**PIPELINE, "local_steps": 12, "scale_local_lr": True},
     "direct_pipeline_small": {**PIPELINE, "clients_per_edge": 1},
