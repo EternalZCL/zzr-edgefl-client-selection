@@ -68,6 +68,7 @@ def assess(rows: list[dict]) -> dict:
             "held_f1": cv["held_time_mean_f1"], "stable_88": cv["thresholds"]["0.88"]["sustained"],
             "wan_mib": mean(row["wan_mb"] for row in group),
             "total_mib": mean(row["total_mb"] for row in group),
+            "seconds_at_88": cv["thresholds"]["0.88"]["mean_seconds_at_or_above"],
         }
     return {
         "decisions": decisions, "counts": dict(Counter(d["chosen"] for d in decisions)),

@@ -25,15 +25,15 @@ def time_mean_f1(record: dict) -> float:
 def convergence(records: list[dict], targets=(0.75, 0.85, 0.88, 0.89)) -> dict:
     """Score the model actually available between updates, including time after training stops."""
     time_means = []
+    seconds_above = {target: [] for target in targets}
     for row in records:
         curve = row["curve"]
         budget = row["time_budget_s"]
-        area = sum(
-            point["macro_f1"] * (following["time_s"] - point["time_s"])
-            for point, following in zip(curve, curve[1:])
-        )
-        area += curve[-1]["macro_f1"] * (budget - curve[-1]["time_s"])
-        time_means.append(area / budget)
+        ends = [p["time_s"] for p in curve[1:]] + [budget]
+        intervals = [(p["macro_f1"], end - p["time_s"]) for p, end in zip(curve, ends)]
+        time_means.append(sum(f1 * duration for f1, duration in intervals) / budget)
+        for target in targets:
+            seconds_above[target].append(sum(duration for f1, duration in intervals if f1 >= target))
 
     def summarize_hits(points: list[dict]) -> dict:
         return {
@@ -59,6 +59,7 @@ def convergence(records: list[dict], targets=(0.75, 0.85, 0.88, 0.89)) -> dict:
         thresholds[str(target)] = {
             "first": summarize_hits(first_hits),
             "sustained": summarize_hits(stable_hits),
+            "mean_seconds_at_or_above": statistics.mean(seconds_above[target]),
         }
     return {"runs": len(records), "held_time_mean_f1": statistics.mean(time_means), "thresholds": thresholds}
 
