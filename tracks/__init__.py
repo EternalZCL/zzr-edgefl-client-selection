@@ -62,6 +62,8 @@ COMBINED_METHODS = {
     "aligned_polar_delta4": POLAR_DELTA4,
     "aligned_polar_model4": {**POLAR_DELTA4, "cloud_int4_target": "model"},
     "flexible_delta4": {**POLAR_DELTA4, "client_sampling": "tier_flexible"},
+    "deferred_delta4": {**POLAR_DELTA4, "defer_edge_update": True},
+    "uplink_scale_delta4": {**POLAR_DELTA4, "compensate_at_uplink": True},
     "parallel_delta4": PARALLEL_DELTA4,
     "parallel_delta4_long": {**PARALLEL_DELTA4, "local_step_policy": "fixed"},
     "aligned_root": {**ALIGNED_OPTIONS, "matrix_mode": "root"},

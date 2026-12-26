@@ -159,6 +159,7 @@ def compare_records(
         same_schedule = bool(changed) and changed <= {
             "average_from_fraction", "matrix_mode", "server_momentum", "momentum_mode",
             "compensate_at_uplink", "nesterov_server", "weight_batch_deltas", "cloud_int4_target",
+            "defer_edge_update",
         }
         same_slots = changed == {"client_sampling"} and {
             base_opts.get("client_sampling"), variant_opts.get("client_sampling")
@@ -205,6 +206,7 @@ def compare_records(
             }
         if (baseline_method, method) in {
             ("short_deferred", "short_parallel"),
+            ("deferred_delta4", "parallel_delta4"),
             ("short_rounded_cycle", "short_compact_cycle"),
         }:
             # Under the same anchor, check alignment before either run starts decay.
@@ -212,7 +214,7 @@ def compare_records(
                 "cloud_sync", "local_steps_so_far", "unique_clients", "delta_norm",
                 "velocity_norm", "delta_velocity_cosine",
             ]
-            if baseline_method == "short_deferred":
+            if baseline_method in ("short_deferred", "deferred_delta4"):
                 same_fields.extend(["lan_bytes_so_far", "wan_bytes_so_far"])
             prefix_lengths = []
             for base, candidate in pairs:

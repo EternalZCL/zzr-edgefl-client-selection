@@ -97,6 +97,8 @@ if __name__ == "__main__":
     parser.add_argument("--methods", nargs="+", required=True, choices=sorted([*ALL_METHODS, "local_only"]))
     parser.add_argument("--seeds")
     parser.add_argument("--alpha", type=float)
+    parser.add_argument("--wan-mbps", type=float, nargs=2, metavar=("UP", "DOWN"),
+                        help="Shared WAN uplink and downlink rates in Mbps")
     parser.add_argument("--phase", required=True)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--jobs", type=int, default=1)
@@ -110,6 +112,11 @@ if __name__ == "__main__":
         cfg["device"] = args.device
     if args.alpha is not None:
         cfg["dataset"]["dirichlet_alpha"] = args.alpha
+    if args.wan_mbps is not None:
+        up, down = args.wan_mbps
+        if min(up, down) <= 0:
+            parser.error("WAN rates must be positive")
+        cfg["system"].update(wan_uplink_mbps=up, wan_downlink_mbps=down)
     seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else cfg["seeds"]["dev"]
     output = args.output or Path("results") / f"{args.phase}.jsonl"
     run_study(cfg, args.methods, seeds, args.phase, output, args.jobs)
