@@ -62,6 +62,16 @@ class TestQuantization(unittest.TestCase):
         self.assertEqual(len(packet), 2757 + 87 * 4 + 2304 + 36 * 4)
         torch.testing.assert_close(codec.unpack(packet), delta)
 
+    def test_nonfinite_gram_basis_preserves_the_finite_rank_one_update(self):
+        codec = LowRankUpload(build_model().state_dict(), rank=4)
+        delta = torch.zeros(38282)
+        delta[codec.start] = 0.25
+        vectors = torch.eye(64)
+        vectors[:, -1] = torch.nan
+        with patch("torch.linalg.eigh", return_value=(torch.zeros(64), vectors)):
+            restored = codec.roundtrip(delta)
+        torch.testing.assert_close(restored, delta)
+
     def test_int4_sign_order_zero_block_and_odd_length(self):
         delta = torch.zeros(131)
         delta[:2] = torch.tensor([-7.0, 7.0])

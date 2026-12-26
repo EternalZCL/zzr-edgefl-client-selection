@@ -165,6 +165,10 @@ class LowRankUpload:
         # Only the leading left singular subspace is needed. Diagonalize the smaller Gram matrix.
         _, vectors = torch.linalg.eigh(matrix @ matrix.T)
         basis = vectors.T[-self.rank:]
+        # A rank-deficient FP32 Gram matrix can yield NaN eigenvectors even
+        # for a finite update. Direct SVD avoids squaring its condition number.
+        if not torch.isfinite(basis).all():
+            basis = torch.linalg.svd(matrix, full_matrices=False).U[:, :self.rank].T.flip(0)
         factors = torch.cat((basis.flatten(), (basis @ matrix).flatten()))
         scales, codes = _quantize_blocks(factors.numpy(), 127)
         other = torch.cat((delta[:self.start], delta[self.end:]))
