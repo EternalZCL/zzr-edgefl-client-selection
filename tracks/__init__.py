@@ -21,6 +21,7 @@ POLAR_DELTA4 = {**POLAR_LAN_INT4, "cloud_downlink_bits": 4}
 PARALLEL_DELTA4 = {**POLAR_DELTA4, **FULL_SYNC_OPTIONS}
 UPLINK_SCALE = {**POLAR_DELTA4, "compensate_at_uplink": True}
 BUFFERED = {**UPLINK_SCALE, "cloud_buffer": 2, "discount_stale": True}
+SMOOTH_BUFFER = {**BUFFERED, "smooth_output": True}
 
 COMBINED_METHODS = {
     "combined": {},
@@ -71,7 +72,10 @@ COMBINED_METHODS = {
     "edge_async": {**UPLINK_SCALE, "cloud_buffer": 1},
     "edge_buffer2_decay": BUFFERED,
     "edge_buffer4_ema": {**UPLINK_SCALE, "cloud_buffer": 4, "smooth_output": True},
-    "edge_buffer2_ema": {**BUFFERED, "smooth_output": True},
+    "edge_buffer2_ema": SMOOTH_BUFFER,
+    "edge_buffer2_half_ema": {**UPLINK_SCALE, "cloud_buffer": 2, "cloud_gain": 0.5, "smooth_output": True},
+    "edge_async_ema": {**SMOOTH_BUFFER, "cloud_buffer": 1},
+    "edge_async_quarter": {**UPLINK_SCALE, "cloud_buffer": 1, "cloud_gain": 0.25, "smooth_output": True},
     "edge_buffer2_balanced": {**BUFFERED, "balance_sites": True},
     "edge_buffer2_frequency": {**BUFFERED, "correct_frequency": True},
     "edge_sync_then_buffer": {**BUFFERED, "sync_first_half": True},
