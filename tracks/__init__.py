@@ -26,6 +26,7 @@ COMBINED_METHODS = {
     "combined_fp16_tailavg_k2": {**CLOUD16_TAIL, "edge_rounds_per_cloud": 2},
     "combined_lan16_tailavg": LAN16_TAIL,
     "combined_lan16_tailavg_k2": LAN16_TAIL_K2,
+    "lan16_polar_tailavg": {**LAN16_TAIL, "matrix_mode": "polar"},
     "lan16_polar_tailavg_k2": {**LAN16_TAIL_K2, "matrix_mode": "polar"},
     "aligned_tailavg": {**ALIGNED_OPTIONS, **TAIL},
     "aligned_polar_tailavg": {**ALIGNED_POLAR_OPTIONS, **TAIL},
