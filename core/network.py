@@ -210,6 +210,10 @@ class BudgetAccountant:
 
         down_bytes = len(edge_ids) * int(downlink_bytes_per_edge)
         up_bytes = sum(int(b) for b in uplink_bytes_by_edge.values())
+        return self.charge_gateway_transfer(up_bytes, down_bytes, completes_sync=True)
+
+    def charge_gateway_transfer(self, up_bytes: int, down_bytes: int, *, completes_sync: bool) -> bool:
+        """Charge a whole exchange or just the delivered part of a buffered exchange."""
         down_t = self._transfer_time_s(down_bytes, self.wan_downlink_mbps, self.wan_rtt_s)
         up_t = self._transfer_time_s(up_bytes, self.wan_uplink_mbps, self.wan_rtt_s)
         sync_time = down_t + up_t
@@ -220,7 +224,7 @@ class BudgetAccountant:
         self.total_time_s += sync_time
         self.wan_comm_time_s += sync_time
         self.wan_bytes += down_bytes + up_bytes
-        self.cloud_syncs += 1
+        self.cloud_syncs += int(completes_sync)
         return True
 
     def record_completion(self, event: BudgetAccountant, finished_at: float) -> None:

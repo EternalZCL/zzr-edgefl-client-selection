@@ -94,6 +94,8 @@ COMBINED_METHODS = {
     "edge_rank8": {**LINKS_EMA, "client_rank": 8},
     "edge_rank4_ef": {**LINKS_EMA, "client_rank": 4, "lan_error_feedback": True},
     "edge_rank8_ef": {**LINKS_EMA, "client_rank": 8, "lan_error_feedback": True},
+    "edge_eager": {**LINKS_EMA, "eager_upload": True},
+    "edge_eager_rank8": {**LINKS_EMA, "client_rank": 8, "lan_error_feedback": True, "eager_upload": True},
     "edge_cache_half": {**LINKS_EMA, "cache_strength": 0.5},
     "edge_cache_full": {**LINKS_EMA, "cache_strength": 1.0},
     "edge_visit4": fixed_visit(4),

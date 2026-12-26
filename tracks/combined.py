@@ -81,6 +81,7 @@ def run_combined(
     cloud_gain: float = 1.0,
     sync_first_half: bool = False,
     balance_sites: bool = False,
+    eager_upload: bool = False,
     correct_frequency: bool = False,
     cache_strength: float = 0.0,
     smooth_output: bool = False,
@@ -201,14 +202,16 @@ def run_combined(
     reports = 0
     visits = dict.fromkeys(edge_ids, 0)
     last_reports: dict[int, tuple[torch.Tensor, float]] = {}
+    inbox: dict[int, tuple[torch.Tensor, float]] = {}
     events = training_events(
         ctx.accountant, schedule, edge_ids, client_steps, edge_rounds_per_cloud,
         lan_down_bytes, lan_up_bytes + SAMPLE_COUNT_BYTES,
         cloud_down_bytes, wan_up_bytes + SAMPLE_COUNT_BYTES, cloud_buffer,
         sync_first_half=sync_first_half, report_budget=report_budget, balance_sites=balance_sites,
+        eager_upload=eager_upload,
     )
     for batch, selected_by_edge, responding in events:
-        if selected_by_edge:
+        if batch is not None:
             for eid, chosen in selected_by_edge.items():
                 participants[eid].update(chosen)
                 edge_model = edge_states[eid]
@@ -288,24 +291,7 @@ def run_combined(
                 pending[eid].clear()
             continue
 
-        old_global_state = clone_state(global_model.state_dict())
-        old_flat = _flatten_state(old_global_state)
-        agg_delta = torch.zeros(total_params, dtype=torch.float32)
-        total_w = 0.0
-        reports += len(responding)
-        if correct_frequency:
-            for eid in responding:
-                visits[eid] += 1
-
-        # Freeze the reference before incorporating any update from this group.
-        cached_mean = None
-        if cache_strength and len(last_reports) == len(edge_ids):
-            cached_mass = sum(weight for _, weight in last_reports.values())
-            cached_mean = torch.zeros_like(agg_delta)
-            for previous, weight in last_reports.values():
-                cached_mean.add_(previous, alpha=weight / cached_mass)
-
-        for eid in responding:
+        for eid in (selected_by_edge if eager_upload else responding):
             # The edge can subtract only the model it actually received.
             if weight_batch_deltas:
                 # Preserve the scale of a sum of sequential batch updates.
@@ -325,6 +311,29 @@ def run_combined(
                 sent, _ = _topk_compress(delta, topk_ratio, value_bits=value_bits)
             edge_residuals[eid] = delta - sent
             w = max(1.0, edge_weights[eid])
+            inbox[eid] = (sent, w)
+        if not responding:
+            continue
+
+        old_global_state = clone_state(global_model.state_dict())
+        old_flat = _flatten_state(old_global_state)
+        agg_delta = torch.zeros(total_params, dtype=torch.float32)
+        total_w = 0.0
+        reports += len(responding)
+        if correct_frequency:
+            for eid in responding:
+                visits[eid] += 1
+
+        # Freeze the reference before incorporating any update from this group.
+        cached_mean = None
+        if cache_strength and len(last_reports) == len(edge_ids):
+            cached_mass = sum(weight for _, weight in last_reports.values())
+            cached_mean = torch.zeros_like(agg_delta)
+            for previous, weight in last_reports.values():
+                cached_mean.add_(previous, alpha=weight / cached_mass)
+
+        for eid in responding:
+            sent, w = inbox.pop(eid)
             # Keep the original denominator so a lone stale update is attenuated too.
             gain = cloud_gain
             if discount_stale and cloud_buffer is not None:

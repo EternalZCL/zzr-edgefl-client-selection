@@ -13,9 +13,9 @@ def training_events(
     meter: BudgetAccountant, schedule, edges: list[int], steps: dict[int, int],
     rounds: int, lan_down: int, lan_up: int, wan_down: int, wan_up: int,
     buffer_size: int | None, sync_first_half: bool = False, report_budget: int | None = None,
-    balance_sites: bool = False,
+    balance_sites: bool = False, eager_upload: bool = False,
 ):
-    """Yield (local batch index, participants by edge, responding edge IDs)."""
+    """Yield local batches, single uploads (no batch and one site), or group replies."""
     if buffer_size is None:
         while True:
             for batch in range(rounds):
@@ -75,13 +75,22 @@ def training_events(
                 launch_local(eid, 0)
             continue
         eid = next(iter(selected))
-        if batch + 1 < rounds:
-            launch_local(eid, batch + 1)
-            continue
+        if batch is not None:
+            if batch + 1 < rounds:
+                launch_local(eid, batch + 1)
+                continue
+            if eager_upload:
+                # A report may arrive and be charged even if its group never receives a reply.
+                up_free = max(end, up_free) + wan_up * 8 / (meter.wan_uplink_mbps * 1e6)
+                arrival = up_free + meter.wan_rtt_s
+                if arrival <= meter.time_budget_s + 1e-9:
+                    cost = replace(empty, client_participations={})
+                    cost.charge_gateway_transfer(wan_up, 0, completes_sync=False)
+                    heappush(events, (arrival, next(serial), cost, None, {eid: []}, []))
+                continue
         waiting.append(eid)
         while len(waiting) >= target:
-            # A fast site can train ahead. Its next upload waits for all sites
-            # to have sent their current one, without blocking their downloads.
+            # An optional participation quota applies at admission to the group.
             eligible = [e for e in waiting if e not in submitted]
             if len(eligible) < target:
                 break
@@ -92,13 +101,18 @@ def training_events(
                 if len(submitted) == len(edges):
                     submitted.clear()
             cost = replace(empty, client_participations={})
-            if not cost.charge_edge_to_cloud_sync(group, wan_down, dict.fromkeys(group, wan_up)):
-                continue
             # FIFO on each shared direction. Propagation does not occupy the wire.
-            up_wire = len(group) * wan_up * 8 / (meter.wan_uplink_mbps * 1e6)
+            if eager_upload:
+                ready = end
+                cost.charge_gateway_transfer(0, len(group) * wan_down, completes_sync=True)
+            else:
+                if not cost.charge_edge_to_cloud_sync(group, wan_down, dict.fromkeys(group, wan_up)):
+                    continue
+                up_wire = len(group) * wan_up * 8 / (meter.wan_uplink_mbps * 1e6)
+                up_free = max(end, up_free) + up_wire
+                ready = up_free + meter.wan_rtt_s
             down_wire = len(group) * wan_down * 8 / (meter.wan_downlink_mbps * 1e6)
-            up_free = max(end, up_free) + up_wire
-            down_free = max(up_free + meter.wan_rtt_s, down_free) + down_wire
+            down_free = max(ready, down_free) + down_wire
             returned = down_free + meter.wan_rtt_s
             if returned <= meter.time_budget_s + 1e-9:
                 heappush(events, (returned, next(serial), cost, None, {}, group))

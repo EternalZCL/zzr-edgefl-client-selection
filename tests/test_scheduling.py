@@ -29,6 +29,22 @@ class TestTierScheduling(unittest.TestCase):
         self.assertEqual(meter.client_participations, dict.fromkeys(sites, 9))
         self.assertEqual((meter.edge_rounds, meter.lan_bytes, meter.wan_bytes), (36, 540, 720))
 
+    def test_early_upload_overlaps_training_and_is_paid_without_a_reply(self):
+        for budget, expected_replies, expected_bytes in [(.65, 1, 400), (.64, 0, 200)]:
+            meter = BudgetAccountant(
+                time_budget_s=budget, base_step_time_s=0.1, max_local_steps_per_sync=1,
+                client_multipliers={0: 1, 1: 3}, client_to_edge={0: 0, 1: 1},
+                lan_uplink_mbps=.008, lan_downlink_mbps=.008, lan_rtt_s=0,
+                wan_uplink_mbps=.008, wan_downlink_mbps=.008, wan_rtt_s=.02,
+            )
+            events = training_events(
+                meter, repeat({0: [0], 1: [1]}), [0, 1], {0: 1, 1: 1}, rounds=1,
+                lan_down=1, lan_up=1, wan_down=100, wan_up=100, buffer_size=2, eager_upload=True,
+            )
+            times = [round(meter.total_time_s, 3) for batch, _, _ in events if batch is None]
+            self.assertEqual(times, [.222, .422] + [.642] * expected_replies)
+            self.assertEqual((meter.cloud_syncs, meter.wan_bytes), (expected_replies, expected_bytes))
+
     def test_shared_downlink_queues_returns_and_charges_only_completed_work(self):
         meter = BudgetAccountant(
             time_budget_s=0.65, base_step_time_s=0.1, max_local_steps_per_sync=1,

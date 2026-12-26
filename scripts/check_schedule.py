@@ -129,12 +129,16 @@ def replay(row: dict) -> dict:
         lags = []
         trace = row["mechanism_trace"]
         report_budget = cfg["system"].get("report_budget")
+        eager = opts.get("eager_upload", False)
+        arrivals = 0
         events = training_events(
             meter, schedule, list(edges), steps, rounds, lan, lan_upload + SAMPLE_COUNT_BYTES,
             down, upload + SAMPLE_COUNT_BYTES, opts["cloud_buffer"], opts.get("sync_first_half", False),
-            report_budget=report_budget, balance_sites=opts.get("balance_sites", False),
+            report_budget=report_budget, balance_sites=opts.get("balance_sites", False), eager_upload=eager,
         )
-        for _, selected, responding in events:
+        for batch, selected, responding in events:
+            if batch is None and selected:
+                arrivals += 1
             for eid, clients in selected.items():
                 participating[eid].update(clients)
             if not responding:
@@ -166,6 +170,10 @@ def replay(row: dict) -> dict:
                 participating[eid].clear()
             if opts.get("balance_sites") and max(visits.values()) - min(visits.values()) > 1:
                 raise ValueError("A site submitted twice in one balanced sweep")
+        if eager:
+            charged_up = arrivals * (upload + SAMPLE_COUNT_BYTES)
+            if arrivals < len(lags) or charged_up + len(lags) * down != meter.wan_bytes:
+                raise ValueError("Early uploads do not reconcile with replies")
         if report_budget and (len(lags) != report_budget or meter.edge_rounds != rounds * report_budget):
             raise ValueError("Fixed report run has unfinished work")
         if len(trace) != meter.cloud_syncs or any(row[k] != v for k, v in meter.summary().items()):
@@ -173,6 +181,7 @@ def replay(row: dict) -> dict:
         return {
             "cloud_updates": meter.cloud_syncs, "edge_reports": len(lags),
             "tail_site_batches": meter.edge_rounds - rounds * len(lags),
+            "tail_uploads": arrivals - len(lags) if eager else 0,
             "mean_lag": mean(lags), "max_lag": max(lags),
             "min_reports": min(visits.values()), "max_reports": max(visits.values()),
         }
