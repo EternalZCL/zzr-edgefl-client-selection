@@ -145,6 +145,7 @@ DIRECT_METHODS = {
     "direct_ternary_ema8": DIRECT_SMOOTH,
     "direct_rank4": {**DIRECT_SMOOTH, "client_rank": 4},
     "direct_rank8": {**DIRECT_SMOOTH, "client_rank": 8},
+    "direct_rank8_ef": {**DIRECT_SMOOTH, "client_rank": 8, "error_feedback": True},
     "direct_polar4_full": {"clients_per_edge": 6},
 }
 

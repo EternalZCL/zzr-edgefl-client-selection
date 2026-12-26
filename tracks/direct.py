@@ -21,6 +21,7 @@ def run_direct(
     clients_per_edge: int,
     downlink_bits: int = 4,
     client_rank: int | None = None,
+    error_feedback: bool = False,
     ema_updates: float | None = None,
     diagnostics: list[dict] | None = None,
 ) -> torch.nn.Module:
@@ -32,6 +33,8 @@ def run_direct(
     template = model.state_dict()
     flat = _flatten_state(template)
     received = dict.fromkeys(clients, flat)
+    if error_feedback:
+        residuals = dict.fromkeys(clients, torch.zeros_like(flat))
     velocity = torch.zeros_like(flat)
     down_size = block_bytes(flat.numel(), downlink_bits)
     codec = LowRankUpload(template, client_rank) if client_rank else None
@@ -60,7 +63,11 @@ def run_direct(
             anchor = _unflatten_like(received[cid], template)
             state = trainer.train(anchor, data, 4, rngs[cid])
             delta = _flatten_state(state) - received[cid]
+            if error_feedback:
+                delta = delta + residuals[cid]
             update = codec.roundtrip(delta) if codec else roundtrip_blocks(delta, 4, up_size)
+            if error_feedback:
+                residuals[cid] = delta - update
             delta_sum.add_(update, alpha=len(data[1]))
             samples += len(data[1])
 
