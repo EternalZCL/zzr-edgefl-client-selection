@@ -74,6 +74,7 @@ def run_direct(
     diagnostics: list[dict] | None = None,
     local_steps: int = 4,
     scale_local_lr: bool = False,
+    cloud_gain: float | None = None,
 ) -> torch.nn.Module:
     """Use the physical sites as sampling strata only. Every device pays WAN rates."""
     model = deepcopy(ctx.initial_model)
@@ -86,6 +87,9 @@ def run_direct(
         training = cfg["training"]
         lr = training["lr"] * reference_steps / local_steps
         cfg = {**cfg, "training": {**training, "lr": lr}}
+    # Default to the ten-step reference. The fixed-gain control keeps the
+    # four-step multiplier even when the visit has fewer SGD steps.
+    base_gain = 10 / reference_steps if cloud_gain is None else cloud_gain
     trainer = LocalTrainer(ctx.initial_model, cfg, prox_mu=0.03)
     clients = sorted(ctx.client_train)
     template = model.state_dict()
@@ -124,8 +128,7 @@ def run_direct(
             delta_sum.add_(update, alpha=len(data[1]))
             samples += len(data[1])
 
-        # Normalize each visit to the same ten-step reference before momentum.
-        gain = 10 / reference_steps
+        gain = base_gain
         if discount_stale:
             gain /= 1 + lag
         velocity.mul_(0.7).add_(delta_sum, alpha=gain / samples)

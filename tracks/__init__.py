@@ -110,6 +110,7 @@ COMBINED_METHODS = {
     # With the default tiers, halving the reference gives two local steps.
     # Keep the pre-encoding gain at 2.5 and restore the ten-step scale in the cloud.
     "edge_rank8_short": {**EDGE_RANK, "local_steps": 5, "cloud_gain": 2.0},
+    "edge_rank8_short_fixed": {**EDGE_RANK, "local_steps": 5},
     "edge_eager": {**LINKS_EMA, "eager_upload": True},
     "edge_eager_rank8": EDGE_EAGER,
     "edge_packed": {**EDGE_RANK, "pack_trits": True},
@@ -172,6 +173,7 @@ DIRECT_METHODS = {
     "direct_pipeline": {**DIRECT_RANK, "pipeline": True},
     "direct_pipeline_decay": PIPELINE,
     "direct_pipeline_short": {**PIPELINE, "local_steps": 2},
+    "direct_pipeline_short_fixed": {**PIPELINE, "local_steps": 2, "cloud_gain": 2.5},
     "direct_pipeline_packed": {**PIPELINE, "pack_trits": True},
     "direct_pipeline_long": {**PIPELINE, "local_steps": 12},
     "direct_pipeline_scaled": {**PIPELINE, "local_steps": 12, "scale_local_lr": True},
