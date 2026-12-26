@@ -191,7 +191,53 @@ foreach ($seed in 413,414,415,416) {
 & $gpu scripts/summarize_study.py --pattern gpu_buffer_check.jsonl --baseline edge_buffer2_half --candidate edge_buffer2_decay --seeds 425,426,427,428 --alpha 0.1 --output results/gpu_buffer_gain.json
 & $gpu scripts/check_schedule.py --pattern gpu_buffer_switch.jsonl
 & $gpu scripts/summarize_study.py --pattern "gpu_buffer_*.jsonl" --baseline edge_buffer4 --candidate edge_sync_then_buffer --seeds 425,426,427,428 --alpha 0.1 --output results/gpu_switch_pairs.json
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_timed_ema --methods edge_buffer2_ema edge_buffer4_ema --seeds 425,426,427,428 --jobs 1
+& $gpu scripts/check_schedule.py --pattern gpu_timed_ema.jsonl
+foreach ($base in "edge_buffer4", "edge_buffer2_decay", "edge_buffer4_ema") {
+    & $gpu scripts/summarize_study.py --pattern gpu_buffer_check.jsonl gpu_timed_ema.jsonl --baseline $base --output "results/gpu_timed_$base.json"
+}
 & .venv/Scripts/python.exe scripts/plot_convergence.py
+```
+
+### 等工作量和云端输出平滑
+
+[固定训练步数与通信量](evaluation.md#固定训练步数与通信量)采用下列两组开发种子。`--reports` 只用于分站时钟，须能组成完整的缓冲组，等次数模式还须覆盖整轮四站。先按报告进度退火，单独用 `--keep-clock-decay` 复核原时钟下的排序。
+
+```powershell
+$study = @("scripts/dev_study.py", "--device", "cuda", "--deterministic", "--jobs", "1")
+$first = "425,426,427,428"
+$second = "429,430,431,432"
+& $gpu @study --phase gpu_equal560 --reports 560 --methods edge_buffer4 edge_buffer2_decay edge_buffer2_half --seeds $first
+& $gpu @study --phase gpu_equal560_balanced --reports 560 --methods edge_buffer2_balanced --seeds $first
+& $gpu @study --phase gpu_equal480 --reports 480 --methods edge_buffer4 edge_buffer2_decay edge_buffer2_balanced --seeds $second
+& $gpu @study --phase gpu_clock560 --reports 560 --keep-clock-decay --methods edge_buffer4 edge_buffer2_decay --seeds $first
+foreach ($n in 560, 480) {
+    $seeds = if ($n -eq 560) { $first } else { $second }
+    & $gpu @study --phase "gpu_equal${n}_frequency" --reports $n --methods edge_buffer2_frequency --seeds $seeds
+    & $gpu @study --phase "gpu_equal${n}_ema" --reports $n --methods edge_buffer2_ema edge_buffer4_ema --seeds $seeds
+}
+```
+
+回放检查每次云更新、版本差、步幅和尾批。配对汇总的 `same_steps_and_bytes` 比较最后一次更新的原始步数、LAN 和 WAN 字节数。先核验两种平滑组各自与原训练轨迹一致，再以平滑过的四站同步为参照比较两种调度方案。
+
+```powershell
+foreach ($n in 560, 480) {
+    $pattern = "gpu_equal${n}*.jsonl"
+    & $gpu scripts/check_schedule.py --pattern $pattern
+    foreach ($base in "edge_buffer4", "edge_buffer2_decay", "edge_buffer4_ema") {
+        & $gpu scripts/summarize_study.py --pattern $pattern --baseline $base --output "results/gpu_equal${n}_$base.json"
+    }
+}
+& $gpu scripts/check_schedule.py --pattern gpu_clock560.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_clock560.jsonl --baseline edge_buffer4 --output results/gpu_clock560_pairs.json
+```
+
+弱回传复核换用 433–436，保持两种预测模型的平滑规则相同。
+
+```powershell
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_weak392 --wan-mbps 1 2 --reports 392 --methods edge_buffer4_ema edge_buffer2_ema --seeds 433,434,435,436 --jobs 1
+& $gpu scripts/check_schedule.py --pattern gpu_weak392.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_weak392.jsonl --baseline edge_buffer4_ema --candidate edge_buffer2_ema --seeds 433,434,435,436 --alpha 0.1 --output results/gpu_weak392_pairs.json
 ```
 
 ## 测试与历史复现
