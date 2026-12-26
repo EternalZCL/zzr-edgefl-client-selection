@@ -81,11 +81,13 @@ def assess(rows: list[dict], policy: str = "adaptive") -> dict:
                 raise ValueError(f"Adaptive trajectory mismatch for seed {seed}")
         runs[policy].append(selected)
         best = max(pair[direct]["macro_f1"], pair[gateway]["macro_f1"])
+        held = {name: convergence([pair[name]], targets=())["held_time_mean_f1"] for name in (direct, gateway)}
         decisions.append({
             "seed": seed, "chosen": chosen,
             "direct_updates": pair[direct]["cloud_syncs"], "gateway_updates": pair[gateway]["cloud_syncs"],
             "direct_f1": pair[direct]["macro_f1"], "gateway_f1": pair[gateway]["macro_f1"],
             "gap_to_best": best - selected["macro_f1"],
+            "gap_to_best_held": max(held.values()) - held[chosen],
         })
 
     metrics = {}
@@ -101,7 +103,10 @@ def assess(rows: list[dict], policy: str = "adaptive") -> dict:
     return {
         "decisions": decisions, "counts": dict(Counter(d["chosen"] for d in decisions)),
         "best_count": sum(d["gap_to_best"] == 0 for d in decisions),
-        "mean_gap_to_best": mean(d["gap_to_best"] for d in decisions), "metrics": metrics,
+        "mean_gap_to_best": mean(d["gap_to_best"] for d in decisions),
+        "best_held_count": sum(d["gap_to_best_held"] == 0 for d in decisions),
+        "mean_gap_to_best_held": mean(d["gap_to_best_held"] for d in decisions),
+        "metrics": metrics,
     }
 
 

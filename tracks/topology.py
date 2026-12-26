@@ -15,6 +15,7 @@ ROUTES = {
     "adaptive": (DIRECT, GATEWAY),
     "adaptive_packed": ("direct_pipeline_packed", "edge_packed"),
     "adaptive_dual": ("direct_pipeline_packed", "edge_dual_rank_k2"),
+    "adaptive_service": ("direct_pipeline_packed", "edge_dual_rank_k2"),
 }
 
 
@@ -27,7 +28,7 @@ def plan_topology(
     direct_name, gateway_name = ROUTES[policy]
     down = block_bytes(n, downlink_format(2, policy != "adaptive"))
     up = LowRankUpload(template, 8).size + SAMPLE_COUNT_BYTES
-    if policy == "adaptive_dual":
+    if gateway_name == "edge_dual_rank_k2":
         # Two sites × two pairs matches the direct batch of eight visits.
         rounds = 2
         backhaul = up
@@ -44,18 +45,27 @@ def plan_topology(
 
     direct = replace(meter, client_participations={})
     gateway = replace(meter, client_participations={})
-    # Consuming these event generators reserves link slots without running SGD.
+    # An update completed at t contributes to the deployed version count until the deadline.
+    horizon = meter.time_budget_s
+    direct_area = gateway_area = 0.0
     for _ in direct_rounds(
         direct, batches(), down, up, pipeline=True,
         wan_budget_bytes=wan_budget_bytes, total_budget_bytes=total_budget_bytes,
     ):
-        pass
-    for _ in training_events(
+        direct_area += horizon - direct.total_time_s
+    for _, _, responding in training_events(
         gateway, batches(), sorted(edges), steps, rounds, down, up, down, backhaul, 2,
         wan_budget_bytes=wan_budget_bytes, total_budget_bytes=total_budget_bytes, clients_per_edge=2,
     ):
-        pass
+        if responding:
+            gateway_area += horizon - gateway.total_time_s
 
     forecasts = {direct_name: direct.summary(), gateway_name: gateway.summary()}
-    chosen = max(forecasts, key=lambda name: (forecasts[name]["cloud_syncs"], -forecasts[name]["wan_mb"]))
-    return {"chosen": chosen, "forecasts": forecasts}
+    scores = {name: bill["cloud_syncs"] for name, bill in forecasts.items()}
+    if policy == "adaptive_service":
+        scores = {direct_name: direct_area / horizon, gateway_name: gateway_area / horizon}
+    chosen = max(scores, key=lambda name: (scores[name], -forecasts[name]["wan_mb"]))
+    plan = {"chosen": chosen, "forecasts": forecasts}
+    if policy == "adaptive_service":
+        plan["mean_updates"] = scores
+    return plan
