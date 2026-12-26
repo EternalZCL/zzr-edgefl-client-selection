@@ -18,7 +18,7 @@ import numpy as np
 import torch
 
 from core.dataset import PARTITIONS, prepare_data
-from core.runner import load_config
+from core.runner import configure_cpu, load_config
 from scripts.run import ALL_METHODS, add_wan_options, check_seeds, configure_wan, run_method
 from tracks import COMBINED_METHODS
 
@@ -38,6 +38,7 @@ def run_trial(cfg: dict, method: str, seed: int) -> dict:
 def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
               output: Path, jobs: int) -> list[dict]:
     check_seeds(cfg, seeds, "val")
+    configure_cpu()
     relevant_paths = [
         "core", "baselines", "tracks", "scripts", "configs", "tests", "pyproject.toml", "uv.lock",
     ]
@@ -53,7 +54,7 @@ def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
         "command": subprocess.list2cmdline([sys.executable, *sys.argv]),
         "environment": {
             "python": platform.python_version(), "torch": torch.__version__,
-            "numpy": np.__version__, "platform": platform.platform(), "threads": 4,
+            "numpy": np.__version__, "platform": platform.platform(), "threads": torch.get_num_threads(),
         },
     }
     if dirty.strip():
