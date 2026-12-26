@@ -39,6 +39,8 @@ $gpu = "results/cuda-env/Scripts/python.exe"
 
 GPU 加速本地训练，聚合、编解码和评测仍用 CPU。CUDA Graph 要求每端至少有一个完整 batch，默认最少 40 张、batch 32。模拟预算和通信计费规则不变，浮点差异可能影响分数。正式对照在同一设备和环境下运行，[跨设备实测](evaluation.md#设备和复现检查)单独报告。测速先预热，再固定方法、种子和预算，批量测速另计启动开销和并发负载。
 
+单次、配对和整组训练都可加 `--deterministic` 开启 PyTorch 严格确定性检查。当前 GPU 环境下，默认自适应池化的反向计算可能产生微小差异。严格模式在 GPU 上使用[相同池化区域](design.md#可选的确定性计算)的固定窗口实现。同一对照组使用同一开关，旧日志未设置时保持默认行为。
+
 <a name="replay"></a>
 
 ## 已有日志，直接复核主表
@@ -83,6 +85,25 @@ foreach ($base in "fedavg", "cycle_polar", "compact_aligned") {
 ```
 
 `dev_study.py` 逐轮记录诊断，只开放验证集。`run.py` 默认追加到 `results/experiments.jsonl`。两者共用[方法表](../tracks/__init__.py)，可用 `--help` 查看选项。
+
+## 两级上行压缩
+
+前两行对应同一组开发种子的初筛与端边补充对照。第三行用新种子独立复核两端同时压缩的效果。已有相应日志时跳过训练。
+
+```powershell
+& $gpu scripts/dev_study.py --device cuda --phase gpu_bitmap --methods aligned_polar aligned_polar_bitmap16 aligned_polar_bitmap8 --seeds 405,406,407,408 --jobs 1
+& $gpu scripts/dev_study.py --device cuda --phase gpu_bitmap_lan --methods aligned_polar_bitmap8_lan50 --seeds 405,406,407,408 --jobs 1
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_repeatable --methods aligned_polar aligned_polar_bitmap8_lan50 --seeds 409,410,411,412 --jobs 1
+```
+
+两组结果分开复核。初筛汇总以原方案为参照，分别列出三个变体的配对差。
+
+```powershell
+& $gpu scripts/check_schedule.py --pattern "gpu_bitmap*.jsonl"
+& $gpu scripts/summarize_study.py --pattern "gpu_bitmap*.jsonl" --baseline aligned_polar --seeds 405,406,407,408 --alpha 0.1 --output results/gpu_bitmap_pairs.json
+& $gpu scripts/check_schedule.py --pattern gpu_repeatable.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_repeatable.jsonl --baseline aligned_polar --candidate aligned_polar_bitmap8_lan50 --seeds 409,410,411,412 --alpha 0.1 --output results/gpu_repeatable_pairs.json
+```
 
 ## 测试与历史复现
 
