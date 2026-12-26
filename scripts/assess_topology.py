@@ -52,8 +52,10 @@ def assess(rows: list[dict], policy: str = "adaptive") -> dict:
     paired = defaultdict(dict)
     for row in rows:
         seed, method = row["seed"], row["method"]
-        if row["config"] != cfg or row["split"] != "val" or row["status"] != "complete":
-            raise ValueError("Use complete validation pairs from a single configuration")
+        if row["config"] != cfg or row["environment"] != rows[0]["environment"]:
+            raise ValueError("Use paired trajectories from a single configuration and environment")
+        if row["split"] != "val" or row["status"] != "complete":
+            raise ValueError("Use complete validation pairs")
         if method in paired[seed]:
             raise ValueError(f"Duplicate {method} for seed {seed}")
         paired[seed][method] = row
@@ -108,6 +110,7 @@ if __name__ == "__main__":
     parser.add_argument("files", nargs="+", type=Path, help="Paired validation logs grouped by WAN setting")
     parser.add_argument("--gateway-reference", type=Path, help="Replay uncapped gateway logs under the requested cap")
     parser.add_argument("--policy", choices=ROUTES, default="adaptive")
+    parser.add_argument("--combine", action="store_true", help="Pair trajectories from multiple files for one setting")
     args = parser.parse_args()
     methods = (*ROUTES[args.policy], args.policy)
     groups = defaultdict(list)
@@ -116,7 +119,7 @@ if __name__ == "__main__":
             rows = [r for r in map(json.loads, stream) if r["method"] in methods]
         if not rows:
             parser.error(f"No topology pair in {path}")
-        key = path.stem
+        key = "combined" if args.combine else path.stem
         if args.gateway_reference:
             cap = rows[0]["config"]["system"]["wan_budget_bytes"]
             key = f"{cap / 2**20:g} MiB"

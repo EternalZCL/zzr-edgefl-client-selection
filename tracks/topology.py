@@ -14,6 +14,7 @@ GATEWAY = "edge_rank8_ef"
 ROUTES = {
     "adaptive": (DIRECT, GATEWAY),
     "adaptive_packed": ("direct_pipeline_packed", "edge_packed"),
+    "adaptive_dual": ("direct_pipeline_packed", "edge_dual_rank_k2"),
 }
 
 
@@ -24,9 +25,15 @@ def plan_topology(
     """Forecast both complete schedules on private clocks. Break ties by WAN volume."""
     n = sum(t.numel() for t in template.values())
     direct_name, gateway_name = ROUTES[policy]
-    down = block_bytes(n, downlink_format(2, policy == "adaptive_packed"))
+    down = block_bytes(n, downlink_format(2, policy != "adaptive"))
     up = LowRankUpload(template, 8).size + SAMPLE_COUNT_BYTES
-    backhaul = bitmap_bytes(n, round(n * 0.15), 8) + SAMPLE_COUNT_BYTES
+    if policy == "adaptive_dual":
+        # Two sites × two pairs matches the direct batch of eight visits.
+        rounds = 2
+        backhaul = up
+    else:
+        rounds = 3
+        backhaul = bitmap_bytes(n, round(n * 0.15), 8) + SAMPLE_COUNT_BYTES
     steps = local_step_counts(meter, 10, "short")
 
     def batches():
@@ -44,7 +51,7 @@ def plan_topology(
     ):
         pass
     for _ in training_events(
-        gateway, batches(), sorted(edges), steps, 3, down, up, down, backhaul, 2,
+        gateway, batches(), sorted(edges), steps, rounds, down, up, down, backhaul, 2,
         wan_budget_bytes=wan_budget_bytes, total_budget_bytes=total_budget_bytes, clients_per_edge=2,
     ):
         pass
