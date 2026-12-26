@@ -14,10 +14,11 @@ sys.path.insert(0, str(ROOT))
 
 from core.model import build_model
 from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, sparse_bytes
-from tracks import DIRECT_METHODS
+from tracks import COMBINED_METHODS, DIRECT_METHODS
 from tracks.direct import direct_rounds
 from tracks.edge_events import training_events
 from tracks.scheduling import client_batches
+from tracks.topology import plan_topology
 
 
 def bitmap_size(params: int, k: int, bits: int) -> int:
@@ -55,7 +56,15 @@ def replay(row: dict) -> dict:
     model = build_model(cfg["model"]["num_classes"]).state_dict()
     rank = opts.get("client_rank")
     pack_trits = opts.get("pack_trits", False)
-    if row["method"] in DIRECT_METHODS:
+    method = row["method"]
+    if method == "adaptive":
+        plan = plan_topology(meter, edges, seed, model)
+        method = plan["chosen"]
+        if plan != row["topology"] or opts != (DIRECT_METHODS | COMBINED_METHODS)[method]:
+            raise ValueError(f"Topology decision mismatch for seed {seed}")
+        if any(row[k] != v for k, v in plan["forecasts"][method].items()):
+            raise ValueError(f"Forecast disagrees with the realized bill for seed {seed}")
+    if method in DIRECT_METHODS:
         width = opts["clients_per_edge"]
         schedule = client_batches(
             edges, speeds, seed=seed, sampling="tier_aligned",

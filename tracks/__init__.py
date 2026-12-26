@@ -8,6 +8,7 @@ from tracks.combined import (
 )
 
 from tracks.direct import run_direct
+from tracks.topology import plan_topology
 from tracks.track_a_hierfl import run_track_a_hierfl
 from tracks.track_b_compression import run_track_b_compression
 from tracks.track_c_antidrift import run_track_c_antidrift
@@ -169,7 +170,16 @@ DIRECT_METHODS = {
     "direct_polar4_full": {"clients_per_edge": 6},
 }
 
+
+def run_adaptive(ctx, *, decision=None, diagnostics=None):
+    plan = plan_topology(ctx.accountant, ctx.edge_clients, ctx.seed, ctx.initial_model.state_dict())
+    if decision is not None:
+        decision.update(plan)
+    return TRACKS[plan["chosen"]](ctx, diagnostics=diagnostics)
+
+
 TRACKS = {
+    "adaptive": run_adaptive,
     **{name: partial(run_direct, **options) for name, options in DIRECT_METHODS.items()},
     "track_a_hierfl": run_track_a_hierfl,
     "track_b_compression": run_track_b_compression,

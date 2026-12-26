@@ -7,6 +7,22 @@ from collections.abc import Iterator
 import numpy as np
 
 
+def local_step_counts(meter, steps, policy):
+    """Allocate fixed, speed-adjusted or common short visits."""
+    speeds = meter.client_multipliers
+    if policy == "fixed":
+        return dict.fromkeys(speeds, steps)
+    limit = meter.max_local_steps_per_sync
+    reference = float(np.median(list(speeds.values())))
+    counts = {
+        cid: max(1, min(limit, int(steps * reference / speed)))
+        for cid, speed in speeds.items()
+    }
+    if policy == "short":
+        return dict.fromkeys(speeds, min(counts.values()))
+    return counts
+
+
 def _draw_within_limits(pool, speeds, limits, k, rng):
     """Draw each group uniformly from the remaining clients that fit its slot."""
     pending = list(pool)

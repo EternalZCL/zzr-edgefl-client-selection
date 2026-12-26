@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from time import perf_counter
 
-import numpy as np
 import torch
 
 from core.local_train import LocalTrainer, weighted_average
@@ -15,7 +14,7 @@ from core.model import build_model, clone_state
 from core.network import SAMPLE_COUNT_BYTES, dense_bytes, sparse_bytes
 from core.runner import RunContext
 from tracks.edge_events import training_events
-from tracks.scheduling import client_batches
+from tracks.scheduling import client_batches, local_step_counts
 from tracks.server_direction import matrix_direction, positive_alignment
 from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
@@ -130,20 +129,8 @@ def run_combined(
         edge_rounds_per_cloud=edge_rounds_per_cloud,
     )
     client_rngs = {cid: torch.Generator().manual_seed(ctx.seed * 1000 + cid) for cid in client_ids}
-    client_steps = {cid: local_steps for cid in client_ids}
-    if local_step_policy != "fixed":
-        speeds = ctx.accountant.client_multipliers
-        reference_speed = float(np.median(list(speeds.values())))
-        client_steps = {
-            cid: max(1, min(
-                ctx.accountant.max_local_steps_per_sync,
-                int(local_steps * reference_speed / speeds[cid]),
-            ))
-            for cid in client_ids
-        }
-        if local_step_policy == "short":
-            shortest = min(client_steps.values())
-            client_steps = {cid: shortest for cid in client_ids}
+    client_steps = local_step_counts(ctx.accountant, local_steps, local_step_policy)
+    shortest = min(client_steps.values())
 
     template = global_model.state_dict()
     total_params = sum(int(v.numel()) for v in template.values())

@@ -243,6 +243,11 @@ def compare_records(
         matched_schedule = same_slots or (
             same_schedule and all(a["mechanism_trace"] and b["mechanism_trace"] for a, b in pairs)
         )
+        if matched_schedule:
+            # A topology policy can choose different methods across seeds.
+            matched_schedule = all(
+                a["method_kwargs"] == base_opts and b["method_kwargs"] == variant_opts for a, b in pairs
+            )
         if matched_schedule or (baseline_method, method) in {
             ("combined_short", "combined_short_decay"),
             ("combined_short_unnormalized", "combined_short_decay"),

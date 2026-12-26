@@ -33,15 +33,20 @@ def check_seeds(cfg: dict, seeds: list[int], split: str) -> None:
 
 def run_method(method: str, cfg: dict, seed: int, split: str, *, diagnostics: bool = False) -> dict:
     trace = []
+    decision = {}
     if method == "local_only":
         record = run_local_only_reference(cfg, seed, split=split)
         record["config"] = cfg
     else:
         fn = ALL_METHODS[method]
-        if diagnostics and method in STUDY_METHODS:
+        if method == "adaptive":
+            fn = partial(fn, decision=decision, diagnostics=trace if diagnostics else None)
+        elif diagnostics and method in STUDY_METHODS:
             fn = partial(fn, diagnostics=trace)
         record = run_experiment(method, fn, cfg, seed, split=split, log_path=None)
-    record["method_kwargs"] = STUDY_METHODS.get(method, {})
+    if decision:
+        record["topology"] = decision
+    record["method_kwargs"] = STUDY_METHODS.get(decision.get("chosen", method), {})
     if diagnostics:
         record["mechanism_trace"] = trace
     return record
@@ -87,6 +92,10 @@ def main() -> None:
             with output.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(rec) + "\n")
         records.append(rec)
+        if "topology" in rec:
+            plan = rec["topology"]
+            counts = {name: bill["cloud_syncs"] for name, bill in plan["forecasts"].items()}
+            print(f"Topology={plan['chosen']} | projected cloud updates={counts}")
         print(
             f"[{rec['method']} | split={rec['split']} | seed={seed} | alpha={rec['alpha']}] "
             f"Macro-F1={rec['macro_f1']:.4f} | Acc={rec['accuracy']:.4f} | "

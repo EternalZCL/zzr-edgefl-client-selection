@@ -1,0 +1,40 @@
+"""Choose between two rank-8 deployments before training, using system data only."""
+
+from dataclasses import replace
+
+from core.network import BudgetAccountant, SAMPLE_COUNT_BYTES
+from tracks.direct import direct_rounds
+from tracks.edge_events import training_events
+from tracks.quantization import LowRankUpload, bitmap_bytes, block_bytes
+from tracks.scheduling import client_batches, local_step_counts
+
+
+DIRECT = "direct_pipeline_decay"
+GATEWAY = "edge_rank8_ef"
+
+
+def plan_topology(meter: BudgetAccountant, edges: dict[int, list[int]], seed: int, template: dict) -> dict:
+    """Forecast both complete schedules on private clocks. Break ties by WAN volume."""
+    n = sum(t.numel() for t in template.values())
+    down = block_bytes(n, 2)
+    up = LowRankUpload(template, 8).size + SAMPLE_COUNT_BYTES
+    backhaul = bitmap_bytes(n, round(n * 0.15), 8) + SAMPLE_COUNT_BYTES
+    steps = local_step_counts(meter, 10, "short")
+
+    def batches():
+        return client_batches(
+            edges, meter.client_multipliers, seed=seed, sampling="tier_aligned",
+            clients_per_edge=2, edge_rounds_per_cloud=3,
+        )
+
+    direct = replace(meter, client_participations={})
+    gateway = replace(meter, client_participations={})
+    # Consuming these event generators reserves link slots without running SGD.
+    for _ in direct_rounds(direct, batches(), down, up, pipeline=True):
+        pass
+    for _ in training_events(gateway, batches(), sorted(edges), steps, 3, down, up, down, backhaul, 2):
+        pass
+
+    forecasts = {DIRECT: direct.summary(), GATEWAY: gateway.summary()}
+    chosen = max(forecasts, key=lambda name: (forecasts[name]["cloud_syncs"], -forecasts[name]["wan_mb"]))
+    return {"chosen": chosen, "forecasts": forecasts}
