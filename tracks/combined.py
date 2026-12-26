@@ -63,6 +63,7 @@ def run_combined(
     cloud_buffer: int | None = None,
     discount_stale: bool = False,
     cloud_gain: float = 1.0,
+    sync_first_half: bool = False,
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
         raise ValueError("Downlinks support INT8, FP16 or FP32, plus block INT4 on the cloud link")
@@ -161,7 +162,7 @@ def run_combined(
     events = training_events(
         ctx.accountant, schedule, edge_ids, client_steps, edge_rounds_per_cloud,
         lan_down_bytes, lan_up_bytes + SAMPLE_COUNT_BYTES,
-        cloud_down_bytes, wan_up_bytes + SAMPLE_COUNT_BYTES, cloud_buffer,
+        cloud_down_bytes, wan_up_bytes + SAMPLE_COUNT_BYTES, cloud_buffer, sync_first_half,
     )
     for batch, selected_by_edge, responding in events:
         if selected_by_edge:

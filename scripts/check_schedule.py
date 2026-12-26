@@ -77,7 +77,7 @@ def replay(row: dict) -> dict:
         trace = row["mechanism_trace"]
         events = training_events(
             meter, schedule, list(edges), steps, rounds, lan, lan_upload + SAMPLE_COUNT_BYTES,
-            down, upload + SAMPLE_COUNT_BYTES, opts["cloud_buffer"],
+            down, upload + SAMPLE_COUNT_BYTES, opts["cloud_buffer"], opts.get("sync_first_half", False),
         )
         for _, selected, responding in events:
             for eid, clients in selected.items():

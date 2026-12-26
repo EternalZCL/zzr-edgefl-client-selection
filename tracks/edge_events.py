@@ -12,7 +12,7 @@ from core.network import BudgetAccountant
 def training_events(
     meter: BudgetAccountant, schedule, edges: list[int], steps: dict[int, int],
     rounds: int, lan_down: int, lan_up: int, wan_down: int, wan_up: int,
-    buffer_size: int | None,
+    buffer_size: int | None, sync_first_half: bool = False,
 ):
     """Yield (local batch index, participants by edge, responding edge IDs)."""
     if buffer_size is None:
@@ -47,6 +47,7 @@ def training_events(
 
     for eid in edges:
         launch_local(eid, 0)
+    target = len(edges) if sync_first_half else buffer_size
     waiting = []
     up_free = down_free = 0.0
     while events:
@@ -55,6 +56,8 @@ def training_events(
         yield batch, selected, responding
 
         if responding:
+            if end >= meter.time_budget_s / 2:
+                target = buffer_size
             for eid in responding:
                 launch_local(eid, 0)
             continue
@@ -63,7 +66,7 @@ def training_events(
             launch_local(eid, batch + 1)
             continue
         waiting.append(eid)
-        if len(waiting) < buffer_size:
+        if len(waiting) < target:
             continue
 
         group, waiting = sorted(waiting), []
@@ -71,8 +74,8 @@ def training_events(
         if not cost.charge_edge_to_cloud_sync(group, wan_down, dict.fromkeys(group, wan_up)):
             continue
         # FIFO on each shared direction. Propagation does not occupy the wire.
-        up_wire = buffer_size * wan_up * 8 / (meter.wan_uplink_mbps * 1e6)
-        down_wire = buffer_size * wan_down * 8 / (meter.wan_downlink_mbps * 1e6)
+        up_wire = len(group) * wan_up * 8 / (meter.wan_uplink_mbps * 1e6)
+        down_wire = len(group) * wan_down * 8 / (meter.wan_downlink_mbps * 1e6)
         up_free = max(end, up_free) + up_wire
         down_free = max(up_free + meter.wan_rtt_s, down_free) + down_wire
         returned = down_free + meter.wan_rtt_s

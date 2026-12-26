@@ -20,6 +20,7 @@ POLAR_LAN_INT4 = {**POLAR_BITMAP8, "lan_int4_uplink": True}
 POLAR_DELTA4 = {**POLAR_LAN_INT4, "cloud_downlink_bits": 4}
 PARALLEL_DELTA4 = {**POLAR_DELTA4, **FULL_SYNC_OPTIONS}
 UPLINK_SCALE = {**POLAR_DELTA4, "compensate_at_uplink": True}
+BUFFERED = {**UPLINK_SCALE, "cloud_buffer": 2, "discount_stale": True}
 
 COMBINED_METHODS = {
     "combined": {},
@@ -68,7 +69,8 @@ COMBINED_METHODS = {
     "edge_buffer4": {**UPLINK_SCALE, "cloud_buffer": 4},
     "edge_buffer2": {**UPLINK_SCALE, "cloud_buffer": 2},
     "edge_async": {**UPLINK_SCALE, "cloud_buffer": 1},
-    "edge_buffer2_decay": {**UPLINK_SCALE, "cloud_buffer": 2, "discount_stale": True},
+    "edge_buffer2_decay": BUFFERED,
+    "edge_sync_then_buffer": {**BUFFERED, "sync_first_half": True},
     "edge_buffer2_half": {**UPLINK_SCALE, "cloud_buffer": 2, "cloud_gain": 0.5},
     "edge_async_decay": {**UPLINK_SCALE, "cloud_buffer": 1, "discount_stale": True},
     "parallel_delta4": PARALLEL_DELTA4,
