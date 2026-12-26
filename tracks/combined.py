@@ -21,7 +21,7 @@ from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
 from tracks.quantization import (
     bitmap_bytes, block_bytes, broadcast_blocks, downlink_state, pack_bitmap_topk, roundtrip_blocks,
-    roundtrip_int8, unpack_bitmap_topk,
+    roundtrip_int8, unpack_bitmap_topk, upload_segments,
 )
 
 SHORT_SYNC_OPTIONS = {"local_step_policy": "short", "decay_server_step": True}
@@ -71,7 +71,7 @@ def run_combined(
     nesterov_server: bool = False,
     matrix_mode: str | None = None,
     lan_topk_ratio: float | None = None,
-    lan_uplink_bits: int | None = None,
+    lan_uplink_bits: int | tuple[int, int] | None = None,
     lan_error_feedback: bool = False,
     lan_int4_target: str = "delta",
     cloud_int4_target: str = "delta",
@@ -92,7 +92,7 @@ def run_combined(
     if lan_topk_ratio is not None and (lan_bits != 8 or rounding_only or not 0 < lan_topk_ratio <= 1):
         raise ValueError("Sparse LAN deltas require an INT8 link and a ratio in (0, 1]")
     if lan_uplink_bits is not None and (
-        lan_uplink_bits not in (2, 4) or lan_bits > 8 or rounding_only or lan_topk_ratio is not None
+        lan_bits > 8 or rounding_only or lan_topk_ratio is not None
     ):
         raise ValueError("Block uploads require a quantized LAN downlink and no LAN sparsification")
     if momentum_mode not in ("heavy_ball", "aligned"):
@@ -150,6 +150,9 @@ def run_combined(
     if lan_topk_ratio is not None:
         lan_k = max(1, round(total_params * lan_topk_ratio))
         lan_up_bytes = bitmap_bytes(total_params, lan_k, 8)
+    elif isinstance(lan_uplink_bits, tuple):
+        segments = upload_segments(template, lan_uplink_bits)
+        lan_up_bytes = sum(size for _, _, size in segments)
     elif lan_uplink_bits is not None:
         lan_up_bytes = block_bytes(total_params, lan_uplink_bits)
     upload_bits = lan_uplink_bits if lan_uplink_bits is not None else lan_bits
@@ -236,7 +239,11 @@ def run_combined(
                             delta = delta + client_residuals[cid]
                         if lan_topk_ratio is not None:
                             decoded = unpack_bitmap_topk(pack_bitmap_topk(delta, lan_k, 8))
-                        elif upload_bits in (2, 4):
+                        elif isinstance(upload_bits, tuple):
+                            decoded = torch.cat([
+                                roundtrip_blocks(delta[span], bits, size) for span, bits, size in segments
+                            ])
+                        elif upload_bits in (2, 3, 4):
                             decoded = roundtrip_blocks(delta, upload_bits, lan_up_bytes)
                         else:
                             decoded = roundtrip_int8(delta, template, lan_up_bytes, fp32_wire=rounding_only)

@@ -25,6 +25,7 @@ BUFFERED = {**UPLINK_SCALE, "cloud_buffer": 2, "discount_stale": True}
 SMOOTH_BUFFER = {**BUFFERED, "smooth_output": True}
 BUFFER_LAN4 = {**SMOOTH_BUFFER, "lan_bits": 4}
 BUFFER_LAN2 = {**SMOOTH_BUFFER, "lan_bits": 2, "lan_uplink_bits": 2}
+TERNARY_LINKS = {**SMOOTH_BUFFER, "lan_bits": 2, "cloud_downlink_bits": 2}
 
 COMBINED_METHODS = {
     "combined": {},
@@ -80,7 +81,9 @@ COMBINED_METHODS = {
     "edge_lan4_model": {**BUFFER_LAN4, "lan_int4_target": "model"},
     "edge_ternary_up": {**BUFFER_LAN4, "lan_uplink_bits": 2},
     "edge_ternary_down": {**SMOOTH_BUFFER, "lan_bits": 2},
-    "edge_ternary_links": {**SMOOTH_BUFFER, "lan_bits": 2, "cloud_downlink_bits": 2},
+    "edge_ternary_links": TERNARY_LINKS,
+    "edge_ternary_mixed": {**TERNARY_LINKS, "lan_uplink_bits": (2, 4)},
+    "edge_ternary_int3": {**TERNARY_LINKS, "lan_uplink_bits": 3},
     "edge_ternary_lan": BUFFER_LAN2,
     "edge_ternary": {**BUFFER_LAN2, "cloud_downlink_bits": 2},
     "edge_ternary_lan_ef": {**BUFFER_LAN2, "lan_error_feedback": True},

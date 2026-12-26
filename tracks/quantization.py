@@ -24,11 +24,11 @@ def _quantize_blocks(values: np.ndarray, limit: int) -> tuple[np.ndarray, np.nda
 
 def block_bytes(length: int, bits: int) -> int:
     scales = 4 * ((length + BLOCK_SIZE - 1) // BLOCK_SIZE)
-    if bits == 2:
-        return scales + 2 * ((length + 7) // 8)
+    if bits in (2, 3):
+        return scales + bits * ((length + 7) // 8)
     if bits == 4:
         return scales + (length + 1) // 2
-    raise ValueError("Block encoding supports 2 or 4 bits")
+    raise ValueError("Block encoding supports 2, 3 or 4 bits")
 
 
 def pack_ternary(delta: torch.Tensor) -> bytes:
@@ -62,6 +62,22 @@ def unpack_ternary(payload: bytes, length: int) -> torch.Tensor:
     return torch.from_numpy(codes * np.repeat(scales, BLOCK_SIZE)[:length])
 
 
+def pack_dense_int3(delta: torch.Tensor) -> bytes:
+    scales, codes = _quantize_blocks(delta.numpy(), 3)
+    codes += 4
+    planes = np.stack([codes & mask for mask in (1, 2, 4)])
+    return scales.tobytes() + np.packbits(planes, axis=1).tobytes()
+
+
+def unpack_dense_int3(payload: bytes, length: int) -> torch.Tensor:
+    count = (length + BLOCK_SIZE - 1) // BLOCK_SIZE
+    scales = np.frombuffer(payload, "<f4", count=count)
+    masks = np.frombuffer(payload, np.uint8, offset=scales.nbytes).reshape(3, -1)
+    low, middle, high = np.unpackbits(masks, axis=1, count=length)
+    codes = (low | (middle << 1) | (high << 2)).astype(np.int8) - 4
+    return torch.from_numpy(codes * np.repeat(scales, BLOCK_SIZE)[:length])
+
+
 def pack_dense_int4(delta: torch.Tensor) -> bytes:
     scales, codes = _quantize_blocks(delta.numpy(), 7)
     # An offset of 8 puts signed values in [1, 15]. Zero is reserved for padding.
@@ -82,12 +98,30 @@ def unpack_dense_int4(payload: bytes, length: int) -> torch.Tensor:
     return torch.from_numpy(codes[:length] * np.repeat(scales, BLOCK_SIZE)[:length])
 
 
+BLOCK_CODECS = {
+    2: (pack_ternary, unpack_ternary),
+    3: (pack_dense_int3, unpack_dense_int3),
+    4: (pack_dense_int4, unpack_dense_int4),
+}
+
+
 def roundtrip_blocks(delta: torch.Tensor, bits: int, charged_bytes: int) -> torch.Tensor:
-    pack, unpack = (pack_ternary, unpack_ternary) if bits == 2 else (pack_dense_int4, unpack_dense_int4)
+    pack, unpack = BLOCK_CODECS[bits]
     payload = pack(delta)
     if len(payload) != charged_bytes:
         raise RuntimeError("Block payload size differs from the scheduled transfer")
     return unpack(payload, delta.numel())
+
+
+def upload_segments(template: dict[str, torch.Tensor], bits: tuple[int, int]) -> list[tuple[slice, int, int]]:
+    """Split around the largest weight matrix. Both endpoints know model layout and widths."""
+    large_bits, other_bits = bits
+    lengths = [v.numel() for v in template.values()]
+    largest = max(lengths)
+    start = sum(lengths[:lengths.index(largest)])
+    end = start + largest
+    spans = [(0, start, other_bits), (start, end, large_bits), (end, sum(lengths), other_bits)]
+    return [(slice(i, j), width, block_bytes(j - i, width)) for i, j, width in spans if i < j]
 
 
 def broadcast_blocks(

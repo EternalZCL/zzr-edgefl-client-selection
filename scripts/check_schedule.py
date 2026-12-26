@@ -78,8 +78,12 @@ def replay(row: dict) -> dict:
     )
     model = build_model(cfg["model"]["num_classes"]).state_dict()
     params = sum(t.numel() for t in model.values())
-    scales = 4 * ((params + 63) // 64)
-    blocks = {2: 2 * ((params + 7) // 8) + scales, 4: (params + 1) // 2 + scales}
+    def packed_size(length, bits):
+        scales = 4 * ((length + 63) // 64)
+        values = (length + 1) // 2 if bits == 4 else bits * ((length + 7) // 8)
+        return scales + values
+
+    blocks = {bits: packed_size(params, bits) for bits in (2, 3, 4)}
     lan_bits = 32 if opts.get("rounding_only") else opts.get("lan_bits", 32)
     lan = blocks[lan_bits] if lan_bits in blocks else dense_bytes(model, lan_bits)
     down_bits = 32 if opts.get("rounding_only") else opts.get("cloud_downlink_bits", 32)
@@ -87,6 +91,12 @@ def replay(row: dict) -> dict:
     lan_upload = lan
     if opts.get("lan_topk_ratio") is not None:
         lan_upload = bitmap_size(params, max(1, round(params * opts["lan_topk_ratio"])), 8)
+    elif isinstance(opts.get("lan_uplink_bits"), (list, tuple)):
+        large, small = opts["lan_uplink_bits"]
+        lengths = [v.numel() for v in model.values()]
+        index = lengths.index(max(lengths))
+        lan_upload = (packed_size(sum(lengths[:index]), small) + packed_size(lengths[index], large)
+                      + packed_size(sum(lengths[index + 1:]), small))
     elif "lan_uplink_bits" in opts:
         lan_upload = blocks[opts["lan_uplink_bits"]]
     elif opts.get("lan_int4_uplink"):
