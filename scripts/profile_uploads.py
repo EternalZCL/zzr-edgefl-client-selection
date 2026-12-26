@@ -1,7 +1,8 @@
-"""Profile terminal upload codecs on the same local deltas, without exporting the tensors."""
+"""Profile terminal or gateway upload codecs on the same local deltas, without exporting the tensors."""
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -17,10 +18,13 @@ sys.path.insert(0, str(ROOT))
 from core.model import build_model
 from core.runner import load_config
 from scripts.run import run_method
-from tracks.quantization import ClientUpload, LowRankUpload
+from tracks.quantization import ClientUpload, LowRankUpload, pack_bitmap_topk, unpack_bitmap_topk
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gateway", action="store_true", help="Compare gateway Top-15% with low-rank uploads")
+    args = parser.parse_args()
     cfg = load_config()
     cfg.update(device="cuda", deterministic=True)
     cfg["training"].update(cuda_curve=True, eval_interval_s=0.0)
@@ -30,22 +34,17 @@ def main() -> None:
     rows = []
     uploads = 0
 
-    transmit = ClientUpload.transmit
+    reference = "bitmap" if args.gateway else "int4"
 
-    def profile(upload, cid, delta):
-        nonlocal uploads
-        uploads += 1
-        start = perf_counter()
-        original = transmit(upload, cid, delta)
-        if uploads % 13:
-            return original
-
-        row = {"int4_ms": (perf_counter() - start) * 1000}
+    def measure(delta, decoded, start):
+        row = {f"{reference}_ms": (perf_counter() - start) * 1000}
         source = delta[matrix].reshape(codecs[0].rows, codecs[0].cols)
         norm = source.norm()
         if norm == 0:
-            return original
-        row["int4_error"] = float((delta[matrix] - original[matrix]).norm() / norm)
+            return
+        full_norm = delta.norm()
+        row[f"{reference}_error"] = float((delta[matrix] - decoded[matrix]).norm() / norm)
+        row[f"{reference}_full"] = float((delta - decoded).norm() / full_norm)
         energy = torch.linalg.svdvals(source).square()
         for codec in codecs:
             start = perf_counter()
@@ -53,14 +52,37 @@ def main() -> None:
             row[f"rank{codec.rank}_ms"] = (perf_counter() - start) * 1000
             row[f"rank{codec.rank}_energy"] = float(energy[:codec.rank].sum() / energy.sum())
             row[f"rank{codec.rank}_error"] = float((delta[matrix] - reconstructed[matrix]).norm() / norm)
+            row[f"rank{codec.rank}_full"] = float((delta - reconstructed).norm() / full_norm)
         rows.append(row)
-        return original
 
-    with patch.object(ClientUpload, "transmit", profile):
-        run = run_method("edge_links_ema8", cfg, 437, "val")
+    transmit = ClientUpload.transmit
+
+    def profile_client(upload, cid, delta):
+        nonlocal uploads
+        uploads += 1
+        start = perf_counter()
+        decoded = transmit(upload, cid, delta)
+        if uploads % 13 == 0:
+            measure(delta, decoded, start)
+        return decoded
+
+    def profile_gateway(delta, k, bits):
+        nonlocal uploads
+        uploads += 1
+        start = perf_counter()
+        packet = pack_bitmap_topk(delta, k, bits)
+        measure(delta, unpack_bitmap_topk(packet), start)
+        return packet
+
+    if args.gateway:
+        with patch("tracks.combined.pack_bitmap_topk", profile_gateway):
+            run = run_method("edge_eager_rank8", cfg, 437, "val")
+    else:
+        with patch.object(ClientUpload, "transmit", profile_client):
+            run = run_method("edge_links_ema8", cfg, 437, "val")
 
     timing = {}
-    for name in ("int4_ms", "rank4_ms", "rank8_ms"):
+    for name in (f"{reference}_ms", "rank4_ms", "rank8_ms"):
         samples = [row[name] for row in rows]
         timing[name] = dict(zip(("median", "p95"), np.percentile(samples, [50, 95]).tolist()))
     phases = [
@@ -68,7 +90,7 @@ def main() -> None:
         for part in np.array_split(rows, 3)
     ]
     print(json.dumps({
-        "seed": run["seed"], "macro_f1": run["macro_f1"], "uploads": uploads,
+        "method": run["method"], "seed": run["seed"], "macro_f1": run["macro_f1"], "uploads": uploads,
         "sampled": len(rows), "timing": timing, "thirds": phases,
     }, indent=2))
 
