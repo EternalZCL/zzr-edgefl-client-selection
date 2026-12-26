@@ -105,6 +105,46 @@ foreach ($base in "fedavg", "cycle_polar", "compact_aligned") {
 & $gpu scripts/summarize_study.py --pattern gpu_repeatable.jsonl --baseline aligned_polar --candidate aligned_polar_bitmap8_lan50 --seeds 409,410,411,412 --alpha 0.1 --output results/gpu_repeatable_pairs.json
 ```
 
+### 端边和云端的分块 INT4 增量
+
+沿用确定性 CUDA。先在 409–412 复用上面的参照。413–416 每个种子单开一个进程池，交换两种端边上行方法的先后次序，随后单独补跑云端差分下行。417–420 同时复核原参照、两级上行压缩和增加云端差分下行的组合。
+
+```powershell
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_int4 --methods aligned_polar_bitmap8_lan_int4 --seeds 409,410,411,412 --jobs 1
+foreach ($seed in 413,414,415,416) {
+    $methods = @("aligned_polar_bitmap8_lan50","aligned_polar_bitmap8_lan_int4")
+    if ($seed -in 414,415) { [array]::Reverse($methods) }
+    & $gpu scripts/dev_study.py --device cuda --deterministic --phase "gpu_nibble_$seed" --methods @methods --seeds $seed --jobs 1
+    if ($LASTEXITCODE -ne 0) {throw "训练失败，种子 $seed"}
+}
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_nibble_cloud --methods aligned_polar_delta4 --seeds 413,414,415,416 --jobs 1
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_delta4_confirm --methods aligned_polar aligned_polar_bitmap8_lan_int4 aligned_polar_delta4 --seeds 417,418,419,420 --jobs 1
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_delta4_model --methods aligned_polar_model4 --seeds 417,418,419,420 --jobs 1
+```
+
+已有日志可直接回放。417–420 分别对比整套改动、只换云下行和同为 INT4 时发送完整模型或变化量。最后一项同时核对逐轮步数、字节、计费时刻和步幅。
+
+```powershell
+& $gpu scripts/check_schedule.py --pattern gpu_int4.jsonl
+& $gpu scripts/check_schedule.py --pattern "gpu_nibble_*.jsonl"
+& $gpu scripts/check_schedule.py --pattern "gpu_delta4_*.jsonl"
+& $gpu scripts/summarize_study.py --pattern "gpu_nibble_41?.jsonl" --baseline aligned_polar_bitmap8_lan50 --candidate aligned_polar_bitmap8_lan_int4 --seeds 413,414,415,416 --alpha 0.1 --output results/gpu_nibble_pairs.json
+& $gpu scripts/summarize_study.py --pattern "gpu_nibble_*.jsonl" --baseline aligned_polar_bitmap8_lan_int4 --candidate aligned_polar_delta4 --seeds 413,414,415,416 --alpha 0.1 --output results/gpu_cloud_pairs.json
+& $gpu scripts/summarize_study.py --pattern gpu_delta4_confirm.jsonl --baseline aligned_polar --seeds 417,418,419,420 --alpha 0.1 --output results/gpu_delta4_pairs.json
+& $gpu scripts/summarize_study.py --pattern gpu_delta4_confirm.jsonl --baseline aligned_polar_bitmap8_lan_int4 --candidate aligned_polar_delta4 --seeds 417,418,419,420 --alpha 0.1 --output results/gpu_delta4_down.json
+& $gpu scripts/summarize_study.py --pattern "gpu_delta4_*.jsonl" --baseline aligned_polar_model4 --candidate aligned_polar_delta4 --seeds 417,418,419,420 --alpha 0.1 --output results/gpu_delta4_target.json
+```
+
+### 改变客户端数据划分
+
+复用 417–420 的初始模型、设备速度与验证集，只把 α 从 0.1 改为 1.0。划分统计可从 `load_federated_dataset` 返回的 `client_class_dist` 和 `client_train` 复核。每个种子先对 24 台设备的最高类别占比取均值，再计算这 24 个样本数的总体标准差。两个指标分别在种子间等权平均。
+
+```powershell
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_heterogeneity --methods aligned_polar aligned_polar_delta4 --alpha 1.0 --seeds 417,418,419,420 --jobs 1
+& $gpu scripts/check_schedule.py --pattern gpu_heterogeneity.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_heterogeneity.jsonl --baseline aligned_polar --candidate aligned_polar_delta4 --alpha 1.0 --seeds 417,418,419,420 --output results/gpu_heterogeneity_pairs.json
+```
+
 ## 测试与历史复现
 
 开发种子默认为 1–4，扩展时避开[配置](../configs/default.yaml)中的保留种子。冻结方法后，对每个入选方法运行 `run.py --split test`，不指定 `--seeds` 时自动使用 301–305。测试入口只评价最终模型。
