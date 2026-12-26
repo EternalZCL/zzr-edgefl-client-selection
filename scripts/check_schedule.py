@@ -289,7 +289,11 @@ if __name__ == "__main__":
         for line in path.read_text(encoding="utf-8").splitlines():
             record = json.loads(line)
             if record.get("mechanism_trace") and (args.methods is None or record["method"] in args.methods):
-                groups[record["alpha"], record["method"]].append(replay(record))
+                stats = replay(record)
+                method = record["method"]
+                if method in ROUTES:
+                    method = f"{method}/{record['topology']['chosen']}"
+                groups[record["alpha"], method].append(stats)
     if not groups:
         parser.error("No matching records")
     for (alpha, method), rows in sorted(groups.items()):
