@@ -82,6 +82,21 @@ $cpu = ".venv/Scripts/python.exe"
 
 `dev_study.py` 逐轮记录诊断，只开放验证集。`run.py` 默认追加到 `results/experiments.jsonl`。两者共用[方法表](../tracks/__init__.py)，可用 `--help` 查看选项。
 
+## 四位广域网增量筛选
+
+CPU 锁定环境为 Python 3.11.17、PyTorch 2.15.0+cpu、NumPy 2.4.6。原始对照与候选分别写入 `zzr55_anchor.jsonl` 和 `zzr55_wire.jsonl`，均为单进程、4 线程，先按方法和种子配对再比较。下列复现命令把同一批方法写入一个新文件，便于回放与汇总。已同步的共享环境可在 `--locked` 后加 `--no-sync`。
+
+```powershell
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python -u scripts/dev_study.py --device cpu --phase wire --methods aligned_polar polar_up4 polar_wan4 polar_down4 polar_up4_frame --seeds 1,2,3,4 --alpha 0.1 --jobs 1 --output results/zzr55_replay.jsonl
+& $cpu scripts/check_schedule.py --pattern zzr55_replay.jsonl
+& $cpu scripts/summarize_study.py --pattern zzr55_replay.jsonl --baseline aligned_polar --seeds 1,2,3,4 --alpha 0.1 --output results/zzr55_wire_pairs.json
+& $cpu scripts/summarize_study.py --pattern zzr55_replay.jsonl --baseline polar_up4_frame --candidate polar_up4 --seeds 1,2,3,4 --alpha 0.1 --output results/zzr55_frame_pairs.json
+```
+
+首次汇总检查补帧上行与参照逐次同步计费和退火一致，第二次检查补帧与紧凑上行在双方未退火时的更新诊断。使用已有完整日志时仅执行回放与汇总，两份原日志在同一目录可将 `--pattern` 改为 `'zzr55_[aw]*.jsonl'`，确保没有同方法同种子的重复记录。
+
+时间余量复核取每次训练首次达到 170 模拟秒的云同步时刻，加上该次全程 `mechanism_trace` 中 `matrix_wall_s` 和 `int4_wall_s` 的总和，再按方法取四个种子的最大值。四位编解码耗时按每次训练先求和、再跨种子求均值。用该检查点的分数与参照完整终点比较。
+
 ## 测试与历史复现
 
 开发种子默认为 1–4，可增加新的开发种子。101–103、201–205 已用于旧协议测试，301–305 留给新协议。冻结方法后通过 `run.py --split test` 对每个入选方法运行同一组测试种子，不指定 `--seeds` 时自动使用配置中的测试组。测试入口只评价最终模型。
