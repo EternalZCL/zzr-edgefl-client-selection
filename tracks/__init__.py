@@ -28,6 +28,15 @@ BUFFER_LAN2 = {**SMOOTH_BUFFER, "lan_bits": 2, "lan_uplink_bits": 2}
 TERNARY_LINKS = {**SMOOTH_BUFFER, "lan_bits": 2, "cloud_downlink_bits": 2}
 LINKS_EMA = {**TERNARY_LINKS, "ema_updates": 8}
 
+
+def fixed_visit(steps: int) -> dict:
+    # Normalize to ten local steps after decoding, for every visit length in this control.
+    return {
+        **LINKS_EMA, "local_steps": steps, "local_step_policy": "fixed",
+        "compensate_at_uplink": False, "cloud_gain": 10 / steps,
+    }
+
+
 COMBINED_METHODS = {
     "combined": {},
     "combined_aligned": {"momentum_mode": "aligned"},
@@ -83,6 +92,9 @@ COMBINED_METHODS = {
     "edge_links_ema8": LINKS_EMA,
     "edge_cache_half": {**LINKS_EMA, "cache_strength": 0.5},
     "edge_cache_full": {**LINKS_EMA, "cache_strength": 1.0},
+    "edge_visit4": fixed_visit(4),
+    "edge_visit8": fixed_visit(8),
+    "edge_visit10": fixed_visit(10),
     "edge_lan4_model": {**BUFFER_LAN4, "lan_int4_target": "model"},
     "edge_ternary_up": {**BUFFER_LAN4, "lan_uplink_bits": 2},
     "edge_ternary_down": {**SMOOTH_BUFFER, "lan_bits": 2},
