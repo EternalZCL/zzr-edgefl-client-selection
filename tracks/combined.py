@@ -82,6 +82,7 @@ def run_combined(
     correct_frequency: bool = False,
     smooth_output: bool = False,
     prior_strength: float = 0.0,
+    decay_prior: bool = False,
 ) -> torch.nn.Module:
     if lan_bits not in (4, 8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
         raise ValueError("Downlinks support block INT4, INT8, FP16 or FP32")
@@ -210,7 +211,13 @@ def run_combined(
                         anchor = _unflatten_like(received, template)
                     local = (anchor, ctx.client_train[cid], client_steps[cid], client_rngs[cid])
                     if prior_strength:
-                        st = train_with_local_prior(trainer, *local, prior_strength)
+                        strength = prior_strength
+                        if decay_prior:
+                            previous_visits = ctx.accountant.client_participations[cid] - 1
+                            size = len(ctx.client_train[cid][1])
+                            seen = previous_visits * client_steps[cid] * min(size, trainer.batch_size)
+                            strength /= 1 + seen / size
+                        st = train_with_local_prior(trainer, *local, strength)
                     else:
                         st = trainer.train(*local)
                     if lan_bits in (4, 8):

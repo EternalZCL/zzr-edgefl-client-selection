@@ -78,6 +78,7 @@ COMBINED_METHODS = {
     "edge_batch_mass": {**SMOOTH_BUFFER, "weight_batch_deltas": True},
     "edge_prior": {**SMOOTH_BUFFER, "prior_strength": 1.0},
     "edge_prior_sqrt": {**SMOOTH_BUFFER, "prior_strength": 0.5},
+    "edge_prior_decay": {**SMOOTH_BUFFER, "prior_strength": 1.0, "decay_prior": True},
     "edge_buffer2_half_ema": {**UPLINK_SCALE, "cloud_buffer": 2, "cloud_gain": 0.5, "smooth_output": True},
     "edge_async_ema": {**SMOOTH_BUFFER, "cloud_buffer": 1},
     "edge_async_quarter": {**UPLINK_SCALE, "cloud_buffer": 1, "cloud_gain": 0.25, "smooth_output": True},
