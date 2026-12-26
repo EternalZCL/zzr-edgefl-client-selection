@@ -114,6 +114,7 @@ COMBINED_METHODS = {
     "edge_eager": {**LINKS_EMA, "eager_upload": True},
     "edge_eager_rank8": EDGE_EAGER,
     "edge_packed": {**EDGE_RANK, "pack_trits": True},
+    "edge_packed_sync": {**EDGE_RANK, "pack_trits": True, "cloud_buffer": 4},
     "edge_eager_packed": {**EDGE_EAGER, "pack_trits": True},
     "edge_cache_half": {**LINKS_EMA, "cache_strength": 0.5},
     "edge_cache_full": {**LINKS_EMA, "cache_strength": 1.0},
