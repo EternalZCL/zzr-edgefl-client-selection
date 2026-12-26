@@ -41,6 +41,8 @@ GPU 加速本地训练，聚合、编解码和终点评测仍用 CPU。中间评
 
 单次、配对和整组训练都可加 `--deterministic` 开启 PyTorch 严格确定性检查。当前 GPU 环境下，默认自适应池化的反向计算可能产生微小差异。严格模式在 GPU 上使用[相同池化区域](design.md#可选的确定性计算)的固定窗口实现。同一对照组使用同一开关，旧日志未设置时保持默认行为。
 
+主对照沿用 4 个 PyTorch CPU 线程。实验日志以 `environment.threads` 记录实际线程数，配对工具核对两端环境。[线程数和带宽复核](#两级低秩上传)另用单线程。
+
 ## 弱回传同条件对照
 
 [八种方法的对照](evaluation.md#弱回传同条件对照)使用开发种子 441–448、确定性 CUDA 和逐次更新评分。新机器可以在同一批中直接训练八种方法。已有本机日志时，只需运行第二段。绘图使用装有 Matplotlib 的 CPU 环境。
@@ -60,6 +62,42 @@ $methods = @("fedavg", "fedprox", "scaffold", "track_a_hierfl", "direct_packed",
 & .venv/Scripts/python.exe scripts/plot_course.py results/gpu_course441.jsonl results/gpu_weakpack441.jsonl results/gpu_weakpack445.jsonl
 ```
 
+## 两级低秩上传
+
+[两级低秩对照](evaluation.md#两级低秩上传)复用[总流量实验](#总流量与上报频率)中的两份 `gpu_open` 记录和上节的 `$weak`。下列命令增补两级低秩的两批、三批方案，回放账本，核对直接训练与开训预测，再绘制逐种子达标区间。
+
+```powershell
+& $gpu @weak --phase gpu_dual457 --seeds 457,458,459,460 --methods edge_dual_rank_k2 edge_dual_rank
+& $gpu @weak --phase gpu_dual461 --seeds 461,462,463,464 --methods edge_dual_rank_k2
+$rankLogs = @("results/gpu_open457.jsonl", "results/gpu_open461.jsonl", "results/gpu_dual457.jsonl", "results/gpu_dual461.jsonl")
+& $cpu scripts/check_schedule.py --pattern "gpu_dual4*.jsonl"
+& $cpu scripts/assess_topology.py --policy adaptive_dual --combine @rankLogs
+& $cpu scripts/plot_course.py --uplinks @rankLogs
+& $cpu scripts/summarize_study.py --pattern "gpu_open4*.jsonl" "gpu_dual4*.jsonl" --baseline edge_packed_k2 --candidate edge_dual_rank_k2 --output results/dual_uplink.json
+```
+
+[固定传输耗时的对照](evaluation.md#提升来自编码还是更多训练)按低秩和位图包的完整上行长度之比 `8005 / 10908` 设置速率。网关仍按实际字节计费。只在测量重建误差时运行 `profile_uploads.py`，输出按时间顺序三等分的均值，`full` 指全向量相对误差。
+
+```powershell
+& $gpu scripts/profile_uploads.py --gateway edge_packed_k2 --wan-mbps 1 2 --seed 457
+& $gpu scripts/dev_study.py --device cuda --deterministic --every-update --cuda-curve --phase gpu_matchdual457 --seeds 457,458,459,460 --wan-mbps 0.733865053171984 2 --methods edge_dual_rank_k2
+& $cpu scripts/check_schedule.py --pattern gpu_matchdual457.jsonl
+```
+
+[新种子上的带宽复核](evaluation.md#新种子上的带宽复核)用单独的 PowerShell 窗口运行以下命令。前一组[检查线程数的影响](evaluation.md#设备和复现检查)，后两组在同一线程设置下比较两档带宽。
+
+```powershell
+$gpu = "results/cuda-env/Scripts/python.exe"
+$env:OMP_NUM_THREADS = "1"
+$env:MKL_NUM_THREADS = "1"
+$serial = @("scripts/dev_study.py", "--device", "cuda", "--deterministic", "--every-update", "--cuda-curve")
+$matched = @("direct_pipeline_packed", "edge_dual_rank_k2")
+& $gpu @serial --phase gpu_thread_dual461 --total-mib 32 --wan-mbps 1 2 --seeds 461 --methods @matched
+& $gpu @serial --phase gpu_dualfast473 --wan-mbps 5 10 --seeds 473,474,475,476 --methods @matched
+& $gpu @serial --phase gpu_dualweak473 --wan-mbps 1 2 --seeds 473,474,475,476 --methods @matched
+& .venv/Scripts/python.exe scripts/assess_topology.py --policy adaptive_dual results/gpu_dualfast473.jsonl results/gpu_dualweak473.jsonl
+```
+
 ## 总流量与上报频率
 
 [同一条弱回传链路](evaluation.md#总流量与上报频率)上，可以用以下三条命令单独验证开训选择。默认执行 180 模拟秒。省略 `--device cuda` 可使用 CPU 环境。预测和实际部署的计费约定见[设计](design.md#时间与回传流量双重限制)。
@@ -77,6 +115,7 @@ $example = @("scripts/run.py", "--method", "adaptive_packed", "--device", "cuda"
 $pair = @("direct_pipeline_packed", "edge_packed", "edge_packed_k2")
 & $gpu @weak --phase gpu_total32_457 --seeds 457,458,459,460 --total-mib 32 --methods @pair edge_packed_k1
 & $gpu @weak --phase gpu_open457 --seeds 457,458,459,460 --methods @pair
+& $gpu @weak --phase gpu_factor32_457 --seeds 457,458,459,460 --total-mib 32 --methods direct_factor4 edge_factor4_k2
 & $gpu @weak --phase gpu_joint457 --seeds 457,458,459,460 --total-mib 32 --wan-mib 12 --methods direct_pipeline_packed edge_packed_k2
 & $gpu @weak --phase gpu_total32_461 --seeds 461,462,463,464 --total-mib 32 --methods @pair
 & $gpu @weak --phase gpu_joint461 --seeds 461,462,463,464 --total-mib 32 --wan-mib 12 --methods direct_pipeline_packed
@@ -93,6 +132,63 @@ foreach ($start in 457,461) {
 foreach ($prefix in "gpu_open", "gpu_total32_") {
     & $cpu scripts/summarize_study.py --pattern "${prefix}457.jsonl" "${prefix}461.jsonl" --baseline edge_packed --candidate edge_packed_k2 --output "results/${prefix}period.json"
 }
+```
+
+两批低秩网关的限额实验复用上述固定直连记录。两次 `adaptive_dual` 实跑单独验证选路，仅在配对汇总时加入同种子日志。最后一组固定 WAN 额度比较两种上报周期。
+
+```powershell
+& $gpu @weak --phase gpu_dual32_457 --total-mib 32 --seeds 457,458,459,460 --methods edge_dual_rank_k2
+& $gpu @weak --phase gpu_dual32_461 --total-mib 32 --seeds 461,462,463,464 --methods edge_dual_rank_k2
+& $gpu @weak --phase gpu_choose_dual32 --total-mib 32 --seeds 461 --methods adaptive_dual
+& $gpu @weak --phase gpu_choose_dualjoint --total-mib 32 --wan-mib 12 --seeds 461 --methods adaptive_dual
+foreach ($start in 457,461) {
+    $total = @("results/gpu_total32_$start.jsonl", "results/gpu_dual32_$start.jsonl")
+    $joint = @("results/gpu_joint$start.jsonl")
+    if ($start -eq 461) {
+        $total += "results/gpu_choose_dual32.jsonl"
+        $joint += "results/gpu_choose_dualjoint.jsonl"
+    }
+    & $cpu scripts/assess_topology.py --policy adaptive_dual --combine @total
+    & $cpu scripts/assess_topology.py --policy adaptive_dual --gateway-reference "results/gpu_dual32_$start.jsonl" @joint
+}
+& $gpu @weak --phase gpu_boundary457 --total-mib 32 --wan-mib 26 --seeds 457,458,459,460,461,462,463,464 --methods direct_pipeline_packed
+& $cpu scripts/assess_topology.py --policy adaptive_dual results/gpu_boundary457.jsonl --gateway-reference results/gpu_dual32_457.jsonl --gateway-reference results/gpu_dual32_461.jsonl
+& $gpu @weak --phase gpu_wan8_469 --seeds 469,470,471,472 --wan-mib 8 --methods edge_dual_rank_k2 edge_dual_rank
+```
+
+[比较本地训练长度和因子位宽](evaluation.md#限额先耗尽时怎样用剩下的时间)时，复用上述 32 MiB 基线和 8 MiB WAN 上报周期实验。四步与八步都采用两批上报。
+
+```powershell
+foreach ($start in 457,461) {
+    $batch = ($start..($start + 3)) -join ","
+    & $gpu @weak --phase "gpu_pair4_$start" --total-mib 32 --seeds $batch --methods edge_dual4_k2
+    & $gpu @weak --phase "gpu_duallong$start" --total-mib 32 --seeds $batch --methods edge_dual_long
+}
+& $gpu @weak --phase gpu_combo457 --total-mib 32 --seeds 457,458,459,460 --methods direct_packed_scaled8 edge_dual4_long
+& $gpu @weak --phase gpu_combo461 --total-mib 32 --seeds 461,462,463,464 --methods edge_dual4_long
+& $gpu @weak --phase gpu_longwan8_469 --wan-mib 8 --seeds 469,470,471,472 --methods edge_dual_long
+& $gpu @weak --phase gpu_openlong457 --seeds 457,458,459,460 --methods edge_dual_long
+& $gpu @weak --phase gpu_cross32_469 --total-mib 32 --seeds 469,470,471,472 --methods edge_dual_rank_k2 edge_dual_long
+& $cpu scripts/summarize_study.py --pattern "gpu_dual32_4*.jsonl" "gpu_duallong4*.jsonl" gpu_cross32_469.jsonl --baseline edge_dual_rank_k2 --candidate edge_dual_long --output results/long_visits.json
+```
+
+用新种子把已完成的云更新按剩余可用时间加权，比较[两种开训指标](design.md#开训前选择拓扑)。`best_count` 看终点，`best_held_count` 看全程时间平均 F1。`log_best_held_count` 用离线对数权重对照后一项。`--combine` 合并同一条件下分开的日志，不跨预算或环境。
+
+```powershell
+$midStudy = @("scripts/dev_study.py", "--device", "cuda", "--deterministic", "--every-update", "--cuda-curve", "--wan-mbps", "1.5", "3", "--total-mib", "32")
+& $gpu @midStudy --phase gpu_service477 --seeds 477,478,479,480 --methods direct_pipeline_packed edge_dual_rank_k2
+& $gpu @midStudy --phase gpu_service477check --seeds 477 --methods adaptive_service
+& $cpu scripts/assess_topology.py --policy adaptive_service --combine results/gpu_service477.jsonl results/gpu_service477check.jsonl
+& $gpu scripts/dev_study.py --device cuda --deterministic --every-update --cuda-curve --wan-mbps 2 4 --total-mib 32 --phase gpu_order481 --seeds 481,482,483,484 --methods direct_pipeline_packed edge_dual_rank_k2
+& $cpu scripts/assess_topology.py --policy adaptive_service results/gpu_order481.jsonl
+```
+
+[中间带宽复核](evaluation.md#开训前能否选对路径)沿用上面的 `$pair`，将上下行改为 1.5/3 Mbps。两次只改数据划分。
+
+```powershell
+$mid = @("scripts/dev_study.py", "--device", "cuda", "--deterministic", "--every-update", "--cuda-curve", "--wan-mbps", "1.5", "3", "--seeds", "465,466,467,468")
+& $gpu @mid --phase gpu_mid465 --methods @pair
+& $gpu @mid --phase gpu_midgentle465 --alpha 0.3 --methods @pair
 ```
 
 ## 复核拓扑和带宽
