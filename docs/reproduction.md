@@ -255,9 +255,10 @@ foreach ($phase in "gpu_alpha03_480", "gpu_alpha10_480", "gpu_quantity480", "gpu
     & $gpu scripts/summarize_study.py --pattern "$phase.jsonl" --baseline edge_buffer4_ema --output "results/${phase}_pairs.json"
 }
 & $gpu @study --phase gpu_arrivals480 --reports 480 --methods edge_async_quarter edge_async_ema edge_buffer2_half_ema --seeds $second
+& $gpu @study --phase gpu_scale480 --reports 480 --methods edge_async_scaled edge_buffer2_scaled --seeds $second
 & $gpu @study --phase gpu_prior480 --reports 480 --methods edge_prior_sqrt edge_prior edge_batch_mass --seeds $second
 & $gpu @study --phase gpu_fade480 --reports 480 --methods edge_prior_decay --seeds $second
-foreach ($phase in "gpu_arrivals480", "gpu_prior480", "gpu_fade480") {
+foreach ($phase in "gpu_arrivals480", "gpu_scale480", "gpu_prior480", "gpu_fade480") {
     & $gpu scripts/check_schedule.py --pattern "$phase.jsonl"
     & $gpu scripts/summarize_study.py --pattern gpu_equal480_ema.jsonl "$phase.jsonl" --baseline edge_buffer2_ema --output "results/${phase}_pairs.json"
 }
@@ -325,6 +326,38 @@ foreach ($method in $bytes.Keys) {
     & $gpu @study --phase "gpu_cap100_$n" --reports $n --methods $method --seeds $second --every-update --cuda-curve
     & $gpu scripts/check_schedule.py --pattern "gpu_cap100_$n.jsonl"
 }
+```
+
+### 本地训练长度和矩阵上传
+
+```powershell
+& $gpu @study @dense --phase gpu_visit437 --methods edge_visit4 edge_visit8 edge_visit10
+& $gpu scripts/check_schedule.py --pattern gpu_visit437.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_visit437.jsonl --baseline edge_visit4 --output results/gpu_visit_pairs.json
+& $gpu scripts/profile_uploads.py
+& $gpu @study @dense --phase gpu_rank437 --methods edge_rank8 direct_rank8 edge_rank4 direct_rank4
+& $gpu scripts/check_schedule.py --pattern gpu_rank437.jsonl
+& $gpu @study @dense --phase gpu_slow437 --wan-mbps 1 2 --methods direct_ternary_ema8 direct_rank8 edge_links_ema8 edge_rank8
+& $gpu scripts/check_schedule.py --pattern gpu_slow437.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_slow437.jsonl --baseline direct_rank8 --output results/gpu_slow_pairs.json
+& $gpu scripts/summarize_study.py --pattern gpu_smooth437.jsonl gpu_rank437.jsonl --baseline edge_links_ema8 --output results/gpu_rank_pairs.json
+```
+
+### 低秩反馈与就绪即传
+
+```powershell
+& $gpu @study @dense --phase gpu_rankef437 --methods edge_rank8_ef edge_rank4_ef
+& $gpu @study @dense --phase gpu_early437 --methods edge_eager edge_eager_rank8
+& $gpu @study @dense --phase gpu_slowearly437 --wan-mbps 1 2 --methods edge_rank8_ef edge_eager_rank8 edge_eager
+& $gpu @study @dense --phase gpu_directef437 --methods direct_rank8_ef
+& $gpu @study @dense --phase gpu_slowdirectef437 --methods direct_rank8_ef --wan-mbps 1 2
+foreach ($phase in "gpu_rankef437", "gpu_early437", "gpu_slowearly437", "gpu_directef437", "gpu_slowdirectef437") {
+    & $gpu scripts/check_schedule.py --pattern "$phase.jsonl"
+}
+& $gpu scripts/summarize_study.py --pattern gpu_rank437.jsonl gpu_rankef437.jsonl gpu_early437.jsonl gpu_directef437.jsonl --baseline edge_rank8_ef --output results/gpu_early_pairs.json
+& $gpu scripts/summarize_study.py --pattern gpu_slow437.jsonl gpu_slowearly437.jsonl gpu_slowdirectef437.jsonl --baseline edge_rank8_ef --output results/gpu_slowearly_pairs.json
+& $gpu @study --every-update --cuda-curve --phase gpu_early536 --reports 536 --wan-mbps 1 2 --methods edge_rank8_ef edge_eager_rank8 --seeds 437,438,439,440,442
+& $gpu scripts/check_schedule.py --pattern gpu_early536.jsonl
 ```
 
 ## 测试与历史复现
