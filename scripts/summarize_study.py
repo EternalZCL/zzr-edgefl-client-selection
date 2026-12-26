@@ -190,7 +190,7 @@ def compare_records(
         same_schedule = bool(changed) and changed <= {
             "average_from_fraction", "smooth_output", "matrix_mode", "server_momentum", "momentum_mode",
             "compensate_at_uplink", "nesterov_server", "weight_batch_deltas", "cloud_int4_target",
-            "defer_edge_update", "discount_stale", "cloud_gain", "correct_frequency",
+            "defer_edge_update", "discount_stale", "cloud_gain", "correct_frequency", "prior_strength",
         }
         same_slots = changed == {"client_sampling"} and {
             base_opts.get("client_sampling"), variant_opts.get("client_sampling")

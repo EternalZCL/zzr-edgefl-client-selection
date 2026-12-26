@@ -33,6 +33,19 @@ ALIGNED_POLAR_OPTIONS = {**ALIGNED_OPTIONS, "matrix_mode": "polar"}
 FLEXIBLE_OPTIONS = {**COMPACT_OPTIONS, "client_sampling": "tier_flexible"}
 
 
+def train_with_local_prior(trainer, anchor, data, steps, rng, strength):
+    """Shift the final bias for local cross-entropy, then return to shared coordinates."""
+    bias = "classifier.3.bias"
+    counts = torch.bincount(data[1], minlength=anchor[bias].numel())
+    log_counts = torch.log1p(counts.float())
+    shift = strength * (log_counts - log_counts.mean())
+    # Shift the proximal anchor too, so differences from the received model are unchanged.
+    shifted = {**anchor, bias: anchor[bias] + shift}
+    result = trainer.train(shifted, data, steps, rng)
+    result[bias] = result[bias] - shift
+    return result
+
+
 def run_combined(
     ctx: RunContext,
     clients_per_edge: int = 2,
@@ -67,6 +80,7 @@ def run_combined(
     balance_sites: bool = False,
     correct_frequency: bool = False,
     smooth_output: bool = False,
+    prior_strength: float = 0.0,
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
         raise ValueError("Downlinks support INT8, FP16 or FP32, plus block INT4 on the cloud link")
@@ -186,7 +200,11 @@ def run_combined(
                 else:
                     anchor = downlink_state(edge_model, lan_bits)
                 for cid in chosen:
-                    st = trainer.train(anchor, ctx.client_train[cid], client_steps[cid], client_rngs[cid])
+                    local = (anchor, ctx.client_train[cid], client_steps[cid], client_rngs[cid])
+                    if prior_strength:
+                        st = train_with_local_prior(trainer, *local, prior_strength)
+                    else:
+                        st = trainer.train(*local)
                     if lan_bits == 8:
                         # The client sees only the decoded LAN model. The edge
                         # adds the paid, decoded delta to its own unrounded state.
