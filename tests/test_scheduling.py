@@ -1,13 +1,32 @@
 """Regression check for matching clients and pairs across the timing ablation."""
 
-from itertools import islice
+from itertools import islice, repeat
 import unittest
 
-from core.network import build_client_multipliers
+from core.network import BudgetAccountant, build_client_multipliers
+from tracks.edge_events import training_events
 from tracks.scheduling import client_batches
 
 
 class TestTierScheduling(unittest.TestCase):
+    def test_shared_downlink_queues_returns_and_charges_only_completed_work(self):
+        meter = BudgetAccountant(
+            time_budget_s=0.65, base_step_time_s=0.1, max_local_steps_per_sync=1,
+            client_multipliers={0: 1, 1: 1}, client_to_edge={0: 0, 1: 1},
+            lan_uplink_mbps=0.008, lan_downlink_mbps=0.008, lan_rtt_s=0,
+            wan_uplink_mbps=0.008, wan_downlink_mbps=0.008, wan_rtt_s=0.02,
+        )
+        events = training_events(
+            meter, repeat({0: [0], 1: [1]}), [0, 1], {0: 1, 1: 1}, rounds=1,
+            lan_down=1, lan_up=1, wan_down=200, wan_up=100, buffer_size=1,
+        )
+        # Both sites finish at .102 s. The second download waits for the first
+        # to leave the wire, while the first site starts another local batch.
+        returns = [(round(meter.total_time_s, 3), group) for _, _, group in events if group]
+        self.assertEqual(returns, [(0.442, [0]), (0.642, [1])])
+        self.assertEqual(meter.client_participations, {0: 2, 1: 1})
+        self.assertEqual((meter.total_local_steps, meter.lan_bytes, meter.wan_bytes), (3, 6, 600))
+
     def test_speed_batches_preserve_slot_sizes_and_skip_idle_edges(self):
         edges = {i: list(range(6 * i, 6 * i + 6)) for i in range(4)}
         speeds = build_client_multipliers(24, [1.0, 2.5, 6.0], seed=41)

@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 from core.model import build_model
 from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, sparse_bytes
+from tracks.edge_events import training_events
 from tracks.scheduling import client_batches
 
 
@@ -67,6 +68,46 @@ def replay(row: dict) -> dict:
     else:
         upload = sparse_bytes(k, params, opts.get("value_bits", 16))
     edge_uploads = dict.fromkeys(edges, upload + SAMPLE_COUNT_BYTES)
+
+    if opts.get("cloud_buffer") is not None:
+        versions = dict.fromkeys(edges, 0)
+        visits = dict.fromkeys(edges, 0)
+        participating = {eid: set() for eid in edges}
+        lags = []
+        trace = row["mechanism_trace"]
+        events = training_events(
+            meter, schedule, list(edges), steps, rounds, lan, lan_upload + SAMPLE_COUNT_BYTES,
+            down, upload + SAMPLE_COUNT_BYTES, opts["cloud_buffer"],
+        )
+        for _, selected, responding in events:
+            for eid, clients in selected.items():
+                participating[eid].update(clients)
+            if not responding:
+                continue
+            index = meter.cloud_syncs - 1
+            point = trace[index]
+            ages = [index - versions[e] for e in responding]
+            expected = {
+                "cloud_sync": index + 1, "responding_edges": responding, "version_lags": ages,
+                "unique_clients": sum(len(participating[e]) for e in responding),
+                "lan_bytes_so_far": meter.lan_bytes, "wan_bytes_so_far": meter.wan_bytes,
+                "local_steps_so_far": meter.total_local_steps,
+            }
+            if any(point[k] != v for k, v in expected.items()) or abs(point["time_s"] - meter.total_time_s) > 1e-8:
+                raise ValueError(f"Event mismatch at update {index + 1} for {row['method']}, seed {seed}")
+            lags.extend(ages)
+            for eid in responding:
+                versions[eid] = index + 1
+                visits[eid] += 1
+                participating[eid].clear()
+        if len(trace) != meter.cloud_syncs or any(row[k] != v for k, v in meter.summary().items()):
+            raise ValueError(f"Final event bill mismatch for {row['method']}, seed {seed}")
+        return {
+            "cloud_updates": meter.cloud_syncs, "edge_reports": len(lags),
+            "tail_site_batches": meter.edge_rounds - rounds * len(lags),
+            "mean_lag": mean(lags), "max_lag": max(lags),
+            "min_reports": min(visits.values()), "max_reports": max(visits.values()),
+        }
 
     slow_batches = 0
     groups = {eid: set() for eid in edges}
