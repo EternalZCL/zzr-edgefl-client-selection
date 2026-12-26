@@ -1,13 +1,15 @@
-"""Synchronous cloud-client controls using the same short steps and polar server as the gateway study."""
+"""Direct cloud-client controls with synchronous or overlapped WAN exchanges."""
 
 from __future__ import annotations
 
+from collections import deque
 from copy import deepcopy
+from dataclasses import replace
 
 import torch
 
 from core.local_train import LocalTrainer
-from core.network import SAMPLE_COUNT_BYTES
+from core.network import BudgetAccountant, SAMPLE_COUNT_BYTES
 from core.runner import RunContext
 from tracks.quantization import ClientUpload, block_bytes, broadcast_blocks
 from tracks.scheduling import client_batches
@@ -16,12 +18,53 @@ from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _unflatten_like
 
 
+def direct_rounds(
+    meter: BudgetAccountant, schedule, down_bytes: int, up_bytes: int, *, pipeline: bool,
+):
+    """Reserve client groups in order and return the version lag of each completed upload."""
+    empty = replace(meter, client_participations={})
+    available = dict.fromkeys(meter.client_multipliers, 0.0)
+    arrivals = deque()
+    down_free = up_free = 0.0
+    for groups in schedule:
+        selected = sorted(cid for group in groups.values() for cid in group)
+        cost = replace(empty, client_participations={}) if pipeline else meter
+        if not cost.charge_direct_cloud_round(
+            dict.fromkeys(selected, 4), down_bytes, dict.fromkeys(selected, up_bytes),
+        ):
+            return
+        if not pipeline:
+            yield selected, 0
+            continue
+
+        # Preserve the sampling order on both shared links. A device may not
+        # accept another model until its previous upload has reached the cloud.
+        start = max(down_free, max(available[cid] for cid in selected))
+        down_free = start + len(selected) * down_bytes * 8 / (meter.wan_downlink_mbps * 1e6)
+        ready = down_free + meter.wan_rtt_s + cost.compute_time_s
+        up_free = max(ready, up_free) + len(selected) * up_bytes * 8 / (meter.wan_uplink_mbps * 1e6)
+        end = up_free + meter.wan_rtt_s
+        if end > meter.time_budget_s + 1e-9:
+            return
+
+        while arrivals and arrivals[0] <= start:
+            arrivals.popleft()
+        lag = len(arrivals)
+        arrivals.append(end)
+        for cid in selected:
+            available[cid] = end
+        meter.record_completion(cost, end)
+        yield selected, lag
+
+
 def run_direct(
     ctx: RunContext,
     clients_per_edge: int,
     downlink_bits: int = 4,
     client_rank: int | None = None,
     error_feedback: bool = False,
+    pipeline: bool = False,
+    discount_stale: bool = False,
     ema_updates: float | None = None,
     diagnostics: list[dict] | None = None,
 ) -> torch.nn.Module:
@@ -45,14 +88,11 @@ def run_direct(
     )
     output = model
     ctx.record_checkpoint(output)
-    for groups in schedule:
-        selected = sorted(cid for group in groups.values() for cid in group)
-        if not meter.charge_direct_cloud_round(
-            dict.fromkeys(selected, 4), down_size, dict.fromkeys(selected, upload.size + SAMPLE_COUNT_BYTES),
-        ):
-            break
-
-        broadcast_blocks(flat, selected, received, downlink_bits, down_size, "delta")
+    history = deque([flat], maxlen=sweep)
+    rounds = direct_rounds(meter, schedule, down_size, upload.size + SAMPLE_COUNT_BYTES, pipeline=pipeline)
+    for selected, lag in rounds:
+        # Disjoint in-flight groups bound the number of live versions by one sweep.
+        broadcast_blocks(history[-lag - 1], selected, received, downlink_bits, down_size, "delta")
         delta_sum = torch.zeros_like(flat)
         samples = 0
         for cid in selected:
@@ -65,9 +105,11 @@ def run_direct(
             samples += len(data[1])
 
         # Convert four local steps to the same ten-step reference before momentum.
-        velocity.mul_(0.7).add_(delta_sum, alpha=2.5 / samples)
+        gain = 2.5 / (1 + lag) if discount_stale else 2.5
+        velocity.mul_(0.7).add_(delta_sum, alpha=gain / samples)
         scale = min(1.0, 2.0 * meter.remaining_time_s / meter.time_budget_s)
         flat = flat + scale * matrix_direction(velocity, template, "polar")
+        history.append(flat)
         model.load_state_dict(_unflatten_like(flat, template))
         if ema_updates is None:
             weight = 1 - 0.5 ** (len(selected) / len(clients))
@@ -78,6 +120,7 @@ def run_direct(
             diagnostics.append({
                 "cloud_sync": meter.cloud_syncs, "time_s": meter.total_time_s,
                 "clients": selected, "local_steps_so_far": meter.total_local_steps,
+                "version_lag": lag,
                 "wan_bytes_so_far": meter.wan_bytes, "server_step_scale": scale,
             })
         ctx.record_checkpoint(output)

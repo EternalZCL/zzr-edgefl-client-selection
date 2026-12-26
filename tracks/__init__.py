@@ -151,13 +151,16 @@ COMBINED_METHODS = {
 
 
 DIRECT_SMOOTH = {"clients_per_edge": 2, "downlink_bits": 2, "ema_updates": 8}
+DIRECT_RANK = {**DIRECT_SMOOTH, "client_rank": 8, "error_feedback": True}
 DIRECT_METHODS = {
     "direct_polar4": {"clients_per_edge": 2},
     "direct_ternary_down": {"clients_per_edge": 2, "downlink_bits": 2},
     "direct_ternary_ema8": DIRECT_SMOOTH,
     "direct_rank4": {**DIRECT_SMOOTH, "client_rank": 4},
     "direct_rank8": {**DIRECT_SMOOTH, "client_rank": 8},
-    "direct_rank8_ef": {**DIRECT_SMOOTH, "client_rank": 8, "error_feedback": True},
+    "direct_rank8_ef": DIRECT_RANK,
+    "direct_pipeline": {**DIRECT_RANK, "pipeline": True},
+    "direct_pipeline_decay": {**DIRECT_RANK, "pipeline": True, "discount_stale": True},
     "direct_polar4_full": {"clients_per_edge": 6},
 }
 

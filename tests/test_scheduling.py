@@ -4,6 +4,7 @@ from itertools import islice, repeat
 import unittest
 
 from core.network import BudgetAccountant, build_client_multipliers
+from tracks.direct import direct_rounds
 from tracks.edge_events import training_events
 from tracks.scheduling import client_batches
 
@@ -44,6 +45,21 @@ class TestTierScheduling(unittest.TestCase):
             times = [round(meter.total_time_s, 3) for batch, _, _ in events if batch is None]
             self.assertEqual(times, [.222, .422] + [.642] * expected_replies)
             self.assertEqual((meter.cloud_syncs, meter.wan_bytes), (expected_replies, expected_bytes))
+
+    def test_direct_pipeline_uses_the_version_available_when_download_begins(self):
+        meter = BudgetAccountant(
+            time_budget_s=1.3, base_step_time_s=0.025, max_local_steps_per_sync=4,
+            client_multipliers=dict.fromkeys(range(3), 1), client_to_edge=dict.fromkeys(range(3), 0),
+            lan_uplink_mbps=1, lan_downlink_mbps=1, lan_rtt_s=0,
+            wan_uplink_mbps=0.008, wan_downlink_mbps=0.008, wan_rtt_s=0.02,
+        )
+        groups = [{0: [cid]} for cid in (0, 1, 2, 2, 2)]
+        events = direct_rounds(meter, groups, 100, 200, pipeline=True)
+        times = [(round(meter.total_time_s, 3), lag) for _, lag in events]
+        # First three downloads leave before any upload returns. Reusing client 2
+        # requires the third upload to arrive, so the fourth model is current.
+        self.assertEqual(times, [(0.44, 0), (0.64, 1), (0.84, 2), (1.28, 0)])
+        self.assertEqual((meter.cloud_syncs, meter.wan_bytes, meter.total_local_steps), (4, 1200, 16))
 
     def test_shared_downlink_queues_returns_and_charges_only_completed_work(self):
         meter = BudgetAccountant(

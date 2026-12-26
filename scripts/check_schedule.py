@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 from core.model import build_model
 from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, sparse_bytes
 from tracks import DIRECT_METHODS
+from tracks.direct import direct_rounds
 from tracks.edge_events import training_events
 from tracks.scheduling import client_batches
 
@@ -60,18 +61,17 @@ def replay(row: dict) -> dict:
         down_size = packed_size(row["num_params"], opts.get("downlink_bits", 4))
         up_size = ranked_size(model, rank) if rank else packed_size(row["num_params"], 4)
         trace = row["mechanism_trace"]
-        for groups in schedule:
-            selected = sorted(cid for group in groups.values() for cid in group)
-            if not meter.charge_direct_cloud_round(
-                dict.fromkeys(selected, 4), down_size, dict.fromkeys(selected, up_size + SAMPLE_COUNT_BYTES),
-            ):
-                break
+        pipeline = opts.get("pipeline", False)
+        rounds = direct_rounds(meter, schedule, down_size, up_size + SAMPLE_COUNT_BYTES, pipeline=pipeline)
+        for selected, lag in rounds:
             point = trace[meter.cloud_syncs - 1]
             expected = {
                 "clients": selected, "cloud_sync": meter.cloud_syncs, "time_s": meter.total_time_s,
                 "local_steps_so_far": meter.total_local_steps, "wan_bytes_so_far": meter.wan_bytes,
                 "server_step_scale": min(1.0, 2.0 * meter.remaining_time_s / meter.time_budget_s),
             }
+            if pipeline:
+                expected["version_lag"] = lag
             if any(point[k] != v for k, v in expected.items()):
                 raise ValueError(f"Direct round mismatch at {meter.cloud_syncs}, seed {seed}")
         if len(trace) != meter.cloud_syncs or any(row[k] != v for k, v in meter.summary().items()):

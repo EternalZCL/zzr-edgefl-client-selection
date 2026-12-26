@@ -258,6 +258,8 @@ def compare_records(
                     fields = ("cloud_sync", "time_s", "local_steps_so_far", "wan_bytes_so_far", "server_step_scale")
                     if "clients" in base["mechanism_trace"][0]:
                         fields += ("clients",)
+                        if base_opts.get("pipeline"):
+                            fields += ("version_lag",)
                     else:
                         fields += ("unique_clients", "lan_bytes_so_far")
                     if base_opts.get("cloud_buffer") is not None:
