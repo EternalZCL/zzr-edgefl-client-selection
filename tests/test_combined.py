@@ -55,6 +55,40 @@ class CombinedStabilityTests(unittest.TestCase):
                 torch.testing.assert_close(torch.tensor(observed), expected)
                 self.assertAlmostEqual(output.weight.item(), step, places=4)
 
+    def test_deferred_sweep_flushes_edges_absent_from_last_batch(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        from core.runner import RunContext
+        from tracks import COMBINED_METHODS
+        from tracks.combined import run_combined
+
+        initial = torch.nn.Linear(1, 1, bias=False)
+        torch.nn.init.zeros_(initial.weight)
+        meter = SimpleNamespace(
+            client_multipliers=dict(enumerate([1, 1, 2.5, 2.5, 6, 6])),
+            max_local_steps_per_sync=40,
+            charge_edge_round=Mock(side_effect=[True, True, True, False]),
+            charge_edge_to_cloud_sync=Mock(return_value=True),
+        )
+        ctx = RunContext(
+            cfg={"model": {"num_classes": 1}}, seed=1, accountant=meter,
+            client_train={i: (1 + 2 * (i // 3), torch.zeros(1 + i // 3)) for i in range(6)},
+            edge_clients={0: [0, 1, 2], 1: [3, 4, 5]}, initial_model=initial,
+            _checkpoint_hook=lambda model: None,
+        )
+        batches = iter([{0: [0, 1]}, {0: [2], 1: [3]}, {1: [4, 5]}, {0: [0, 1]}])
+
+        def train(anchor, data, steps, rng):
+            return {"weight": anchor["weight"] + data[0]}
+
+        opts = {**COMBINED_METHODS["polar_speed_wan4"], "decay_server_step": False}
+        with patch("tracks.combined.client_batches", return_value=batches), \
+             patch("tracks.combined.build_model", return_value=torch.nn.Linear(1, 1, bias=False)), \
+             patch("tracks.combined.LocalTrainer", return_value=SimpleNamespace(train=train)):
+            output = run_combined(ctx, **opts)
+        # Edge 0 contributes 1 with mass 3, edge 1 contributes 3 with mass 6.
+        self.assertAlmostEqual(output.weight.item(), 2.5 * 3 * (3 + 6 * 3) / 9, places=4)
+
     def test_conflicting_or_orthogonal_momentum_is_removed(self):
         velocity = torch.tensor([1.0, 0.0])
         self.assertEqual(positive_alignment(velocity, velocity * 2), 1.0)

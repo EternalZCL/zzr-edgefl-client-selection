@@ -63,8 +63,6 @@ def run_combined(
         local_step_policy != "short" or lan_bits != 8 or defer_edge_update
     ):
         raise ValueError("Uplink compensation requires equal short steps and sequential compact updates")
-    if defer_edge_update and client_sampling in ("speed_batches", "shuffled_slots"):
-        raise ValueError("An edge may be idle in the final batch of a speed sweep")
     if rounding_only and (lan_bits != 8 or cloud_downlink_bits != 8):
         raise ValueError("rounding_only applies to the compact dense-link codec")
     if uplink_format not in ("topk", "dense_int8", "dense_int4"):
@@ -174,14 +172,19 @@ def run_combined(
                     w = float(len(ctx.client_train[cid][1]))
                     pending[eid].append((cid, st, w))
                     edge_weights[eid] += w
-                if defer_edge_update and batch + 1 < edge_rounds_per_cloud:
-                    continue
+            if defer_edge_update and batch + 1 < edge_rounds_per_cloud:
+                continue
+            # A full sweep can finish with an idle edge. Its earlier paid
+            # updates still belong to this sync, with no extra LAN message.
+            ready = edge_ids if defer_edge_update else selected_by_edge
+            for eid in ready:
                 # Fixed client order makes a deferred sweep equivalent to one
                 # parallel batch before the time-based server schedules diverge.
                 if defer_edge_update:
                     pending[eid].sort(key=lambda entry: entry[0])
                 updates = [st for _, st, _ in pending[eid]]
                 weights = [weight for _, _, weight in pending[eid]]
+                edge_model = edge_states[eid]
                 edge_states[eid] = weighted_average(updates, weights)
                 if weight_batch_deltas:
                     # Keep the original intermediate model for the next pair.

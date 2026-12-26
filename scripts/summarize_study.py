@@ -217,14 +217,17 @@ def compare_records(
             ("short_rounded_cycle", "short_compact_cycle"),
             ("polar_up4_frame", "polar_up4"),
             ("polar_wan4_frame", "polar_wan4"),
+            ("polar_common_wan4", "polar_speed_wan4"),
         }:
             # Under the same anchor, check alignment before either run starts decay.
             same_fields = [
                 "cloud_sync", "local_steps_so_far", "unique_clients", "delta_norm",
                 "velocity_norm", "delta_velocity_cosine",
             ]
-            if baseline_method == "short_deferred":
+            if baseline_method in ("short_deferred", "polar_common_wan4"):
                 same_fields.extend(["lan_bytes_so_far", "wan_bytes_so_far"])
+            if baseline_method == "polar_common_wan4":
+                same_fields.extend(["top_energy_before", "top_energy_after", "direction_norm_ratio"])
             if baseline_method in ("polar_up4_frame", "polar_wan4_frame"):
                 same_fields.extend(["lan_bytes_so_far", "top_energy_before", "top_energy_after",
                                     "direction_norm_ratio"])
