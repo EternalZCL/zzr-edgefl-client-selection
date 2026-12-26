@@ -23,7 +23,7 @@ METHODS = [
     "track_a_hierfl", "track_b_compression", "track_c_antidrift", "combined",
     # Hold the cloud downlink and output rule fixed, then change LAN and period in turn.
     "combined_fp16_tailavg", "combined_lan16_tailavg", "combined_lan16_tailavg_k2",
-    "lan16_polar_tailavg_k2",
+    "lan16_polar_tailavg", "lan16_polar_tailavg_k2",
     # Same INT8 schedule, with and without each cloud mechanism.
     "compact_aligned", "aligned_polar", "aligned_tailavg", "aligned_polar_tailavg",
 ]
@@ -75,7 +75,9 @@ def summarize_team(records: list[dict]) -> dict:
         ("average_after_polar", "aligned_polar", "aligned_polar_tailavg"),
         ("lan16", "combined_fp16_tailavg", "combined_lan16_tailavg"),
         ("period", "combined_lan16_tailavg", "combined_lan16_tailavg_k2"),
-        ("polar_on_lan16", "combined_lan16_tailavg_k2", "lan16_polar_tailavg_k2"),
+        ("polar_on_lan16_k3", "combined_lan16_tailavg", "lan16_polar_tailavg"),
+        ("polar_on_lan16_k2", "combined_lan16_tailavg_k2", "lan16_polar_tailavg_k2"),
+        ("period_after_polar", "lan16_polar_tailavg", "lan16_polar_tailavg_k2"),
     ]:
         comparison = compare_records(
             records, base, candidate=candidate, seeds=seeds, alpha=cfg["dataset"]["dirichlet_alpha"],
@@ -103,10 +105,13 @@ if __name__ == "__main__":
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--output", type=Path, default=Path("results/team_val.jsonl"))
     parser.add_argument("--device", choices=["cpu", "cuda"])
-    parser.add_argument("--summarize-only", action="store_true", help="Read the existing --output log.")
+    parser.add_argument("--summarize", nargs="+", type=Path, metavar="LOG", help="Read existing logs without training.")
     args = parser.parse_args()
-    if args.summarize_only:
-        records = [json.loads(line) for line in args.output.read_text(encoding="utf-8").splitlines()]
+    if args.summarize:
+        records = [
+            json.loads(line) for path in args.summarize
+            for line in path.read_text(encoding="utf-8").splitlines()
+        ]
     else:
         cfg = load_config()
         if args.device:

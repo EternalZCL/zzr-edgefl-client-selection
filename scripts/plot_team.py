@@ -18,15 +18,17 @@ def draw(summary: dict, output: Path) -> None:
         ("average_after_polar", "已有拉齐，再加平均"),
         ("lan16", "端边 FP32 改为 FP16"),
         ("period", "云同步间隔从 3 改为 2"),
-        ("polar_on_lan16", "两批一同步，再加拉齐"),
+        ("polar_on_lan16_k3", "三批一同步，再加拉齐"),
+        ("polar_on_lan16_k2", "两批一同步，再加拉齐"),
+        ("period_after_polar", "已有拉齐，间隔从 3 改为 2"),
     ]
-    y = np.array([7, 6, 5, 4, 2, 1, 0])
+    y = np.array([9, 8, 7, 6, 4, 3, 2, 1, 0])
     changes = np.array([pairs[key]["paired_deltas"] for key, _ in rows]) * 100
     cfg = summary["config"]
     dataset = cfg["dataset"]
     ink, muted, teal, rust = "#112F43", "#496375", "#006D65", "#AD462D"
-    plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "Noto Sans CJK SC", "SimHei", "DejaVu Sans"]
-    fig = plt.figure(figsize=(15, 8), facecolor="white")
+    plt.rcParams["font.family"] = ["DejaVu Sans", "Microsoft YaHei"]
+    fig = plt.figure(figsize=(15, 9), facecolor="white")
     ax = fig.add_axes([.268, .145, .38, .68])
 
     def label(x, height, text, size=12, color=ink, weight="normal", align="left"):
@@ -37,7 +39,7 @@ def draw(summary: dict, output: Path) -> None:
           f"Fashion-MNIST   /   {dataset['train_samples']:,} 张训练图像   /   "
           f"α = {dataset['dirichlet_alpha']}   /   {cfg['system']['time_budget_s']:g} 模拟秒   /   "
           f"{len(summary['seeds'])} 个配对开发种子", 12, muted)
-    ax.set_ylim(-.55, 9.05)
+    ax.set_ylim(-.55, 10.75)
     ax.set_yticks([])
     ax.spines[:].set_visible(False)
     ax.axvline(0, color="#8397A5", linewidth=1.2)
@@ -47,12 +49,13 @@ def draw(summary: dict, output: Path) -> None:
     ax.set_xlabel("验证集 Macro-F1 变化（百分点）", fontsize=12, color=muted, labelpad=10)
 
     def height(value):
-        return ax.get_position().y0 + (value + .55) / 9.6 * ax.get_position().height
+        bottom, top = ax.get_ylim()
+        return ax.get_position().y0 + (value - bottom) / (top - bottom) * ax.get_position().height
 
     for x, title in [(.71, "均差"), (.79, "胜出"), (.87, "WAN"), (.953, "总通信")]:
-        label(x, height(8), title, color=muted, align="right")
-    label(.043, height(8), "INT8 传输与速度配对", 14, teal, "bold")
-    label(.043, height(3), "FP16 云下行与尾段平均", 14, teal, "bold")
+        label(x, height(10), title, color=muted, align="right")
+    label(.043, height(10), "INT8 传输与速度配对", 14, teal, "bold")
+    label(.043, height(5), "FP16 云下行与尾段平均", 14, teal, "bold")
     for (key, name), pos, values in zip(rows, y, changes, strict=True):
         row = pairs[key]
         center = float(values.mean())
@@ -61,7 +64,7 @@ def draw(summary: dict, output: Path) -> None:
         ax.scatter(values, np.full_like(values, pos), color="#708FA1", s=36, zorder=2)
         ax.scatter(center, pos, color=color, edgecolors="white", marker="D", s=115, zorder=3)
         label(.043, height(pos), name, 12)
-        label(.71, height(pos), f"{center:+.2f}", 13, color, "bold", "right")
+        label(.71, height(pos), f"{center:+.3f}", 13, color, "bold", "right")
         label(.79, height(pos), f"{row['positive_seeds']}/{len(values)}", align="right")
         for x, field in [(.87, "wan_mb"), (.953, "total_mb")]:
             delta = 100 * (row[f"candidate_{field}"] / row[f"baseline_{field}"] - 1)
