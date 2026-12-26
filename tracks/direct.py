@@ -20,17 +20,20 @@ from tracks.track_b_compression import _flatten_state, _unflatten_like
 
 def direct_rounds(
     meter: BudgetAccountant, schedule, down_bytes: int, up_bytes: int, *, pipeline: bool,
-    wan_budget_bytes: int | None = None, local_steps: int = 4,
+    wan_budget_bytes: int | None = None, total_budget_bytes: int | None = None, local_steps: int = 4,
 ):
     """Reserve client groups in order and return the version lag of each completed upload."""
     empty = replace(meter, client_participations={})
+    # Every byte goes through the WAN in a direct deployment.
+    limits = (wan_budget_bytes, total_budget_bytes)
+    byte_limit = min((n for n in limits if n is not None), default=None)
     available = dict.fromkeys(meter.client_multipliers, 0.0)
     arrivals = deque()
     down_free = up_free = 0.0
     for groups in schedule:
         selected = sorted(cid for group in groups.values() for cid in group)
         round_bytes = len(selected) * (down_bytes + up_bytes)
-        if wan_budget_bytes is not None and meter.wan_bytes + round_bytes > wan_budget_bytes:
+        if byte_limit is not None and meter.wan_bytes + round_bytes > byte_limit:
             return
         cost = replace(empty, client_participations={}) if pipeline else meter
         if not cost.charge_direct_cloud_round(
@@ -110,9 +113,10 @@ def run_direct(
     ctx.record_checkpoint(output)
     history = deque([flat], maxlen=sweep)
     wan_budget = ctx.cfg["system"].get("wan_budget_bytes")
+    total_budget = ctx.cfg["system"].get("total_budget_bytes")
     rounds = direct_rounds(
         meter, schedule, down_size, upload.size + SAMPLE_COUNT_BYTES, pipeline=pipeline,
-        wan_budget_bytes=wan_budget, local_steps=local_steps,
+        wan_budget_bytes=wan_budget, total_budget_bytes=total_budget, local_steps=local_steps,
     )
     for selected, lag in rounds:
         # Disjoint in-flight groups bound the number of live versions by one sweep.
@@ -132,7 +136,7 @@ def run_direct(
         if discount_stale:
             gain /= 1 + lag
         velocity.mul_(0.7).add_(delta_sum, alpha=gain / samples)
-        scale = min(1.0, 2.0 * remaining_fraction(meter, wan_budget))
+        scale = min(1.0, 2.0 * remaining_fraction(meter, wan_budget, total_budget))
         flat = flat + scale * matrix_direction(velocity, template, "polar")
         history.append(flat)
         model.load_state_dict(_unflatten_like(flat, template))

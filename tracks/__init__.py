@@ -30,6 +30,7 @@ TERNARY_LINKS = {**SMOOTH_BUFFER, "lan_bits": 2, "cloud_downlink_bits": 2}
 LINKS_EMA = {**TERNARY_LINKS, "ema_updates": 8}
 EDGE_RANK = {**LINKS_EMA, "client_rank": 8, "lan_error_feedback": True}
 EDGE_EAGER = {**EDGE_RANK, "eager_upload": True}
+EDGE_PACKED = {**EDGE_RANK, "pack_trits": True}
 
 
 def scaled_momentum(buffer_size: int) -> dict:
@@ -113,8 +114,10 @@ COMBINED_METHODS = {
     "edge_rank8_short_fixed": {**EDGE_RANK, "local_steps": 5},
     "edge_eager": {**LINKS_EMA, "eager_upload": True},
     "edge_eager_rank8": EDGE_EAGER,
-    "edge_packed": {**EDGE_RANK, "pack_trits": True},
-    "edge_packed_sync": {**EDGE_RANK, "pack_trits": True, "cloud_buffer": 4},
+    "edge_packed": EDGE_PACKED,
+    "edge_packed_sync": {**EDGE_PACKED, "cloud_buffer": 4},
+    "edge_packed_k1": {**EDGE_PACKED, "edge_rounds_per_cloud": 1},
+    "edge_packed_k2": {**EDGE_PACKED, "edge_rounds_per_cloud": 2},
     "edge_eager_packed": {**EDGE_EAGER, "pack_trits": True},
     "edge_cache_half": {**LINKS_EMA, "cache_strength": 0.5},
     "edge_cache_full": {**LINKS_EMA, "cache_strength": 1.0},
@@ -186,7 +189,7 @@ DIRECT_METHODS = {
 def run_adaptive(ctx, *, decision=None, diagnostics=None):
     plan = plan_topology(
         ctx.accountant, ctx.edge_clients, ctx.seed, ctx.initial_model.state_dict(),
-        ctx.cfg["system"].get("wan_budget_bytes"),
+        ctx.cfg["system"].get("wan_budget_bytes"), ctx.cfg["system"].get("total_budget_bytes"),
     )
     if decision is not None:
         decision.update(plan)

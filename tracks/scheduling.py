@@ -7,10 +7,12 @@ from collections.abc import Iterator
 import numpy as np
 
 
-def remaining_fraction(meter, wan_budget_bytes: int | None) -> float:
+def remaining_fraction(meter, wan_budget_bytes: int | None, total_budget_bytes: int | None = None) -> float:
     remaining = meter.remaining_time_s / meter.time_budget_s
     if wan_budget_bytes is not None:
         remaining = min(remaining, 1 - meter.wan_bytes / wan_budget_bytes)
+    if total_budget_bytes is not None:
+        remaining = min(remaining, 1 - meter.total_bytes / total_budget_bytes)
     return remaining
 
 
@@ -99,8 +101,8 @@ def client_batches(
         if sampling == "cycle" and size % min(clients_per_edge, size):
             raise ValueError("Cycle sampling requires equal-sized batches per edge")
         if ranked:
-            if size != clients_per_edge * edge_rounds_per_cloud:
-                raise ValueError("Tier scheduling requires one complete sweep per cloud sync")
+            if size % clients_per_edge:
+                raise ValueError("Tier scheduling requires equal-sized batches within a site sweep")
             # Reproduce the same batch order locally without sending tier data.
             stream = eid if sampling == "tier_local" else 0
             batch_rngs[eid] = np.random.default_rng([seed, stream, 31])

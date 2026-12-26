@@ -53,6 +53,16 @@ class TestTierScheduling(unittest.TestCase):
                 self.assertEqual((meter.cloud_syncs, meter.wan_bytes), (groups, 120 * groups))
                 self.assertEqual(meter.total_local_steps, 24 * groups)
 
+        # A site also pays 3 * 15 LAN bytes. One byte short of two complete
+        # 210-byte groups, only one group may start even with spare WAN.
+        gateway = clock()
+        list(training_events(
+            gateway, repeat({i: [i] for i in range(4)}), list(range(4)), dict.fromkeys(range(4), 4),
+            rounds=3, lan_down=10, lan_up=5, wan_down=40, wan_up=20, buffer_size=2,
+            clients_per_edge=1, wan_budget_bytes=240, total_budget_bytes=419,
+        ))
+        self.assertEqual((gateway.cloud_syncs, gateway.wan_bytes, gateway.total_bytes), (1, 120, 210))
+
     def test_early_upload_overlaps_training_and_is_paid_without_a_reply(self):
         for budget, expected_replies, expected_bytes in [(.65, 1, 400), (.64, 0, 200)]:
             meter = BudgetAccountant(

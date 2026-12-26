@@ -27,15 +27,18 @@ def add_wan_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--wan-mbps", type=float, nargs=2, metavar=("UP", "DOWN"),
                         help="Shared WAN uplink and downlink rates in Mbps")
     parser.add_argument("--wan-mib", type=float, help="Limit total WAN uploads plus downloads in MiB")
+    parser.add_argument("--total-mib", type=float, help="Limit combined LAN and WAN traffic in MiB")
 
 
 def configure_wan(cfg: dict, args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
-    if args.wan_mib is not None:
-        if not np.isfinite(args.wan_mib) or args.wan_mib * 2**20 < 1:
-            parser.error("--wan-mib must provide at least one byte")
+    for link, amount in (("wan", args.wan_mib), ("total", args.total_mib)):
+        if amount is None:
+            continue
+        if not np.isfinite(amount) or amount * 2**20 < 1:
+            parser.error(f"--{link}-mib must provide at least one byte")
         if "report_budget" in cfg["system"]:
-            parser.error("Choose either a WAN cap or a fixed report count")
-        cfg["system"]["wan_budget_bytes"] = int(args.wan_mib * 2**20)
+            parser.error("Choose either traffic caps or a fixed report count")
+        cfg["system"][f"{link}_budget_bytes"] = int(amount * 2**20)
     if args.wan_mbps is not None:
         up, down = args.wan_mbps
         if min(up, down) <= 0:
@@ -52,9 +55,10 @@ def check_seeds(cfg: dict, seeds: list[int], split: str) -> None:
 
 
 def run_method(method: str, cfg: dict, seed: int, split: str, *, diagnostics: bool = False) -> dict:
-    if "wan_budget_bytes" in cfg["system"] and method != "adaptive" and method not in DIRECT_METHODS:
+    limited = "wan_budget_bytes" in cfg["system"] or "total_budget_bytes" in cfg["system"]
+    if limited and method != "adaptive" and method not in DIRECT_METHODS:
         if not COMBINED_METHODS.get(method, {}).get("cloud_buffer"):
-            raise ValueError("WAN caps require direct, buffered gateway or adaptive training")
+            raise ValueError("Traffic caps require direct, buffered gateway or adaptive training")
     trace = []
     decision = {}
     if method == "local_only":

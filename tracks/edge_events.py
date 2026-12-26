@@ -14,7 +14,8 @@ def training_events(
     rounds: int, lan_down: int, lan_up: int, wan_down: int, wan_up: int,
     buffer_size: int | None, sync_first_half: bool = False, report_budget: int | None = None,
     balance_sites: bool = False, eager_upload: bool = False,
-    wan_budget_bytes: int | None = None,
+    wan_budget_bytes: int | None = None, total_budget_bytes: int | None = None,
+    clients_per_edge: int | None = None,
 ):
     """Yield local batches, single uploads (no batch and one site), or group replies."""
     if buffer_size is None:
@@ -31,10 +32,18 @@ def training_events(
 
     if not 1 <= buffer_size <= len(edges):
         raise ValueError("Buffer size must be between one and the number of sites")
+    # Reserve all transfers for each admitted site, including LAN work that
+    # may still be in flight when another site delivers its report.
+    group = len(edges) if balance_sites else buffer_size
+    per_site = wan_up + wan_down
     if wan_budget_bytes is not None:
-        # Reserve both directions for each admitted site before any LAN work.
-        group = len(edges) if balance_sites else buffer_size
-        report_budget = wan_budget_bytes // (group * (wan_up + wan_down)) * group
+        report_budget = wan_budget_bytes // (group * per_site) * group
+    if total_budget_bytes is not None:
+        if clients_per_edge is None:
+            raise ValueError("A total traffic cap requires the LAN batch size")
+        per_site += rounds * clients_per_edge * (lan_up + lan_down)
+        capacity = total_budget_bytes // (group * per_site) * group
+        report_budget = capacity if report_budget is None else min(report_budget, capacity)
     if balance_sites and (len(edges) % buffer_size or (report_budget and report_budget % len(edges))):
         raise ValueError("Balanced sweeps require whole buffers and a whole number of site sweeps")
     # Each site's nth batch matches its nth synchronous batch, regardless of arrival order.

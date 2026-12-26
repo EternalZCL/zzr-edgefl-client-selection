@@ -15,7 +15,7 @@ GATEWAY = "edge_rank8_ef"
 
 def plan_topology(
     meter: BudgetAccountant, edges: dict[int, list[int]], seed: int, template: dict,
-    wan_budget_bytes: int | None = None,
+    wan_budget_bytes: int | None = None, total_budget_bytes: int | None = None,
 ) -> dict:
     """Forecast both complete schedules on private clocks. Break ties by WAN volume."""
     n = sum(t.numel() for t in template.values())
@@ -33,11 +33,14 @@ def plan_topology(
     direct = replace(meter, client_participations={})
     gateway = replace(meter, client_participations={})
     # Consuming these event generators reserves link slots without running SGD.
-    for _ in direct_rounds(direct, batches(), down, up, pipeline=True, wan_budget_bytes=wan_budget_bytes):
+    for _ in direct_rounds(
+        direct, batches(), down, up, pipeline=True,
+        wan_budget_bytes=wan_budget_bytes, total_budget_bytes=total_budget_bytes,
+    ):
         pass
     for _ in training_events(
         gateway, batches(), sorted(edges), steps, 3, down, up, down, backhaul, 2,
-        wan_budget_bytes=wan_budget_bytes,
+        wan_budget_bytes=wan_budget_bytes, total_budget_bytes=total_budget_bytes, clients_per_edge=2,
     ):
         pass
 

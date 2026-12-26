@@ -58,8 +58,16 @@ def replay(row: dict) -> dict:
     pack_trits = opts.get("pack_trits", False)
     method = row["method"]
     wan_budget = cfg["system"].get("wan_budget_bytes")
+    total_budget = cfg["system"].get("total_budget_bytes")
+
+    def check_limits():
+        if wan_budget is not None and meter.wan_bytes > wan_budget:
+            raise ValueError(f"WAN cap exceeded for {method}, seed {seed}")
+        if total_budget is not None and meter.total_bytes > total_budget:
+            raise ValueError(f"Total traffic cap exceeded for {method}, seed {seed}")
+
     if method == "adaptive":
-        plan = plan_topology(meter, edges, seed, model, wan_budget)
+        plan = plan_topology(meter, edges, seed, model, wan_budget, total_budget)
         method = plan["chosen"]
         if plan != row["topology"] or opts != (DIRECT_METHODS | COMBINED_METHODS)[method]:
             raise ValueError(f"Topology decision mismatch for seed {seed}")
@@ -77,13 +85,15 @@ def replay(row: dict) -> dict:
         pipeline = opts.get("pipeline", False)
         rounds = direct_rounds(
             meter, schedule, down_size, up_size + SAMPLE_COUNT_BYTES, pipeline=pipeline,
-            wan_budget_bytes=wan_budget, local_steps=opts.get("local_steps", 4),
+            wan_budget_bytes=wan_budget, total_budget_bytes=total_budget, local_steps=opts.get("local_steps", 4),
         )
         for selected, lag in rounds:
             point = trace[meter.cloud_syncs - 1]
             remaining = meter.remaining_time_s / meter.time_budget_s
             if wan_budget:
                 remaining = min(remaining, 1 - meter.wan_bytes / wan_budget)
+            if total_budget:
+                remaining = min(remaining, 1 - meter.total_bytes / total_budget)
             expected = {
                 "clients": selected, "cloud_sync": meter.cloud_syncs, "time_s": meter.total_time_s,
                 "local_steps_so_far": meter.total_local_steps, "wan_bytes_so_far": meter.wan_bytes,
@@ -95,8 +105,7 @@ def replay(row: dict) -> dict:
                 raise ValueError(f"Direct round mismatch at {meter.cloud_syncs}, seed {seed}")
         if len(trace) != meter.cloud_syncs or any(row[k] != v for k, v in meter.summary().items()):
             raise ValueError(f"Direct bill mismatch for {row['method']}, seed {seed}")
-        if wan_budget is not None and meter.wan_bytes > wan_budget:
-            raise ValueError(f"WAN cap exceeded for {method}, seed {seed}")
+        check_limits()
         return {"cloud_syncs": meter.cloud_syncs, "visits": sum(meter.client_participations.values())}
 
     policy = opts.get("local_step_policy", "fixed")
@@ -156,7 +165,8 @@ def replay(row: dict) -> dict:
             meter, schedule, list(edges), steps, rounds, lan, lan_upload + SAMPLE_COUNT_BYTES,
             down, upload + SAMPLE_COUNT_BYTES, opts["cloud_buffer"], opts.get("sync_first_half", False),
             report_budget=report_budget, balance_sites=opts.get("balance_sites", False), eager_upload=eager,
-            wan_budget_bytes=wan_budget,
+            wan_budget_bytes=wan_budget, total_budget_bytes=total_budget,
+            clients_per_edge=opts.get("clients_per_edge", 2),
         )
         for batch, selected, responding in events:
             if batch is None and selected:
@@ -186,6 +196,8 @@ def replay(row: dict) -> dict:
                     progress = meter.total_time_s / meter.time_budget_s
                     if wan_budget:
                         progress = max(progress, meter.wan_bytes / wan_budget)
+                    if total_budget:
+                        progress = max(progress, meter.total_bytes / total_budget)
                 if abs(point["server_step_scale"] - min(1, 2 * (1 - progress))) > 1e-8:
                     raise ValueError(f"Step scale mismatch at update {index + 1}")
             for eid in responding:
@@ -194,8 +206,7 @@ def replay(row: dict) -> dict:
                 participating[eid].clear()
             if opts.get("balance_sites") and max(visits.values()) - min(visits.values()) > 1:
                 raise ValueError("A site submitted twice in one balanced sweep")
-        if wan_budget is not None and meter.wan_bytes > wan_budget:
-            raise ValueError(f"WAN cap exceeded for {method}, seed {seed}")
+        check_limits()
         if eager:
             charged_up = arrivals * (upload + SAMPLE_COUNT_BYTES)
             if arrivals < len(lags) or charged_up + len(lags) * down != meter.wan_bytes:
