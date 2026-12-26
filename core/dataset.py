@@ -1,4 +1,4 @@
-"""Deterministic Fashion-MNIST loader and Dirichlet Non-IID partitioner (READ-ONLY)."""
+"""Deterministic Fashion-MNIST loader and client partitions for paired studies."""
 
 from __future__ import annotations
 
@@ -17,6 +17,8 @@ FASHION_MNIST_FILES = {
     "test_images": "t10k-images-idx3-ubyte.gz",
     "test_labels": "t10k-labels-idx1-ubyte.gz",
 }
+
+PARTITIONS = ("dirichlet", "quantity", "iid")
 
 MIRRORS = [
     "https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/",
@@ -174,9 +176,21 @@ def load_federated_dataset(
     part_rng = np.random.default_rng(seed * 1009 + 17)
     pool_x = train_x_raw[trn_idx]
     pool_y = train_y_raw[trn_idx]
-    client_splits = _dirichlet_partition(
-        pool_y, num_clients=num_clients, alpha=alpha, min_size=min_size, rng=part_rng, num_classes=num_classes
-    )
+    partition = ds_cfg.get("partition", "dirichlet")
+    if partition in ("dirichlet", "quantity"):
+        client_splits = _dirichlet_partition(
+            pool_y, num_clients=num_clients, alpha=alpha, min_size=min_size, rng=part_rng, num_classes=num_classes
+        )
+        if partition == "quantity":
+            # Shuffle whole examples while preserving every device's exact Dirichlet size.
+            cuts = np.cumsum([len(part) for part in client_splits])[:-1]
+            order = np.random.default_rng([seed, 1009, 17]).permutation(train_total)
+            client_splits = np.split(order, cuts)
+    elif partition == "iid":
+        order = np.random.default_rng([seed, 1009, 17]).permutation(train_total)
+        client_splits = np.array_split(order, num_clients)
+    else:
+        raise ValueError(f"Unknown device partition: {partition}")
 
     client_train: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
     client_class_dist: dict[int, np.ndarray] = {}

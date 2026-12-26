@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import torch
 
-from core.dataset import prepare_data
+from core.dataset import PARTITIONS, prepare_data
 from core.runner import load_config
 from scripts.run import ALL_METHODS, check_seeds, run_method
 from tracks import COMBINED_METHODS
@@ -105,6 +105,8 @@ if __name__ == "__main__":
     parser.add_argument("--methods", nargs="+", required=True, choices=sorted([*ALL_METHODS, "local_only"]))
     parser.add_argument("--seeds")
     parser.add_argument("--alpha", type=float)
+    parser.add_argument("--partition", choices=PARTITIONS,
+                        help="Keep Dirichlet sizes with shuffled examples (quantity) or split evenly (iid)")
     parser.add_argument("--reports", type=int, help="Fix total site reports and anneal by report progress")
     parser.add_argument("--keep-clock-decay", action="store_true",
                         help="Retain the original time-based decay when capping site reports")
@@ -129,6 +131,8 @@ if __name__ == "__main__":
         cfg["deterministic"] = True
     if args.device:
         cfg["device"] = args.device
+    if args.partition is not None:
+        cfg["dataset"]["partition"] = args.partition
     if args.alpha is not None:
         cfg["dataset"]["dirichlet_alpha"] = args.alpha
     if args.wan_mbps is not None:
