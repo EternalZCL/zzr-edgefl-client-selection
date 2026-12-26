@@ -20,6 +20,7 @@ def run_direct(
     ctx: RunContext,
     clients_per_edge: int,
     downlink_bits: int = 4,
+    ema_updates: float | None = None,
     diagnostics: list[dict] | None = None,
 ) -> torch.nn.Module:
     """Use the physical sites as sampling strata only. Every device pays WAN rates."""
@@ -65,7 +66,10 @@ def run_direct(
         scale = min(1.0, 2.0 * meter.remaining_time_s / meter.time_budget_s)
         flat = flat + scale * matrix_direction(velocity, template, "polar")
         model.load_state_dict(_unflatten_like(flat, template))
-        weight = 1 - 0.5 ** (len(selected) / len(clients))
+        if ema_updates is None:
+            weight = 1 - 0.5 ** (len(selected) / len(clients))
+        else:
+            weight = average.normalized_weight(ema_updates)
         output = average.observe(model, meter.total_time_s, weight=weight)
         if diagnostics is not None:
             diagnostics.append({

@@ -78,6 +78,8 @@ COMBINED_METHODS = {
     "edge_buffer4_ema": {**UPLINK_SCALE, "cloud_buffer": 4, "smooth_output": True},
     "edge_buffer2_ema": SMOOTH_BUFFER,
     "edge_lan4": BUFFER_LAN4,
+    "edge_lan4_ema8": {**BUFFER_LAN4, "ema_updates": 8},
+    "edge_links_ema8": {**TERNARY_LINKS, "ema_updates": 8},
     "edge_lan4_model": {**BUFFER_LAN4, "lan_int4_target": "model"},
     "edge_ternary_up": {**BUFFER_LAN4, "lan_uplink_bits": 2},
     "edge_ternary_down": {**SMOOTH_BUFFER, "lan_bits": 2},
@@ -118,6 +120,7 @@ COMBINED_METHODS = {
 DIRECT_METHODS = {
     "direct_polar4": {"clients_per_edge": 2},
     "direct_ternary_down": {"clients_per_edge": 2, "downlink_bits": 2},
+    "direct_ternary_ema8": {"clients_per_edge": 2, "downlink_bits": 2, "ema_updates": 8},
     "direct_polar4_full": {"clients_per_edge": 6},
 }
 

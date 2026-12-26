@@ -82,6 +82,7 @@ def run_combined(
     balance_sites: bool = False,
     correct_frequency: bool = False,
     smooth_output: bool = False,
+    ema_updates: float | None = None,
     prior_strength: float = 0.0,
     decay_prior: bool = False,
 ) -> torch.nn.Module:
@@ -180,7 +181,7 @@ def run_combined(
     server_velocity = torch.zeros(total_params, dtype=torch.float32)
     output_model = global_model
     average = None
-    if smooth_output:
+    if smooth_output or ema_updates:
         average = TailAverage(global_model, 0.0)
     elif average_from_fraction is not None:
         average = TailAverage(global_model, average_from_fraction * ctx.accountant.time_budget_s)
@@ -389,8 +390,11 @@ def run_combined(
                 weighted_deltas[eid].zero_()
 
         if average is not None:
-            # Give the output model a half-life of one full sweep's worth of reports.
-            weight = 1 - 0.5 ** (len(responding) / len(edge_ids)) if smooth_output else None
+            weight = None
+            if ema_updates:
+                weight = average.normalized_weight(ema_updates)
+            elif smooth_output:
+                weight = 1 - 0.5 ** (len(responding) / len(edge_ids))
             output_model = average.observe(global_model, ctx.accountant.total_time_s, weight=weight)
         if diagnostics is not None:
             diagnostics[-1]["output_average_count"] = average.count if average else 0

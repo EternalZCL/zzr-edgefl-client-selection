@@ -12,6 +12,11 @@ class TailAverage:
         self.start_time_s = start_time_s
         self.count = 0
 
+    def normalized_weight(self, half_life_updates: float) -> float:
+        """Weight the next model by its share of the exponential mass observed so far."""
+        retention = 0.5 ** (1 / half_life_updates)
+        return (1 - retention) / (1 - retention ** (self.count + 1))
+
     def observe(
         self, model: torch.nn.Module, time_s: float, *, weight: float | None = None,
     ) -> torch.nn.Module:
