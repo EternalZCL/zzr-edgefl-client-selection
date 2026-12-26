@@ -79,7 +79,7 @@ foreach ($phase in "gpu_rep441", "gpu_ready441", "gpu_slowrep441") {
 & $gpu scripts/summarize_study.py --pattern gpu_pipeweak441.jsonl gpu_slowrep441.jsonl --baseline direct_pipeline_decay --output results/pipe_weak.json
 ```
 
-新开发种子 449–452 用于在未参与规则设计的排班上验证。两个固定方法都运行，按预测选中其中一条的轨迹。中间带宽还通过 `adaptive` 入口再独立训练一次，验证选择与整条曲线。从单个任务开始可运行 `& $gpu scripts/run.py --device cuda --deterministic --method adaptive --seeds 449 --no-log`。
+新开发种子 449–452 用于在未参与规则设计的排班上验证。两个固定方法都运行，按预测选中其中一条的轨迹。中间带宽还通过 `adaptive` 入口再独立训练一次，验证选择与整条曲线。单次运行使用 `& $gpu scripts/run.py --device cuda --deterministic --method adaptive --wan-mbps 1 2 --seeds 449 --no-log`。将 `1 2` 改为 `5 10` 可核验默认条件。入口打印所选路径及两种预计云更新次数。
 
 ```powershell
 $probe = @("--every-update", "--cuda-curve", "--seeds", "449,450,451,452")
@@ -87,6 +87,15 @@ $probe = @("--every-update", "--cuda-curve", "--seeds", "449,450,451,452")
 & $gpu @study @probe --phase gpu_routeweak449 --wan-mbps 1 2 --methods direct_pipeline_decay edge_rank8_ef
 & $gpu @study @probe --phase gpu_routefast449 --wan-mbps 5 10 --methods direct_pipeline_decay edge_rank8_ef
 & $gpu scripts/check_schedule.py --pattern "gpu_route*449.jsonl"
+& .venv/Scripts/python.exe scripts/assess_topology.py results/gpu_routeweak449.jsonl results/gpu_routemid449.jsonl results/gpu_routefast449.jsonl
+```
+
+[策略评估](../scripts/assess_topology.py)先核对两份预测和实际账单，再汇总线上会选择的单条轨迹。每个文件是一种网络条件，`best_count` 表示选中终点较高方法的次数，`mean_gap_to_best` 是与先看结果再选的平均 Macro-F1 差距。两者仅在评估时计算。额外的中间带宽复核如下。
+
+```powershell
+& $gpu @study --every-update --cuda-curve --phase gpu_routemid453 --wan-mbps 1.5 3 --methods direct_pipeline_decay edge_rank8_ef --seeds 453,454,455,456
+& $gpu @study @probe --phase gpu_routealpha449 --wan-mbps 1.5 3 --alpha 0.3 --methods direct_pipeline_decay edge_rank8_ef
+& .venv/Scripts/python.exe scripts/assess_topology.py results/gpu_routemid453.jsonl results/gpu_routealpha449.jsonl
 ```
 
 <a name="replay"></a>

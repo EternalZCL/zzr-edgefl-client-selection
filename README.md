@@ -7,7 +7,7 @@
 ## 从哪里开始
 
 - **了解小组成果**　先看[验证集结论与对照图](docs/evaluation.md)，再看[为什么选这些组合](docs/research.md)和[课程要求](docs/course-requirements.md)。
-- **运行实验**　默认用 [CPU](docs/reproduction.md#cpu)，可选 [GPU 加速](docs/reproduction.md#gpu)（`--device cuda`）。按[同预算的拓扑对照](docs/reproduction.md#复核拓扑和带宽)复现当前开发实验，或用已有日志[复核 CPU 主表](docs/reproduction.md#replay)。
+- **运行实验**　默认用 [CPU](docs/reproduction.md#cpu)，可选 [GPU 加速](docs/reproduction.md#gpu)（`--device cuda`）。从[拓扑与带宽对照](docs/reproduction.md#复核拓扑和带宽)开始，或运行[流水直连与开训选择器](docs/reproduction.md#流水直连与拓扑选择)。已有日志可[复核 CPU 主表](docs/reproduction.md#replay)。
 - **接手开发**　查阅[当前进度与下一步](MEMORY.md)、[数据划分与通信记账](docs/design.md)和[协作规范](AGENTS.md)。
 
 ## 代码入口
