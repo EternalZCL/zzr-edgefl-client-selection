@@ -62,6 +62,7 @@ def run_combined(
     cloud_int4_target: str = "delta",
     cloud_buffer: int | None = None,
     discount_stale: bool = False,
+    cloud_gain: float = 1.0,
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
         raise ValueError("Downlinks support INT8, FP16 or FP32, plus block INT4 on the cloud link")
@@ -244,10 +245,10 @@ def run_combined(
             edge_residuals[eid] = delta - sent
             w = max(1.0, edge_weights[eid])
             # Keep the original denominator so a lone stale update is attenuated too.
-            gain = 1.0
-            if discount_stale:
+            gain = cloud_gain
+            if discount_stale and cloud_buffer is not None:
                 lag = ctx.accountant.cloud_syncs - 1 - versions[eid]
-                gain = 1.0 / (1 + lag)
+                gain /= 1 + lag
             agg_delta.add_(sent, alpha=w * gain)
             total_w += w
 
@@ -295,16 +296,18 @@ def run_combined(
         new_global = _unflatten_like(new_flat, old_global_state)
 
         global_model.load_state_dict(new_global)
-        if cloud_downlink_bits == 4 and cloud_int4_target == "delta" and cloud_buffer is not None:
-            # Only the responding sites receive this version. Their anchors can differ.
+        if cloud_downlink_bits == 4 and cloud_int4_target == "delta":
+            # Reuse the encoded change only for sites with the same cached model.
+            decoded_by_version = {}
             for eid in responding:
-                change = roundtrip_int4(new_flat - broadcasts[eid], cloud_down_bytes)
-                broadcasts[eid] = broadcasts[eid] + change
+                version = versions[eid]
+                if version not in decoded_by_version:
+                    anchor_flat = broadcasts[eid]
+                    change = roundtrip_int4(new_flat - anchor_flat, cloud_down_bytes)
+                    decoded_by_version[version] = anchor_flat + change
+                broadcasts[eid] = decoded_by_version[version]
         else:
-            if cloud_downlink_bits == 4 and cloud_int4_target == "delta":
-                anchor_flat = broadcasts[responding[0]]
-                received = anchor_flat + roundtrip_int4(new_flat - anchor_flat, cloud_down_bytes)
-            elif cloud_downlink_bits == 4:
+            if cloud_downlink_bits == 4:
                 received = roundtrip_int4(new_flat, cloud_down_bytes)
             elif cloud_downlink_bits == 8:
                 received = roundtrip_int8(new_flat, template, cloud_down_bytes, fp32_wire=rounding_only)

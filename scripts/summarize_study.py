@@ -178,7 +178,7 @@ def compare_records(
         same_schedule = bool(changed) and changed <= {
             "average_from_fraction", "matrix_mode", "server_momentum", "momentum_mode",
             "compensate_at_uplink", "nesterov_server", "weight_batch_deltas", "cloud_int4_target",
-            "defer_edge_update",
+            "defer_edge_update", "discount_stale", "cloud_gain",
         }
         same_slots = changed == {"client_sampling"} and {
             base_opts.get("client_sampling"), variant_opts.get("client_sampling")
@@ -200,6 +200,8 @@ def compare_records(
                 for base, variant in pairs:
                     fields = ("cloud_sync", "time_s", "unique_clients", "local_steps_so_far",
                               "lan_bytes_so_far", "wan_bytes_so_far", "server_step_scale")
+                    if base_opts.get("cloud_buffer") is not None:
+                        fields += ("responding_edges", "version_lags")
                     for a, b in zip(base["mechanism_trace"], variant["mechanism_trace"], strict=True):
                         if any(a[k] != b[k] for k in fields):
                             raise ValueError(f"Different schedule costs at sync {a['cloud_sync']}")
