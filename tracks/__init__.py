@@ -80,6 +80,7 @@ COMBINED_METHODS = {
     "edge_lan4_model": {**BUFFER_LAN4, "lan_int4_target": "model"},
     "edge_ternary_up": {**BUFFER_LAN4, "lan_uplink_bits": 2},
     "edge_ternary_down": {**SMOOTH_BUFFER, "lan_bits": 2},
+    "edge_ternary_links": {**SMOOTH_BUFFER, "lan_bits": 2, "cloud_downlink_bits": 2},
     "edge_ternary_lan": BUFFER_LAN2,
     "edge_ternary": {**BUFFER_LAN2, "cloud_downlink_bits": 2},
     "edge_ternary_lan_ef": {**BUFFER_LAN2, "lan_error_feedback": True},
