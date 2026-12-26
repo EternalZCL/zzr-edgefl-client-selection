@@ -62,6 +62,10 @@ class TestQuantization(unittest.TestCase):
         self.assertEqual(len(packet), 2757 + 87 * 4 + 2304 + 36 * 4)
         torch.testing.assert_close(codec.unpack(packet), delta)
 
+        compact = LowRankUpload(template, rank=4, factor_bits=4)
+        self.assertEqual(compact.size, codec.size - 1152)
+        torch.testing.assert_close(compact.roundtrip(delta), delta)
+
     def test_nonfinite_local_update_is_reported_as_divergence_before_factorization(self):
         codec = LowRankUpload(build_model().state_dict(), rank=4)
         delta = torch.zeros(38282)

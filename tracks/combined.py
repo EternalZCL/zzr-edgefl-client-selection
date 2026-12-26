@@ -73,6 +73,7 @@ def run_combined(
     lan_topk_ratio: float | None = None,
     lan_uplink_bits: int | tuple[int, int] | None = None,
     client_rank: int | None = None,
+    factor_bits: int = 8,
     lan_error_feedback: bool = False,
     lan_int4_target: str = "delta",
     cloud_int4_target: str = "delta",
@@ -145,7 +146,7 @@ def run_combined(
     if lan_bits <= 8:
         upload_bits = lan_uplink_bits if lan_uplink_bits is not None else lan_bits
         client_upload = ClientUpload(
-            template, upload_bits, rank=client_rank, topk_ratio=lan_topk_ratio,
+            template, upload_bits, rank=client_rank, factor_bits=factor_bits, topk_ratio=lan_topk_ratio,
             error_feedback=lan_error_feedback, fp32_wire=rounding_only,
         )
         lan_up_bytes = client_upload.size

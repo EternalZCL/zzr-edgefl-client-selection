@@ -70,6 +70,7 @@ def run_direct(
     downlink_bits: int = 4,
     pack_trits: bool = False,
     client_rank: int | None = None,
+    factor_bits: int = 8,
     error_feedback: bool = False,
     pipeline: bool = False,
     discount_stale: bool = False,
@@ -101,7 +102,7 @@ def run_direct(
     velocity = torch.zeros_like(flat)
     wire = downlink_format(downlink_bits, pack_trits)
     down_size = block_bytes(flat.numel(), wire)
-    upload = ClientUpload(template, rank=client_rank, error_feedback=error_feedback)
+    upload = ClientUpload(template, rank=client_rank, factor_bits=factor_bits, error_feedback=error_feedback)
     meter = ctx.accountant
     rngs = {cid: torch.Generator().manual_seed(ctx.seed * 1000 + cid) for cid in clients}
     sweep = len(clients) // (len(ctx.edge_clients) * clients_per_edge)

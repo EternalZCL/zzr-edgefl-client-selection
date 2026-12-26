@@ -43,7 +43,9 @@ def block_bytes(length: int, bits: BlockFormat) -> int:
         return scales + bits * ((length + 7) // 8)
     if bits == 4:
         return scales + (length + 1) // 2
-    raise ValueError("Block encoding supports 2, 3 or 4 bits")
+    if bits == 8:
+        return scales + length
+    raise ValueError("Block encoding supports 2, 3, 4 or 8 bits")
 
 
 def pack_ternary(delta: torch.Tensor, *, packed: bool = False) -> bytes:
@@ -122,11 +124,24 @@ def unpack_dense_int4(payload: bytes, length: int) -> torch.Tensor:
     return torch.from_numpy(codes[:length] * np.repeat(scales, BLOCK_SIZE)[:length])
 
 
+def pack_block_int8(delta: torch.Tensor) -> bytes:
+    scales, codes = _quantize_blocks(delta.numpy(), 127)
+    return scales.tobytes() + codes.tobytes()
+
+
+def unpack_block_int8(payload: bytes, length: int) -> torch.Tensor:
+    count = (length + BLOCK_SIZE - 1) // BLOCK_SIZE
+    scales = np.frombuffer(payload, "<f4", count=count)
+    codes = np.frombuffer(payload, np.int8, offset=scales.nbytes)
+    return torch.from_numpy(codes * np.repeat(scales, BLOCK_SIZE)[:length])
+
+
 BLOCK_CODECS = {
     2: (pack_ternary, unpack_ternary),
     "trits": (partial(pack_ternary, packed=True), partial(unpack_ternary, packed=True)),
     3: (pack_dense_int3, unpack_dense_int3),
     4: (pack_dense_int4, unpack_dense_int4),
+    8: (pack_block_int8, unpack_block_int8),
 }
 
 
@@ -148,17 +163,17 @@ def matrix_layout(template: dict[str, torch.Tensor]) -> tuple[int, int, int]:
 
 
 class LowRankUpload:
-    """INT8 factors for the large classifier update and block INT4 everywhere else."""
+    """Block-quantized factors for the large classifier update and INT4 everywhere else."""
 
-    def __init__(self, template: dict[str, torch.Tensor], rank: int):
+    def __init__(self, template: dict[str, torch.Tensor], rank: int, factor_bits: int = 8):
         self.start, self.rows, self.cols = matrix_layout(template)
         self.end = self.start + self.rows * self.cols
         self.rank = rank
         self.factor_length = rank * (self.rows + self.cols)
         self.other_length = sum(v.numel() for v in template.values()) - self.rows * self.cols
         self.other_bytes = block_bytes(self.other_length, 4)
-        self.scale_count = (self.factor_length + BLOCK_SIZE - 1) // BLOCK_SIZE
-        self.size = self.other_bytes + 4 * self.scale_count + self.factor_length
+        self.pack_factors, self.unpack_factors = BLOCK_CODECS[factor_bits]
+        self.size = self.other_bytes + block_bytes(self.factor_length, factor_bits)
 
     def pack(self, delta: torch.Tensor) -> bytes:
         if not np.isfinite(delta.numpy()).all():
@@ -172,15 +187,12 @@ class LowRankUpload:
         if not torch.isfinite(basis).all():
             basis = torch.linalg.svd(matrix, full_matrices=False).U[:, :self.rank].T.flip(0)
         factors = torch.cat((basis.flatten(), (basis @ matrix).flatten()))
-        scales, codes = _quantize_blocks(factors.numpy(), 127)
         other = torch.cat((delta[:self.start], delta[self.end:]))
-        return pack_dense_int4(other) + scales.tobytes() + codes.tobytes()
+        return pack_dense_int4(other) + self.pack_factors(factors)
 
     def unpack(self, payload: bytes) -> torch.Tensor:
         other = unpack_dense_int4(payload[:self.other_bytes], self.other_length)
-        scales = np.frombuffer(payload, "<f4", count=self.scale_count, offset=self.other_bytes)
-        codes = np.frombuffer(payload, np.int8, offset=self.other_bytes + scales.nbytes)
-        factors = torch.from_numpy(codes * np.repeat(scales, BLOCK_SIZE)[:self.factor_length])
+        factors = self.unpack_factors(payload[self.other_bytes:], self.factor_length)
         split = self.rank * self.rows
         basis = factors[:split].view(self.rank, self.rows)
         projection = factors[split:].view(self.rank, self.cols)
@@ -326,13 +338,13 @@ class ClientUpload:
 
     def __init__(
         self, template: dict[str, torch.Tensor], bits: int | tuple[int, int] = 4, *,
-        rank: int | None = None, topk_ratio: float | None = None,
+        rank: int | None = None, factor_bits: int = 8, topk_ratio: float | None = None,
         error_feedback: bool = False, fp32_wire: bool = False,
     ):
         length = sum(v.numel() for v in template.values())
         self.residuals = {} if error_feedback else None
         if rank:
-            codec = LowRankUpload(template, rank)
+            codec = LowRankUpload(template, rank, factor_bits)
             self.size = codec.size
             self.encode_decode = codec.roundtrip
         elif topk_ratio is not None:

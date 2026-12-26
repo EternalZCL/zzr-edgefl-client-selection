@@ -29,17 +29,19 @@ def bitmap_size(params: int, k: int, bits: int) -> int:
 
 def packed_size(length: int, bits: int, pack_trits: bool = False) -> int:
     scales = 4 * ((length + 63) // 64)
+    if bits == 8:
+        return scales + length
     if bits == 2 and pack_trits:
         return scales + (length + 4) // 5
     values = (length + 1) // 2 if bits == 4 else bits * ((length + 7) // 8)
     return scales + values
 
 
-def ranked_size(model, rank: int) -> int:
+def ranked_size(model, rank: int, factor_bits: int) -> int:
     matrix = max(model.values(), key=lambda value: value.numel())
     remaining = sum(v.numel() for v in model.values()) - matrix.numel()
     factors = rank * sum(matrix.shape)
-    return packed_size(remaining, 4) + factors + 4 * ((factors + 63) // 64)
+    return packed_size(remaining, 4) + packed_size(factors, factor_bits)
 
 
 def replay(row: dict) -> dict:
@@ -55,6 +57,7 @@ def replay(row: dict) -> dict:
     speeds = meter.client_multipliers
     model = build_model(cfg["model"]["num_classes"]).state_dict()
     rank = opts.get("client_rank")
+    factor_bits = opts.get("factor_bits", 8)
     pack_trits = opts.get("pack_trits", False)
     method = row["method"]
     wan_budget = cfg["system"].get("wan_budget_bytes")
@@ -80,7 +83,7 @@ def replay(row: dict) -> dict:
             clients_per_edge=width, edge_rounds_per_cloud=count // width,
         )
         down_size = packed_size(row["num_params"], opts.get("downlink_bits", 4), pack_trits)
-        up_size = ranked_size(model, rank) if rank else packed_size(row["num_params"], 4)
+        up_size = ranked_size(model, rank, factor_bits) if rank else packed_size(row["num_params"], 4)
         trace = row["mechanism_trace"]
         pipeline = opts.get("pipeline", False)
         rounds = direct_rounds(
@@ -130,7 +133,7 @@ def replay(row: dict) -> dict:
     down = packed_size(params, down_bits, pack_trits) if down_bits in blocks else dense_bytes(model, down_bits)
     lan_upload = blocks[lan_bits] if lan_bits in blocks else lan
     if rank:
-        lan_upload = ranked_size(model, rank)
+        lan_upload = ranked_size(model, rank, factor_bits)
     elif opts.get("lan_topk_ratio") is not None:
         lan_upload = bitmap_size(params, max(1, round(params * opts["lan_topk_ratio"])), 8)
     elif isinstance(opts.get("lan_uplink_bits"), (list, tuple)):
