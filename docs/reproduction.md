@@ -56,7 +56,7 @@ $cpu = ".venv/Scripts/python.exe"
 
 ## 从头训练整组实验
 
-按[方法表](../scripts/pathfind.py)和开发种子 1–4 运行 72 次，一批即可覆盖完整主表。下列命令二选一。批量入口要求实验代码与配置已提交，记录版本、参数和运行环境，每次训练完成即写盘。重复运行时换一个未使用的日志名，复核命令也使用相同文件名。
+按[方法表](../scripts/pathfind.py)和开发种子 1–4 运行 72 次，一批即可覆盖完整主表。下列命令二选一。批量入口记录版本、参数和环境，每次训练完成即写盘。允许在本地改动上试跑，此时日志标记 `source_commit=null`，另存基础版本与改动文件名。仅凭基础版本不能还原未提交的改动。重复运行时换一个未使用的日志名，复核命令也使用相同文件名。
 
 ```powershell
 # CPU
@@ -107,7 +107,7 @@ foreach ($base in "fedavg", "cycle_polar", "compact_aligned") {
 
 ### 端边和云端的分块 INT4 增量
 
-沿用确定性 CUDA。先在 409–412 复用上面的参照。413–416 每个种子单开一个进程池，交换两种端边上行方法的先后次序，随后单独补跑云端差分下行。417–420 同时复核原参照、两级上行压缩和增加云端差分下行的组合。
+沿用确定性 CUDA。先在 409–412 复用上面的参照。413–416 每个种子单独启动，交换两种端边上行方法的先后次序，随后单独补跑云端差分下行。417–420 同时复核原参照、两级上行压缩和增加云端差分下行的组合。
 
 ```powershell
 & $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_int4 --methods aligned_polar_bitmap8_lan_int4 --seeds 409,410,411,412 --jobs 1
@@ -143,6 +143,55 @@ foreach ($seed in 413,414,415,416) {
 & $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_heterogeneity --methods aligned_polar aligned_polar_delta4 --alpha 1.0 --seeds 417,418,419,420 --jobs 1
 & $gpu scripts/check_schedule.py --pattern gpu_heterogeneity.jsonl
 & $gpu scripts/summarize_study.py --pattern gpu_heterogeneity.jsonl --baseline aligned_polar --candidate aligned_polar_delta4 --alpha 1.0 --seeds 417,418,419,420 --output results/gpu_heterogeneity_pairs.json
+```
+
+### 端边并发与回传带宽
+
+使用同一份 180 秒配置，α=0.1。复用上节的 `gpu_delta4_confirm.jsonl` 和 `gpu_nibble_cloud.jsonl`，用 `--pattern` 同时指定各组输入。配对时保证同种子、同配置。单任务模式复用当前 Python 进程，`--jobs` 大于 1 时仍用独立进程。
+
+先观察 417、419 上的网关更新，再只补跑延后放大的另外六次训练。
+
+```powershell
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_width --methods flexible_delta4 parallel_delta4 parallel_delta4_long --seeds 417,419 --jobs 1
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_width_edge --methods deferred_delta4 uplink_scale_delta4 --seeds 417,419 --jobs 1
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_scale_check --methods uplink_scale_delta4 --seeds 413,414,415,416,418,420 --jobs 1
+& $gpu scripts/check_schedule.py --pattern "gpu_width*.jsonl"
+& $gpu scripts/summarize_study.py --pattern gpu_delta4_confirm.jsonl "gpu_width*.jsonl" --baseline aligned_polar_delta4 --seeds 417,419 --alpha 0.1 --output results/gpu_width_pairs.json
+& $gpu scripts/summarize_study.py --pattern "gpu_width*.jsonl" --baseline deferred_delta4 --candidate parallel_delta4 --seeds 417,419 --alpha 0.1 --output results/gpu_parallel_pairs.json
+& $gpu scripts/check_schedule.py --pattern gpu_scale_check.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_nibble_cloud.jsonl gpu_delta4_confirm.jsonl gpu_scale_check.jsonl --baseline aligned_polar_delta4 --candidate uplink_scale_delta4 --seeds 413,414,415,416,418,420 --alpha 0.1 --output results/gpu_scale_pairs.json
+```
+
+改变共享回传上下行带宽，单位为 Mbps。先用 417–420 隔离网络影响，再用 421–424 复核并单独检验增量放大的位置。两个网络条件的日志分开汇总。
+
+```powershell
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_wan_slow --wan-mbps 1 2 --methods aligned_polar aligned_polar_delta4 --seeds 417,418,419,420 --jobs 1
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_wan_confirm --wan-mbps 1 2 --methods aligned_polar aligned_polar_delta4 uplink_scale_delta4 --seeds 421,422,423,424 --jobs 1
+& $gpu scripts/check_schedule.py --pattern gpu_wan_slow.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_wan_slow.jsonl --baseline aligned_polar --candidate aligned_polar_delta4 --seeds 417,418,419,420 --alpha 0.1 --output results/gpu_wan_pairs.json
+& $gpu scripts/check_schedule.py --pattern gpu_wan_confirm.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_wan_confirm.jsonl --baseline aligned_polar --seeds 421,422,423,424 --alpha 0.1 --output results/gpu_wan_confirm_pairs.json
+& $gpu scripts/summarize_study.py --pattern gpu_wan_confirm.jsonl --baseline aligned_polar_delta4 --candidate uplink_scale_delta4 --seeds 421,422,423,424 --alpha 0.1 --output results/gpu_wan_scale_pairs.json
+```
+
+### 分站时钟与异步更新
+
+417、419 用于初筛。分块量化前出现非有限值时，日志记录失败并继续下一个种子。失败不计入得分。425–428 比较四站同步、两站固定减半和两站按版本降权。
+
+```powershell
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_events --methods uplink_scale_delta4 edge_buffer4 edge_buffer2 --seeds 417,419 --jobs 1
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_arrival --methods edge_async edge_buffer2_decay edge_async_decay --seeds 417,419 --jobs 1
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_buffer_check --methods edge_buffer4 edge_buffer2_half edge_buffer2_decay --seeds 425,426,427,428 --jobs 1
+& $gpu scripts/dev_study.py --device cuda --deterministic --phase gpu_buffer_switch --methods edge_sync_then_buffer --seeds 425,426,427,428 --jobs 1
+& $gpu scripts/check_schedule.py --pattern gpu_events.jsonl
+& $gpu scripts/check_schedule.py --pattern gpu_arrival.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_events.jsonl gpu_arrival.jsonl --baseline edge_buffer2 --candidate edge_buffer2_decay --seeds 417,419 --alpha 0.1 --output results/gpu_arrival_pairs.json
+& $gpu scripts/check_schedule.py --pattern gpu_buffer_check.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_buffer_check.jsonl --baseline edge_buffer4 --seeds 425,426,427,428 --alpha 0.1 --output results/gpu_buffer_pairs.json
+& $gpu scripts/summarize_study.py --pattern gpu_buffer_check.jsonl --baseline edge_buffer2_half --candidate edge_buffer2_decay --seeds 425,426,427,428 --alpha 0.1 --output results/gpu_buffer_gain.json
+& $gpu scripts/check_schedule.py --pattern gpu_buffer_switch.jsonl
+& $gpu scripts/summarize_study.py --pattern "gpu_buffer_*.jsonl" --baseline edge_buffer4 --candidate edge_sync_then_buffer --seeds 425,426,427,428 --alpha 0.1 --output results/gpu_switch_pairs.json
+& .venv/Scripts/python.exe scripts/plot_convergence.py
 ```
 
 ## 测试与历史复现
