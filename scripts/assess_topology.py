@@ -14,8 +14,30 @@ sys.path.insert(0, str(ROOT))
 
 from core.model import build_model
 from core.network import build_accountant
+from scripts.check_schedule import replay
 from scripts.summarize_study import convergence
 from tracks.topology import DIRECT, GATEWAY, plan_topology
+
+
+def add_gateway_reference(rows: list[dict], reference: list[dict]) -> list[dict]:
+    """Reuse an uncapped gateway only if the entire trajectory survives the new limit."""
+    cfg = rows[0]["config"]
+    cap = cfg["system"]["wan_budget_bytes"]
+    seeds = {r["seed"] for r in rows}
+    result = list(rows)
+    for row in reference:
+        if row["method"] != GATEWAY or row["seed"] not in seeds:
+            continue
+        original = row["config"]
+        if "wan_budget_bytes" in original["system"]:
+            raise ValueError("Expected an uncapped gateway reference")
+        capped = {**original, "system": {**original["system"], "wan_budget_bytes": cap}}
+        if capped != cfg or row["environment"] != rows[0]["environment"]:
+            raise ValueError("Gateway reference must match the training configuration and environment")
+        candidate = {**row, "config": capped}
+        replay(candidate)
+        result.append(candidate)
+    return result
 
 
 def assess(rows: list[dict]) -> dict:
@@ -81,10 +103,28 @@ def assess(rows: list[dict]) -> dict:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="+", type=Path, help="One paired validation file per WAN setting")
+    parser.add_argument("files", nargs="+", type=Path, help="Paired validation logs grouped by WAN setting")
+    parser.add_argument("--gateway-reference", type=Path, help="Replay uncapped gateway logs under the requested cap")
     args = parser.parse_args()
-    results = {}
+    groups = defaultdict(list)
     for path in args.files:
         with path.open(encoding="utf-8") as stream:
-            results[path.stem] = assess([json.loads(line) for line in stream])
+            rows = [r for r in map(json.loads, stream) if r["method"] in (DIRECT, GATEWAY, "adaptive")]
+        if not rows:
+            parser.error(f"No topology pair in {path}")
+        key = path.stem
+        if args.gateway_reference:
+            cap = rows[0]["config"]["system"]["wan_budget_bytes"]
+            key = f"{cap / 2**20:g} MiB"
+        groups[key].extend(rows)
+    if args.gateway_reference:
+        with args.gateway_reference.open(encoding="utf-8") as stream:
+            reference = [json.loads(line) for line in stream]
+    results = {}
+    for key, rows in groups.items():
+        if args.gateway_reference:
+            rows = add_gateway_reference(rows, reference)
+        results[key] = assess(rows)
+        if args.gateway_reference:
+            results[key]["gateway_reference"] = str(args.gateway_reference)
     print(json.dumps(results, indent=2))
