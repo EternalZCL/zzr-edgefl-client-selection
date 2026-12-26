@@ -12,7 +12,7 @@ from core.network import BudgetAccountant
 def training_events(
     meter: BudgetAccountant, schedule, edges: list[int], steps: dict[int, int],
     rounds: int, lan_down: int, lan_up: int, wan_down: int, wan_up: int,
-    buffer_size: int | None, sync_first_half: bool = False,
+    buffer_size: int | None, sync_first_half: bool = False, report_budget: int | None = None,
 ):
     """Yield (local batch index, participants by edge, responding edge IDs)."""
     if buffer_size is None:
@@ -34,8 +34,16 @@ def training_events(
     empty = replace(meter, client_participations={})
     events = []
     serial = count()
+    launched = 0
 
     def launch_local(eid, batch):
+        nonlocal launched
+        # A report consumes all of its local batches. Reserve it before the first
+        # batch so the last cloud update leaves no paid work in flight.
+        if batch == 0:
+            if launched == report_budget:
+                return
+            launched += 1
         clients = next(streams[eid])[eid]
         cost = replace(empty, client_participations={})
         work = {c: steps[c] for c in clients}

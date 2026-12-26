@@ -20,11 +20,17 @@ import torch
 from core.dataset import prepare_data
 from core.runner import load_config
 from scripts.run import ALL_METHODS, check_seeds, run_method
+from tracks import COMBINED_METHODS
 
 
 def run_trial(cfg: dict, method: str, seed: int) -> dict:
     started_at = datetime.now().astimezone().isoformat()
     record = run_method(method, cfg, seed, "val", diagnostics=True)
+    budget = cfg["system"].get("report_budget")
+    if budget is not None:
+        count = sum(len(t["responding_edges"]) for t in record["mechanism_trace"])
+        if count != budget:
+            raise ValueError(f"Only {count}/{budget} reports completed before the deadline")
     record.update(status="complete", started_at=started_at)
     return record
 
@@ -99,6 +105,7 @@ if __name__ == "__main__":
     parser.add_argument("--methods", nargs="+", required=True, choices=sorted([*ALL_METHODS, "local_only"]))
     parser.add_argument("--seeds")
     parser.add_argument("--alpha", type=float)
+    parser.add_argument("--reports", type=int, help="Fix total site reports and anneal by report progress")
     parser.add_argument("--wan-mbps", type=float, nargs=2, metavar=("UP", "DOWN"),
                         help="Shared WAN uplink and downlink rates in Mbps")
     parser.add_argument("--phase", required=True)
@@ -108,6 +115,12 @@ if __name__ == "__main__":
     parser.add_argument("--deterministic", action="store_true", help="Require deterministic PyTorch operations")
     args = parser.parse_args()
     cfg = load_config()
+    if args.reports is not None:
+        for method in args.methods:
+            size = COMBINED_METHODS.get(method, {}).get("cloud_buffer")
+            if not size or args.reports <= 0 or args.reports % size:
+                parser.error(f"--reports requires complete groups for each buffered method ({method})")
+        cfg["system"]["report_budget"] = args.reports
     if args.deterministic:
         cfg["deterministic"] = True
     if args.device:

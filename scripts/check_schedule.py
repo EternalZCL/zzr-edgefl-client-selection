@@ -75,9 +75,11 @@ def replay(row: dict) -> dict:
         participating = {eid: set() for eid in edges}
         lags = []
         trace = row["mechanism_trace"]
+        report_budget = cfg["system"].get("report_budget")
         events = training_events(
             meter, schedule, list(edges), steps, rounds, lan, lan_upload + SAMPLE_COUNT_BYTES,
             down, upload + SAMPLE_COUNT_BYTES, opts["cloud_buffer"], opts.get("sync_first_half", False),
+            report_budget,
         )
         for _, selected, responding in events:
             for eid, clients in selected.items():
@@ -96,10 +98,16 @@ def replay(row: dict) -> dict:
             if any(point[k] != v for k, v in expected.items()) or abs(point["time_s"] - meter.total_time_s) > 1e-8:
                 raise ValueError(f"Event mismatch at update {index + 1} for {row['method']}, seed {seed}")
             lags.extend(ages)
+            if report_budget and opts.get("decay_server_step"):
+                progress = (len(lags) - len(ages) / 2) / report_budget
+                if abs(point["server_step_scale"] - min(1, 2 * (1 - progress))) > 1e-8:
+                    raise ValueError(f"Report decay mismatch at update {index + 1}")
             for eid in responding:
                 versions[eid] = index + 1
                 visits[eid] += 1
                 participating[eid].clear()
+        if report_budget and (len(lags) != report_budget or meter.edge_rounds != rounds * report_budget):
+            raise ValueError("Fixed report run has unfinished work")
         if len(trace) != meter.cloud_syncs or any(row[k] != v for k, v in meter.summary().items()):
             raise ValueError(f"Final event bill mismatch for {row['method']}, seed {seed}")
         return {

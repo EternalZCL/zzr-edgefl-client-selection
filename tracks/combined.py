@@ -159,10 +159,12 @@ def run_combined(
     pending = {eid: [] for eid in edge_ids}
     if weight_batch_deltas:
         weighted_deltas = {eid: torch.zeros_like(initial_flat) for eid in edge_ids}
+    report_budget = ctx.cfg["system"].get("report_budget") if cloud_buffer is not None else None
+    reports = 0
     events = training_events(
         ctx.accountant, schedule, edge_ids, client_steps, edge_rounds_per_cloud,
         lan_down_bytes, lan_up_bytes + SAMPLE_COUNT_BYTES,
-        cloud_down_bytes, wan_up_bytes + SAMPLE_COUNT_BYTES, cloud_buffer, sync_first_half,
+        cloud_down_bytes, wan_up_bytes + SAMPLE_COUNT_BYTES, cloud_buffer, sync_first_half, report_budget,
     )
     for batch, selected_by_edge, responding in events:
         if selected_by_edge:
@@ -281,10 +283,15 @@ def run_combined(
         if momentum_mode == "aligned":
             momentum *= positive_alignment(server_velocity, avg_delta)
         server_velocity.mul_(momentum).add_(avg_delta)
-        server_step_scale = (
-            min(1.0, 2.0 * ctx.accountant.remaining_time_s / ctx.accountant.time_budget_s)
-            if decay_server_step else 1.0
-        )
+        reports += len(responding)
+        server_step_scale = 1.0
+        if decay_server_step:
+            if report_budget is None:
+                remaining = ctx.accountant.remaining_time_s / ctx.accountant.time_budget_s
+            else:
+                # Evaluate decay at the midpoint of this group of reports.
+                remaining = (report_budget - reports + len(responding) / 2) / report_budget
+            server_step_scale = min(1.0, 2.0 * remaining)
         direction = avg_delta + momentum * server_velocity if nesterov_server else server_velocity
         if matrix_mode is not None:
             started = perf_counter()
