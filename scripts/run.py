@@ -23,6 +23,19 @@ STUDY_METHODS = {**COMBINED_METHODS, **DIRECT_METHODS}
 ALL_METHODS = {**BASELINES, **TRACKS}
 
 
+def add_wan_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--wan-mbps", type=float, nargs=2, metavar=("UP", "DOWN"),
+                        help="Shared WAN uplink and downlink rates in Mbps")
+
+
+def configure_wan(cfg: dict, rates: list[float] | None, parser: argparse.ArgumentParser) -> None:
+    if rates is not None:
+        up, down = rates
+        if min(up, down) <= 0:
+            parser.error("WAN rates must be positive")
+        cfg["system"].update(wan_uplink_mbps=up, wan_downlink_mbps=down)
+
+
 def check_seeds(cfg: dict, seeds: list[int], split: str) -> None:
     held_out = set(cfg["seeds"]["test"])
     if split == "test" and not set(seeds) <= held_out:
@@ -68,9 +81,11 @@ def main() -> None:
     parser.add_argument("--no-log", action="store_true", help="Do not append to results/experiments.jsonl.")
     parser.add_argument("--device", choices=["cpu", "cuda"])
     parser.add_argument("--deterministic", action="store_true", help="Require deterministic PyTorch operations")
+    add_wan_option(parser)
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    configure_wan(cfg, args.wan_mbps, parser)
     if args.deterministic:
         cfg["deterministic"] = True
     if args.device:
