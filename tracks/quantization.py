@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from functools import partial
 import struct
 
 import numpy as np
 import torch
+
+from core.network import dense_bytes
 
 
 BITMAP_HEADER = struct.Struct("<4I")  # vector length, selected count, value bits, block size
@@ -288,6 +291,46 @@ def roundtrip_int8(
     if len(payload) != charged_bytes:
         raise RuntimeError("Encoded bytes differ from charged bytes")
     return decoded
+
+
+class ClientUpload:
+    """One wire format per run, with any quantization residual kept by its owner."""
+
+    def __init__(
+        self, template: dict[str, torch.Tensor], bits: int | tuple[int, int] = 4, *,
+        rank: int | None = None, topk_ratio: float | None = None,
+        error_feedback: bool = False, fp32_wire: bool = False,
+    ):
+        length = sum(v.numel() for v in template.values())
+        self.residuals = {} if error_feedback else None
+        if rank:
+            codec = LowRankUpload(template, rank)
+            self.size = codec.size
+            self.encode_decode = codec.roundtrip
+        elif topk_ratio is not None:
+            k = max(1, round(length * topk_ratio))
+            self.size = bitmap_bytes(length, k, 8)
+            self.encode_decode = lambda delta: unpack_bitmap_topk(pack_bitmap_topk(delta, k, 8))
+        elif isinstance(bits, tuple):
+            segments = upload_segments(template, bits)
+            self.size = sum(size for _, _, size in segments)
+            self.encode_decode = lambda delta: torch.cat([
+                roundtrip_blocks(delta[span], width, size) for span, width, size in segments
+            ])
+        elif bits == 8:
+            self.size = dense_bytes(template, 32 if fp32_wire else 8)
+            self.encode_decode = partial(roundtrip_int8, template=template, charged_bytes=self.size, fp32_wire=fp32_wire)
+        else:
+            self.size = block_bytes(length, bits)
+            self.encode_decode = partial(roundtrip_blocks, bits=bits, charged_bytes=self.size)
+
+    def transmit(self, cid: int, delta: torch.Tensor) -> torch.Tensor:
+        if self.residuals is not None and cid in self.residuals:
+            delta = delta + self.residuals[cid]
+        decoded = self.encode_decode(delta)
+        if self.residuals is not None:
+            self.residuals[cid] = delta - decoded
+        return decoded
 
 
 def downlink_state(state: dict[str, torch.Tensor], bits: int) -> dict[str, torch.Tensor]:

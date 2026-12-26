@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 from core.model import build_model
 from core.runner import load_config
 from scripts.run import run_method
-from tracks.quantization import LowRankUpload, roundtrip_blocks
+from tracks.quantization import ClientUpload, LowRankUpload
 
 
 def main() -> None:
@@ -30,11 +30,13 @@ def main() -> None:
     rows = []
     uploads = 0
 
-    def profile(delta, bits, charged_bytes):
+    transmit = ClientUpload.transmit
+
+    def profile(upload, cid, delta):
         nonlocal uploads
         uploads += 1
         start = perf_counter()
-        original = roundtrip_blocks(delta, bits, charged_bytes)
+        original = transmit(upload, cid, delta)
         if uploads % 13:
             return original
 
@@ -54,8 +56,7 @@ def main() -> None:
         rows.append(row)
         return original
 
-    # Intercept only terminal uploads. Broadcasts use the codec in tracks.quantization.
-    with patch("tracks.combined.roundtrip_blocks", profile):
+    with patch.object(ClientUpload, "transmit", profile):
         run = run_method("edge_links_ema8", cfg, 437, "val")
 
     timing = {}

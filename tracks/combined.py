@@ -20,8 +20,8 @@ from tracks.server_direction import matrix_direction, positive_alignment
 from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
 from tracks.quantization import (
-    LowRankUpload, bitmap_bytes, block_bytes, broadcast_blocks, downlink_state, pack_bitmap_topk, roundtrip_blocks,
-    roundtrip_int8, unpack_bitmap_topk, upload_segments,
+    ClientUpload, bitmap_bytes, block_bytes, broadcast_blocks, downlink_state, pack_bitmap_topk,
+    roundtrip_int8, unpack_bitmap_topk,
 )
 
 SHORT_SYNC_OPTIONS = {"local_step_policy": "short", "decay_server_step": True}
@@ -151,18 +151,13 @@ def run_combined(
     else:
         lan_down_bytes = dense_bytes(template, 32 if rounding_only else lan_bits)
     lan_up_bytes = lan_down_bytes
-    if client_rank:
-        client_codec = LowRankUpload(template, client_rank)
-        lan_up_bytes = client_codec.size
-    elif lan_topk_ratio is not None:
-        lan_k = max(1, round(total_params * lan_topk_ratio))
-        lan_up_bytes = bitmap_bytes(total_params, lan_k, 8)
-    elif isinstance(lan_uplink_bits, tuple):
-        segments = upload_segments(template, lan_uplink_bits)
-        lan_up_bytes = sum(size for _, _, size in segments)
-    elif lan_uplink_bits is not None:
-        lan_up_bytes = block_bytes(total_params, lan_uplink_bits)
-    upload_bits = lan_uplink_bits if lan_uplink_bits is not None else lan_bits
+    if lan_bits <= 8:
+        upload_bits = lan_uplink_bits if lan_uplink_bits is not None else lan_bits
+        client_upload = ClientUpload(
+            template, upload_bits, rank=client_rank, topk_ratio=lan_topk_ratio,
+            error_feedback=lan_error_feedback, fp32_wire=rounding_only,
+        )
+        lan_up_bytes = client_upload.size
     if cloud_downlink_bits in (2, 4):
         cloud_down_bytes = block_bytes(total_params, cloud_downlink_bits)
     else:
@@ -180,8 +175,6 @@ def run_combined(
     broadcasts = dict.fromkeys(edge_ids, initial_flat)
     if lan_bits in (2, 4):
         client_broadcasts = dict.fromkeys(client_ids, initial_flat)
-    if lan_error_feedback:
-        client_residuals = dict.fromkeys(client_ids, torch.zeros_like(initial_flat))
     versions = dict.fromkeys(edge_ids, 0)
     edge_residuals = {eid: torch.zeros(total_params, dtype=torch.float32) for eid in edge_ids}
     server_velocity = torch.zeros(total_params, dtype=torch.float32)
@@ -245,22 +238,7 @@ def run_combined(
                         # The client sees only the decoded LAN model. The edge
                         # adds the paid, decoded delta to its own unrounded state.
                         delta = _flatten_state(st) - received
-                        if lan_error_feedback:
-                            delta = delta + client_residuals[cid]
-                        if client_rank:
-                            decoded = client_codec.roundtrip(delta)
-                        elif lan_topk_ratio is not None:
-                            decoded = unpack_bitmap_topk(pack_bitmap_topk(delta, lan_k, 8))
-                        elif isinstance(upload_bits, tuple):
-                            decoded = torch.cat([
-                                roundtrip_blocks(delta[span], bits, size) for span, bits, size in segments
-                            ])
-                        elif upload_bits in (2, 3, 4):
-                            decoded = roundtrip_blocks(delta, upload_bits, lan_up_bytes)
-                        else:
-                            decoded = roundtrip_int8(delta, template, lan_up_bytes, fp32_wire=rounding_only)
-                        if lan_error_feedback:
-                            client_residuals[cid] = delta - decoded
+                        decoded = client_upload.transmit(cid, delta)
                         scale = 1.0 if compensate_at_uplink else local_steps / client_steps[cid]
                         st = _unflatten_like(edge_flat + scale * decoded, template)
                     else:

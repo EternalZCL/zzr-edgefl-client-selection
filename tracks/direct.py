@@ -9,7 +9,7 @@ import torch
 from core.local_train import LocalTrainer
 from core.network import SAMPLE_COUNT_BYTES
 from core.runner import RunContext
-from tracks.quantization import LowRankUpload, block_bytes, broadcast_blocks, roundtrip_blocks
+from tracks.quantization import ClientUpload, block_bytes, broadcast_blocks
 from tracks.scheduling import client_batches
 from tracks.server_direction import matrix_direction
 from tracks.temporal_average import TailAverage
@@ -33,12 +33,9 @@ def run_direct(
     template = model.state_dict()
     flat = _flatten_state(template)
     received = dict.fromkeys(clients, flat)
-    if error_feedback:
-        residuals = dict.fromkeys(clients, torch.zeros_like(flat))
     velocity = torch.zeros_like(flat)
     down_size = block_bytes(flat.numel(), downlink_bits)
-    codec = LowRankUpload(template, client_rank) if client_rank else None
-    up_size = codec.size if codec else block_bytes(flat.numel(), 4)
+    upload = ClientUpload(template, rank=client_rank, error_feedback=error_feedback)
     meter = ctx.accountant
     rngs = {cid: torch.Generator().manual_seed(ctx.seed * 1000 + cid) for cid in clients}
     sweep = len(clients) // (len(ctx.edge_clients) * clients_per_edge)
@@ -51,7 +48,7 @@ def run_direct(
     for groups in schedule:
         selected = sorted(cid for group in groups.values() for cid in group)
         if not meter.charge_direct_cloud_round(
-            dict.fromkeys(selected, 4), down_size, dict.fromkeys(selected, up_size + SAMPLE_COUNT_BYTES),
+            dict.fromkeys(selected, 4), down_size, dict.fromkeys(selected, upload.size + SAMPLE_COUNT_BYTES),
         ):
             break
 
@@ -63,11 +60,7 @@ def run_direct(
             anchor = _unflatten_like(received[cid], template)
             state = trainer.train(anchor, data, 4, rngs[cid])
             delta = _flatten_state(state) - received[cid]
-            if error_feedback:
-                delta = delta + residuals[cid]
-            update = codec.roundtrip(delta) if codec else roundtrip_blocks(delta, 4, up_size)
-            if error_feedback:
-                residuals[cid] = delta - update
+            update = upload.transmit(cid, delta)
             delta_sum.add_(update, alpha=len(data[1]))
             samples += len(data[1])
 
