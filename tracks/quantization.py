@@ -100,15 +100,16 @@ def unpack_bitmap_topk(payload: bytes) -> torch.Tensor:
 
 def pack_dense_int8(vector: torch.Tensor, template: dict[str, torch.Tensor]) -> bytes:
     payload = bytearray()
+    source = vector.numpy()
     offset = 0
     for reference in template.values():
         size = reference.numel()
-        values = vector[offset : offset + size]
-        maximum = float(values.abs().max())
+        values = source[offset : offset + size]
+        maximum = float(np.abs(values).max())
         scale = maximum / 127.0 if maximum else 1.0
-        quantized = torch.round(values / scale).clamp(-127, 127).to(torch.int8)
+        quantized = np.rint(values / np.float32(scale)).clip(-127, 127).astype(np.int8)
         payload.extend(struct.pack("<fi", scale, 0))
-        payload.extend(quantized.numpy().tobytes())
+        payload.extend(quantized.tobytes())
         offset += size
     return bytes(payload)
 
@@ -121,11 +122,11 @@ def unpack_dense_int8(payload: bytes, template: dict[str, torch.Tensor]) -> torc
         offset += 8
         size = reference.numel()
         values = np.frombuffer(payload, dtype=np.int8, count=size, offset=offset).astype(np.float32)
-        parts.append((torch.from_numpy(values) - zero_point) * scale)
+        parts.append((values - zero_point) * np.float32(scale))
         offset += size
     if offset != len(payload):
         raise ValueError("Payload length does not match model template")
-    return torch.cat(parts)
+    return torch.from_numpy(np.concatenate(parts))
 
 
 def roundtrip_int8(
