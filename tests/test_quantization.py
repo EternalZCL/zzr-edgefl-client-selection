@@ -1,5 +1,6 @@
 """Check actual transport size and quantization error, including zero tensors."""
 
+from itertools import product
 import unittest
 from unittest.mock import patch
 
@@ -39,6 +40,15 @@ class TestQuantization(unittest.TestCase):
         self.assertEqual(len(packet), block_bytes(len(delta), 2))
         delta[-3:] = torch.tensor([-3.0, 0.0, 3.0])
         self.assertTrue(torch.equal(unpack_ternary(packet, len(delta)), delta))
+
+    def test_five_trits_preserve_both_masks_and_partial_groups(self):
+        trits = torch.tensor(list(product((0., 1., -1.), repeat=5))).flatten()
+        delta = torch.cat([trits, torch.tensor([-2., 1.])])
+        packed = pack_ternary(delta, packed=True)
+        self.assertEqual(len(packed), block_bytes(len(delta), "trits"))
+        self.assertEqual(len(packed), 20 * 4 + 244)
+        original = unpack_ternary(pack_ternary(delta), len(delta))
+        self.assertTrue(torch.equal(unpack_ternary(packed, len(delta), packed=True), original))
 
     def test_low_rank_upload_keeps_surrounding_parameters_in_place(self):
         template = build_model(10).state_dict()

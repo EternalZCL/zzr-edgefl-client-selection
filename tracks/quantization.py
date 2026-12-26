@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from functools import partial
 import struct
+from typing import Literal
 
 import numpy as np
 import torch
@@ -13,6 +14,11 @@ from core.network import dense_bytes
 
 BITMAP_HEADER = struct.Struct("<4I")  # vector length, selected count, value bits, block size
 BLOCK_SIZE = 64
+BlockFormat = int | Literal["trits"]
+TRIT_WEIGHTS = np.array([1, 3, 9, 27, 81], dtype=np.uint8)
+TRIT_CODES = np.array([0, 1, -1], dtype=np.int8)[
+    (np.arange(243, dtype=np.uint8)[:, None] // TRIT_WEIGHTS) % 3
+]
 
 
 def _quantize_blocks(values: np.ndarray, limit: int) -> tuple[np.ndarray, np.ndarray]:
@@ -25,8 +31,14 @@ def _quantize_blocks(values: np.ndarray, limit: int) -> tuple[np.ndarray, np.nda
     return scales, codes
 
 
-def block_bytes(length: int, bits: int) -> int:
+def downlink_format(bits: int, pack_trits: bool) -> BlockFormat:
+    return "trits" if bits == 2 and pack_trits else bits
+
+
+def block_bytes(length: int, bits: BlockFormat) -> int:
     scales = 4 * ((length + BLOCK_SIZE - 1) // BLOCK_SIZE)
+    if bits == "trits":
+        return scales + (length + 4) // 5
     if bits in (2, 3):
         return scales + bits * ((length + 7) // 8)
     if bits == 4:
@@ -34,7 +46,7 @@ def block_bytes(length: int, bits: int) -> int:
     raise ValueError("Block encoding supports 2, 3 or 4 bits")
 
 
-def pack_ternary(delta: torch.Tensor) -> bytes:
+def pack_ternary(delta: torch.Tensor, *, packed: bool = False) -> bytes:
     length = delta.numel()
     rows = (length + BLOCK_SIZE - 1) // BLOCK_SIZE
     blocks = np.zeros((rows, BLOCK_SIZE), dtype="<f4")
@@ -49,19 +61,28 @@ def pack_ternary(delta: torch.Tensor) -> bytes:
     active = positive | negative
     count = active.sum(axis=1, dtype=np.float32)
     scales = (magnitude * active).sum(axis=1) / np.maximum(count, 1)
+    header = scales.astype("<f4", copy=False).tobytes()
+    if packed:
+        # Each base-3 digit is 0, +, or -. Five digits fit in one byte (3**5 = 243).
+        digits = np.zeros(((length + 4) // 5, 5), dtype=np.uint8)
+        digits.ravel()[:length] = active.ravel()[:length].astype(np.uint8) + negative.ravel()[:length]
+        return header + (digits @ TRIT_WEIGHTS).tobytes()
     return (
-        scales.astype("<f4", copy=False).tobytes()
+        header
         + np.packbits(positive.ravel()[:length]).tobytes()
         + np.packbits(negative.ravel()[:length]).tobytes()
     )
 
 
-def unpack_ternary(payload: bytes, length: int) -> torch.Tensor:
+def unpack_ternary(payload: bytes, length: int, *, packed: bool = False) -> torch.Tensor:
     count = (length + BLOCK_SIZE - 1) // BLOCK_SIZE
     scales = np.frombuffer(payload, "<f4", count=count)
-    masks = np.frombuffer(payload, np.uint8, offset=scales.nbytes).reshape(2, -1)
-    positive, negative = np.unpackbits(masks, axis=1, count=length)
-    codes = positive.astype(np.int8) - negative.astype(np.int8)
+    values = np.frombuffer(payload, np.uint8, offset=scales.nbytes)
+    if packed:
+        codes = TRIT_CODES[values].ravel()[:length]
+    else:
+        positive, negative = np.unpackbits(values.reshape(2, -1), axis=1, count=length)
+        codes = positive.astype(np.int8) - negative.astype(np.int8)
     return torch.from_numpy(codes * np.repeat(scales, BLOCK_SIZE)[:length])
 
 
@@ -103,12 +124,13 @@ def unpack_dense_int4(payload: bytes, length: int) -> torch.Tensor:
 
 BLOCK_CODECS = {
     2: (pack_ternary, unpack_ternary),
+    "trits": (partial(pack_ternary, packed=True), partial(unpack_ternary, packed=True)),
     3: (pack_dense_int3, unpack_dense_int3),
     4: (pack_dense_int4, unpack_dense_int4),
 }
 
 
-def roundtrip_blocks(delta: torch.Tensor, bits: int, charged_bytes: int) -> torch.Tensor:
+def roundtrip_blocks(delta: torch.Tensor, bits: BlockFormat, charged_bytes: int) -> torch.Tensor:
     pack, unpack = BLOCK_CODECS[bits]
     payload = pack(delta)
     if len(payload) != charged_bytes:
@@ -180,7 +202,7 @@ def broadcast_blocks(
     model: torch.Tensor,
     recipients: list[int],
     received: dict[int, torch.Tensor],
-    bits: int,
+    bits: BlockFormat,
     charged_bytes: int,
     target: str,
 ) -> None:

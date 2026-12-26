@@ -27,6 +27,8 @@ BUFFER_LAN4 = {**SMOOTH_BUFFER, "lan_bits": 4}
 BUFFER_LAN2 = {**SMOOTH_BUFFER, "lan_bits": 2, "lan_uplink_bits": 2}
 TERNARY_LINKS = {**SMOOTH_BUFFER, "lan_bits": 2, "cloud_downlink_bits": 2}
 LINKS_EMA = {**TERNARY_LINKS, "ema_updates": 8}
+EDGE_RANK = {**LINKS_EMA, "client_rank": 8, "lan_error_feedback": True}
+EDGE_EAGER = {**EDGE_RANK, "eager_upload": True}
 
 
 def scaled_momentum(buffer_size: int) -> dict:
@@ -103,9 +105,11 @@ COMBINED_METHODS = {
     "edge_rank4": {**LINKS_EMA, "client_rank": 4},
     "edge_rank8": {**LINKS_EMA, "client_rank": 8},
     "edge_rank4_ef": {**LINKS_EMA, "client_rank": 4, "lan_error_feedback": True},
-    "edge_rank8_ef": {**LINKS_EMA, "client_rank": 8, "lan_error_feedback": True},
+    "edge_rank8_ef": EDGE_RANK,
     "edge_eager": {**LINKS_EMA, "eager_upload": True},
-    "edge_eager_rank8": {**LINKS_EMA, "client_rank": 8, "lan_error_feedback": True, "eager_upload": True},
+    "edge_eager_rank8": EDGE_EAGER,
+    "edge_packed": {**EDGE_RANK, "pack_trits": True},
+    "edge_eager_packed": {**EDGE_EAGER, "pack_trits": True},
     "edge_cache_half": {**LINKS_EMA, "cache_strength": 0.5},
     "edge_cache_full": {**LINKS_EMA, "cache_strength": 1.0},
     "edge_visit4": fixed_visit(4),
@@ -159,6 +163,7 @@ DIRECT_METHODS = {
     "direct_rank4": {**DIRECT_SMOOTH, "client_rank": 4},
     "direct_rank8": {**DIRECT_SMOOTH, "client_rank": 8},
     "direct_rank8_ef": DIRECT_RANK,
+    "direct_packed": {**DIRECT_RANK, "pack_trits": True},
     "direct_pipeline": {**DIRECT_RANK, "pipeline": True},
     "direct_pipeline_decay": {**DIRECT_RANK, "pipeline": True, "discount_stale": True},
     "direct_polar4_full": {"clients_per_edge": 6},

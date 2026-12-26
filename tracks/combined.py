@@ -20,7 +20,7 @@ from tracks.server_direction import matrix_direction, positive_alignment
 from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
 from tracks.quantization import (
-    ClientUpload, bitmap_bytes, block_bytes, broadcast_blocks, downlink_state, pack_bitmap_topk,
+    ClientUpload, bitmap_bytes, block_bytes, broadcast_blocks, downlink_format, downlink_state, pack_bitmap_topk,
     roundtrip_int8, unpack_bitmap_topk,
 )
 
@@ -64,6 +64,7 @@ def run_combined(
     defer_edge_update: bool = False,
     lan_bits: int = 32,
     cloud_downlink_bits: int = 32,
+    pack_trits: bool = False,
     momentum_mode: str = "heavy_ball",
     rounding_only: bool = False,
     weight_batch_deltas: bool = False,
@@ -147,7 +148,8 @@ def run_combined(
     template = global_model.state_dict()
     total_params = sum(int(v.numel()) for v in template.values())
     if lan_bits in (2, 4):
-        lan_down_bytes = block_bytes(total_params, lan_bits)
+        lan_format = downlink_format(lan_bits, pack_trits)
+        lan_down_bytes = block_bytes(total_params, lan_format)
     else:
         lan_down_bytes = dense_bytes(template, 32 if rounding_only else lan_bits)
     lan_up_bytes = lan_down_bytes
@@ -159,7 +161,8 @@ def run_combined(
         )
         lan_up_bytes = client_upload.size
     if cloud_downlink_bits in (2, 4):
-        cloud_down_bytes = block_bytes(total_params, cloud_downlink_bits)
+        cloud_format = downlink_format(cloud_downlink_bits, pack_trits)
+        cloud_down_bytes = block_bytes(total_params, cloud_format)
     else:
         cloud_down_bytes = dense_bytes(template, 32 if rounding_only else cloud_downlink_bits)
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
@@ -211,7 +214,7 @@ def run_combined(
                 if lan_bits in (2, 4):
                     edge_flat = _flatten_state(edge_model)
                     broadcast_blocks(
-                        edge_flat, chosen, client_broadcasts, lan_bits, lan_down_bytes, lan_int4_target
+                        edge_flat, chosen, client_broadcasts, lan_format, lan_down_bytes, lan_int4_target
                     )
                 elif lan_bits == 8:
                     edge_flat = _flatten_state(edge_model)
@@ -377,7 +380,7 @@ def run_combined(
         global_model.load_state_dict(new_global)
         if cloud_downlink_bits in (2, 4):
             broadcast_blocks(
-                new_flat, responding, broadcasts, cloud_downlink_bits, cloud_down_bytes, cloud_int4_target
+                new_flat, responding, broadcasts, cloud_format, cloud_down_bytes, cloud_int4_target
             )
         else:
             if cloud_downlink_bits == 8:

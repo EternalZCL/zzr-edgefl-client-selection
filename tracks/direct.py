@@ -11,7 +11,7 @@ import torch
 from core.local_train import LocalTrainer
 from core.network import BudgetAccountant, SAMPLE_COUNT_BYTES
 from core.runner import RunContext
-from tracks.quantization import ClientUpload, block_bytes, broadcast_blocks
+from tracks.quantization import ClientUpload, block_bytes, broadcast_blocks, downlink_format
 from tracks.scheduling import client_batches
 from tracks.server_direction import matrix_direction
 from tracks.temporal_average import TailAverage
@@ -61,6 +61,7 @@ def run_direct(
     ctx: RunContext,
     clients_per_edge: int,
     downlink_bits: int = 4,
+    pack_trits: bool = False,
     client_rank: int | None = None,
     error_feedback: bool = False,
     pipeline: bool = False,
@@ -77,7 +78,8 @@ def run_direct(
     flat = _flatten_state(template)
     received = dict.fromkeys(clients, flat)
     velocity = torch.zeros_like(flat)
-    down_size = block_bytes(flat.numel(), downlink_bits)
+    wire = downlink_format(downlink_bits, pack_trits)
+    down_size = block_bytes(flat.numel(), wire)
     upload = ClientUpload(template, rank=client_rank, error_feedback=error_feedback)
     meter = ctx.accountant
     rngs = {cid: torch.Generator().manual_seed(ctx.seed * 1000 + cid) for cid in clients}
@@ -92,7 +94,7 @@ def run_direct(
     rounds = direct_rounds(meter, schedule, down_size, upload.size + SAMPLE_COUNT_BYTES, pipeline=pipeline)
     for selected, lag in rounds:
         # Disjoint in-flight groups bound the number of live versions by one sweep.
-        broadcast_blocks(history[-lag - 1], selected, received, downlink_bits, down_size, "delta")
+        broadcast_blocks(history[-lag - 1], selected, received, wire, down_size, "delta")
         delta_sum = torch.zeros_like(flat)
         samples = 0
         for cid in selected:

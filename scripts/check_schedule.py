@@ -26,8 +26,10 @@ def bitmap_size(params: int, k: int, bits: int) -> int:
     return 16 + (params + 7) // 8 + k * (bits // 8) + 4 * scales
 
 
-def packed_size(length: int, bits: int) -> int:
+def packed_size(length: int, bits: int, pack_trits: bool = False) -> int:
     scales = 4 * ((length + 63) // 64)
+    if bits == 2 and pack_trits:
+        return scales + (length + 4) // 5
     values = (length + 1) // 2 if bits == 4 else bits * ((length + 7) // 8)
     return scales + values
 
@@ -52,13 +54,14 @@ def replay(row: dict) -> dict:
     speeds = meter.client_multipliers
     model = build_model(cfg["model"]["num_classes"]).state_dict()
     rank = opts.get("client_rank")
+    pack_trits = opts.get("pack_trits", False)
     if row["method"] in DIRECT_METHODS:
         width = opts["clients_per_edge"]
         schedule = client_batches(
             edges, speeds, seed=seed, sampling="tier_aligned",
             clients_per_edge=width, edge_rounds_per_cloud=count // width,
         )
-        down_size = packed_size(row["num_params"], opts.get("downlink_bits", 4))
+        down_size = packed_size(row["num_params"], opts.get("downlink_bits", 4), pack_trits)
         up_size = ranked_size(model, rank) if rank else packed_size(row["num_params"], 4)
         trace = row["mechanism_trace"]
         pipeline = opts.get("pipeline", False)
@@ -95,10 +98,10 @@ def replay(row: dict) -> dict:
     params = sum(t.numel() for t in model.values())
     blocks = {bits: packed_size(params, bits) for bits in (2, 3, 4)}
     lan_bits = 32 if opts.get("rounding_only") else opts.get("lan_bits", 32)
-    lan = blocks[lan_bits] if lan_bits in blocks else dense_bytes(model, lan_bits)
+    lan = packed_size(params, lan_bits, pack_trits) if lan_bits in blocks else dense_bytes(model, lan_bits)
     down_bits = 32 if opts.get("rounding_only") else opts.get("cloud_downlink_bits", 32)
-    down = blocks[down_bits] if down_bits in blocks else dense_bytes(model, down_bits)
-    lan_upload = lan
+    down = packed_size(params, down_bits, pack_trits) if down_bits in blocks else dense_bytes(model, down_bits)
+    lan_upload = blocks[lan_bits] if lan_bits in blocks else lan
     if rank:
         lan_upload = ranked_size(model, rank)
     elif opts.get("lan_topk_ratio") is not None:
