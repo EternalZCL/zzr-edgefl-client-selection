@@ -89,6 +89,12 @@ def run_experiment(
 
     curve: list[dict[str, float]] = []
     next_eval_t = 0.0
+    initial_model = build_model(num_classes=num_classes, seed=seed)
+    curve_model = None
+    curve_data = eval_data
+    if split == "val" and run_cfg["training"].get("cuda_curve"):
+        curve_model = deepcopy(initial_model).cuda()
+        curve_data = (eval_data[0].cuda(), eval_data[1].cuda())
 
     def _checkpoint_hook(model: torch.nn.Module) -> None:
         nonlocal next_eval_t
@@ -96,7 +102,10 @@ def run_experiment(
             return
         t_now = accountant.total_time_s
         if t_now + 1e-9 >= next_eval_t:
-            metrics = evaluate_model(model, eval_data, dataset.client_class_dist, num_classes)
+            if curve_model is not None:
+                curve_model.load_state_dict(model.state_dict())
+                model = curve_model
+            metrics = evaluate_model(model, curve_data, dataset.client_class_dist, num_classes)
             curve.append(
                 {
                     "time_s": round(t_now, 2),
@@ -106,10 +115,10 @@ def run_experiment(
                     "accuracy": metrics["accuracy"],
                 }
             )
-            while next_eval_t <= t_now + 1e-9:
-                next_eval_t += eval_interval_s
+            if eval_interval_s > 0:
+                while next_eval_t <= t_now + 1e-9:
+                    next_eval_t += eval_interval_s
 
-    initial_model = build_model(num_classes=num_classes, seed=seed)
     ctx = RunContext(
         cfg=run_cfg,
         seed=seed,
@@ -132,7 +141,7 @@ def run_experiment(
         )
 
     final_metrics = evaluate_model(final_model, eval_data, dataset.client_class_dist, num_classes)
-    # Ensure final point is on the curve
+    # Always score the endpoint on the CPU, including runs with a GPU learning curve.
     if not curve or abs(curve[-1]["time_s"] - round(accountant.total_time_s, 2)) > 0.05:
         curve.append(
             {
@@ -143,6 +152,8 @@ def run_experiment(
                 "accuracy": final_metrics["accuracy"],
             }
         )
+    elif curve_model is not None:
+        curve[-1].update(macro_f1=final_metrics["macro_f1"], accuracy=final_metrics["accuracy"])
 
     # Time to reach 0.75 Macro-F1 (None if never reached)
     time_to_75 = None

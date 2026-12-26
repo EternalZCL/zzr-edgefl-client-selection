@@ -112,6 +112,8 @@ if __name__ == "__main__":
                         help="Retain the original time-based decay when capping site reports")
     parser.add_argument("--wan-mbps", type=float, nargs=2, metavar=("UP", "DOWN"),
                         help="Shared WAN uplink and downlink rates in Mbps")
+    parser.add_argument("--every-update", action="store_true", help="Evaluate at every model update")
+    parser.add_argument("--cuda-curve", action="store_true", help="Evaluate intermediate checkpoints on CUDA")
     parser.add_argument("--phase", required=True)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--jobs", type=int, default=1)
@@ -119,6 +121,12 @@ if __name__ == "__main__":
     parser.add_argument("--deterministic", action="store_true", help="Require deterministic PyTorch operations")
     args = parser.parse_args()
     cfg = load_config()
+    if args.every_update:
+        cfg["training"]["eval_interval_s"] = 0.0
+    if args.cuda_curve:
+        if args.device != "cuda":
+            parser.error("--cuda-curve requires --device cuda")
+        cfg["training"]["cuda_curve"] = True
     if args.reports is not None:
         for method in args.methods:
             size = COMBINED_METHODS.get(method, {}).get("cloud_buffer")
