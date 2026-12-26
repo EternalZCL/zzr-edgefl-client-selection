@@ -235,7 +235,7 @@ def compare_records(
             "average_from_fraction", "smooth_output", "ema_updates", "matrix_mode", "server_momentum", "momentum_mode",
             "compensate_at_uplink", "nesterov_server", "weight_batch_deltas", "cloud_int4_target", "lan_int4_target",
             "defer_edge_update", "discount_stale", "cloud_gain", "correct_frequency",
-            "prior_strength", "decay_prior", "lan_error_feedback",
+            "prior_strength", "decay_prior", "lan_error_feedback", "cache_strength",
         }
         same_slots = changed == {"client_sampling"} and {
             base_opts.get("client_sampling"), variant_opts.get("client_sampling")

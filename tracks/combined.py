@@ -81,6 +81,7 @@ def run_combined(
     sync_first_half: bool = False,
     balance_sites: bool = False,
     correct_frequency: bool = False,
+    cache_strength: float = 0.0,
     smooth_output: bool = False,
     ema_updates: float | None = None,
     prior_strength: float = 0.0,
@@ -195,6 +196,7 @@ def run_combined(
     report_budget = ctx.cfg["system"].get("report_budget") if cloud_buffer is not None else None
     reports = 0
     visits = dict.fromkeys(edge_ids, 0)
+    last_reports: dict[int, tuple[torch.Tensor, float]] = {}
     events = training_events(
         ctx.accountant, schedule, edge_ids, client_steps, edge_rounds_per_cloud,
         lan_down_bytes, lan_up_bytes + SAMPLE_COUNT_BYTES,
@@ -289,6 +291,14 @@ def run_combined(
             for eid in responding:
                 visits[eid] += 1
 
+        # Freeze the reference before incorporating any update from this group.
+        cached_mean = None
+        if cache_strength and len(last_reports) == len(edge_ids):
+            cached_mass = sum(weight for _, weight in last_reports.values())
+            cached_mean = torch.zeros_like(agg_delta)
+            for previous, weight in last_reports.values():
+                cached_mean.add_(previous, alpha=weight / cached_mass)
+
         for eid in responding:
             # The edge can subtract only the model it actually received.
             if weight_batch_deltas:
@@ -317,6 +327,11 @@ def run_combined(
             if correct_frequency and all(visits.values()):
                 gain *= reports / (len(edge_ids) * visits[eid])
             agg_delta.add_(sent, alpha=w * gain)
+            if cache_strength:
+                if cached_mean is not None:
+                    offset = cached_mean - last_reports[eid][0]
+                    agg_delta.add_(offset, alpha=w * gain * cache_strength)
+                last_reports[eid] = (sent, w)
             total_w += w
 
         avg_delta = agg_delta / max(1.0, total_w)
