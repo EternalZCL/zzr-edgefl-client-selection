@@ -18,7 +18,7 @@ from tracks.scheduling import client_batches
 from tracks.server_direction import matrix_direction, positive_alignment
 from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
-from tracks.quantization import downlink_state, roundtrip_int8
+from tracks.quantization import downlink_state, roundtrip_int4, roundtrip_int8
 
 SHORT_SYNC_OPTIONS = {"local_step_policy": "short", "decay_server_step": True}
 FULL_SYNC_OPTIONS = {**SHORT_SYNC_OPTIONS, "clients_per_edge": 6, "edge_rounds_per_cloud": 1}
@@ -53,9 +53,10 @@ def run_combined(
     compensate_at_uplink: bool = False,
     nesterov_server: bool = False,
     matrix_mode: str | None = None,
+    wan4_full_frame: bool = False,
 ) -> torch.nn.Module:
-    if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (8, 16, 32):
-        raise ValueError("Dense links support INT8, FP16 or FP32")
+    if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
+        raise ValueError("INT4 deltas are supported only over WAN, alongside INT8, FP16 or FP32")
     if momentum_mode not in ("heavy_ball", "aligned"):
         raise ValueError("momentum_mode must be heavy_ball or aligned")
     if compensate_at_uplink and (
@@ -69,8 +70,8 @@ def run_combined(
         raise ValueError("An edge may be idle in the final batch of a speed sweep")
     if rounding_only and (lan_bits != 8 or cloud_downlink_bits != 8):
         raise ValueError("rounding_only applies to the compact dense-link codec")
-    if uplink_format not in ("topk", "dense_int8"):
-        raise ValueError("uplink_format must be 'topk' or 'dense_int8'")
+    if uplink_format not in ("topk", "dense_int8", "dense_int4"):
+        raise ValueError("Unknown WAN uplink format")
     if average_from_fraction is not None and not 0 <= average_from_fraction < 1:
         raise ValueError("average_from_fraction must be in [0, 1)")
     if local_step_policy not in ("fixed", "matched_time", "short"):
@@ -108,11 +109,15 @@ def run_combined(
     total_params = sum(int(v.numel()) for v in template.values())
     lan_bytes = dense_bytes(template, 32 if rounding_only else lan_bits)
     cloud_down_bytes = dense_bytes(template, 32 if rounding_only else cloud_downlink_bits)
+    if cloud_downlink_bits == 4 and wan4_full_frame:
+        cloud_down_bytes = dense_bytes(template, 8)
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
-    wan_up_bytes = (
-        dense_bytes(template, bits=8) if uplink_format == "dense_int8"
-        else sparse_bytes(k_nonzero, total_params, value_bits=value_bits)
-    )
+    if uplink_format == "dense_int8":
+        wan_up_bytes = dense_bytes(template, 8)
+    elif uplink_format == "dense_int4" and not wan4_full_frame:
+        wan_up_bytes = dense_bytes(template, 4)
+    else:
+        wan_up_bytes = sparse_bytes(k_nonzero, total_params, value_bits=value_bits)
 
     edge_states = {eid: clone_state(template) for eid in edge_ids}
     broadcast_flat = _flatten_state(template)
@@ -198,6 +203,7 @@ def run_combined(
         old_flat = _flatten_state(old_global_state)
         agg_delta = torch.zeros(total_params, dtype=torch.float32)
         total_w = 0.0
+        int4_wall_s = 0.0
 
         for eid in edge_ids:
             # The edge can subtract only the model it actually received.
@@ -212,12 +218,19 @@ def run_combined(
                     # exactly once, leaving last round's residual untouched.
                     delta.mul_(local_steps / shortest)
                 delta = delta + edge_residuals[eid]
+            weight = edge_weights[eid]
             if uplink_format == "dense_int8":
                 sent = roundtrip_int8(delta, template, wan_up_bytes)
+            elif uplink_format == "dense_int4":
+                started = perf_counter()
+                sent, weight = roundtrip_int4(
+                    delta, template, wan_up_bytes, padded=wan4_full_frame, sample_count=int(weight)
+                )
+                int4_wall_s += perf_counter() - started
             else:
                 sent, _ = _topk_compress(delta, topk_ratio, value_bits=value_bits)
             edge_residuals[eid] = delta - sent
-            w = max(1.0, edge_weights[eid])
+            w = max(1.0, weight)
             agg_delta.add_(sent, alpha=w)
             total_w += w
 
@@ -260,12 +273,23 @@ def run_combined(
         new_global = _unflatten_like(new_flat, old_global_state)
 
         global_model.load_state_dict(new_global)
-        if cloud_downlink_bits == 8:
+        if cloud_downlink_bits == 4:
+            # Both endpoints keep the same decoded anchor. The next difference
+            # includes the previous broadcast's rounding error automatically.
+            started = perf_counter()
+            change, _ = roundtrip_int4(
+                new_flat - broadcast_flat, template, cloud_down_bytes, padded=wan4_full_frame
+            )
+            broadcast_flat = broadcast_flat + change
+            int4_wall_s += perf_counter() - started
+        elif cloud_downlink_bits == 8:
             broadcast_flat = roundtrip_int8(new_flat, template, cloud_down_bytes, fp32_wire=rounding_only)
         elif cloud_downlink_bits == 16:
             broadcast_flat = new_flat.half().float()
         else:
             broadcast_flat = new_flat
+        if diagnostics is not None and (cloud_downlink_bits == 4 or uplink_format == "dense_int4"):
+            diagnostics[-1]["int4_wall_s"] = int4_wall_s
         broadcast = _unflatten_like(broadcast_flat, template)
         for eid in edge_ids:
             edge_states[eid] = clone_state(broadcast)

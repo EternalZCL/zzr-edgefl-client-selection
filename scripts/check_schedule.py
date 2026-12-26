@@ -45,10 +45,15 @@ def replay(row: dict) -> dict:
     model = build_model(cfg["model"]["num_classes"]).state_dict()
     lan = dense_bytes(model, 32 if opts.get("rounding_only") else opts.get("lan_bits", 32))
     down = dense_bytes(model, 32 if opts.get("rounding_only") else opts.get("cloud_downlink_bits", 32))
+    padded = opts.get("wan4_full_frame", False)
+    if padded and opts.get("cloud_downlink_bits") == 4:
+        down = dense_bytes(model, 8)
     params = sum(t.numel() for t in model.values())
     k = max(1, round(params * opts.get("topk_ratio", 0.15)))
     if opts.get("uplink_format") == "dense_int8":
         upload = dense_bytes(model, 8)
+    elif opts.get("uplink_format") == "dense_int4" and not padded:
+        upload = dense_bytes(model, 4)
     else:
         upload = sparse_bytes(k, params, opts.get("value_bits", 16))
     edge_uploads = dict.fromkeys(edges, upload + SAMPLE_COUNT_BYTES)
