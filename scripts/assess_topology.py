@@ -16,17 +16,17 @@ from core.model import build_model
 from core.network import build_accountant
 from scripts.check_schedule import replay
 from scripts.summarize_study import convergence
-from tracks.topology import DIRECT, GATEWAY, plan_topology
+from tracks.topology import ROUTES, plan_topology
 
 
-def add_gateway_reference(rows: list[dict], reference: list[dict]) -> list[dict]:
+def add_gateway_reference(rows: list[dict], reference: list[dict], policy: str = "adaptive") -> list[dict]:
     """Reuse an uncapped gateway only if the entire trajectory survives the new limit."""
     cfg = rows[0]["config"]
     cap = cfg["system"]["wan_budget_bytes"]
     seeds = {r["seed"] for r in rows}
     result = list(rows)
     for row in reference:
-        if row["method"] != GATEWAY or row["seed"] not in seeds:
+        if row["method"] != ROUTES[policy][1] or row["seed"] not in seeds:
             continue
         original = row["config"]
         if "wan_budget_bytes" in original["system"]:
@@ -40,7 +40,8 @@ def add_gateway_reference(rows: list[dict], reference: list[dict]) -> list[dict]
     return result
 
 
-def assess(rows: list[dict]) -> dict:
+def assess(rows: list[dict], policy: str = "adaptive") -> dict:
+    direct, gateway = ROUTES[policy]
     cfg = rows[0]["config"]
     if cfg["training"]["eval_interval_s"] != 0:
         raise ValueError("Held-model scores require per-update validation")
@@ -62,7 +63,7 @@ def assess(rows: list[dict]) -> dict:
     for seed, pair in sorted(paired.items()):
         plan = plan_topology(
             build_accountant(cfg, edges, seed), edges, seed, template,
-            cfg["system"].get("wan_budget_bytes"), cfg["system"].get("total_budget_bytes"),
+            cfg["system"].get("wan_budget_bytes"), cfg["system"].get("total_budget_bytes"), policy=policy,
         )
         chosen = plan["chosen"]
         for method, bill in plan["forecasts"].items():
@@ -72,16 +73,16 @@ def assess(rows: list[dict]) -> dict:
         # A repeat through the adaptive entry point checks implementation parity.
         # It is not another observation for the same seed.
         selected = pair[chosen]
-        if "adaptive" in pair:
-            actual = pair["adaptive"]
+        if policy in pair:
+            actual = pair[policy]
             if actual["topology"] != plan or actual["curve"] != selected["curve"]:
                 raise ValueError(f"Adaptive trajectory mismatch for seed {seed}")
-        runs["adaptive"].append(selected)
-        best = max(pair[DIRECT]["macro_f1"], pair[GATEWAY]["macro_f1"])
+        runs[policy].append(selected)
+        best = max(pair[direct]["macro_f1"], pair[gateway]["macro_f1"])
         decisions.append({
             "seed": seed, "chosen": chosen,
-            "direct_updates": pair[DIRECT]["cloud_syncs"], "gateway_updates": pair[GATEWAY]["cloud_syncs"],
-            "direct_f1": pair[DIRECT]["macro_f1"], "gateway_f1": pair[GATEWAY]["macro_f1"],
+            "direct_updates": pair[direct]["cloud_syncs"], "gateway_updates": pair[gateway]["cloud_syncs"],
+            "direct_f1": pair[direct]["macro_f1"], "gateway_f1": pair[gateway]["macro_f1"],
             "gap_to_best": best - selected["macro_f1"],
         })
 
@@ -106,11 +107,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="+", type=Path, help="Paired validation logs grouped by WAN setting")
     parser.add_argument("--gateway-reference", type=Path, help="Replay uncapped gateway logs under the requested cap")
+    parser.add_argument("--policy", choices=ROUTES, default="adaptive")
     args = parser.parse_args()
+    methods = (*ROUTES[args.policy], args.policy)
     groups = defaultdict(list)
     for path in args.files:
         with path.open(encoding="utf-8") as stream:
-            rows = [r for r in map(json.loads, stream) if r["method"] in (DIRECT, GATEWAY, "adaptive")]
+            rows = [r for r in map(json.loads, stream) if r["method"] in methods]
         if not rows:
             parser.error(f"No topology pair in {path}")
         key = path.stem
@@ -124,8 +127,8 @@ if __name__ == "__main__":
     results = {}
     for key, rows in groups.items():
         if args.gateway_reference:
-            rows = add_gateway_reference(rows, reference)
-        results[key] = assess(rows)
+            rows = add_gateway_reference(rows, reference, args.policy)
+        results[key] = assess(rows, args.policy)
         if args.gateway_reference:
             results[key]["gateway_reference"] = str(args.gateway_reference)
     print(json.dumps(results, indent=2))

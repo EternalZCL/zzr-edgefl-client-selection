@@ -8,7 +8,7 @@ from tracks.combined import (
 )
 
 from tracks.direct import run_direct
-from tracks.topology import plan_topology
+from tracks.topology import ROUTES, plan_topology
 from tracks.track_a_hierfl import run_track_a_hierfl
 from tracks.track_b_compression import run_track_b_compression
 from tracks.track_c_antidrift import run_track_c_antidrift
@@ -186,10 +186,10 @@ DIRECT_METHODS = {
 }
 
 
-def run_adaptive(ctx, *, decision=None, diagnostics=None):
+def run_adaptive(ctx, *, policy="adaptive", decision=None, diagnostics=None):
     plan = plan_topology(
         ctx.accountant, ctx.edge_clients, ctx.seed, ctx.initial_model.state_dict(),
-        ctx.cfg["system"].get("wan_budget_bytes"), ctx.cfg["system"].get("total_budget_bytes"),
+        ctx.cfg["system"].get("wan_budget_bytes"), ctx.cfg["system"].get("total_budget_bytes"), policy=policy,
     )
     if decision is not None:
         decision.update(plan)
@@ -197,7 +197,7 @@ def run_adaptive(ctx, *, decision=None, diagnostics=None):
 
 
 TRACKS = {
-    "adaptive": run_adaptive,
+    **{policy: partial(run_adaptive, policy=policy) for policy in ROUTES},
     **{name: partial(run_direct, **options) for name, options in DIRECT_METHODS.items()},
     "track_a_hierfl": run_track_a_hierfl,
     "track_b_compression": run_track_b_compression,

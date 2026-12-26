@@ -5,21 +5,26 @@ from dataclasses import replace
 from core.network import BudgetAccountant, SAMPLE_COUNT_BYTES
 from tracks.direct import direct_rounds
 from tracks.edge_events import training_events
-from tracks.quantization import LowRankUpload, bitmap_bytes, block_bytes
+from tracks.quantization import LowRankUpload, bitmap_bytes, block_bytes, downlink_format
 from tracks.scheduling import client_batches, local_step_counts
 
 
 DIRECT = "direct_pipeline_decay"
 GATEWAY = "edge_rank8_ef"
+ROUTES = {
+    "adaptive": (DIRECT, GATEWAY),
+    "adaptive_packed": ("direct_pipeline_packed", "edge_packed"),
+}
 
 
 def plan_topology(
     meter: BudgetAccountant, edges: dict[int, list[int]], seed: int, template: dict,
-    wan_budget_bytes: int | None = None, total_budget_bytes: int | None = None,
+    wan_budget_bytes: int | None = None, total_budget_bytes: int | None = None, *, policy: str = "adaptive",
 ) -> dict:
     """Forecast both complete schedules on private clocks. Break ties by WAN volume."""
     n = sum(t.numel() for t in template.values())
-    down = block_bytes(n, 2)
+    direct_name, gateway_name = ROUTES[policy]
+    down = block_bytes(n, downlink_format(2, policy == "adaptive_packed"))
     up = LowRankUpload(template, 8).size + SAMPLE_COUNT_BYTES
     backhaul = bitmap_bytes(n, round(n * 0.15), 8) + SAMPLE_COUNT_BYTES
     steps = local_step_counts(meter, 10, "short")
@@ -44,6 +49,6 @@ def plan_topology(
     ):
         pass
 
-    forecasts = {DIRECT: direct.summary(), GATEWAY: gateway.summary()}
+    forecasts = {direct_name: direct.summary(), gateway_name: gateway.summary()}
     chosen = max(forecasts, key=lambda name: (forecasts[name]["cloud_syncs"], -forecasts[name]["wan_mb"]))
     return {"chosen": chosen, "forecasts": forecasts}

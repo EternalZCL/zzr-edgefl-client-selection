@@ -18,7 +18,7 @@ from tracks import COMBINED_METHODS, DIRECT_METHODS
 from tracks.direct import direct_rounds
 from tracks.edge_events import training_events
 from tracks.scheduling import client_batches
-from tracks.topology import plan_topology
+from tracks.topology import ROUTES, plan_topology
 
 
 def bitmap_size(params: int, k: int, bits: int) -> int:
@@ -66,8 +66,8 @@ def replay(row: dict) -> dict:
         if total_budget is not None and meter.total_bytes > total_budget:
             raise ValueError(f"Total traffic cap exceeded for {method}, seed {seed}")
 
-    if method == "adaptive":
-        plan = plan_topology(meter, edges, seed, model, wan_budget, total_budget)
+    if method in ROUTES:
+        plan = plan_topology(meter, edges, seed, model, wan_budget, total_budget, policy=method)
         method = plan["chosen"]
         if plan != row["topology"] or opts != (DIRECT_METHODS | COMBINED_METHODS)[method]:
             raise ValueError(f"Topology decision mismatch for seed {seed}")

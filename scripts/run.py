@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
 from baselines import BASELINES, run_local_only_reference
 from core.runner import load_config, run_experiment
 from tracks import COMBINED_METHODS, DIRECT_METHODS, TRACKS
+from tracks.topology import ROUTES
 
 STUDY_METHODS = {**COMBINED_METHODS, **DIRECT_METHODS}
 
@@ -56,7 +57,7 @@ def check_seeds(cfg: dict, seeds: list[int], split: str) -> None:
 
 def run_method(method: str, cfg: dict, seed: int, split: str, *, diagnostics: bool = False) -> dict:
     limited = "wan_budget_bytes" in cfg["system"] or "total_budget_bytes" in cfg["system"]
-    if limited and method != "adaptive" and method not in DIRECT_METHODS:
+    if limited and method not in ROUTES and method not in DIRECT_METHODS:
         if not COMBINED_METHODS.get(method, {}).get("cloud_buffer"):
             raise ValueError("Traffic caps require direct, buffered gateway or adaptive training")
     trace = []
@@ -66,7 +67,7 @@ def run_method(method: str, cfg: dict, seed: int, split: str, *, diagnostics: bo
         record["config"] = cfg
     else:
         fn = ALL_METHODS[method]
-        if method == "adaptive":
+        if method in ROUTES:
             fn = partial(fn, decision=decision, diagnostics=trace if diagnostics else None)
         elif diagnostics and method in STUDY_METHODS:
             fn = partial(fn, diagnostics=trace)
