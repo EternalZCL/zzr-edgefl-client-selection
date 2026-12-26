@@ -17,15 +17,21 @@ sys.path.insert(0, str(ROOT))
 
 from core.model import build_model
 from core.runner import load_config
-from scripts.run import run_method
+from scripts.run import add_wan_options, check_seeds, configure_wan, run_method
 from tracks.quantization import ClientUpload, LowRankUpload, pack_bitmap_topk, unpack_bitmap_topk
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--gateway", action="store_true", help="Compare gateway Top-15% with low-rank uploads")
+    parser.add_argument("--gateway", nargs="?", const="edge_eager_rank8",
+                        choices=("edge_eager_rank8", "edge_packed_k2"),
+                        help="Compare gateway Top-15% with low-rank uploads on a fixed training path")
+    parser.add_argument("--seed", type=int, default=437)
+    add_wan_options(parser)
     args = parser.parse_args()
     cfg = load_config()
+    check_seeds(cfg, [args.seed], "val")
+    configure_wan(cfg, args, parser)
     cfg.update(device="cuda", deterministic=True)
     cfg["training"].update(cuda_curve=True, eval_interval_s=0.0)
     template = build_model().state_dict()
@@ -76,10 +82,10 @@ def main() -> None:
 
     if args.gateway:
         with patch("tracks.combined.pack_bitmap_topk", profile_gateway):
-            run = run_method("edge_eager_rank8", cfg, 437, "val")
+            run = run_method(args.gateway, cfg, args.seed, "val")
     else:
         with patch.object(ClientUpload, "transmit", profile_client):
-            run = run_method("edge_links_ema8", cfg, 437, "val")
+            run = run_method("edge_links_ema8", cfg, args.seed, "val")
 
     timing = {}
     for name in (f"{reference}_ms", "rank4_ms", "rank8_ms"):
