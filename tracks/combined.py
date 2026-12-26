@@ -94,7 +94,7 @@ def run_combined(
         raise ValueError("momentum_mode must be heavy_ball or aligned")
     if compensate_at_uplink and (
         local_step_policy != "short" or lan_bits != 8
-        or weight_batch_deltas or defer_edge_update
+        or defer_edge_update
     ):
         raise ValueError("Uplink compensation requires equal short steps and sequential compact updates")
     if weight_batch_deltas and defer_edge_update:
@@ -259,14 +259,12 @@ def run_combined(
             if weight_batch_deltas:
                 # Preserve the scale of a sum of sequential batch updates.
                 delta = weighted_deltas[eid] * (edge_rounds_per_cloud / edge_weights[eid])
-                delta = delta + edge_residuals[eid]
             else:
                 delta = _flatten_state(edge_states[eid]) - broadcasts[eid]
-                if compensate_at_uplink:
-                    # Short steps are equal across clients. Rescale this sweep
-                    # exactly once, leaving last round's residual untouched.
-                    delta.mul_(local_steps / shortest)
-                delta = delta + edge_residuals[eid]
+            if compensate_at_uplink:
+                # Scale the current sweep once, leaving the previous residual untouched.
+                delta.mul_(local_steps / shortest)
+            delta = delta + edge_residuals[eid]
             if uplink_format == "dense_int8":
                 sent = roundtrip_int8(delta, template, wan_up_bytes)
             elif uplink_format == "bitmap":
