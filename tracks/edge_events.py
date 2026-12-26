@@ -1,0 +1,80 @@
+"""Drive the same training code from global rounds or independent site clocks."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from heapq import heappop, heappush
+from itertools import count, tee
+
+from core.network import BudgetAccountant
+
+
+def training_events(
+    meter: BudgetAccountant, schedule, edges: list[int], steps: dict[int, int],
+    rounds: int, lan_down: int, lan_up: int, wan_down: int, wan_up: int,
+    buffer_size: int | None,
+):
+    """Yield (local batch index, participants by edge, responding edge IDs)."""
+    if buffer_size is None:
+        while True:
+            for batch in range(rounds):
+                selected = next(schedule)
+                work = {c: steps[c] for group in selected.values() for c in group}
+                if not meter.charge_edge_round(work, lan_down, dict.fromkeys(work, lan_up)):
+                    return
+                yield batch, selected, []
+            if not meter.charge_edge_to_cloud_sync(edges, wan_down, dict.fromkeys(edges, wan_up)):
+                return
+            yield None, {}, edges
+
+    if not 1 <= buffer_size <= len(edges):
+        raise ValueError("Buffer size must be between one and the number of sites")
+    # Each site's nth batch matches its nth synchronous batch, regardless of arrival order.
+    streams = dict(zip(edges, tee(schedule, len(edges))))
+    empty = replace(meter, client_participations={})
+    events = []
+    serial = count()
+
+    def launch_local(eid, batch):
+        clients = next(streams[eid])[eid]
+        cost = replace(empty, client_participations={})
+        work = {c: steps[c] for c in clients}
+        if not cost.charge_edge_round(work, lan_down, dict.fromkeys(work, lan_up)):
+            return
+        end = meter.total_time_s + cost.total_time_s
+        if end <= meter.time_budget_s + 1e-9:
+            heappush(events, (end, next(serial), cost, batch, {eid: clients}, []))
+
+    for eid in edges:
+        launch_local(eid, 0)
+    waiting = []
+    up_free = down_free = 0.0
+    while events:
+        end, _, cost, batch, selected, responding = heappop(events)
+        meter.record_completion(cost, end)
+        yield batch, selected, responding
+
+        if responding:
+            for eid in responding:
+                launch_local(eid, 0)
+            continue
+        eid = next(iter(selected))
+        if batch + 1 < rounds:
+            launch_local(eid, batch + 1)
+            continue
+        waiting.append(eid)
+        if len(waiting) < buffer_size:
+            continue
+
+        group, waiting = sorted(waiting), []
+        cost = replace(empty, client_participations={})
+        if not cost.charge_edge_to_cloud_sync(group, wan_down, dict.fromkeys(group, wan_up)):
+            continue
+        # FIFO on each shared direction. Propagation does not occupy the wire.
+        up_wire = buffer_size * wan_up * 8 / (meter.wan_uplink_mbps * 1e6)
+        down_wire = buffer_size * wan_down * 8 / (meter.wan_downlink_mbps * 1e6)
+        up_free = max(end, up_free) + up_wire
+        down_free = max(up_free + meter.wan_rtt_s, down_free) + down_wire
+        returned = down_free + meter.wan_rtt_s
+        if returned <= meter.time_budget_s + 1e-9:
+            heappush(events, (returned, next(serial), cost, None, {}, group))

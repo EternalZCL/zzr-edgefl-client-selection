@@ -19,6 +19,7 @@ POLAR_BITMAP8 = {**ALIGNED_POLAR_OPTIONS, "uplink_format": "bitmap", "value_bits
 POLAR_LAN_INT4 = {**POLAR_BITMAP8, "lan_int4_uplink": True}
 POLAR_DELTA4 = {**POLAR_LAN_INT4, "cloud_downlink_bits": 4}
 PARALLEL_DELTA4 = {**POLAR_DELTA4, **FULL_SYNC_OPTIONS}
+UPLINK_SCALE = {**POLAR_DELTA4, "compensate_at_uplink": True}
 
 COMBINED_METHODS = {
     "combined": {},
@@ -63,7 +64,10 @@ COMBINED_METHODS = {
     "aligned_polar_model4": {**POLAR_DELTA4, "cloud_int4_target": "model"},
     "flexible_delta4": {**POLAR_DELTA4, "client_sampling": "tier_flexible"},
     "deferred_delta4": {**POLAR_DELTA4, "defer_edge_update": True},
-    "uplink_scale_delta4": {**POLAR_DELTA4, "compensate_at_uplink": True},
+    "uplink_scale_delta4": UPLINK_SCALE,
+    "edge_buffer4": {**UPLINK_SCALE, "cloud_buffer": 4},
+    "edge_buffer2": {**UPLINK_SCALE, "cloud_buffer": 2},
+    "edge_async": {**UPLINK_SCALE, "cloud_buffer": 1},
     "parallel_delta4": PARALLEL_DELTA4,
     "parallel_delta4_long": {**PARALLEL_DELTA4, "local_step_policy": "fixed"},
     "aligned_root": {**ALIGNED_OPTIONS, "matrix_mode": "root"},

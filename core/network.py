@@ -223,6 +223,22 @@ class BudgetAccountant:
         self.cloud_syncs += 1
         return True
 
+    def record_completion(self, event: BudgetAccountant, finished_at: float) -> None:
+        """Merge one independently charged event on a clock with overlapping work."""
+        if not self.total_time_s <= finished_at <= self.time_budget_s + 1e-9:
+            raise ValueError("Event completion outside the remaining simulation window")
+        self.total_time_s = finished_at
+        self.compute_time_s += event.compute_time_s
+        self.lan_comm_time_s += event.lan_comm_time_s
+        self.wan_comm_time_s += event.wan_comm_time_s
+        self.lan_bytes += event.lan_bytes
+        self.wan_bytes += event.wan_bytes
+        self.edge_rounds += event.edge_rounds
+        self.cloud_syncs += event.cloud_syncs
+        self.total_local_steps += event.total_local_steps
+        for cid, visits in event.client_participations.items():
+            self.client_participations[cid] = self.client_participations.get(cid, 0) + visits
+
     def summary(self) -> dict[str, float | int]:
         return {
             "total_time_s": round(self.total_time_s, 3),

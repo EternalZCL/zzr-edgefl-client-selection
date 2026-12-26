@@ -14,6 +14,7 @@ from core.local_train import LocalTrainer, weighted_average
 from core.model import build_model, clone_state
 from core.network import SAMPLE_COUNT_BYTES, dense_bytes, sparse_bytes
 from core.runner import RunContext
+from tracks.edge_events import training_events
 from tracks.scheduling import client_batches
 from tracks.server_direction import matrix_direction, positive_alignment
 from tracks.temporal_average import TailAverage
@@ -59,6 +60,7 @@ def run_combined(
     lan_topk_ratio: float | None = None,
     lan_int4_uplink: bool = False,
     cloud_int4_target: str = "delta",
+    cloud_buffer: int | None = None,
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
         raise ValueError("Downlinks support INT8, FP16 or FP32, plus block INT4 on the cloud link")
@@ -138,7 +140,9 @@ def run_combined(
         wan_up_bytes = sparse_bytes(k_nonzero, total_params, value_bits=value_bits)
 
     edge_states = {eid: clone_state(template) for eid in edge_ids}
-    broadcast_flat = _flatten_state(template)
+    initial_flat = _flatten_state(template)
+    broadcasts = dict.fromkeys(edge_ids, initial_flat)
+    versions = dict.fromkeys(edge_ids, 0)
     edge_residuals = {eid: torch.zeros(total_params, dtype=torch.float32) for eid in edge_ids}
     server_velocity = torch.zeros(total_params, dtype=torch.float32)
     output_model = global_model
@@ -147,26 +151,20 @@ def run_combined(
         average = TailAverage(global_model, average_from_fraction * ctx.accountant.time_budget_s)
     ctx.record_checkpoint(global_model)
 
-    while True:
-        edge_weights = {eid: 0.0 for eid in edge_ids}
-        if weight_batch_deltas:
-            weighted_deltas = {eid: torch.zeros_like(broadcast_flat) for eid in edge_ids}
-        cycle_clients = set()
-        pending = {eid: [] for eid in edge_ids}
-        for batch in range(edge_rounds_per_cloud):
-            steps_map: dict[int, int] = {}
-            up_bytes: dict[int, int] = {}
-            selected_by_edge = next(schedule)
-            for chosen in selected_by_edge.values():
-                cycle_clients.update(chosen)
-                for cid in chosen:
-                    steps_map[cid] = client_steps[cid]
-                    up_bytes[cid] = lan_up_bytes + SAMPLE_COUNT_BYTES
-
-            if not ctx.accountant.charge_edge_round(steps_map, lan_down_bytes, up_bytes):
-                return output_model
-
+    edge_weights = dict.fromkeys(edge_ids, 0.0)
+    participants = {eid: set() for eid in edge_ids}
+    pending = {eid: [] for eid in edge_ids}
+    if weight_batch_deltas:
+        weighted_deltas = {eid: torch.zeros_like(initial_flat) for eid in edge_ids}
+    events = training_events(
+        ctx.accountant, schedule, edge_ids, client_steps, edge_rounds_per_cloud,
+        lan_down_bytes, lan_up_bytes + SAMPLE_COUNT_BYTES,
+        cloud_down_bytes, wan_up_bytes + SAMPLE_COUNT_BYTES, cloud_buffer,
+    )
+    for batch, selected_by_edge, responding in events:
+        if selected_by_edge:
             for eid, chosen in selected_by_edge.items():
+                participants[eid].update(chosen)
                 edge_model = edge_states[eid]
                 if lan_bits == 8:
                     received = roundtrip_int8(
@@ -176,7 +174,7 @@ def run_combined(
                 else:
                     anchor = downlink_state(edge_model, lan_bits)
                 for cid in chosen:
-                    st = trainer.train(anchor, ctx.client_train[cid], steps_map[cid], client_rngs[cid])
+                    st = trainer.train(anchor, ctx.client_train[cid], client_steps[cid], client_rngs[cid])
                     if lan_bits == 8:
                         # The client sees only the decoded LAN model. The edge
                         # adds the paid, decoded delta to its own unrounded state.
@@ -187,12 +185,12 @@ def run_combined(
                             decoded = roundtrip_int4(delta, lan_up_bytes)
                         else:
                             decoded = roundtrip_int8(delta, template, lan_up_bytes, fp32_wire=rounding_only)
-                        scale = 1.0 if compensate_at_uplink else local_steps / steps_map[cid]
+                        scale = 1.0 if compensate_at_uplink else local_steps / client_steps[cid]
                         st = _unflatten_like(_flatten_state(edge_model) + scale * decoded, template)
                     else:
                         st = downlink_state(st, lan_bits)
-                        if steps_map[cid] != local_steps:
-                            scale = local_steps / steps_map[cid]
+                        if client_steps[cid] != local_steps:
+                            scale = local_steps / client_steps[cid]
                             st = {
                                 name: anchor[name] + scale * (value - anchor[name])
                                 for name, value in st.items()
@@ -215,26 +213,21 @@ def run_combined(
                     change = _flatten_state(edge_states[eid]) - _flatten_state(edge_model)
                     weighted_deltas[eid].add_(change, alpha=sum(weights))
                 pending[eid].clear()
-
-        # Compressed Edge -> Cloud WAN sync + Error Feedback + Server Momentum
-        if not ctx.accountant.charge_edge_to_cloud_sync(
-            edge_ids, cloud_down_bytes, dict.fromkeys(edge_ids, wan_up_bytes + SAMPLE_COUNT_BYTES)
-        ):
-            break
+            continue
 
         old_global_state = clone_state(global_model.state_dict())
         old_flat = _flatten_state(old_global_state)
         agg_delta = torch.zeros(total_params, dtype=torch.float32)
         total_w = 0.0
 
-        for eid in edge_ids:
+        for eid in responding:
             # The edge can subtract only the model it actually received.
             if weight_batch_deltas:
                 # Preserve the scale of a sum of sequential batch updates.
                 delta = weighted_deltas[eid] * (edge_rounds_per_cloud / edge_weights[eid])
                 delta = delta + edge_residuals[eid]
             else:
-                delta = _flatten_state(edge_states[eid]) - broadcast_flat
+                delta = _flatten_state(edge_states[eid]) - broadcasts[eid]
                 if compensate_at_uplink:
                     # Short steps are equal across clients. Rescale this sweep
                     # exactly once, leaving last round's residual untouched.
@@ -263,7 +256,7 @@ def run_combined(
             diagnostics.append({
                 "cloud_sync": ctx.accountant.cloud_syncs,
                 "time_s": ctx.accountant.total_time_s,
-                "unique_clients": len(cycle_clients),
+                "unique_clients": sum(len(participants[e]) for e in responding),
                 "local_steps_so_far": ctx.accountant.total_local_steps,
                 "lan_bytes_so_far": ctx.accountant.lan_bytes,
                 "wan_bytes_so_far": ctx.accountant.wan_bytes,
@@ -271,6 +264,11 @@ def run_combined(
                 "velocity_norm": velocity_norm,
                 "delta_velocity_cosine": cosine,
             })
+            if cloud_buffer is not None:
+                diagnostics[-1]["responding_edges"] = responding
+                diagnostics[-1]["version_lags"] = [
+                    ctx.accountant.cloud_syncs - 1 - versions[e] for e in responding
+                ]
         momentum = server_momentum
         if momentum_mode == "aligned":
             momentum *= positive_alignment(server_velocity, avg_delta)
@@ -291,21 +289,33 @@ def run_combined(
         new_global = _unflatten_like(new_flat, old_global_state)
 
         global_model.load_state_dict(new_global)
-        if cloud_downlink_bits == 4 and cloud_int4_target == "model":
-            broadcast_flat = roundtrip_int4(new_flat, cloud_down_bytes)
-        elif cloud_downlink_bits == 4:
-            # Edges cache the last decoded broadcast, not the cloud's FP32 master.
-            change = roundtrip_int4(new_flat - broadcast_flat, cloud_down_bytes)
-            broadcast_flat = broadcast_flat + change
-        elif cloud_downlink_bits == 8:
-            broadcast_flat = roundtrip_int8(new_flat, template, cloud_down_bytes, fp32_wire=rounding_only)
-        elif cloud_downlink_bits == 16:
-            broadcast_flat = new_flat.half().float()
+        if cloud_downlink_bits == 4 and cloud_int4_target == "delta" and cloud_buffer is not None:
+            # Only the responding sites receive this version. Their anchors can differ.
+            for eid in responding:
+                change = roundtrip_int4(new_flat - broadcasts[eid], cloud_down_bytes)
+                broadcasts[eid] = broadcasts[eid] + change
         else:
-            broadcast_flat = new_flat
-        broadcast = _unflatten_like(broadcast_flat, template)
-        for eid in edge_ids:
-            edge_states[eid] = clone_state(broadcast)
+            if cloud_downlink_bits == 4 and cloud_int4_target == "delta":
+                anchor_flat = broadcasts[responding[0]]
+                received = anchor_flat + roundtrip_int4(new_flat - anchor_flat, cloud_down_bytes)
+            elif cloud_downlink_bits == 4:
+                received = roundtrip_int4(new_flat, cloud_down_bytes)
+            elif cloud_downlink_bits == 8:
+                received = roundtrip_int8(new_flat, template, cloud_down_bytes, fp32_wire=rounding_only)
+            elif cloud_downlink_bits == 16:
+                received = new_flat.half().float()
+            else:
+                received = new_flat
+            for eid in responding:
+                broadcasts[eid] = received
+        for eid in responding:
+            if cloud_buffer is not None:
+                versions[eid] = ctx.accountant.cloud_syncs
+            edge_states[eid] = clone_state(_unflatten_like(broadcasts[eid], template))
+            participants[eid].clear()
+            edge_weights[eid] = 0.0
+            if weight_batch_deltas:
+                weighted_deltas[eid].zero_()
 
         if average is not None:
             output_model = average.observe(global_model, ctx.accountant.total_time_s)
