@@ -43,11 +43,13 @@ def replay(row: dict) -> dict:
     dense = dense_bytes(model, 8 if compact else 32)
     params = sum(t.numel() for t in model.values())
     k = max(1, round(params * opts.get("topk_ratio", 0.15)))
-    down = dense_bytes(model, 4) if opts.get("downlink_delta4") else dense
+    padded = opts.get("wan4_full_frame", False)
+    down = dense_bytes(model, 4) if opts.get("downlink_delta4") and not padded else dense
+    sparse = sparse_bytes(k, params, opts.get("value_bits", 16))
     up = {
-        "topk": sparse_bytes(k, params, opts.get("value_bits", 16)),
+        "topk": sparse,
         "dense_int8": dense_bytes(model, 8),
-        "dense_int4": dense_bytes(model, 4),
+        "dense_int4": sparse if padded else dense_bytes(model, 4),
     }[opts.get("uplink_format", "topk")]
 
     slow_batches = 0

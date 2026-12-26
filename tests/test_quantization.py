@@ -24,6 +24,10 @@ class TestDenseInt4(unittest.TestCase):
         self.assertEqual(len(payload), dense_bytes(template, 4))
         self.assertEqual(payload[24:], bytes([0x70, 0x59, 0xEB, 0x77, 0x07]))
         torch.testing.assert_close(unpack_dense_int4(payload, template), x)
+        frame = pack_dense_int4(x, template, frame_bytes=len(payload) + 11)
+        self.assertEqual(frame, payload + bytes(11))
+        with self.assertRaises(ValueError):
+            pack_dense_int4(x, template, frame_bytes=len(payload) - 1)
 
 
 class TestDenseInt8(unittest.TestCase):

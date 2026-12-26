@@ -46,11 +46,15 @@ def _roundtrip_int8(
     return decoded
 
 
-def _roundtrip_int4(vector: torch.Tensor, template: dict, charged_bytes: int) -> torch.Tensor:
-    payload = pack_dense_int4(vector, template)
+def _roundtrip_int4(
+    vector: torch.Tensor, template: dict, charged_bytes: int, *, full_frame: bool
+) -> torch.Tensor:
+    payload = pack_dense_int4(vector, template, frame_bytes=charged_bytes if full_frame else None)
     if len(payload) != charged_bytes:
         raise RuntimeError("Encoded bytes differ from charged bytes")
-    return unpack_dense_int4(payload, template)
+    # The receiver knows the packed content length from the model shape.
+    content_size = dense_bytes(template, bits=4) if full_frame else charged_bytes
+    return unpack_dense_int4(payload[:content_size], template)
 
 
 def run_combined(
@@ -76,6 +80,7 @@ def run_combined(
     nesterov_server: bool = False,
     matrix_mode: str | None = None,
     downlink_delta4: bool = False,
+    wan4_full_frame: bool = False,
 ) -> torch.nn.Module:
     if compensate_at_uplink and (
         local_step_policy != "short" or not compact_dense_links
@@ -135,8 +140,10 @@ def run_combined(
         return _roundtrip_int8(vector, template, dense_model_bytes, fp32_wire=rounding_only)
 
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
-    wan_down_bytes = dense_bytes(template, bits=4) if downlink_delta4 else dense_model_bytes
-    if uplink_format == "topk":
+    wan_down_bytes = dense_model_bytes
+    if downlink_delta4 and not wan4_full_frame:
+        wan_down_bytes = dense_bytes(template, bits=4)
+    if uplink_format == "topk" or (uplink_format == "dense_int4" and wan4_full_frame):
         wan_up_bytes = sparse_bytes(k_nonzero, total_params, value_bits=value_bits)
     else:
         wan_up_bytes = dense_bytes(template, bits=4 if uplink_format == "dense_int4" else 8)
@@ -251,7 +258,7 @@ def run_combined(
                 sent = _roundtrip_int8(delta, template, wan_up_bytes)
             elif uplink_format == "dense_int4":
                 started = perf_counter()
-                sent = _roundtrip_int4(delta, template, wan_up_bytes)
+                sent = _roundtrip_int4(delta, template, wan_up_bytes, full_frame=wan4_full_frame)
                 int4_wall_s += perf_counter() - started
             else:
                 sent, _ = _topk_compress(delta, topk_ratio, value_bits=value_bits)
@@ -300,7 +307,9 @@ def run_combined(
             # Both endpoints know the previous decoded broadcast. Subtracting
             # that anchor also carries forward the last downlink's rounding error.
             started = perf_counter()
-            change = _roundtrip_int4(new_flat - broadcast_flat, template, wan_down_bytes)
+            change = _roundtrip_int4(
+                new_flat - broadcast_flat, template, wan_down_bytes, full_frame=wan4_full_frame
+            )
             broadcast_flat = broadcast_flat + change
             int4_wall_s += perf_counter() - started
         else:

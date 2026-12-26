@@ -13,7 +13,9 @@ _INT4_CUTS = np.arange(7, dtype=np.float32)
 _INT4_CUTS = (_INT4_CUTS ** 2 + (_INT4_CUTS + 1) ** 2) / 2
 
 
-def pack_dense_int4(vector: torch.Tensor, template: dict[str, torch.Tensor]) -> bytes:
+def pack_dense_int4(
+    vector: torch.Tensor, template: dict[str, torch.Tensor], *, frame_bytes: int | None = None
+) -> bytes:
     """Concentrate the 15 symmetric levels near zero for long-tailed deltas."""
     header = bytearray()
     codes = np.zeros(vector.numel() + vector.numel() % 2, dtype=np.uint8)
@@ -29,7 +31,12 @@ def pack_dense_int4(vector: torch.Tensor, template: dict[str, torch.Tensor]) -> 
         offset = stop
     # Pair adjacent codes across tensor boundaries, padding only the last byte.
     packed = codes[::2] | (codes[1::2] << 4)
-    return bytes(header) + packed.tobytes()
+    payload = bytes(header) + packed.tobytes()
+    if frame_bytes is None:
+        return payload
+    if len(payload) > frame_bytes:
+        raise ValueError("Reference frame is too small for this int4 payload")
+    return payload.ljust(frame_bytes, b"\x00")
 
 
 def unpack_dense_int4(payload: bytes, template: dict[str, torch.Tensor]) -> torch.Tensor:

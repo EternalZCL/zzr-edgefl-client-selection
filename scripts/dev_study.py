@@ -53,6 +53,11 @@ VARIANTS = {
     "polar_up4": {**ALIGNED_POLAR_OPTIONS, "uplink_format": "dense_int4"},
     "polar_down4": {**ALIGNED_POLAR_OPTIONS, "downlink_delta4": True},
     "polar_wan4": {**ALIGNED_POLAR_OPTIONS, "uplink_format": "dense_int4", "downlink_delta4": True},
+    "polar_up4_frame": {**ALIGNED_POLAR_OPTIONS, "uplink_format": "dense_int4", "wan4_full_frame": True},
+    "polar_wan4_frame": {
+        **ALIGNED_POLAR_OPTIONS, "uplink_format": "dense_int4",
+        "downlink_delta4": True, "wan4_full_frame": True,
+    },
     "compact_flexible": FLEXIBLE_OPTIONS,
     "aligned_mass": {**ALIGNED_OPTIONS, "weight_batch_deltas": True},
     "cycle_mass": {**COMPACT_CYCLE_OPTIONS, "weight_batch_deltas": True},

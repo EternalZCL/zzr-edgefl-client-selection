@@ -140,6 +140,8 @@ def summarize(
             if all(r["method_kwargs"].get("matrix_mode") for _, r in selected):
                 result["direction_diagnostics"] = direction_diagnostics(selected)
             matched_schedule = (baseline_method, method) in {
+                ("aligned_polar", "polar_up4_frame"),
+                ("aligned_polar", "polar_wan4_frame"),
                 ("compact_aligned", "compact_flexible"),
                 ("compact_aligned", "aligned_mass"),
                 ("compact_aligned", "aligned_raw_anchor"),
@@ -191,6 +193,8 @@ def summarize(
             if (baseline_method, method) in {
                 ("short_deferred", "short_parallel"),
                 ("short_rounded_cycle", "short_compact_cycle"),
+                ("polar_up4_frame", "polar_up4"),
+                ("polar_wan4_frame", "polar_wan4"),
             }:
                 # Under the same anchor, check alignment before either run starts decay.
                 same_fields = [
@@ -199,6 +203,9 @@ def summarize(
                 ]
                 if baseline_method == "short_deferred":
                     same_fields.extend(["lan_bytes_so_far", "wan_bytes_so_far"])
+                if baseline_method in ("polar_up4_frame", "polar_wan4_frame"):
+                    same_fields.extend(["lan_bytes_so_far", "top_energy_before", "top_energy_after",
+                                        "direction_norm_ratio"])
                 prefix_lengths = []
                 for base, candidate in selected:
                     prefix = 0
