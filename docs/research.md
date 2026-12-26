@@ -28,6 +28,8 @@
 
 [Server Averaging](https://arxiv.org/abs/2103.11619) 研究了多个历史模型的周期平均，[Morales-Brotons 等](https://arxiv.org/abs/2411.18704) 分析了权重指数移动平均对学习动态的影响。这里利用预测和训练可以分开这一点。云端只需要多保留一个模型，就能比较不同平滑窗口对中途预测的影响。窗口太短会保留部分站点轮换造成的波动，太长又会使预测跟不上训练。
 
+[CA²FL](https://proceedings.iclr.cc/paper_files/paper/2024/hash/464c70add1e8119c4301de4e1dde17b4-Abstract-Conference.html) 用最近更新做异步校正，[FedStale](https://arxiv.org/abs/2405.04171) 研究参与不均下新旧更新的混合权重。这里在网关层比较原更新、半量校正、全量校正。缓存保留的是已经过稀疏量化的站点增量，时间延迟和量化误差都会进入下一次校正。[默认条件对照](evaluation.md#已上传增量的缓存校正)中收益不稳定。
+
 ### 终端类别分布偏斜
 
 [Zhang 等的 FedLC](https://proceedings.mlr.press/v162/zhang22p.html) 和 [Legate 等的重加权交叉熵](https://proceedings.mlr.press/v232/legate23a.html) 都关注本地类别不完整时训练目标的偏移。这里借鉴 [Menon 等的对数先验调整](https://arxiv.org/abs/2007.07314)，只在客户端训练时给分类分数加平滑类别频率的对数，考察其能否缓解标签偏斜。另按客户端已付费上报的样本数校正批间贡献，单独评估数量差异。两者的作用对象分别是训练损失和增量权重。

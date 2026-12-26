@@ -304,6 +304,27 @@ $dense = @("--every-update", "--cuda-curve", "--seeds", "437,438,439,440")
 & $gpu scripts/check_schedule.py --pattern gpu_smooth437.jsonl
 & $gpu scripts/summarize_study.py --pattern gpu_dense437.jsonl gpu_smooth437.jsonl --baseline direct_ternary_down --output results/gpu_dense_pairs.json
 & $cpu scripts/plot_thresholds.py
+& $gpu @study @dense --phase gpu_cache437 --methods edge_cache_half edge_cache_full
+& $gpu scripts/check_schedule.py --pattern gpu_cache437.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_smooth437.jsonl gpu_cache437.jsonl --baseline edge_links_ema8 --output results/gpu_cache_pairs.json
+```
+
+### 同一总流量上限
+
+使用异步实验的 `$study` 和 `$second`。哈希表右侧为一份站点报告消耗的 LAN + WAN 总字节。两份为一次更新，在开工前将 100 MiB 换算为可完整完成的报告数。各组的 `report_budget` 不同，独立回放并按种子比较终点。
+
+```powershell
+$bytes = @{
+    edge_lan4 = 290913
+    edge_ternary_links = 223930
+    edge_ternary_int3 = 195232
+    edge_ternary = 166516
+}
+foreach ($method in $bytes.Keys) {
+    $n = 2 * [math]::Floor(100MB / (2 * $bytes[$method]))
+    & $gpu @study --phase "gpu_cap100_$n" --reports $n --methods $method --seeds $second --every-update --cuda-curve
+    & $gpu scripts/check_schedule.py --pattern "gpu_cap100_$n.jsonl"
+}
 ```
 
 ## 测试与历史复现
