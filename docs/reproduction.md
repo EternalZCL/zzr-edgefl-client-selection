@@ -70,14 +70,16 @@ $cpu = ".venv/Scripts/python.exe"
 
 每批自动生成以 `_summary.json` 结尾的摘要。绘图使用 CPU 环境中的 Matplotlib，例如 `& $cpu scripts/plot_team.py --input results/team_cuda_summary.json --output results/team_cuda.png`。
 
-## 只跑一组配对对照
+## GPU 排班与云端更新对照
 
-下面示例用 GPU 比较两种方法在 α=0.3 下的表现，仅用于说明命令。单卡从一个进程开始。改用 CPU 时替换解释器并去掉 `--device cuda`。
+使用上文的 `$gpu`。首次运行第一行，已有 `gpu_ablation.jsonl` 时直接从账本回放开始。每次配对都用相同的四个开发种子，正差值表示 `aligned_polar` 得分更高。
 
 ```powershell
-& $gpu scripts/dev_study.py --device cuda --phase scope03 --methods compact_aligned aligned_polar --seeds 5,6 --alpha 0.3 --jobs 1
-& $gpu scripts/check_schedule.py --pattern scope03.jsonl
-& $gpu scripts/summarize_study.py --pattern scope03.jsonl --baseline compact_aligned --candidate aligned_polar --seeds 5,6 --alpha 0.3 --output results/scope03_pairs.json
+& $gpu scripts/dev_study.py --device cuda --phase gpu_ablation --methods fedavg cycle_polar compact_aligned aligned_polar --seeds 401,402,403,404 --jobs 1
+& $gpu scripts/check_schedule.py --pattern gpu_ablation.jsonl
+foreach ($base in "fedavg", "cycle_polar", "compact_aligned") {
+    & $gpu scripts/summarize_study.py --pattern gpu_ablation.jsonl --baseline $base --candidate aligned_polar --seeds 401,402,403,404 --alpha 0.1 --output "results/gpu_ablation_vs_$base.json"
+}
 ```
 
 `dev_study.py` 逐轮记录诊断，只开放验证集。`run.py` 默认追加到 `results/experiments.jsonl`。两者共用[方法表](../tracks/__init__.py)，可用 `--help` 查看选项。
