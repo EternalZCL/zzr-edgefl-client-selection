@@ -98,6 +98,47 @@ $probe = @("--every-update", "--cuda-curve", "--seeds", "449,450,451,452")
 & .venv/Scripts/python.exe scripts/assess_topology.py results/gpu_routemid453.jsonl results/gpu_routealpha449.jsonl
 ```
 
+### 时间和回传流量双重限制
+
+沿用 `$gpu`、`$study`、`$curve`。带宽由 `--wan-mbps` 设置，流量上限由 `--wan-mib` 设置。以下固定默认带宽，12 MiB 的两个部署都从头训练。32、64 MiB 的两站缓冲沿用 `gpu_rep441`，下方命令会验证加入上限后每次更新的参与、时刻、步数、退火系数与最终账本。如需独立重训，可在对应直连命令的 `--methods` 后追加 `edge_rank8_ef` 并单独评估。
+
+```powershell
+$first = @("--every-update", "--cuda-curve", "--seeds", "441,442,443,444")
+$visits = @("direct_pipeline_decay", "direct_pipeline_long", "direct_pipeline_small")
+& $gpu @study @first --phase gpu_cap12a441 --wan-mib 12 --methods @visits edge_rank8_ef
+& $gpu @study @first --phase gpu_cap32a441 --wan-mib 32 --methods @visits
+& $gpu @study @first --phase gpu_cap32scale441 --wan-mib 32 --methods direct_pipeline_scaled
+& $gpu @study --every-update --cuda-curve --seeds 445,446,447,448 --phase gpu_cap32a445 --wan-mib 32 --methods direct_pipeline_decay
+& $gpu @study @curve --phase gpu_cap64a441 --wan-mib 64 --methods direct_pipeline_decay
+$cpu = ".venv/Scripts/python.exe"
+& $cpu scripts/assess_topology.py results/gpu_cap12a441.jsonl
+& $cpu scripts/assess_topology.py results/gpu_cap32a441.jsonl results/gpu_cap32a445.jsonl results/gpu_cap64a441.jsonl --gateway-reference results/gpu_rep441.jsonl
+& $cpu scripts/summarize_study.py --pattern gpu_cap32a441.jsonl gpu_cap32scale441.jsonl --baseline direct_pipeline_decay --output results/visits32.json
+& $cpu scripts/plot_budget.py
+```
+
+`assess_topology.py` 提取两条固定路径与可选的 `adaptive` 实跑。访问长度等其他消融由 `summarize_study.py` 统计。作图另需 `gpu_pipe441`。实跑选择器可用 `& $gpu scripts/run.py --method adaptive --wan-mib 32 --device cuda --deterministic --seeds 441 --no-log`。要复核两条分支的逐次曲线，可用下列命令把重复运行只用于核对。
+
+```powershell
+foreach ($limit in 32,64) {
+    & $gpu @study --every-update --cuda-curve --phase "gpu_verifywan${limit}_441" --wan-mib $limit --seeds 441 --methods adaptive
+}
+& $cpu scripts/assess_topology.py results/gpu_cap32a441.jsonl results/gpu_cap32a445.jsonl results/gpu_verifywan32_441.jsonl results/gpu_cap64a441.jsonl results/gpu_verifywan64_441.jsonl --gateway-reference results/gpu_rep441.jsonl
+```
+
+### 弱回传下的封装和本地步数
+
+沿用 `$gpu`、`$study`、`$first`、`$cpu`。四步参照取 `gpu_pipeweak441` 和 `gpu_slowrep441`。两步实验遇到非有限增量时记录该次失败并继续其他配对。汇总中 `failed_runs` 包含未完成的训练，某方法全部失败就没有对应的均值行。
+
+```powershell
+& $gpu @study @first --phase gpu_weaksteps441 --wan-mbps 1 2 --methods direct_pipeline_short direct_pipeline_short_fixed edge_rank8_short_fixed edge_rank8_short
+& $gpu @study @first --phase gpu_weakpack441 --wan-mbps 1 2 --methods direct_pipeline_packed edge_packed
+& $gpu @study --every-update --cuda-curve --seeds 445,446,447,448 --phase gpu_weakpack445 --wan-mbps 1 2 --methods direct_pipeline_packed edge_packed
+& $cpu scripts/check_schedule.py --pattern "gpu_weakpack44*.jsonl"
+& $cpu scripts/summarize_study.py --pattern gpu_pipeweak441.jsonl "gpu_weakpack44*.jsonl" --baseline direct_pipeline_decay --candidate direct_pipeline_packed --output results/packed_direct.json
+& $cpu scripts/summarize_study.py --pattern gpu_slowrep441.jsonl "gpu_weakpack44*.jsonl" --baseline edge_rank8_ef --candidate edge_packed --output results/packed_gateway.json
+```
+
 <a name="replay"></a>
 
 ## 已有日志，直接复核主表
