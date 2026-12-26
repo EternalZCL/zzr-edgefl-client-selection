@@ -7,6 +7,7 @@ from tracks.combined import (
     FLEXIBLE_OPTIONS, FULL_SYNC_OPTIONS, SHORT_SYNC_OPTIONS, run_combined,
 )
 
+from tracks.direct import run_direct
 from tracks.track_a_hierfl import run_track_a_hierfl
 from tracks.track_b_compression import run_track_b_compression
 from tracks.track_c_antidrift import run_track_c_antidrift
@@ -110,7 +111,13 @@ COMBINED_METHODS = {
 }
 
 
+DIRECT_METHODS = {
+    "direct_polar4": {"clients_per_edge": 2},
+    "direct_polar4_full": {"clients_per_edge": 6},
+}
+
 TRACKS = {
+    **{name: partial(run_direct, **options) for name, options in DIRECT_METHODS.items()},
     "track_a_hierfl": run_track_a_hierfl,
     "track_b_compression": run_track_b_compression,
     "track_c_antidrift": run_track_c_antidrift,

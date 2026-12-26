@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 from core.model import build_model
 from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, sparse_bytes
+from tracks import DIRECT_METHODS
 from tracks.edge_events import training_events
 from tracks.scheduling import client_batches
 
@@ -35,6 +36,32 @@ def replay(row: dict) -> dict:
     edges = {i: list(range(i * count, (i + 1) * count)) for i in range(ds["num_edges"])}
     meter = build_accountant(cfg, edges, seed)
     speeds = meter.client_multipliers
+    if row["method"] in DIRECT_METHODS:
+        width = opts["clients_per_edge"]
+        schedule = client_batches(
+            edges, speeds, seed=seed, sampling="tier_aligned",
+            clients_per_edge=width, edge_rounds_per_cloud=count // width,
+        )
+        size = (row["num_params"] + 1) // 2 + 4 * ((row["num_params"] + 63) // 64)
+        trace = row["mechanism_trace"]
+        for groups in schedule:
+            selected = sorted(cid for group in groups.values() for cid in group)
+            if not meter.charge_direct_cloud_round(
+                dict.fromkeys(selected, 4), size, dict.fromkeys(selected, size + SAMPLE_COUNT_BYTES),
+            ):
+                break
+            point = trace[meter.cloud_syncs - 1]
+            expected = {
+                "clients": selected, "cloud_sync": meter.cloud_syncs, "time_s": meter.total_time_s,
+                "local_steps_so_far": meter.total_local_steps, "wan_bytes_so_far": meter.wan_bytes,
+                "server_step_scale": min(1.0, 2.0 * meter.remaining_time_s / meter.time_budget_s),
+            }
+            if any(point[k] != v for k, v in expected.items()):
+                raise ValueError(f"Direct round mismatch at {meter.cloud_syncs}, seed {seed}")
+        if len(trace) != meter.cloud_syncs or any(row[k] != v for k, v in meter.summary().items()):
+            raise ValueError(f"Direct bill mismatch for {row['method']}, seed {seed}")
+        return {"cloud_syncs": meter.cloud_syncs, "visits": sum(meter.client_participations.values())}
+
     policy = opts.get("local_step_policy", "fixed")
     steps = dict.fromkeys(speeds, opts.get("local_steps", 10))
     if policy != "fixed":

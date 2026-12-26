@@ -16,7 +16,9 @@ if str(ROOT) not in sys.path:
 
 from baselines import BASELINES, run_local_only_reference
 from core.runner import load_config, run_experiment
-from tracks import COMBINED_METHODS, TRACKS
+from tracks import COMBINED_METHODS, DIRECT_METHODS, TRACKS
+
+STUDY_METHODS = {**COMBINED_METHODS, **DIRECT_METHODS}
 
 ALL_METHODS = {**BASELINES, **TRACKS}
 
@@ -36,10 +38,10 @@ def run_method(method: str, cfg: dict, seed: int, split: str, *, diagnostics: bo
         record["config"] = cfg
     else:
         fn = ALL_METHODS[method]
-        if diagnostics and method in COMBINED_METHODS:
+        if diagnostics and method in STUDY_METHODS:
             fn = partial(fn, diagnostics=trace)
         record = run_experiment(method, fn, cfg, seed, split=split, log_path=None)
-    record["method_kwargs"] = COMBINED_METHODS.get(method, {})
+    record["method_kwargs"] = STUDY_METHODS.get(method, {})
     if diagnostics:
         record["mechanism_trace"] = trace
     return record
