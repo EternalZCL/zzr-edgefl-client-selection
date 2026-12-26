@@ -297,15 +297,14 @@ def run_combined(
 
         global_model.load_state_dict(new_global)
         if cloud_downlink_bits == 4 and cloud_int4_target == "delta":
-            # Reuse the encoded change only for sites with the same cached model.
-            decoded_by_version = {}
+            # Different anchors can yield different decoded values even at one version.
+            decoded_by_anchor = {}
             for eid in responding:
-                version = versions[eid]
-                if version not in decoded_by_version:
-                    anchor_flat = broadcasts[eid]
+                anchor_flat = broadcasts[eid]
+                if anchor_flat not in decoded_by_anchor:
                     change = roundtrip_int4(new_flat - anchor_flat, cloud_down_bytes)
-                    decoded_by_version[version] = anchor_flat + change
-                broadcasts[eid] = decoded_by_version[version]
+                    decoded_by_anchor[anchor_flat] = anchor_flat + change
+                broadcasts[eid] = decoded_by_anchor[anchor_flat]
         else:
             if cloud_downlink_bits == 4:
                 received = roundtrip_int4(new_flat, cloud_down_bytes)
