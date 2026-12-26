@@ -23,14 +23,21 @@ STUDY_METHODS = {**COMBINED_METHODS, **DIRECT_METHODS}
 ALL_METHODS = {**BASELINES, **TRACKS}
 
 
-def add_wan_option(parser: argparse.ArgumentParser) -> None:
+def add_wan_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--wan-mbps", type=float, nargs=2, metavar=("UP", "DOWN"),
                         help="Shared WAN uplink and downlink rates in Mbps")
+    parser.add_argument("--wan-mib", type=float, help="Limit total WAN uploads plus downloads in MiB")
 
 
-def configure_wan(cfg: dict, rates: list[float] | None, parser: argparse.ArgumentParser) -> None:
-    if rates is not None:
-        up, down = rates
+def configure_wan(cfg: dict, args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
+    if args.wan_mib is not None:
+        if not np.isfinite(args.wan_mib) or args.wan_mib * 2**20 < 1:
+            parser.error("--wan-mib must provide at least one byte")
+        if "report_budget" in cfg["system"]:
+            parser.error("Choose either a WAN cap or a fixed report count")
+        cfg["system"]["wan_budget_bytes"] = int(args.wan_mib * 2**20)
+    if args.wan_mbps is not None:
+        up, down = args.wan_mbps
         if min(up, down) <= 0:
             parser.error("WAN rates must be positive")
         cfg["system"].update(wan_uplink_mbps=up, wan_downlink_mbps=down)
@@ -45,6 +52,9 @@ def check_seeds(cfg: dict, seeds: list[int], split: str) -> None:
 
 
 def run_method(method: str, cfg: dict, seed: int, split: str, *, diagnostics: bool = False) -> dict:
+    if "wan_budget_bytes" in cfg["system"] and method != "adaptive" and method not in DIRECT_METHODS:
+        if not COMBINED_METHODS.get(method, {}).get("cloud_buffer"):
+            raise ValueError("WAN caps require direct, buffered gateway or adaptive training")
     trace = []
     decision = {}
     if method == "local_only":
@@ -81,11 +91,11 @@ def main() -> None:
     parser.add_argument("--no-log", action="store_true", help="Do not append to results/experiments.jsonl.")
     parser.add_argument("--device", choices=["cpu", "cuda"])
     parser.add_argument("--deterministic", action="store_true", help="Require deterministic PyTorch operations")
-    add_wan_option(parser)
+    add_wan_options(parser)
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    configure_wan(cfg, args.wan_mbps, parser)
+    configure_wan(cfg, args, parser)
     if args.deterministic:
         cfg["deterministic"] = True
     if args.device:

@@ -12,7 +12,7 @@ from core.local_train import LocalTrainer
 from core.network import BudgetAccountant, SAMPLE_COUNT_BYTES
 from core.runner import RunContext
 from tracks.quantization import ClientUpload, block_bytes, broadcast_blocks, downlink_format
-from tracks.scheduling import client_batches
+from tracks.scheduling import client_batches, remaining_fraction
 from tracks.server_direction import matrix_direction
 from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _unflatten_like
@@ -20,6 +20,7 @@ from tracks.track_b_compression import _flatten_state, _unflatten_like
 
 def direct_rounds(
     meter: BudgetAccountant, schedule, down_bytes: int, up_bytes: int, *, pipeline: bool,
+    wan_budget_bytes: int | None = None, local_steps: int = 4,
 ):
     """Reserve client groups in order and return the version lag of each completed upload."""
     empty = replace(meter, client_participations={})
@@ -28,9 +29,12 @@ def direct_rounds(
     down_free = up_free = 0.0
     for groups in schedule:
         selected = sorted(cid for group in groups.values() for cid in group)
+        round_bytes = len(selected) * (down_bytes + up_bytes)
+        if wan_budget_bytes is not None and meter.wan_bytes + round_bytes > wan_budget_bytes:
+            return
         cost = replace(empty, client_participations={}) if pipeline else meter
         if not cost.charge_direct_cloud_round(
-            dict.fromkeys(selected, 4), down_bytes, dict.fromkeys(selected, up_bytes),
+            dict.fromkeys(selected, local_steps), down_bytes, dict.fromkeys(selected, up_bytes),
         ):
             return
         if not pipeline:
@@ -68,6 +72,7 @@ def run_direct(
     discount_stale: bool = False,
     ema_updates: float | None = None,
     diagnostics: list[dict] | None = None,
+    local_steps: int = 4,
 ) -> torch.nn.Module:
     """Use the physical sites as sampling strata only. Every device pays WAN rates."""
     model = deepcopy(ctx.initial_model)
@@ -91,7 +96,11 @@ def run_direct(
     output = model
     ctx.record_checkpoint(output)
     history = deque([flat], maxlen=sweep)
-    rounds = direct_rounds(meter, schedule, down_size, upload.size + SAMPLE_COUNT_BYTES, pipeline=pipeline)
+    wan_budget = ctx.cfg["system"].get("wan_budget_bytes")
+    rounds = direct_rounds(
+        meter, schedule, down_size, upload.size + SAMPLE_COUNT_BYTES, pipeline=pipeline,
+        wan_budget_bytes=wan_budget, local_steps=local_steps,
+    )
     for selected, lag in rounds:
         # Disjoint in-flight groups bound the number of live versions by one sweep.
         broadcast_blocks(history[-lag - 1], selected, received, wire, down_size, "delta")
@@ -100,16 +109,18 @@ def run_direct(
         for cid in selected:
             data = ctx.client_train[cid]
             anchor = _unflatten_like(received[cid], template)
-            state = trainer.train(anchor, data, 4, rngs[cid])
+            state = trainer.train(anchor, data, local_steps, rngs[cid])
             delta = _flatten_state(state) - received[cid]
             update = upload.transmit(cid, delta)
             delta_sum.add_(update, alpha=len(data[1]))
             samples += len(data[1])
 
-        # Convert four local steps to the same ten-step reference before momentum.
-        gain = 2.5 / (1 + lag) if discount_stale else 2.5
+        # Normalize each visit to the same ten-step reference before momentum.
+        gain = 10 / local_steps
+        if discount_stale:
+            gain /= 1 + lag
         velocity.mul_(0.7).add_(delta_sum, alpha=gain / samples)
-        scale = min(1.0, 2.0 * meter.remaining_time_s / meter.time_budget_s)
+        scale = min(1.0, 2.0 * remaining_fraction(meter, wan_budget))
         flat = flat + scale * matrix_direction(velocity, template, "polar")
         history.append(flat)
         model.load_state_dict(_unflatten_like(flat, template))

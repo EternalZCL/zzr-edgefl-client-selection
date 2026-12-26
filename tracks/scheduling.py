@@ -7,6 +7,13 @@ from collections.abc import Iterator
 import numpy as np
 
 
+def remaining_fraction(meter, wan_budget_bytes: int | None) -> float:
+    remaining = meter.remaining_time_s / meter.time_budget_s
+    if wan_budget_bytes is not None:
+        remaining = min(remaining, 1 - meter.wan_bytes / wan_budget_bytes)
+    return remaining
+
+
 def local_step_counts(meter, steps, policy):
     """Allocate fixed, speed-adjusted or common short visits."""
     speeds = meter.client_multipliers

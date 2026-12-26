@@ -30,6 +30,29 @@ class TestTierScheduling(unittest.TestCase):
         self.assertEqual(meter.client_participations, dict.fromkeys(sites, 9))
         self.assertEqual((meter.edge_rounds, meter.lan_bytes, meter.wan_bytes), (36, 540, 720))
 
+    def test_wan_cap_reserves_whole_groups_before_starting_work(self):
+        def clock():
+            return BudgetAccountant(
+                time_budget_s=30, base_step_time_s=0.01, max_local_steps_per_sync=12,
+                client_multipliers=dict.fromkeys(range(4), 1), client_to_edge={i: i for i in range(4)},
+                lan_uplink_mbps=1, lan_downlink_mbps=1, lan_rtt_s=0,
+                wan_uplink_mbps=1, wan_downlink_mbps=1, wan_rtt_s=0.01,
+            )
+
+        for cap, groups in [(239, 1), (240, 2)]:
+            direct, gateway = clock(), clock()
+            list(direct_rounds(
+                direct, repeat({0: [0, 1]}), 40, 20, pipeline=True, wan_budget_bytes=cap, local_steps=12,
+            ))
+            list(training_events(
+                gateway, repeat({i: [i] for i in range(4)}), list(range(4)), dict.fromkeys(range(4), 4),
+                rounds=3, lan_down=10, lan_up=5, wan_down=40, wan_up=20,
+                buffer_size=2, wan_budget_bytes=cap,
+            ))
+            for meter in (direct, gateway):
+                self.assertEqual((meter.cloud_syncs, meter.wan_bytes), (groups, 120 * groups))
+                self.assertEqual(meter.total_local_steps, 24 * groups)
+
     def test_early_upload_overlaps_training_and_is_paid_without_a_reply(self):
         for budget, expected_replies, expected_bytes in [(.65, 1, 400), (.64, 0, 200)]:
             meter = BudgetAccountant(

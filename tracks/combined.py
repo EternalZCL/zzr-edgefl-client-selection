@@ -14,7 +14,7 @@ from core.model import build_model, clone_state
 from core.network import SAMPLE_COUNT_BYTES, dense_bytes, sparse_bytes
 from core.runner import RunContext
 from tracks.edge_events import training_events
-from tracks.scheduling import client_batches, local_step_counts
+from tracks.scheduling import client_batches, local_step_counts, remaining_fraction
 from tracks.server_direction import matrix_direction, positive_alignment
 from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
@@ -182,6 +182,7 @@ def run_combined(
     if weight_batch_deltas:
         weighted_deltas = {eid: torch.zeros_like(initial_flat) for eid in edge_ids}
     report_budget = ctx.cfg["system"].get("report_budget") if cloud_buffer is not None else None
+    wan_budget = ctx.cfg["system"].get("wan_budget_bytes") if cloud_buffer is not None else None
     reports = 0
     visits = dict.fromkeys(edge_ids, 0)
     last_reports: dict[int, tuple[torch.Tensor, float]] = {}
@@ -191,7 +192,7 @@ def run_combined(
         lan_down_bytes, lan_up_bytes + SAMPLE_COUNT_BYTES,
         cloud_down_bytes, wan_up_bytes + SAMPLE_COUNT_BYTES, cloud_buffer,
         sync_first_half=sync_first_half, report_budget=report_budget, balance_sites=balance_sites,
-        eager_upload=eager_upload,
+        eager_upload=eager_upload, wan_budget_bytes=wan_budget,
     )
     for batch, selected_by_edge, responding in events:
         if batch is not None:
@@ -348,7 +349,7 @@ def run_combined(
         server_step_scale = 1.0
         if decay_server_step:
             if report_budget is None or ctx.cfg["training"].get("keep_clock_decay"):
-                remaining = ctx.accountant.remaining_time_s / ctx.accountant.time_budget_s
+                remaining = remaining_fraction(ctx.accountant, wan_budget)
             else:
                 # Evaluate decay at the midpoint of this group of reports.
                 remaining = (report_budget - reports + len(responding) / 2) / report_budget

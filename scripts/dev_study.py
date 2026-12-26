@@ -19,7 +19,7 @@ import torch
 
 from core.dataset import PARTITIONS, prepare_data
 from core.runner import load_config
-from scripts.run import ALL_METHODS, add_wan_option, check_seeds, configure_wan, run_method
+from scripts.run import ALL_METHODS, add_wan_options, check_seeds, configure_wan, run_method
 from tracks import COMBINED_METHODS
 
 
@@ -110,7 +110,7 @@ if __name__ == "__main__":
     parser.add_argument("--reports", type=int, help="Fix total site reports and anneal by report progress")
     parser.add_argument("--keep-clock-decay", action="store_true",
                         help="Retain the original time-based decay when capping site reports")
-    add_wan_option(parser)
+    add_wan_options(parser)
     parser.add_argument("--every-update", action="store_true", help="Evaluate at every model update")
     parser.add_argument("--cuda-curve", action="store_true", help="Evaluate intermediate checkpoints on CUDA")
     parser.add_argument("--phase", required=True)
@@ -142,7 +142,7 @@ if __name__ == "__main__":
         cfg["dataset"]["partition"] = args.partition
     if args.alpha is not None:
         cfg["dataset"]["dirichlet_alpha"] = args.alpha
-    configure_wan(cfg, args.wan_mbps, parser)
+    configure_wan(cfg, args, parser)
     seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else cfg["seeds"]["dev"]
     output = args.output or Path("results") / f"{args.phase}.jsonl"
     run_study(cfg, args.methods, seeds, args.phase, output, args.jobs)

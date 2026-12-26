@@ -157,6 +157,7 @@ COMBINED_METHODS = {
 
 DIRECT_SMOOTH = {"clients_per_edge": 2, "downlink_bits": 2, "ema_updates": 8}
 DIRECT_RANK = {**DIRECT_SMOOTH, "client_rank": 8, "error_feedback": True}
+PIPELINE = {**DIRECT_RANK, "pipeline": True, "discount_stale": True}
 DIRECT_METHODS = {
     "direct_polar4": {"clients_per_edge": 2},
     "direct_ternary_down": {"clients_per_edge": 2, "downlink_bits": 2},
@@ -166,13 +167,18 @@ DIRECT_METHODS = {
     "direct_rank8_ef": DIRECT_RANK,
     "direct_packed": {**DIRECT_RANK, "pack_trits": True},
     "direct_pipeline": {**DIRECT_RANK, "pipeline": True},
-    "direct_pipeline_decay": {**DIRECT_RANK, "pipeline": True, "discount_stale": True},
+    "direct_pipeline_decay": PIPELINE,
+    "direct_pipeline_long": {**PIPELINE, "local_steps": 12},
+    "direct_pipeline_small": {**PIPELINE, "clients_per_edge": 1},
     "direct_polar4_full": {"clients_per_edge": 6},
 }
 
 
 def run_adaptive(ctx, *, decision=None, diagnostics=None):
-    plan = plan_topology(ctx.accountant, ctx.edge_clients, ctx.seed, ctx.initial_model.state_dict())
+    plan = plan_topology(
+        ctx.accountant, ctx.edge_clients, ctx.seed, ctx.initial_model.state_dict(),
+        ctx.cfg["system"].get("wan_budget_bytes"),
+    )
     if decision is not None:
         decision.update(plan)
     return TRACKS[plan["chosen"]](ctx, diagnostics=diagnostics)

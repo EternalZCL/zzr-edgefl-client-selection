@@ -38,7 +38,9 @@ def assess(rows: list[dict]) -> dict:
     runs = defaultdict(list)
     decisions = []
     for seed, pair in sorted(paired.items()):
-        plan = plan_topology(build_accountant(cfg, edges, seed), edges, seed, template)
+        plan = plan_topology(
+            build_accountant(cfg, edges, seed), edges, seed, template, cfg["system"].get("wan_budget_bytes"),
+        )
         chosen = plan["chosen"]
         for method, bill in plan["forecasts"].items():
             if any(pair[method][k] != v for k, v in bill.items()):
