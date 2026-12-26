@@ -1,69 +1,86 @@
 # 环境与复现
 
-在仓库根目录使用 PowerShell。先读[评测口径](design.md)和[当前结果](evaluation.md)。日志、数据、环境和大文件均留在本机。以下开发命令只评分 `val`。
+查看[评测结果](evaluation.md)无需安装环境。本机可直接[用已有日志复核](#replay)。从头运行时，在仓库根目录打开 PowerShell，选择 CPU 或 GPU。数据、环境和日志均不随 Git 分发。
 
-## CPU 环境
+## CPU
 
-本轮运行于 Windows 11、Intel Core i9-14900HX（24 核、32 线程）、32 GiB 内存，使用已有的 `.venv`，Python 3.12.11、PyTorch 2.15.0+cpu、NumPy 2.5.5。单个训练进程最多使用 4 个 PyTorch CPU 线程，首批团队主表使用 4 个进程，补充实验另用 2 个进程。新机器用项目锁文件安装。
-
-```powershell
-uv sync --locked --default-index https://mirrors.aliyun.com/pypi/simple/
-$python = ".venv/Scripts/python.exe"
-& $python -m unittest discover -s tests -v
-```
-
-## 团队主表
+默认使用 CPU。本机已有 `.venv`，新机器先执行 `uv sync --locked --default-index https://mirrors.aliyun.com/pypi/simple/`。
 
 ```powershell
-& $python scripts/pathfind.py --jobs 4
-& $python scripts/check_schedule.py
+$cpu = ".venv/Scripts/python.exe"
+& $cpu scripts/run.py --method aligned_polar --seeds 1 --budget 12 --no-log
 ```
 
-第一条命令按[固定方法列表](../scripts/pathfind.py)和 [YAML](../configs/default.yaml) 中的开发种子运行。首次使用会下载数据到 `data/fashion_mnist/`。进程数只影响实耗和机器负载。默认日志为 `results/team_val.jsonl`，每次完成一条即写盘。结果摘要为 `results/team_val_summary.json`，含逐种子分数、九个配对比较和方向变换与尾段平均的交互差值。第二条命令从融合方法的日志重放抽样、通信、训练步数、平均窗口及末尾未同步的费用。
+首次训练自动下载 Fashion-MNIST 训练文件至 `data/fashion_mnist/`。以上命令用 12 模拟秒检查流程，只在验证集评分，不写日志。去掉 `--budget 12` 即使用[默认配置](../configs/default.yaml)的完整预算。单元测试用 `& $cpu -m unittest discover -s tests -v`。
 
-本机首批运行了 17 种方法，看到同步间隔的通信代价后，追加了三批方案移植方向拉齐的对照。当前默认方法表含这 18 项，一次运行即可重现全部条件。已有日志时可直接重算，不必重新训练。要整批重跑，用 `--output results/team_repeat.jsonl` 指定新文件，复核时相应使用 `--pattern team_repeat.jsonl`。研究入口运行前检查实验代码和配置已提交，记录 Git 提交、环境、命令、完整配置和方法选项，拒绝覆盖已有日志。
+主表环境为 Windows 11、i9-14900HX（24 核、32 线程）、32 GiB、Python 3.12.11、PyTorch 2.15.0+cpu、NumPy 2.5.5。每个进程最多 4 个 PyTorch CPU 线程，首批 4 个进程，补充实验 2 个进程。
+
+## GPU
+
+**可选加速**　单次运行、配对对照和整组实验都支持 `--device cuda`。本机可复用 `results/cuda-env`，也可将 `$gpu` 指向其他已装好依赖的 CUDA 版 PyTorch 解释器。用同一解释器改传 `--device cpu` 可对照设备差异。
+
+<details>
+<summary>尚无可用环境时，按本机版本新建独立 CUDA 环境</summary>
 
 ```powershell
-& $python scripts/pathfind.py --summarize results/team_val.jsonl results/team_val_k3.jsonl
-& $python scripts/check_schedule.py --pattern "team_val*.jsonl"
-& $python scripts/plot_team.py
-& $python scripts/summarize_study.py --baseline aligned_polar --candidate aligned_polar_tailavg --alpha 0.1 --seeds 1,2,3,4
+uv venv --python 3.13 results/cuda-env
+uv pip install --python results/cuda-env/Scripts/python.exe --torch-backend cu130 --default-index https://mirrors.aliyun.com/pypi/simple/ "torch==2.13.0+cu130" "numpy==2.5.5" "scikit-learn==1.9.0" "pyyaml==6.0.5"
 ```
 
-上述命令适用于本机分批日志。一次运行完整的 18 种方法后，第一条命令仅传入该次生成的一个文件，账本回放也指定同一文件。
+本机使用 uv 0.12.5、Python 3.13.7 和 RTX 4080 Laptop GPU（12 GiB）。缓存完整时可给安装命令加 `--offline`。项目锁文件指定 CPU 版 PyTorch，因此直接调用独立解释器运行 CUDA。
 
-## 单独复跑与扩展研究
-
-```powershell
-& $python scripts/run.py --method aligned_polar --seeds 1 --split val --no-log
-& $python scripts/dev_study.py --phase scope03 --methods compact_aligned aligned_polar --seeds 5,6 --alpha 0.3 --jobs 2
-& $python scripts/check_schedule.py --pattern scope03.jsonl
-& $python scripts/summarize_study.py --pattern scope03.jsonl --baseline compact_aligned --candidate aligned_polar --seeds 5,6 --alpha 0.3 --output results/scope03_pairs.json
-```
-
-`run.py` 默认追加到 `results/experiments.jsonl`，可用 `--budget` 改模拟秒数。开发研究用 `dev_study.py`，它附加逐轮诊断，仅开放验证集。两条入口从同一份[方法表](../tracks/__init__.py)取参。`--help` 列出所有方法。上面的扩展示例是复现用命令，不代表已取得对应结果。
-
-## 可选 CUDA 环境
-
-本机已用 uv 缓存建立独立环境 `results/cuda-env`，使用 RTX 4080 Laptop GPU（12 GiB）、Python 3.13.7、PyTorch 2.13.0+cu130、NumPy 2.5.5 和 scikit-learn 1.9.0。保留原 CPU 锁文件。已有环境直接使用 `$gpu`，本机离线重建用下列命令。
+</details>
 
 ```powershell
 $gpu = "results/cuda-env/Scripts/python.exe"
-uv venv --python 3.13 results/cuda-env
-uv pip install --offline --index-strategy unsafe-best-match --python $gpu --index https://download.pytorch.org/whl/cu130 --default-index https://mirrors.aliyun.com/pypi/simple/ "torch==2.13.0+cu130" "numpy==2.5.5" "scikit-learn==1.9.0" "pyyaml==6.0.5"
+& $gpu -c "import torch; print(torch.__version__, torch.cuda.get_device_name())"
+& $gpu scripts/run.py --device cuda --method aligned_polar --seeds 1 --budget 12 --no-log
+```
+
+GPU 加速本地训练，聚合、编解码和评测仍用 CPU。CUDA Graph 要求每端至少有一个完整 batch，默认最少 40 张、batch 32。模拟预算和通信计费规则不变，浮点差异可能影响分数。正式对照在同一设备和环境下运行，[跨设备实测](evaluation.md#设备和复现检查)单独报告。测速先预热，再固定方法、种子和预算，批量测速另计启动开销和并发负载。
+
+<a name="replay"></a>
+
+## 已有日志，直接复核主表
+
+本机首批 17 种方法和追加的三批同步对照分别存放。下面的命令读取两份日志，重算 18 种方法的汇总、九组配对差异和交互效应，回放融合方法的通信账本，并在 `results/` 生成图。无需训练。
+
+```powershell
+$cpu = ".venv/Scripts/python.exe"
+& $cpu scripts/pathfind.py --summarize results/team_val.jsonl results/team_val_k3.jsonl
+& $cpu scripts/check_schedule.py --pattern "team_val*.jsonl"
+& $cpu scripts/plot_team.py --output results/team-combinations.png
+```
+
+## 从头训练整组实验
+
+按[方法表](../scripts/pathfind.py)和开发种子 1–4 运行 72 次，一批即可覆盖完整主表。下列命令二选一。批量入口要求实验代码与配置已提交，记录版本、参数和运行环境，每次训练完成即写盘。重复运行时换一个未使用的日志名，复核命令也使用相同文件名。
+
+```powershell
+# CPU
+& $cpu scripts/pathfind.py --jobs 4 --output results/team_cpu.jsonl
+& $cpu scripts/check_schedule.py --pattern team_cpu.jsonl
 ```
 
 ```powershell
-& $gpu scripts/run.py --device cuda --method aligned_polar --seeds 1 --no-log
-& $gpu scripts/dev_study.py --device cuda --phase gpu_pair --methods compact_aligned aligned_polar --seeds 1 --jobs 1
-& $gpu scripts/check_schedule.py --pattern gpu_pair.jsonl
+# GPU
+& $gpu scripts/pathfind.py --device cuda --jobs 1 --output results/team_cuda.jsonl
+& $gpu scripts/check_schedule.py --pattern team_cuda.jsonl
 ```
 
-以上安装命令复用本机缓存。没有缓存的机器需联机安装对应依赖。绘图使用原 CPU 环境中的 Matplotlib。
+每批自动生成以 `_summary.json` 结尾的摘要。绘图使用 CPU 环境中的 Matplotlib，例如 `& $cpu scripts/plot_team.py --input results/team_cuda_summary.json --output results/team_cuda.png`。
 
-运行整套 GPU 主表可用 `& $gpu scripts/pathfind.py --device cuda --jobs 1 --output results/team_cuda.jsonl`。CUDA 环境直接调用其解释器，以免 `uv run` 自动同步为项目的 CPU 依赖。使用同一解释器分别指定 `--device cpu` 和 `--device cuda` 可隔离设备影响。先做短预算预热，再比较同方法、同种子、同预算的实耗。对比批量吞吐还应固定任务清单并计入进程启动和并发负载。
+## 只跑一组配对对照
 
-CUDA Graph 用于多次重复的本地 SGD，要求每端至少有一个完整 batch，默认条件为最少 40 张、batch 32。云端与边缘聚合、通信编解码和评测仍在 CPU。设备变化可能改变浮点舍入及后续优化路径，跨设备分数分表报告。
+下面示例用 GPU 比较两种方法在 α=0.3 下的表现，仅用于说明命令。单卡从一个进程开始。改用 CPU 时替换解释器并去掉 `--device cuda`。
+
+```powershell
+& $gpu scripts/dev_study.py --device cuda --phase scope03 --methods compact_aligned aligned_polar --seeds 5,6 --alpha 0.3 --jobs 1
+& $gpu scripts/check_schedule.py --pattern scope03.jsonl
+& $gpu scripts/summarize_study.py --pattern scope03.jsonl --baseline compact_aligned --candidate aligned_polar --seeds 5,6 --alpha 0.3 --output results/scope03_pairs.json
+```
+
+`dev_study.py` 逐轮记录诊断，只开放验证集。`run.py` 默认追加到 `results/experiments.jsonl`。两者共用[方法表](../tracks/__init__.py)，可用 `--help` 查看选项。
 
 ## 测试与历史复现
 
