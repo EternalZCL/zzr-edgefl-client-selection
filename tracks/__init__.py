@@ -70,6 +70,8 @@ COMBINED_METHODS = {
     "edge_buffer2": {**UPLINK_SCALE, "cloud_buffer": 2},
     "edge_async": {**UPLINK_SCALE, "cloud_buffer": 1},
     "edge_buffer2_decay": BUFFERED,
+    "edge_buffer4_ema": {**UPLINK_SCALE, "cloud_buffer": 4, "smooth_output": True},
+    "edge_buffer2_ema": {**BUFFERED, "smooth_output": True},
     "edge_buffer2_balanced": {**BUFFERED, "balance_sites": True},
     "edge_buffer2_frequency": {**BUFFERED, "correct_frequency": True},
     "edge_sync_then_buffer": {**BUFFERED, "sync_first_half": True},

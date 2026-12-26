@@ -66,6 +66,7 @@ def run_combined(
     sync_first_half: bool = False,
     balance_sites: bool = False,
     correct_frequency: bool = False,
+    smooth_output: bool = False,
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
         raise ValueError("Downlinks support INT8, FP16 or FP32, plus block INT4 on the cloud link")
@@ -152,7 +153,9 @@ def run_combined(
     server_velocity = torch.zeros(total_params, dtype=torch.float32)
     output_model = global_model
     average = None
-    if average_from_fraction is not None:
+    if smooth_output:
+        average = TailAverage(global_model, 0.0)
+    elif average_from_fraction is not None:
         average = TailAverage(global_model, average_from_fraction * ctx.accountant.time_budget_s)
     ctx.record_checkpoint(global_model)
 
@@ -343,7 +346,9 @@ def run_combined(
                 weighted_deltas[eid].zero_()
 
         if average is not None:
-            output_model = average.observe(global_model, ctx.accountant.total_time_s)
+            # Give the output model a half-life of one full sweep's worth of reports.
+            weight = 1 - 0.5 ** (len(responding) / len(edge_ids)) if smooth_output else None
+            output_model = average.observe(global_model, ctx.accountant.total_time_s, weight=weight)
         if diagnostics is not None:
             diagnostics[-1]["output_average_count"] = average.count if average else 0
             diagnostics[-1]["server_step_scale"] = server_step_scale

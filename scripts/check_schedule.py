@@ -95,6 +95,8 @@ def replay(row: dict) -> dict:
                 "lan_bytes_so_far": meter.lan_bytes, "wan_bytes_so_far": meter.wan_bytes,
                 "local_steps_so_far": meter.total_local_steps,
             }
+            if opts.get("smooth_output"):
+                expected["output_average_count"] = index + 1
             if any(point[k] != v for k, v in expected.items()) or abs(point["time_s"] - meter.total_time_s) > 1e-8:
                 raise ValueError(f"Event mismatch at update {index + 1} for {row['method']}, seed {seed}")
             lags.extend(ages)

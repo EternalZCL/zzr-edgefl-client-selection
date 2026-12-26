@@ -186,9 +186,9 @@ def compare_records(
             key for key in base_opts.keys() | variant_opts.keys()
             if base_opts.get(key) != variant_opts.get(key)
         }
-        output_only = changed == {"average_from_fraction"}
+        output_only = bool(changed) and changed <= {"average_from_fraction", "smooth_output"}
         same_schedule = bool(changed) and changed <= {
-            "average_from_fraction", "matrix_mode", "server_momentum", "momentum_mode",
+            "average_from_fraction", "smooth_output", "matrix_mode", "server_momentum", "momentum_mode",
             "compensate_at_uplink", "nesterov_server", "weight_batch_deltas", "cloud_int4_target",
             "defer_edge_update", "discount_stale", "cloud_gain", "correct_frequency",
         }
