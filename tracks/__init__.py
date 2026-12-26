@@ -15,6 +15,7 @@ TAIL = {"average_from_fraction": 0.5}
 CLOUD16_TAIL = {**TAIL, "cloud_downlink_bits": 16}
 LAN16_TAIL = {**CLOUD16_TAIL, "lan_bits": 16}
 LAN16_TAIL_K2 = {**LAN16_TAIL, "edge_rounds_per_cloud": 2}
+POLAR_BITMAP8 = {**ALIGNED_POLAR_OPTIONS, "uplink_format": "bitmap", "value_bits": 8}
 
 COMBINED_METHODS = {
     "combined": {},
@@ -52,7 +53,8 @@ COMBINED_METHODS = {
     "aligned_nesterov": {**ALIGNED_OPTIONS, "nesterov_server": True},
     "aligned_polar": ALIGNED_POLAR_OPTIONS,
     "aligned_polar_bitmap16": {**ALIGNED_POLAR_OPTIONS, "uplink_format": "bitmap", "value_bits": 16},
-    "aligned_polar_bitmap8": {**ALIGNED_POLAR_OPTIONS, "uplink_format": "bitmap", "value_bits": 8},
+    "aligned_polar_bitmap8": POLAR_BITMAP8,
+    "aligned_polar_bitmap8_lan50": {**POLAR_BITMAP8, "lan_topk_ratio": 0.5},
     "aligned_root": {**ALIGNED_OPTIONS, "matrix_mode": "root"},
     "cycle_polar": {**COMPACT_CYCLE_OPTIONS, "matrix_mode": "polar"},
     "compact_flexible": FLEXIBLE_OPTIONS,

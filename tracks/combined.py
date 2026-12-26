@@ -55,9 +55,12 @@ def run_combined(
     compensate_at_uplink: bool = False,
     nesterov_server: bool = False,
     matrix_mode: str | None = None,
+    lan_topk_ratio: float | None = None,
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (8, 16, 32):
         raise ValueError("Dense links support INT8, FP16 or FP32")
+    if lan_topk_ratio is not None and (lan_bits != 8 or rounding_only or not 0 < lan_topk_ratio <= 1):
+        raise ValueError("Sparse LAN deltas require an INT8 link and a ratio in (0, 1]")
     if momentum_mode not in ("heavy_ball", "aligned"):
         raise ValueError("momentum_mode must be heavy_ball or aligned")
     if compensate_at_uplink and (
@@ -108,7 +111,11 @@ def run_combined(
 
     template = global_model.state_dict()
     total_params = sum(int(v.numel()) for v in template.values())
-    lan_bytes = dense_bytes(template, 32 if rounding_only else lan_bits)
+    lan_down_bytes = dense_bytes(template, 32 if rounding_only else lan_bits)
+    lan_up_bytes = lan_down_bytes
+    if lan_topk_ratio is not None:
+        lan_k = max(1, round(total_params * lan_topk_ratio))
+        lan_up_bytes = bitmap_bytes(total_params, lan_k, 8)
     cloud_down_bytes = dense_bytes(template, 32 if rounding_only else cloud_downlink_bits)
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
     if uplink_format == "dense_int8":
@@ -142,16 +149,16 @@ def run_combined(
                 cycle_clients.update(chosen)
                 for cid in chosen:
                     steps_map[cid] = client_steps[cid]
-                    up_bytes[cid] = lan_bytes + SAMPLE_COUNT_BYTES
+                    up_bytes[cid] = lan_up_bytes + SAMPLE_COUNT_BYTES
 
-            if not ctx.accountant.charge_edge_round(steps_map, lan_bytes, up_bytes):
+            if not ctx.accountant.charge_edge_round(steps_map, lan_down_bytes, up_bytes):
                 return output_model
 
             for eid, chosen in selected_by_edge.items():
                 edge_model = edge_states[eid]
                 if lan_bits == 8:
                     received = roundtrip_int8(
-                        _flatten_state(edge_model), template, lan_bytes, fp32_wire=rounding_only
+                        _flatten_state(edge_model), template, lan_down_bytes, fp32_wire=rounding_only
                     )
                     anchor = _unflatten_like(received, template)
                 else:
@@ -162,7 +169,10 @@ def run_combined(
                         # The client sees only the decoded LAN model. The edge
                         # adds the paid, decoded delta to its own unrounded state.
                         delta = _flatten_state(st) - received
-                        decoded = roundtrip_int8(delta, template, lan_bytes, fp32_wire=rounding_only)
+                        if lan_topk_ratio is not None:
+                            decoded = unpack_bitmap_topk(pack_bitmap_topk(delta, lan_k, 8))
+                        else:
+                            decoded = roundtrip_int8(delta, template, lan_up_bytes, fp32_wire=rounding_only)
                         scale = 1.0 if compensate_at_uplink else local_steps / steps_map[cid]
                         st = _unflatten_like(_flatten_state(edge_model) + scale * decoded, template)
                     else:

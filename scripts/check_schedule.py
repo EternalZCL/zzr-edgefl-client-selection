@@ -17,6 +17,12 @@ from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, spar
 from tracks.scheduling import client_batches
 
 
+def bitmap_size(params: int, k: int, bits: int) -> int:
+    # Calculate directly from the wire layout, independently of the encoder.
+    scales = (k + 63) // 64 if bits == 8 else 0
+    return 16 + (params + 7) // 8 + k * (bits // 8) + 4 * scales
+
+
 def replay(row: dict) -> dict:
     cfg, opts, seed = row["config"], row["method_kwargs"], row["seed"]
     if row["split"] != "val" or row["status"] != "complete":
@@ -46,14 +52,14 @@ def replay(row: dict) -> dict:
     lan = dense_bytes(model, 32 if opts.get("rounding_only") else opts.get("lan_bits", 32))
     down = dense_bytes(model, 32 if opts.get("rounding_only") else opts.get("cloud_downlink_bits", 32))
     params = sum(t.numel() for t in model.values())
+    lan_upload = lan
+    if opts.get("lan_topk_ratio") is not None:
+        lan_upload = bitmap_size(params, max(1, round(params * opts["lan_topk_ratio"])), 8)
     k = max(1, round(params * opts.get("topk_ratio", 0.15)))
     if opts.get("uplink_format") == "dense_int8":
         upload = dense_bytes(model, 8)
     elif opts.get("uplink_format") == "bitmap":
-        bits = opts.get("value_bits", 16)
-        upload = 16 + (params + 7) // 8 + k * (bits // 8)
-        if bits == 8:
-            upload += 4 * ((k + 63) // 64)
+        upload = bitmap_size(params, k, opts.get("value_bits", 16))
     else:
         upload = sparse_bytes(k, params, opts.get("value_bits", 16))
     edge_uploads = dict.fromkeys(edges, upload + SAMPLE_COUNT_BYTES)
@@ -72,7 +78,7 @@ def replay(row: dict) -> dict:
             selected = next(schedule)
             clients = [cid for group in selected.values() for cid in group]
             if not meter.charge_edge_round(
-                {cid: steps[cid] for cid in clients}, lan, dict.fromkeys(clients, lan + SAMPLE_COUNT_BYTES)
+                {cid: steps[cid] for cid in clients}, lan, dict.fromkeys(clients, lan_upload + SAMPLE_COUNT_BYTES)
             ):
                 break
             slow_batches += max(speeds[cid] for cid in clients) == max(speeds.values())
