@@ -62,6 +62,13 @@ class TestQuantization(unittest.TestCase):
         self.assertEqual(len(packet), 2757 + 87 * 4 + 2304 + 36 * 4)
         torch.testing.assert_close(codec.unpack(packet), delta)
 
+    def test_nonfinite_local_update_is_reported_as_divergence_before_factorization(self):
+        codec = LowRankUpload(build_model().state_dict(), rank=4)
+        delta = torch.zeros(38282)
+        delta[codec.start] = torch.nan
+        with self.assertRaises(FloatingPointError):
+            codec.pack(delta)
+
     def test_nonfinite_gram_basis_preserves_the_finite_rank_one_update(self):
         codec = LowRankUpload(build_model().state_dict(), rank=4)
         delta = torch.zeros(38282)

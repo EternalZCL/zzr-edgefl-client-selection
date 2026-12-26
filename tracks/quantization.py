@@ -161,6 +161,8 @@ class LowRankUpload:
         self.size = self.other_bytes + 4 * self.scale_count + self.factor_length
 
     def pack(self, delta: torch.Tensor) -> bytes:
+        if not np.isfinite(delta.numpy()).all():
+            raise FloatingPointError("Non-finite update before low-rank encoding")
         matrix = delta[self.start:self.end].view(self.rows, self.cols)
         # Only the leading left singular subspace is needed. Diagonalize the smaller Gram matrix.
         _, vectors = torch.linalg.eigh(matrix @ matrix.T)
