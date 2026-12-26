@@ -79,7 +79,7 @@ def replay(row: dict) -> dict:
         events = training_events(
             meter, schedule, list(edges), steps, rounds, lan, lan_upload + SAMPLE_COUNT_BYTES,
             down, upload + SAMPLE_COUNT_BYTES, opts["cloud_buffer"], opts.get("sync_first_half", False),
-            report_budget,
+            report_budget=report_budget, balance_sites=opts.get("balance_sites", False),
         )
         for _, selected, responding in events:
             for eid, clients in selected.items():
@@ -106,6 +106,8 @@ def replay(row: dict) -> dict:
                 versions[eid] = index + 1
                 visits[eid] += 1
                 participating[eid].clear()
+            if opts.get("balance_sites") and max(visits.values()) - min(visits.values()) > 1:
+                raise ValueError("A site submitted twice in one balanced sweep")
         if report_budget and (len(lags) != report_budget or meter.edge_rounds != rounds * report_budget):
             raise ValueError("Fixed report run has unfinished work")
         if len(trace) != meter.cloud_syncs or any(row[k] != v for k, v in meter.summary().items()):

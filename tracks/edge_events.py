@@ -13,6 +13,7 @@ def training_events(
     meter: BudgetAccountant, schedule, edges: list[int], steps: dict[int, int],
     rounds: int, lan_down: int, lan_up: int, wan_down: int, wan_up: int,
     buffer_size: int | None, sync_first_half: bool = False, report_budget: int | None = None,
+    balance_sites: bool = False,
 ):
     """Yield (local batch index, participants by edge, responding edge IDs)."""
     if buffer_size is None:
@@ -29,21 +30,24 @@ def training_events(
 
     if not 1 <= buffer_size <= len(edges):
         raise ValueError("Buffer size must be between one and the number of sites")
+    if balance_sites and (len(edges) % buffer_size or (report_budget and report_budget % len(edges))):
+        raise ValueError("Balanced sweeps require whole buffers and a whole number of site sweeps")
     # Each site's nth batch matches its nth synchronous batch, regardless of arrival order.
     streams = dict(zip(edges, tee(schedule, len(edges))))
     empty = replace(meter, client_participations={})
     events = []
     serial = count()
-    launched = 0
+    launched = dict.fromkeys(edges, 0)
 
     def launch_local(eid, batch):
-        nonlocal launched
         # A report consumes all of its local batches. Reserve it before the first
         # batch so the last cloud update leaves no paid work in flight.
-        if batch == 0:
-            if launched == report_budget:
+        if batch == 0 and report_budget is not None:
+            if sum(launched.values()) == report_budget:
                 return
-            launched += 1
+            if balance_sites and launched[eid] == report_budget // len(edges):
+                return
+            launched[eid] += 1
         clients = next(streams[eid])[eid]
         cost = replace(empty, client_participations={})
         work = {c: steps[c] for c in clients}
@@ -57,6 +61,7 @@ def training_events(
         launch_local(eid, 0)
     target = len(edges) if sync_first_half else buffer_size
     waiting = []
+    submitted = set()
     up_free = down_free = 0.0
     while events:
         end, _, cost, batch, selected, responding = heappop(events)
@@ -74,18 +79,26 @@ def training_events(
             launch_local(eid, batch + 1)
             continue
         waiting.append(eid)
-        if len(waiting) < target:
-            continue
-
-        group, waiting = sorted(waiting), []
-        cost = replace(empty, client_participations={})
-        if not cost.charge_edge_to_cloud_sync(group, wan_down, dict.fromkeys(group, wan_up)):
-            continue
-        # FIFO on each shared direction. Propagation does not occupy the wire.
-        up_wire = len(group) * wan_up * 8 / (meter.wan_uplink_mbps * 1e6)
-        down_wire = len(group) * wan_down * 8 / (meter.wan_downlink_mbps * 1e6)
-        up_free = max(end, up_free) + up_wire
-        down_free = max(up_free + meter.wan_rtt_s, down_free) + down_wire
-        returned = down_free + meter.wan_rtt_s
-        if returned <= meter.time_budget_s + 1e-9:
-            heappush(events, (returned, next(serial), cost, None, {}, group))
+        while len(waiting) >= target:
+            # A fast site can train ahead. Its next upload waits for all sites
+            # to have sent their current one, without blocking their downloads.
+            eligible = [e for e in waiting if e not in submitted]
+            if len(eligible) < target:
+                break
+            group = sorted(eligible[:target])
+            waiting = [e for e in waiting if e not in group]
+            if balance_sites:
+                submitted.update(group)
+                if len(submitted) == len(edges):
+                    submitted.clear()
+            cost = replace(empty, client_participations={})
+            if not cost.charge_edge_to_cloud_sync(group, wan_down, dict.fromkeys(group, wan_up)):
+                continue
+            # FIFO on each shared direction. Propagation does not occupy the wire.
+            up_wire = len(group) * wan_up * 8 / (meter.wan_uplink_mbps * 1e6)
+            down_wire = len(group) * wan_down * 8 / (meter.wan_downlink_mbps * 1e6)
+            up_free = max(end, up_free) + up_wire
+            down_free = max(up_free + meter.wan_rtt_s, down_free) + down_wire
+            returned = down_free + meter.wan_rtt_s
+            if returned <= meter.time_budget_s + 1e-9:
+                heappush(events, (returned, next(serial), cost, None, {}, group))

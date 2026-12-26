@@ -9,6 +9,26 @@ from tracks.scheduling import client_batches
 
 
 class TestTierScheduling(unittest.TestCase):
+    def test_report_reservations_balance_sites_without_charging_a_tail(self):
+        meter = BudgetAccountant(
+            time_budget_s=30, base_step_time_s=0.1, max_local_steps_per_sync=1,
+            client_multipliers={0: 1, 1: 1, 2: 6, 3: 6}, client_to_edge={i: i for i in range(4)},
+            lan_uplink_mbps=1, lan_downlink_mbps=1, lan_rtt_s=0,
+            wan_uplink_mbps=1, wan_downlink_mbps=1, wan_rtt_s=0.01,
+        )
+        sites = list(range(4))
+        events = training_events(
+            meter, repeat({e: [e] for e in sites}), sites, dict.fromkeys(sites, 1),
+            rounds=3, lan_down=10, lan_up=5, wan_down=40, wan_up=20,
+            buffer_size=2, report_budget=12, balance_sites=True,
+        )
+        reports = [e for _, _, group in events for e in group]
+        self.assertEqual(len(reports), 12)
+        for start in range(0, 12, 4):
+            self.assertEqual(sorted(reports[start:start + 4]), sites)
+        self.assertEqual(meter.client_participations, dict.fromkeys(sites, 9))
+        self.assertEqual((meter.edge_rounds, meter.lan_bytes, meter.wan_bytes), (36, 540, 720))
+
     def test_shared_downlink_queues_returns_and_charges_only_completed_work(self):
         meter = BudgetAccountant(
             time_budget_s=0.65, base_step_time_s=0.1, max_local_steps_per_sync=1,
