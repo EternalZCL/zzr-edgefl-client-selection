@@ -37,7 +37,7 @@ $gpu = "results/cuda-env/Scripts/python.exe"
 & $gpu scripts/run.py --device cuda --method aligned_polar --seeds 1 --budget 12 --no-log
 ```
 
-GPU 加速本地训练，聚合、编解码和评测仍用 CPU。CUDA Graph 要求每端至少有一个完整 batch，默认最少 40 张、batch 32。模拟预算和通信计费规则不变，浮点差异可能影响分数。正式对照在同一设备和环境下运行，[跨设备实测](evaluation.md#设备和复现检查)单独报告。测速先预热，再固定方法、种子和预算，批量测速另计启动开销和并发负载。
+GPU 加速本地训练，聚合、编解码和终点评测仍用 CPU。中间评分默认在 CPU 上进行，开发实验可用 `--cuda-curve`。CUDA Graph 要求每端至少有一个完整 batch，默认最少 40 张、batch 32。模拟预算和通信计费规则不变，浮点差异可能影响分数。正式对照在同一设备和环境下运行，[跨设备实测](evaluation.md#设备和复现检查)单独报告。测速先预热，再固定方法、种子和预算，批量测速另计启动开销和并发负载。
 
 单次、配对和整组训练都可加 `--deterministic` 开启 PyTorch 严格确定性检查。当前 GPU 环境下，默认自适应池化的反向计算可能产生微小差异。严格模式在 GPU 上使用[相同池化区域](design.md#可选的确定性计算)的固定窗口实现。同一对照组使用同一开关，旧日志未设置时保持默认行为。
 

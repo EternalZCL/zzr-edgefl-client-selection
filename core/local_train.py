@@ -7,8 +7,6 @@ from copy import deepcopy
 import torch
 import torch.nn.functional as F
 
-from core.model import clone_state
-
 
 def _sgd_step(model, optimizer, xb, yb, prox_mu, anchor_state):
     optimizer.zero_grad(set_to_none=True)
@@ -68,11 +66,17 @@ class LocalTrainer:
         # The fixed CNN has no running buffers. Momentum-free SGD has no state
         # across steps, so a single captured step can serve every client.
         self.model.cuda()
-        self.anchor = clone_state(self.model.state_dict())
+        # Bind parameters to one contiguous allocation before graph capture.
+        # Each visit can now copy the anchor and return all weights in one transfer.
+        self.shapes = {name: param.shape for name, param in self.model.named_parameters()}
+        self.sizes = [shape.numel() for shape in self.shapes.values()]
+        self.weights = torch.nn.utils.parameters_to_vector(self.model.parameters()).detach()
+        torch.nn.utils.vector_to_parameters(self.weights, self.model.parameters())
+        self.reference = self.weights.clone()
         self.xb = torch.zeros(self.batch_size, 1, 28, 28, device="cuda")
         self.yb = torch.zeros(self.batch_size, dtype=torch.long, device="cuda")
         optimizer = torch.optim.SGD(self.model.parameters(), lr=self.lr)
-        args = self.model, optimizer, self.xb, self.yb, self.prox_mu, self.anchor
+        args = self.model, optimizer, self.xb, self.yb, self.prox_mu, self._views(self.reference)
         stream = torch.cuda.Stream()
         stream.wait_stream(torch.cuda.current_stream())
         with torch.cuda.stream(stream):
@@ -82,6 +86,10 @@ class LocalTrainer:
         self.graph = torch.cuda.CUDAGraph()
         with torch.cuda.graph(self.graph):
             _sgd_step(*args)
+
+    def _views(self, flat: torch.Tensor) -> dict[str, torch.Tensor]:
+        pieces = flat.split(self.sizes)
+        return {name: part.view(self.shapes[name]) for name, part in zip(self.shapes, pieces)}
 
     def train(
         self,
@@ -99,9 +107,9 @@ class LocalTrainer:
 
         # Capture and warm-up operate on scratch weights. Reset weights and
         # proximal anchor before every visit and keep the CPU sampling stream.
-        for name, value in self.anchor.items():
-            value.copy_(anchor[name], non_blocking=True)
-        self.model.load_state_dict(self.anchor)
+        initial = torch.cat([anchor[name].reshape(-1) for name in self.shapes])
+        self.reference.copy_(initial, non_blocking=True)
+        self.weights.copy_(self.reference)
         x, y = data
         indices = torch.randint(len(y), (steps, self.batch_size), generator=rng)
         batches = x[indices].cuda(non_blocking=True)
@@ -111,10 +119,7 @@ class LocalTrainer:
             self.yb.copy_(yb)
             self.graph.replay()
 
-        state = self.model.state_dict()
-        flat = torch.nn.utils.parameters_to_vector(state.values()).cpu()
-        parts = flat.split([v.numel() for v in state.values()])
-        return {name: part.view_as(state[name]) for name, part in zip(state, parts)}
+        return self._views(self.weights.cpu())
 
 
 def weighted_average(
