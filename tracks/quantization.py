@@ -1,4 +1,4 @@
-"""Dense transport for floating-point models and per-tensor integer messages."""
+"""Dense model transport and bitmap-encoded sparse edge updates."""
 
 from __future__ import annotations
 
@@ -6,6 +6,60 @@ import struct
 
 import numpy as np
 import torch
+
+
+BITMAP_HEADER = struct.Struct("<4I")  # vector length, selected count, value bits, block size
+BLOCK_SIZE = 64
+
+
+def bitmap_bytes(length: int, k: int, value_bits: int) -> int:
+    if value_bits not in (8, 16):
+        raise ValueError("Bitmap Top-K supports FP16 or block INT8")
+    scales = (k + BLOCK_SIZE - 1) // BLOCK_SIZE if value_bits == 8 else 0
+    return BITMAP_HEADER.size + (length + 7) // 8 + k * (value_bits // 8) + 4 * scales
+
+
+def pack_bitmap_topk(delta: torch.Tensor, k: int, value_bits: int) -> bytes:
+    length = delta.numel()
+    expected = bitmap_bytes(length, k, value_bits)
+    selected = torch.topk(delta.abs(), k, sorted=False).indices
+    mask = np.zeros(length, dtype=bool)
+    mask[selected.numpy()] = True
+    # Both endpoints visit set bits in increasing parameter order, including
+    # selected entries whose transmitted value rounds to zero.
+    values = delta.numpy()[mask]
+    block = BLOCK_SIZE if value_bits == 8 else 0
+    header = BITMAP_HEADER.pack(length, k, value_bits, block)
+    if value_bits == 16:
+        body = values.astype("<f2").tobytes()
+    else:
+        maxima = np.maximum.reduceat(np.abs(values), np.arange(0, k, block))
+        scales = (maxima / 127).astype("<f4")
+        scales[scales == 0] = 1
+        codes = np.rint(values / np.repeat(scales, block)[:k]).astype(np.int8)
+        body = scales.tobytes() + codes.tobytes()
+    payload = header + np.packbits(mask).tobytes() + body
+    if len(payload) != expected:
+        raise RuntimeError("Bitmap payload size differs from the scheduled upload")
+    return payload
+
+
+def unpack_bitmap_topk(payload: bytes) -> torch.Tensor:
+    length, k, bits, block = BITMAP_HEADER.unpack_from(payload)
+    offset = BITMAP_HEADER.size
+    mask_size = (length + 7) // 8
+    packed = np.frombuffer(payload, np.uint8, count=mask_size, offset=offset)
+    mask = np.unpackbits(packed, count=length).astype(bool)
+    offset += mask_size
+    if bits == 16:
+        values = np.frombuffer(payload, "<f2", count=k, offset=offset)
+    else:
+        scales = np.frombuffer(payload, "<f4", count=(k + block - 1) // block, offset=offset)
+        codes = np.frombuffer(payload, np.int8, count=k, offset=offset + scales.nbytes)
+        values = codes * np.repeat(scales, block)[:k]
+    decoded = np.zeros(length, dtype=np.float32)
+    decoded[mask] = values
+    return torch.from_numpy(decoded)
 
 
 def pack_dense_int8(vector: torch.Tensor, template: dict[str, torch.Tensor]) -> bytes:

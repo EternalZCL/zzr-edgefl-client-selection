@@ -9,11 +9,34 @@ from core.model import build_model, clone_state
 from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, sparse_bytes
 from core.runner import RunContext, load_config
 from tracks.combined import COMPACT_OPTIONS, run_combined
-from tracks.quantization import pack_dense_int8, unpack_dense_int8
+from tracks.quantization import (
+    pack_bitmap_topk, pack_dense_int8, unpack_bitmap_topk, unpack_dense_int8,
+)
 from tracks.track_b_compression import _topk_compress
 
 
-class TestDenseInt8(unittest.TestCase):
+class TestQuantization(unittest.TestCase):
+    def test_bitmap_keeps_topk_order_and_charges_partial_bytes_and_blocks(self):
+        delta = torch.linspace(-1, 1, 141)
+        k = 67
+        # Selected values straddle both the bitmap padding and a partial INT8 block.
+        fp16 = pack_bitmap_topk(delta, k, 16)
+        reference, _ = _topk_compress(delta, k / delta.numel(), 16)
+        self.assertEqual(len(fp16), 16 + 18 + 2 * k)
+        self.assertTrue(torch.equal(unpack_bitmap_topk(fp16), reference))
+
+        int8 = pack_bitmap_topk(delta, k, 8)
+        self.assertEqual(len(int8), 16 + 18 + 2 * 4 + k)
+        decoded = unpack_bitmap_topk(int8)
+        selected = reference != 0
+        self.assertTrue(torch.equal(decoded != 0, selected))
+        for original, restored in zip(delta[selected].split(64), decoded[selected].split(64), strict=True):
+            bound = original.abs().max().item() / 254 + 1e-7
+            self.assertLessEqual((restored - original).abs().max().item(), bound)
+        zeros = pack_bitmap_topk(torch.zeros_like(delta), k, 8)
+        self.assertEqual(len(zeros), len(int8))
+        self.assertEqual(unpack_bitmap_topk(zeros).count_nonzero().item(), 0)
+
     def test_zero_training_delta_does_not_feed_downlink_rounding_back_to_cloud(self):
         cfg = load_config()
         cfg["system"]["time_budget_s"] = 10.0

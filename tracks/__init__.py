@@ -51,6 +51,8 @@ COMBINED_METHODS = {
     "aligned_raw_anchor": {**ALIGNED_OPTIONS, "compensate_at_uplink": True},
     "aligned_nesterov": {**ALIGNED_OPTIONS, "nesterov_server": True},
     "aligned_polar": ALIGNED_POLAR_OPTIONS,
+    "aligned_polar_bitmap16": {**ALIGNED_POLAR_OPTIONS, "uplink_format": "bitmap", "value_bits": 16},
+    "aligned_polar_bitmap8": {**ALIGNED_POLAR_OPTIONS, "uplink_format": "bitmap", "value_bits": 8},
     "aligned_root": {**ALIGNED_OPTIONS, "matrix_mode": "root"},
     "cycle_polar": {**COMPACT_CYCLE_OPTIONS, "matrix_mode": "polar"},
     "compact_flexible": FLEXIBLE_OPTIONS,

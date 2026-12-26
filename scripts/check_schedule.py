@@ -49,6 +49,11 @@ def replay(row: dict) -> dict:
     k = max(1, round(params * opts.get("topk_ratio", 0.15)))
     if opts.get("uplink_format") == "dense_int8":
         upload = dense_bytes(model, 8)
+    elif opts.get("uplink_format") == "bitmap":
+        bits = opts.get("value_bits", 16)
+        upload = 16 + (params + 7) // 8 + k * (bits // 8)
+        if bits == 8:
+            upload += 4 * ((k + 63) // 64)
     else:
         upload = sparse_bytes(k, params, opts.get("value_bits", 16))
     edge_uploads = dict.fromkeys(edges, upload + SAMPLE_COUNT_BYTES)

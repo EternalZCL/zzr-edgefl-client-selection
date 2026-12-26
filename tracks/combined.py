@@ -18,7 +18,9 @@ from tracks.scheduling import client_batches
 from tracks.server_direction import matrix_direction, positive_alignment
 from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
-from tracks.quantization import downlink_state, roundtrip_int8
+from tracks.quantization import (
+    bitmap_bytes, downlink_state, pack_bitmap_topk, roundtrip_int8, unpack_bitmap_topk,
+)
 
 SHORT_SYNC_OPTIONS = {"local_step_policy": "short", "decay_server_step": True}
 FULL_SYNC_OPTIONS = {**SHORT_SYNC_OPTIONS, "clients_per_edge": 6, "edge_rounds_per_cloud": 1}
@@ -69,8 +71,8 @@ def run_combined(
         raise ValueError("An edge may be idle in the final batch of a speed sweep")
     if rounding_only and (lan_bits != 8 or cloud_downlink_bits != 8):
         raise ValueError("rounding_only applies to the compact dense-link codec")
-    if uplink_format not in ("topk", "dense_int8"):
-        raise ValueError("uplink_format must be 'topk' or 'dense_int8'")
+    if uplink_format not in ("topk", "bitmap", "dense_int8"):
+        raise ValueError("uplink_format must be 'topk', 'bitmap' or 'dense_int8'")
     if average_from_fraction is not None and not 0 <= average_from_fraction < 1:
         raise ValueError("average_from_fraction must be in [0, 1)")
     if local_step_policy not in ("fixed", "matched_time", "short"):
@@ -109,10 +111,12 @@ def run_combined(
     lan_bytes = dense_bytes(template, 32 if rounding_only else lan_bits)
     cloud_down_bytes = dense_bytes(template, 32 if rounding_only else cloud_downlink_bits)
     k_nonzero = max(1, min(total_params, int(round(total_params * topk_ratio))))
-    wan_up_bytes = (
-        dense_bytes(template, bits=8) if uplink_format == "dense_int8"
-        else sparse_bytes(k_nonzero, total_params, value_bits=value_bits)
-    )
+    if uplink_format == "dense_int8":
+        wan_up_bytes = dense_bytes(template, bits=8)
+    elif uplink_format == "bitmap":
+        wan_up_bytes = bitmap_bytes(total_params, k_nonzero, value_bits)
+    else:
+        wan_up_bytes = sparse_bytes(k_nonzero, total_params, value_bits=value_bits)
 
     edge_states = {eid: clone_state(template) for eid in edge_ids}
     broadcast_flat = _flatten_state(template)
@@ -214,6 +218,9 @@ def run_combined(
                 delta = delta + edge_residuals[eid]
             if uplink_format == "dense_int8":
                 sent = roundtrip_int8(delta, template, wan_up_bytes)
+            elif uplink_format == "bitmap":
+                payload = pack_bitmap_topk(delta, k_nonzero, value_bits)
+                sent = unpack_bitmap_topk(payload)
             else:
                 sent, _ = _topk_compress(delta, topk_ratio, value_bits=value_bits)
             edge_residuals[eid] = delta - sent
