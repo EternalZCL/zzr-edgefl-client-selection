@@ -158,7 +158,7 @@ def compare_records(
         output_only = changed == {"average_from_fraction"}
         same_schedule = bool(changed) and changed <= {
             "average_from_fraction", "matrix_mode", "server_momentum", "momentum_mode",
-            "compensate_at_uplink", "nesterov_server", "weight_batch_deltas",
+            "compensate_at_uplink", "nesterov_server", "weight_batch_deltas", "cloud_int4_target",
         }
         matched_schedule = (baseline_method, method) == ("compact_aligned", "compact_flexible") or (
             same_schedule and all(a["mechanism_trace"] and b["mechanism_trace"] for a, b in pairs)

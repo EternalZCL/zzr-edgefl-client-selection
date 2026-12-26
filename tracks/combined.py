@@ -58,9 +58,12 @@ def run_combined(
     matrix_mode: str | None = None,
     lan_topk_ratio: float | None = None,
     lan_int4_uplink: bool = False,
+    cloud_int4_target: str = "delta",
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
-        raise ValueError("Downlinks support INT8, FP16 or FP32, plus INT4 deltas on the cloud link")
+        raise ValueError("Downlinks support INT8, FP16 or FP32, plus block INT4 on the cloud link")
+    if cloud_int4_target not in ("delta", "model"):
+        raise ValueError("Cloud INT4 must encode a delta or a model")
     if lan_topk_ratio is not None and (lan_bits != 8 or rounding_only or not 0 < lan_topk_ratio <= 1):
         raise ValueError("Sparse LAN deltas require an INT8 link and a ratio in (0, 1]")
     if lan_int4_uplink and (lan_bits != 8 or rounding_only or lan_topk_ratio is not None):
@@ -288,7 +291,9 @@ def run_combined(
         new_global = _unflatten_like(new_flat, old_global_state)
 
         global_model.load_state_dict(new_global)
-        if cloud_downlink_bits == 4:
+        if cloud_downlink_bits == 4 and cloud_int4_target == "model":
+            broadcast_flat = roundtrip_int4(new_flat, cloud_down_bytes)
+        elif cloud_downlink_bits == 4:
             # Edges cache the last decoded broadcast, not the cloud's FP32 master.
             change = roundtrip_int4(new_flat - broadcast_flat, cloud_down_bytes)
             broadcast_flat = broadcast_flat + change
