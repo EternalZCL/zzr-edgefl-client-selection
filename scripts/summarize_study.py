@@ -162,6 +162,8 @@ def compare_records(
         pairs.sort(key=lambda pair: pair[0]["seed"])
         if any(b["config"] != r["config"] or b["num_params"] != r["num_params"] for b, r in pairs):
             raise ValueError(f"Shared configuration or model size differs for {method}")
+        if any(b.get("environment") != r.get("environment") for b, r in pairs):
+            raise ValueError(f"Training environments differ for {method}")
         if not pairs:
             raise ValueError(f"No paired runs for {baseline_method} and {method} at alpha={alpha}")
         differences = [r["macro_f1"] - b["macro_f1"] for b, r in pairs]

@@ -32,6 +32,7 @@ EDGE_RANK = {**LINKS_EMA, "client_rank": 8, "lan_error_feedback": True}
 EDGE_EAGER = {**EDGE_RANK, "eager_upload": True}
 EDGE_PACKED = {**EDGE_RANK, "pack_trits": True}
 EDGE_PAIR = {**EDGE_PACKED, "edge_rounds_per_cloud": 2}
+DUAL_PAIR = {**EDGE_PAIR, "uplink_format": "client"}
 
 
 def scaled_momentum(buffer_size: int) -> dict:
@@ -120,8 +121,10 @@ COMBINED_METHODS = {
     "edge_packed_k1": {**EDGE_PACKED, "edge_rounds_per_cloud": 1},
     "edge_packed_k2": EDGE_PAIR,
     "edge_factor4_k2": {**EDGE_PAIR, "factor_bits": 4},
-    "edge_dual_rank_k2": {**EDGE_PAIR, "uplink_format": "client"},
-    "edge_dual4_k2": {**EDGE_PAIR, "uplink_format": "client", "factor_bits": 4},
+    "edge_dual_rank_k2": DUAL_PAIR,
+    "edge_dual4_k2": {**DUAL_PAIR, "factor_bits": 4},
+    # Doubling the short-visit reference buys eight SGD steps with the same nominal displacement.
+    "edge_dual_long": {**DUAL_PAIR, "local_steps": 20, "local_lr_scale": 0.5},
     "edge_dual_rank": {**EDGE_PACKED, "uplink_format": "client"},
     "edge_eager_packed": {**EDGE_EAGER, "pack_trits": True},
     "edge_cache_half": {**LINKS_EMA, "cache_strength": 0.5},

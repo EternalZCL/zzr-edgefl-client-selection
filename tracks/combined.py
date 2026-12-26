@@ -50,6 +50,7 @@ def run_combined(
     clients_per_edge: int = 2,
     edge_rounds_per_cloud: int = 3,
     local_steps: int = 10,
+    local_lr_scale: float = 1.0,
     topk_ratio: float = 0.15,
     value_bits: int = 16,
     server_momentum: float = 0.7,
@@ -122,7 +123,9 @@ def run_combined(
 
     global_model = build_model(num_classes=num_classes)
     global_model.load_state_dict(clone_state(ctx.initial_model.state_dict()))
-    trainer = LocalTrainer(ctx.initial_model, ctx.cfg, prox_mu)
+    training = ctx.cfg["training"]
+    local_cfg = {**ctx.cfg, "training": {**training, "lr": training["lr"] * local_lr_scale}}
+    trainer = LocalTrainer(ctx.initial_model, local_cfg, prox_mu)
 
     edge_ids = sorted(ctx.edge_clients.keys())
     client_ids = sorted(ctx.client_train.keys())
