@@ -29,6 +29,16 @@ TERNARY_LINKS = {**SMOOTH_BUFFER, "lan_bits": 2, "cloud_downlink_bits": 2}
 LINKS_EMA = {**TERNARY_LINKS, "ema_updates": 8}
 
 
+def scaled_momentum(buffer_size: int) -> dict:
+    # Preserve momentum retention and steady-state displacement per four site reports.
+    fraction = buffer_size / 4
+    momentum = 0.7 ** fraction
+    return {
+        **UPLINK_SCALE, "cloud_buffer": buffer_size, "smooth_output": True,
+        "server_momentum": momentum, "cloud_gain": fraction * (1 - momentum) / (1 - 0.7),
+    }
+
+
 def fixed_visit(steps: int) -> dict:
     # Normalize to ten local steps after decoding, for every visit length in this control.
     return {
@@ -117,6 +127,8 @@ COMBINED_METHODS = {
     "edge_prior_decay": {**SMOOTH_BUFFER, "prior_strength": 1.0, "decay_prior": True},
     "edge_buffer2_half_ema": {**UPLINK_SCALE, "cloud_buffer": 2, "cloud_gain": 0.5, "smooth_output": True},
     "edge_async_ema": {**SMOOTH_BUFFER, "cloud_buffer": 1},
+    "edge_async_scaled": scaled_momentum(1),
+    "edge_buffer2_scaled": scaled_momentum(2),
     "edge_async_quarter": {**UPLINK_SCALE, "cloud_buffer": 1, "cloud_gain": 0.25, "smooth_output": True},
     "edge_buffer2_balanced": {**BUFFERED, "balance_sites": True},
     "edge_buffer2_frequency": {**BUFFERED, "correct_frequency": True},
