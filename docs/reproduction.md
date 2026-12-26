@@ -240,6 +240,72 @@ foreach ($n in 560, 480) {
 & $gpu scripts/summarize_study.py --pattern gpu_weak392.jsonl --baseline edge_buffer4_ema --candidate edge_buffer2_ema --seeds 433,434,435,436 --alpha 0.1 --output results/gpu_weak392_pairs.json
 ```
 
+### 异质性与聚合方式
+
+使用上一节的 `$study`、`$second` 和 `gpu_equal480_ema.jsonl`。后者也是 α=0.1 参照。同名种子对应不同划分时分别配对，避免把多个条件当作独立种子。
+
+```powershell
+$compare = @("--reports", "480", "--methods", "edge_buffer4_ema", "edge_buffer2_ema", "--seeds", $second)
+& $gpu @study @compare --phase gpu_alpha03_480 --alpha 0.3
+& $gpu @study @compare --phase gpu_alpha10_480 --alpha 1
+& $gpu @study @compare --phase gpu_quantity480 --partition quantity
+& $gpu @study @compare --phase gpu_iid480 --partition iid
+foreach ($phase in "gpu_alpha03_480", "gpu_alpha10_480", "gpu_quantity480", "gpu_iid480") {
+    & $gpu scripts/check_schedule.py --pattern "$phase.jsonl"
+    & $gpu scripts/summarize_study.py --pattern "$phase.jsonl" --baseline edge_buffer4_ema --output "results/${phase}_pairs.json"
+}
+& $gpu @study --phase gpu_arrivals480 --reports 480 --methods edge_async_quarter edge_async_ema edge_buffer2_half_ema --seeds $second
+& $gpu @study --phase gpu_prior480 --reports 480 --methods edge_prior_sqrt edge_prior edge_batch_mass --seeds $second
+& $gpu @study --phase gpu_fade480 --reports 480 --methods edge_prior_decay --seeds $second
+foreach ($phase in "gpu_arrivals480", "gpu_prior480", "gpu_fade480") {
+    & $gpu scripts/check_schedule.py --pattern "$phase.jsonl"
+    & $gpu scripts/summarize_study.py --pattern gpu_equal480_ema.jsonl "$phase.jsonl" --baseline edge_buffer2_ema --output "results/${phase}_pairs.json"
+}
+```
+
+### 终端差分和三值传输
+
+同样使用上一节的种子和命令前缀。每组只与相同条件下的对应方法配对。按报告数限制时，位宽实验保持步数一致，`same_steps_and_bytes` 会在传输量变化时返回 false。
+
+```powershell
+& $gpu @study --phase gpu_lan4_480 --reports 480 --methods edge_lan4 edge_lan4_model --seeds $second
+& $gpu @study --phase gpu_lan4_560 --reports 560 --methods edge_lan4 --seeds $first
+& $gpu @study --phase gpu_ternary480 --reports 480 --methods edge_ternary_down edge_ternary_up edge_ternary_lan edge_ternary --seeds $second
+& $gpu @study --phase gpu_ef480 --reports 480 --methods edge_ternary_lan_ef edge_ternary_ef --seeds $second
+& $gpu @study --phase gpu_timed437 --methods fedavg edge_buffer4_ema edge_buffer2_ema edge_lan4 --seeds 437,438,439,440
+foreach ($phase in "gpu_lan4_480", "gpu_lan4_560", "gpu_ternary480", "gpu_ef480", "gpu_timed437") {
+    & $gpu scripts/check_schedule.py --pattern "$phase.jsonl"
+}
+& $gpu scripts/summarize_study.py --pattern gpu_lan4_480.jsonl gpu_ternary480.jsonl gpu_ef480.jsonl --baseline edge_lan4 --output results/gpu_lowbit_pairs.json
+```
+
+### 强化直连与下行位宽
+
+```powershell
+& $gpu @study --phase gpu_direct437 --methods direct_polar4 direct_polar4_full --seeds 437,438,439,440
+& $gpu @study --phase gpu_direct2_437 --methods direct_ternary_down --seeds 437,438,439,440
+& $gpu @study --phase gpu_links480 --reports 480 --methods edge_ternary_links --seeds $second
+& $gpu @study --phase gpu_links437 --methods edge_ternary_down edge_ternary_links edge_ternary --seeds 437,438,439,440
+& $gpu @study --phase gpu_mixed480 --reports 480 --methods edge_ternary_mixed edge_ternary_int3 --seeds $second
+foreach ($phase in "gpu_direct437", "gpu_direct2_437", "gpu_links437", "gpu_links480", "gpu_mixed480") {
+    & $gpu scripts/check_schedule.py --pattern "$phase.jsonl"
+}
+& $gpu scripts/summarize_study.py --pattern gpu_links480.jsonl gpu_mixed480.jsonl --baseline edge_ternary_links --output results/gpu_mixed_pairs.json
+& $gpu scripts/summarize_study.py --pattern gpu_direct437.jsonl gpu_direct2_437.jsonl gpu_timed437.jsonl gpu_links437.jsonl --baseline direct_ternary_down --output results/gpu_direct_pairs.json
+```
+
+### 逐次更新与输出平滑
+
+```powershell
+$dense = @("--every-update", "--cuda-curve", "--seeds", "437,438,439,440")
+& $gpu @study @dense --phase gpu_dense437 --methods direct_polar4 edge_lan4 edge_ternary_links direct_ternary_down
+& $gpu @study @dense --phase gpu_smooth437 --methods edge_links_ema8 edge_lan4_ema8 direct_ternary_ema8
+& $gpu scripts/check_schedule.py --pattern gpu_dense437.jsonl
+& $gpu scripts/check_schedule.py --pattern gpu_smooth437.jsonl
+& $gpu scripts/summarize_study.py --pattern gpu_dense437.jsonl gpu_smooth437.jsonl --baseline direct_ternary_down --output results/gpu_dense_pairs.json
+& $cpu scripts/plot_thresholds.py
+```
+
 ## 测试与历史复现
 
 开发种子默认为 1–4，扩展时避开[配置](../configs/default.yaml)中的保留种子。冻结方法后，对每个入选方法运行 `run.py --split test`，不指定 `--seeds` 时自动使用 301–305。测试入口只评价最终模型。
