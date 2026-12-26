@@ -7,6 +7,54 @@ from tracks.quantization import downlink_state
 
 
 class CombinedStabilityTests(unittest.TestCase):
+    def test_edge_origins_and_weighted_sweep_scale(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        from core.runner import RunContext
+        from tracks import COMBINED_METHODS
+        from tracks.combined import run_combined
+
+        # Three pairs send changes 1, 2 and 4 with pair masses 2, 4 and 6.
+        # Check both what the next pair receives and what reaches the server.
+        for method, origins, step in [
+            ("aligned_polar", [0, 2.5, 7.5], 2.5 * 7),
+            ("polar_raw", [0, 1, 3], 2.5 * 7),
+            ("polar_raw_mass", [0, 1, 3], 2.5 * 3 * 17 / 6),
+            ("polar_common_sum", [0, 0, 0], 2.5 * 3 * 17 / 6),
+            ("polar_common", [0, 0, 0], 2.5 * 17 / 6),
+        ]:
+            with self.subTest(method=method):
+                initial = torch.nn.Linear(1, 1, bias=False)
+                torch.nn.init.zeros_(initial.weight)
+                meter = SimpleNamespace(
+                    client_multipliers=dict(enumerate([1, 1, 2.5, 2.5, 6, 6])),
+                    max_local_steps_per_sync=40,
+                    charge_edge_round=Mock(side_effect=[True, True, True, False]),
+                    charge_edge_to_cloud_sync=Mock(return_value=True),
+                )
+                observed = []
+
+                def train(anchor, data, steps, rng):
+                    self.assertEqual(steps, 4)
+                    observed.append(float(anchor["weight"].item()))
+                    return {"weight": anchor["weight"] + data[0]}
+
+                ctx = RunContext(
+                    cfg={"model": {"num_classes": 1}}, seed=1, accountant=meter,
+                    client_train={i: (2 ** (i // 2), torch.zeros(1 + i // 2)) for i in range(6)},
+                    edge_clients={0: list(range(6))}, initial_model=initial,
+                    _checkpoint_hook=lambda model: None,
+                )
+                batches = iter([{0: [i, i + 1]} for i in (0, 2, 4, 0)])
+                options = {**COMBINED_METHODS[method], "decay_server_step": False}
+                with patch("tracks.combined.client_batches", return_value=batches), \
+                     patch("tracks.combined.build_model", return_value=torch.nn.Linear(1, 1, bias=False)), \
+                     patch("tracks.combined.LocalTrainer", return_value=SimpleNamespace(train=train)):
+                    output = run_combined(ctx, **options, topk_ratio=1.0, value_bits=32)
+                expected = torch.tensor(origins, dtype=torch.float32).repeat_interleave(2)
+                torch.testing.assert_close(torch.tensor(observed), expected)
+                self.assertAlmostEqual(output.weight.item(), step, places=4)
+
     def test_conflicting_or_orthogonal_momentum_is_removed(self):
         velocity = torch.tensor([1.0, 0.0])
         self.assertEqual(positive_alignment(velocity, velocity * 2), 1.0)

@@ -51,6 +51,14 @@ COMBINED_METHODS = {
     "aligned_raw_anchor": {**ALIGNED_OPTIONS, "compensate_at_uplink": True},
     "aligned_nesterov": {**ALIGNED_OPTIONS, "nesterov_server": True},
     "aligned_polar": ALIGNED_POLAR_OPTIONS,
+    "polar_raw": {**ALIGNED_POLAR_OPTIONS, "compensate_at_uplink": True},
+    "polar_raw_mass": {
+        **ALIGNED_POLAR_OPTIONS, "compensate_at_uplink": True, "weight_batch_deltas": True,
+    },
+    "polar_common_sum": {
+        **ALIGNED_POLAR_OPTIONS, "defer_edge_update": True, "weight_batch_deltas": True,
+    },
+    "polar_common": {**ALIGNED_POLAR_OPTIONS, "defer_edge_update": True},
     "aligned_root": {**ALIGNED_OPTIONS, "matrix_mode": "root"},
     "cycle_polar": {**COMPACT_CYCLE_OPTIONS, "matrix_mode": "polar"},
     "compact_flexible": FLEXIBLE_OPTIONS,
