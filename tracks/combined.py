@@ -20,7 +20,7 @@ from tracks.server_direction import matrix_direction, positive_alignment
 from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
 from tracks.quantization import (
-    bitmap_bytes, block_bytes, broadcast_blocks, downlink_state, pack_bitmap_topk, roundtrip_blocks,
+    LowRankUpload, bitmap_bytes, block_bytes, broadcast_blocks, downlink_state, pack_bitmap_topk, roundtrip_blocks,
     roundtrip_int8, unpack_bitmap_topk, upload_segments,
 )
 
@@ -72,6 +72,7 @@ def run_combined(
     matrix_mode: str | None = None,
     lan_topk_ratio: float | None = None,
     lan_uplink_bits: int | tuple[int, int] | None = None,
+    client_rank: int | None = None,
     lan_error_feedback: bool = False,
     lan_int4_target: str = "delta",
     cloud_int4_target: str = "delta",
@@ -149,7 +150,10 @@ def run_combined(
     else:
         lan_down_bytes = dense_bytes(template, 32 if rounding_only else lan_bits)
     lan_up_bytes = lan_down_bytes
-    if lan_topk_ratio is not None:
+    if client_rank:
+        client_codec = LowRankUpload(template, client_rank)
+        lan_up_bytes = client_codec.size
+    elif lan_topk_ratio is not None:
         lan_k = max(1, round(total_params * lan_topk_ratio))
         lan_up_bytes = bitmap_bytes(total_params, lan_k, 8)
     elif isinstance(lan_uplink_bits, tuple):
@@ -240,7 +244,9 @@ def run_combined(
                         delta = _flatten_state(st) - received
                         if lan_error_feedback:
                             delta = delta + client_residuals[cid]
-                        if lan_topk_ratio is not None:
+                        if client_rank:
+                            decoded = client_codec.roundtrip(delta)
+                        elif lan_topk_ratio is not None:
                             decoded = unpack_bitmap_topk(pack_bitmap_topk(delta, lan_k, 8))
                         elif isinstance(upload_bits, tuple):
                             decoded = torch.cat([

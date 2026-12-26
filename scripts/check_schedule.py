@@ -31,6 +31,13 @@ def packed_size(length: int, bits: int) -> int:
     return scales + values
 
 
+def ranked_size(model, rank: int) -> int:
+    matrix = max(model.values(), key=lambda value: value.numel())
+    remaining = sum(v.numel() for v in model.values()) - matrix.numel()
+    factors = rank * sum(matrix.shape)
+    return packed_size(remaining, 4) + factors + 4 * ((factors + 63) // 64)
+
+
 def replay(row: dict) -> dict:
     cfg, opts, seed = row["config"], row["method_kwargs"], row["seed"]
     if row["split"] != "val" or row["status"] != "complete":
@@ -42,6 +49,8 @@ def replay(row: dict) -> dict:
     edges = {i: list(range(i * count, (i + 1) * count)) for i in range(ds["num_edges"])}
     meter = build_accountant(cfg, edges, seed)
     speeds = meter.client_multipliers
+    model = build_model(cfg["model"]["num_classes"]).state_dict()
+    rank = opts.get("client_rank")
     if row["method"] in DIRECT_METHODS:
         width = opts["clients_per_edge"]
         schedule = client_batches(
@@ -49,7 +58,7 @@ def replay(row: dict) -> dict:
             clients_per_edge=width, edge_rounds_per_cloud=count // width,
         )
         down_size = packed_size(row["num_params"], opts.get("downlink_bits", 4))
-        up_size = packed_size(row["num_params"], 4)
+        up_size = ranked_size(model, rank) if rank else packed_size(row["num_params"], 4)
         trace = row["mechanism_trace"]
         for groups in schedule:
             selected = sorted(cid for group in groups.values() for cid in group)
@@ -83,7 +92,6 @@ def replay(row: dict) -> dict:
         edges, speeds, seed=seed, sampling=opts.get("client_sampling", "uniform"),
         clients_per_edge=opts.get("clients_per_edge", 2), edge_rounds_per_cloud=rounds,
     )
-    model = build_model(cfg["model"]["num_classes"]).state_dict()
     params = sum(t.numel() for t in model.values())
     blocks = {bits: packed_size(params, bits) for bits in (2, 3, 4)}
     lan_bits = 32 if opts.get("rounding_only") else opts.get("lan_bits", 32)
@@ -91,7 +99,9 @@ def replay(row: dict) -> dict:
     down_bits = 32 if opts.get("rounding_only") else opts.get("cloud_downlink_bits", 32)
     down = blocks[down_bits] if down_bits in blocks else dense_bytes(model, down_bits)
     lan_upload = lan
-    if opts.get("lan_topk_ratio") is not None:
+    if rank:
+        lan_upload = ranked_size(model, rank)
+    elif opts.get("lan_topk_ratio") is not None:
         lan_upload = bitmap_size(params, max(1, round(params * opts["lan_topk_ratio"])), 8)
     elif isinstance(opts.get("lan_uplink_bits"), (list, tuple)):
         large, small = opts["lan_uplink_bits"]

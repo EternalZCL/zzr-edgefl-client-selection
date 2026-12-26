@@ -10,7 +10,7 @@ from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, spar
 from core.runner import RunContext, load_config
 from tracks.combined import COMPACT_OPTIONS, run_combined
 from tracks.quantization import (
-    block_bytes, broadcast_blocks, pack_bitmap_topk, pack_dense_int4, pack_dense_int8, pack_ternary,
+    LowRankUpload, block_bytes, broadcast_blocks, pack_bitmap_topk, pack_dense_int4, pack_dense_int8, pack_ternary,
     unpack_bitmap_topk, unpack_dense_int4, unpack_dense_int8, unpack_ternary,
 )
 from tracks.track_b_compression import _topk_compress
@@ -39,6 +39,18 @@ class TestQuantization(unittest.TestCase):
         self.assertEqual(len(packet), block_bytes(len(delta), 2))
         delta[-3:] = torch.tensor([-3.0, 0.0, 3.0])
         self.assertTrue(torch.equal(unpack_ternary(packet, len(delta)), delta))
+
+    def test_low_rank_upload_keeps_surrounding_parameters_in_place(self):
+        template = build_model(10).state_dict()
+        codec = LowRankUpload(template, rank=4)
+        delta = torch.zeros(sum(v.numel() for v in template.values()))
+        delta[4799], delta[37568] = -1., 2.
+        matrix = delta[4800:37568].view(64, 512)
+        matrix[:4, :4] = torch.diag(torch.arange(1., 5.))
+        packet = codec.pack(delta)
+        # 5,514 INT4 values, 87 scales, and 4*(64+512) INT8 factors with 36 scales.
+        self.assertEqual(len(packet), 2757 + 87 * 4 + 2304 + 36 * 4)
+        torch.testing.assert_close(codec.unpack(packet), delta)
 
     def test_int4_sign_order_zero_block_and_odd_length(self):
         delta = torch.zeros(131)

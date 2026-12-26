@@ -9,7 +9,7 @@ import torch
 from core.local_train import LocalTrainer
 from core.network import SAMPLE_COUNT_BYTES
 from core.runner import RunContext
-from tracks.quantization import block_bytes, broadcast_blocks, roundtrip_blocks
+from tracks.quantization import LowRankUpload, block_bytes, broadcast_blocks, roundtrip_blocks
 from tracks.scheduling import client_batches
 from tracks.server_direction import matrix_direction
 from tracks.temporal_average import TailAverage
@@ -20,6 +20,7 @@ def run_direct(
     ctx: RunContext,
     clients_per_edge: int,
     downlink_bits: int = 4,
+    client_rank: int | None = None,
     ema_updates: float | None = None,
     diagnostics: list[dict] | None = None,
 ) -> torch.nn.Module:
@@ -33,7 +34,8 @@ def run_direct(
     received = dict.fromkeys(clients, flat)
     velocity = torch.zeros_like(flat)
     down_size = block_bytes(flat.numel(), downlink_bits)
-    up_size = block_bytes(flat.numel(), 4)
+    codec = LowRankUpload(template, client_rank) if client_rank else None
+    up_size = codec.size if codec else block_bytes(flat.numel(), 4)
     meter = ctx.accountant
     rngs = {cid: torch.Generator().manual_seed(ctx.seed * 1000 + cid) for cid in clients}
     sweep = len(clients) // (len(ctx.edge_clients) * clients_per_edge)
@@ -57,7 +59,8 @@ def run_direct(
             data = ctx.client_train[cid]
             anchor = _unflatten_like(received[cid], template)
             state = trainer.train(anchor, data, 4, rngs[cid])
-            update = roundtrip_blocks(_flatten_state(state) - received[cid], 4, up_size)
+            delta = _flatten_state(state) - received[cid]
+            update = codec.roundtrip(delta) if codec else roundtrip_blocks(delta, 4, up_size)
             delta_sum.add_(update, alpha=len(data[1]))
             samples += len(data[1])
 

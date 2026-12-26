@@ -113,14 +113,63 @@ def roundtrip_blocks(delta: torch.Tensor, bits: int, charged_bytes: int) -> torc
     return unpack(payload, delta.numel())
 
 
+def matrix_layout(template: dict[str, torch.Tensor]) -> tuple[int, int, int]:
+    """Locate the largest matrix in the shared serialization order."""
+    tensors = list(template.values())
+    lengths = [v.numel() for v in tensors]
+    index = lengths.index(max(lengths))
+    rows, cols = tensors[index].shape
+    return sum(lengths[:index]), rows, cols
+
+
+class LowRankUpload:
+    """INT8 factors for the large classifier update and block INT4 everywhere else."""
+
+    def __init__(self, template: dict[str, torch.Tensor], rank: int):
+        self.start, self.rows, self.cols = matrix_layout(template)
+        self.end = self.start + self.rows * self.cols
+        self.rank = rank
+        self.factor_length = rank * (self.rows + self.cols)
+        self.other_length = sum(v.numel() for v in template.values()) - self.rows * self.cols
+        self.other_bytes = block_bytes(self.other_length, 4)
+        self.scale_count = (self.factor_length + BLOCK_SIZE - 1) // BLOCK_SIZE
+        self.size = self.other_bytes + 4 * self.scale_count + self.factor_length
+
+    def pack(self, delta: torch.Tensor) -> bytes:
+        matrix = delta[self.start:self.end].view(self.rows, self.cols)
+        # Only the leading left singular subspace is needed. Diagonalize the smaller Gram matrix.
+        _, vectors = torch.linalg.eigh(matrix @ matrix.T)
+        basis = vectors.T[-self.rank:]
+        factors = torch.cat((basis.flatten(), (basis @ matrix).flatten()))
+        scales, codes = _quantize_blocks(factors.numpy(), 127)
+        other = torch.cat((delta[:self.start], delta[self.end:]))
+        return pack_dense_int4(other) + scales.tobytes() + codes.tobytes()
+
+    def unpack(self, payload: bytes) -> torch.Tensor:
+        other = unpack_dense_int4(payload[:self.other_bytes], self.other_length)
+        scales = np.frombuffer(payload, "<f4", count=self.scale_count, offset=self.other_bytes)
+        codes = np.frombuffer(payload, np.int8, offset=self.other_bytes + scales.nbytes)
+        factors = torch.from_numpy(codes * np.repeat(scales, BLOCK_SIZE)[:self.factor_length])
+        split = self.rank * self.rows
+        basis = factors[:split].view(self.rank, self.rows)
+        projection = factors[split:].view(self.rank, self.cols)
+        update = (basis.T @ projection).flatten()
+        return torch.cat((other[:self.start], update, other[self.start:]))
+
+    def roundtrip(self, delta: torch.Tensor) -> torch.Tensor:
+        payload = self.pack(delta)
+        if len(payload) != self.size:
+            raise RuntimeError("Low-rank upload length differs from the billed size")
+        return self.unpack(payload)
+
+
 def upload_segments(template: dict[str, torch.Tensor], bits: tuple[int, int]) -> list[tuple[slice, int, int]]:
     """Split around the largest weight matrix. Both endpoints know model layout and widths."""
     large_bits, other_bits = bits
-    lengths = [v.numel() for v in template.values()]
-    largest = max(lengths)
-    start = sum(lengths[:lengths.index(largest)])
-    end = start + largest
-    spans = [(0, start, other_bits), (start, end, large_bits), (end, sum(lengths), other_bits)]
+    start, rows, cols = matrix_layout(template)
+    end = start + rows * cols
+    length = sum(v.numel() for v in template.values())
+    spans = [(0, start, other_bits), (start, end, large_bits), (end, length, other_bits)]
     return [(slice(i, j), width, block_bytes(j - i, width)) for i, j, width in spans if i < j]
 
 

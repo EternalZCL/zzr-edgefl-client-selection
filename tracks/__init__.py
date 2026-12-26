@@ -90,6 +90,8 @@ COMBINED_METHODS = {
     "edge_lan4": BUFFER_LAN4,
     "edge_lan4_ema8": {**BUFFER_LAN4, "ema_updates": 8},
     "edge_links_ema8": LINKS_EMA,
+    "edge_rank4": {**LINKS_EMA, "client_rank": 4},
+    "edge_rank8": {**LINKS_EMA, "client_rank": 8},
     "edge_cache_half": {**LINKS_EMA, "cache_strength": 0.5},
     "edge_cache_full": {**LINKS_EMA, "cache_strength": 1.0},
     "edge_visit4": fixed_visit(4),
@@ -132,10 +134,13 @@ COMBINED_METHODS = {
 }
 
 
+DIRECT_SMOOTH = {"clients_per_edge": 2, "downlink_bits": 2, "ema_updates": 8}
 DIRECT_METHODS = {
     "direct_polar4": {"clients_per_edge": 2},
     "direct_ternary_down": {"clients_per_edge": 2, "downlink_bits": 2},
-    "direct_ternary_ema8": {"clients_per_edge": 2, "downlink_bits": 2, "ema_updates": 8},
+    "direct_ternary_ema8": DIRECT_SMOOTH,
+    "direct_rank4": {**DIRECT_SMOOTH, "client_rank": 4},
+    "direct_rank8": {**DIRECT_SMOOTH, "client_rank": 8},
     "direct_polar4_full": {"clients_per_edge": 6},
 }
 
