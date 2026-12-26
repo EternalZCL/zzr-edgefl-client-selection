@@ -69,11 +69,9 @@ def run_combined(
 ) -> torch.nn.Module:
     if compensate_at_uplink and (
         local_step_policy != "short" or not compact_dense_links
-        or weight_batch_deltas or defer_edge_update
+        or defer_edge_update
     ):
         raise ValueError("Uplink compensation requires equal short steps and sequential compact updates")
-    if weight_batch_deltas and defer_edge_update:
-        raise ValueError("Batch deltas require sequential edge updates")
     if defer_edge_update and client_sampling in ("speed_batches", "shuffled_slots"):
         raise ValueError("An edge may be idle in the final batch of a speed sweep")
     if rounding_only and not compact_dense_links:
@@ -225,16 +223,15 @@ def run_combined(
         for eid in edge_ids:
             # The edge can subtract only the model it actually received.
             if weight_batch_deltas:
-                # Preserve the scale of a sum of sequential batch updates.
+                # A deferred sweep contributes a single observation weighted
+                # by all clients. Use the same sum scale as a sequential sweep.
                 delta = weighted_deltas[eid] * (edge_rounds_per_cloud / edge_weights[eid])
-                delta = delta + edge_residuals[eid]
             else:
                 delta = _flatten_state(edge_states[eid]) - broadcast_flat
-                if compensate_at_uplink:
-                    # Short steps are equal across clients. Rescale this sweep
-                    # exactly once, leaving last round's residual untouched.
-                    delta.mul_(local_steps / shortest)
-                delta = delta + edge_residuals[eid]
+            if compensate_at_uplink:
+                # Rescale this sweep exactly once, before adding last round's residual.
+                delta.mul_(local_steps / shortest)
+            delta = delta + edge_residuals[eid]
             if uplink_format == "dense_int8":
                 sent = _roundtrip_int8(delta, template, wan_up_bytes)
             else:

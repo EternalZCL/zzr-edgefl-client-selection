@@ -142,6 +142,11 @@ def summarize(
             matched_schedule = (baseline_method, method) in {
                 ("aligned_polar", "polar_raw"),
                 ("aligned_polar", "polar_common"),
+                ("aligned_polar", "polar_raw_mass"),
+                ("aligned_polar", "polar_common_sum"),
+                ("polar_raw", "polar_raw_mass"),
+                ("polar_common", "polar_common_sum"),
+                ("polar_raw_mass", "polar_common_sum"),
                 ("compact_aligned", "compact_flexible"),
                 ("compact_aligned", "aligned_mass"),
                 ("compact_aligned", "aligned_raw_anchor"),
