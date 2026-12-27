@@ -1,6 +1,6 @@
 # 环境与复现
 
-查看[评测结果](evaluation.md)无需安装环境。本机可直接[用已有日志复核](#replay)。从头运行时，在仓库根目录打开 PowerShell，选择 CPU 或 GPU。数据、环境和日志均不随 Git 分发。
+[课程主线](#课程主线)可用标准库从仓库中的逐种子指标重算结果。重训时在仓库根目录打开 PowerShell，选择 CPU 或 GPU。原始数据、训练环境和完整日志不随 Git 分发。
 
 ## CPU
 
@@ -43,9 +43,34 @@ GPU 加速本地训练，聚合、编解码和终点评测仍用 CPU。中间评
 
 主对照沿用 4 个 PyTorch CPU 线程。实验日志以 `environment.threads` 记录实际线程数，配对工具核对两端环境。[线程数和带宽复核](#两级低秩上传)另用单线程。
 
+## 课程主线
+
+在仓库根目录用 Python 3.10 或更新版本执行 `python scripts/course.py` 即可离线复核[主对照](evaluation.md#限时与等训练量对照)。只读 [validation.csv](validation.csv) 中的逐种子指标，用标准库核对每组方法和种子后重算均值。该数据表不含训练样本、模型、完整轨迹或测试分数。要独立核验轨迹，使用下方训练入口。
+
+| `--run` | 主要比较 | 种子 | 运行数 |
+| --- | --- | --- | ---: |
+| `weak` | 1/2 Mbps，经典基线、两条直连、两个网关及两项消融 | 457–464 | 80 |
+| `work` | 同样的回传速率，固定 1,728 台次，三条路径 | 457–464 | 24 |
+| `cap` | 1/2 Mbps，总量上限 32 MiB，流水直连与两站缓冲 | 457–460 | 8 |
+| `fast` | 5/10 Mbps，不限流量，同两条路径 | 457–460 | 8 |
+
+训练入口固定为 `val`，共用[默认配置](../configs/default.yaml)、确定性计算和逐次更新评分。默认 CPU，GPU 需使用前述 CUDA 环境。以下两条命令分别验证单个种子的等量流程和重跑全部四组，按需选用。
+
+```powershell
+& .venv/Scripts/python.exe scripts/course.py --run work --one-seed
+& results/cuda-env/Scripts/python.exe scripts/course.py --run all --device cuda
+```
+
+`--one-seed` 只运行 457。默认结果目录为 `results/course/<组名>`，单种子目录带 `_457`。每组保留 JSONL，逐种子指标写到同目录的 CSV，不会覆盖仓库内的验证数据。再次运行同组可用 `--outdir` 指定新目录。重跑全部四组后，用 `git diff --no-index docs/validation.csv results/course/all/all.csv` 可以逐行核对。同环境下可做确定性复验，跨设备检查数值差异。
+
+`time_s` 为模拟完成时间，`updates` 为云更新次数，`steps` 为计费本地 SGD 步数。阈值为 Macro-F1 ≥ 0.88。`first_s`、`stable_s` 分别为首次和稳定达标时间，未达标留空。命令行 `stable` 给出稳达次数，`at/s` 只平均成功种子的时刻。`above_s` 为累计达标时间，`drops` 为从达标回落的次数。详细定义见[指标](design.md#4-指标与比较边界)。
+
 ## 限时与等训练量对照
 
-[主对照](evaluation.md#限时与等训练量对照)只需两次批量运行。第一批包含四种经典或基础方法和四种强化方法，第二批固定访问总数，复用四种强化方法。下列命令可以从源码压缩包运行。缺少 Git 或仓库元数据时，`dev_study.py` 记录 `source_commit=null`，命令和环境照常保留。重复运行请换新的日志名。
+以下是扩展实验的原始命令，保留按八次云更新平滑的对照。课程入口中的三条匹配路径按 128 台次平滑。两组结果需按[各自的条件](evaluation.md#按终端访问量统一预测窗口)解读。`dev_study.py` 从源码压缩包运行时若无 Git 元数据，会记录 `source_commit=null`。
+
+<details>
+<summary>按更新次数匹配、验证读出窗口及其他扩展实验</summary>
 
 ```powershell
 $cpu = ".venv/Scripts/python.exe"
@@ -337,9 +362,16 @@ foreach ($limit in 32,64) {
 & $cpu scripts/summarize_study.py --pattern gpu_slowrep441.jsonl "gpu_weakpack44*.jsonl" --baseline edge_rank8_ef --candidate edge_packed --output results/packed_gateway.json
 ```
 
+</details>
+
 <a name="replay"></a>
 
-## 已有日志，直接复核主表
+## 补充实验的 CPU 基线与组合筛选
+
+<details>
+<summary>复核早期 18 种方法的日志，或从头复现筛选过程</summary>
+
+### 已有日志
 
 本机首批 17 种方法和追加的三批同步对照分别存放。下面的命令读取两份日志，重算 18 种方法的汇总、九组配对差异和交互效应，回放融合方法的通信账本，并在 `results/` 生成图。无需训练。
 
@@ -350,7 +382,7 @@ $cpu = ".venv/Scripts/python.exe"
 & $cpu scripts/plot_team.py --output results/team-combinations.png
 ```
 
-## 从头训练整组实验
+### 从头训练筛选组合
 
 按[方法表](../scripts/pathfind.py)和开发种子 1–4 运行 72 次，一批即可覆盖完整主表。按设备选择其中一组命令。批量入口记录版本、参数和环境，每次训练完成即写盘。允许在本地改动上试跑，此时日志标记 `source_commit=null`，另存基础版本与改动文件名。仅凭基础版本不能还原未提交的改动。重复运行时换一个未使用的日志名，复核命令也使用相同文件名。
 
@@ -367,6 +399,8 @@ $cpu = ".venv/Scripts/python.exe"
 ```
 
 每批自动生成以 `_summary.json` 结尾的摘要。绘图使用 CPU 环境中的 Matplotlib，例如 `& $cpu scripts/plot_team.py --input results/team_cuda_summary.json --output results/team_cuda.png`。
+
+</details>
 
 ## 机制对照的公共参数
 

@@ -1,7 +1,6 @@
 # 当前交接
 
-- 工作分支 `zzw`。课程主题为 Fashion-MNIST 多站点联邦训练，24 台终端、4 个站点、1 台云服务器。继续用开发种子和验证集，等用户明确要求收尾后再冻结方法、跑正式测试。
-- CPU 用 `.venv`，RTX 4080 Laptop GPU 用 `results/cuda-env`。确定性 CUDA、逐次验证、CPU 终点评分。主对照用 4 个 PyTorch CPU 线程，473–476 的单线程结果单列。[复现](docs/reproduction.md#限时与等训练量对照)
-- [弱回传主对照](docs/evaluation.md#限时与等训练量对照)中，`edge_dual_rank_k2` 用更多站内通信换取更高吞吐。等训练量下对四站同步的省时优势明确，精度差距缩小。弱回传中还要保留强化直连 `direct_rotation4`，它的更新次数更多，限时终点仍低于两站缓冲。快回传仍需对比流水直连。
-- 要求中途模型稳定可用时，优先考察 `edge_dual_ema16`。它与两站原版训练完全相同，按 [128 台次](docs/evaluation.md#按终端访问量统一预测窗口) 平滑云端预测，减少回落。总量紧时稳定达标仍难，额外本地训练需权衡早期可用性。
-- 当前[同档选路的剩余收益](docs/evaluation.md#总流量与上报频率)很小。若继续研究在线选择，先在回传速率随时间变化的情形检验固定部署损失，再决定是否值得增加探测与切换成本。验证评分只供离线评估。
+- 工作分支 `zzw`。研究主线与验证证据已整理，仍处于验证阶段。按用户要求暂不写汇报材料，未冻结方法或启动正式测试。
+- 主方法 `edge_dual_ema16`，用 `direct_pipeline_ema16` 和 `edge_dual_sync` 比较拓扑与更新时机，保留 `direct_rotation4` 检验高吞吐直连。[验证结论与边界](docs/evaluation.md) · [方法配置](docs/design.md#课程实验入口)
+- 从仓库根目录用 `python scripts/course.py` 离线复核。训练可用 CPU 环境 `.venv` 或 RTX 4080 Laptop GPU 环境 `results/cuda-env`。主线采用确定性 CUDA、四个 PyTorch CPU 线程和逐次验证。[复现](docs/reproduction.md#课程主线)
+- 当前证据限于静态仿真。总量限制和较快回传各比较四个开发种子，无法确定通用的切换带宽。待明确进入验收阶段，再锁定参评组合并用保留种子 301–305 做一次正式终点评测。
