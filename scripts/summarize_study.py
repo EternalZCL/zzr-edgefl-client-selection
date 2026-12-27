@@ -11,6 +11,34 @@ import statistics
 from scipy.stats import binomtest, t
 
 
+def adjust_sign_tests(comparisons: list[dict]) -> None:
+    """Apply Holm within one prespecified family, using p=1 for an all-tied pair."""
+    def probability(row):
+        value = row["two_sided_sign_p"]
+        return value if value is not None else 1.0
+
+    adjusted = 0.0
+    for i, row in enumerate(sorted(comparisons, key=probability)):
+        adjusted = max(adjusted, min(1.0, (len(comparisons) - i) * probability(row)))
+        row["holm_sign_p"] = adjusted
+
+
+def paired_interaction(reference: dict, changed: dict) -> dict:
+    """Subtract effects within each seed before computing the paired interval."""
+    if reference["seeds"] != changed["seeds"]:
+        raise ValueError("Interaction requires the same ordered seeds")
+    deltas = [
+        c - r for c, r in zip(changed["paired_deltas"], reference["paired_deltas"], strict=True)
+    ]
+    n = len(deltas)
+    avg = statistics.mean(deltas)
+    width = t.ppf(0.975, n - 1) * statistics.stdev(deltas) / n**0.5 if n > 1 else None
+    return {
+        "paired_deltas": deltas, "mean": avg,
+        "paired_t_95_ci": [avg - width, avg + width] if width is not None else None,
+    }
+
+
 def checkpoint_effect(pairs: list[tuple[dict, dict]], intervals_before_end: int):
     """Use the actual recorded checkpoint after each fixed time boundary."""
     times = []

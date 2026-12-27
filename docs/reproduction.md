@@ -17,17 +17,17 @@ $cpu = ".venv/Scripts/python.exe"
 
 ## GPU
 
-**可选加速**　单次运行、配对对照和整组实验都支持 `--device cuda`。本机可复用 `results/cuda-env`，也可将 `$gpu` 指向其他已装好依赖的 CUDA 版 PyTorch 解释器。用同一解释器改传 `--device cpu` 可对照设备差异。
+**可选加速**　单次运行、配对对照和整组实验都支持 `--device cuda`。团队原 GPU 实例可复用 `results/cuda-env`，也可将 `$gpu` 指向其他已装好依赖的 CUDA 版 PyTorch 解释器。用同一解释器改传 `--device cpu` 可对照设备差异。
 
 <details>
-<summary>尚无可用环境时，按本机版本新建独立 CUDA 环境</summary>
+<summary>尚无可用环境时，按团队原实例的版本新建独立 CUDA 环境</summary>
 
 ```powershell
 uv venv --python 3.13 results/cuda-env
 uv pip install --python results/cuda-env/Scripts/python.exe --torch-backend cu130 --default-index https://mirrors.aliyun.com/pypi/simple/ "torch==2.13.0+cu130" "numpy==2.5.5" "scikit-learn==1.9.0" "pyyaml==6.0.5"
 ```
 
-本机使用 uv 0.12.5、Python 3.13.7 和 RTX 4080 Laptop GPU（12 GiB）。缓存完整时可给安装命令加 `--offline`。项目锁文件指定 CPU 版 PyTorch，因此直接调用独立解释器运行 CUDA。
+团队 GPU 复核使用 uv 0.12.5、Python 3.13.7 和 RTX 4080 Laptop GPU（12 GiB）。缓存完整时可给安装命令加 `--offline`。项目锁文件指定 CPU 版 PyTorch，因此直接调用独立解释器运行 CUDA。
 
 </details>
 
@@ -37,7 +37,7 @@ $gpu = "results/cuda-env/Scripts/python.exe"
 & $gpu scripts/run.py --device cuda --method aligned_polar --seeds 1 --budget 12 --no-log
 ```
 
-GPU 加速本地训练，聚合、编解码和评测仍用 CPU。CUDA Graph 要求每端至少有一个完整 batch，默认最少 40 张、batch 32。模拟预算和通信计费规则不变，浮点差异可能影响分数。正式对照在同一设备和环境下运行，[跨设备实测](evaluation.md#设备和复现检查)单独报告。测速先预热，再固定方法、种子和预算，批量测速另计启动开销和并发负载。
+GPU 加速本地训练，聚合、编解码和评测仍用 CPU。CUDA Graph 要求每端至少有一个完整 batch，默认最少 40 张、batch 32。模拟预算和通信计费规则不变，浮点差异可能影响分数。正式对照在同一设备和环境下运行，[跨设备实测](evaluation.md#团队主表的设备和复现检查)单独报告。测速先预热，再固定方法、种子和预算，批量测速另计启动开销和并发负载。
 
 <a name="replay"></a>
 
@@ -109,7 +109,7 @@ uv @uvArgs scripts/check_schedule.py --pattern "zzr55_*.jsonl"
 uv @uvArgs scripts/plot_wan_study.py --pattern "zzr55_*.jsonl" --output results/zzr55_effects.png --summary results/zzr55_effects.json
 ```
 
-图和 JSON 使用种子 77–88 的完整配对。JSON 中的 `versus_baseline` 包含四项相对主对照的比较、Holm 校正结果和预设阈值检查。`steps` 是沿图中路径逐项相减的结果，按种子核对总和。`fixed_frame` 与 `interaction` 分别为固定帧长的对照和交互差。回放脚本只读日志，逐次重建端边和边云账单。FedAvg、SCAFFOLD 直接连接云端，没有分层诊断，不进入这个回放入口。
+图和 JSON 使用种子 77–88 的完整配对。JSON 中的 `versus_baseline` 包含四项相对主对照的比较、Holm 校正结果和预设阈值检查。`steps` 是沿图中路径逐项相减的结果，按种子核对总和。`fixed_frame` 与 `interaction` 分别为固定帧长的对照和交互差。回放脚本只读日志，逐次重建端边和边云账单。直接连接云端的 FedAvg、FedProx、SCAFFOLD 按各自的抽样种子、模型和控制变量大小重建最终账单。
 
 ### 待机后复核
 
@@ -135,6 +135,21 @@ uv @uvArgs scripts/summarize_study.py --pattern "zzr55_*.jsonl" --baseline polar
 ```
 
 `mean_int4_wall_s` 包含两级四位消息和尾批，`mean_lan4_wall_s` 单列其中端边部分。`max_early_time_plus_matrix_and_int4_s` 为首次跨过 170 秒的同步时刻加上全次相关实耗的组内最大值。
+
+### 节流与排班复验
+
+训练提交为 `91e9b5b`，沿用上文的 `$uvArgs`。依次运行两批，按 89–100 逐个种子比较。最后四行使用后续提交的分析脚本。持有全部日志时可直接从回放开始，若没有做单独复跑，去掉 `--repeat-pattern` 参数及其值。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --device cpu --phase cost --methods aligned_polar polar_speed_lan4_ef polar_speed_wan4 polar_speed_relay --seeds 89,90,91,92,93,94,95,96,97,98,99,100 --alpha 0.1 --jobs 2 --output results/zzr55_cost.jsonl
+uv @uvArgs scripts/dev_study.py --device cpu --phase costcontrols --methods polar_speed_lan4 polar_common_lan4_ef polar_common_wan4 polar_speed_lan4_ef_frame --seeds 89,90,91,92,93,94,95,96,97,98,99,100 --alpha 0.1 --jobs 2 --output results/zzr55_costcontrols.jsonl
+uv @uvArgs scripts/check_schedule.py --pattern "zzr55_*.jsonl" --repeat-pattern "verify55_*.jsonl"
+uv @uvArgs scripts/plot_efficiency.py --output results/zzr55_cost.png --summary results/zzr55_cost.json
+uv @uvArgs scripts/summarize_study.py --pattern "zzr55_*.jsonl" --baseline aligned_polar --candidate polar_speed_wan4 --alpha 0.1 --seeds (77..100 -join ",") --output results/zzr55_speed_24.json
+uv @uvArgs scripts/summarize_study.py --pattern "zzr55_*.jsonl" --baseline polar_common_wan4 --candidate polar_speed_wan4 --alpha 0.1 --seeds (77..100 -join ",") --output results/zzr55_schedule_24.json
+```
+
+两组输入的 `alpha`、方法名和种子对应时，回放工具逐字段核对重复记录，跳过阶段、提交号、启动和实耗信息。图表脚本分别输出预设目标检查、主比较、机制对照和描述性进度。进度统计取首次观测到 Macro-F1 ≥ 0.85 的检查点，不插值。某组含未达标种子时保留空值。最后两行分别汇总两批相同的整套方法和只换排班的效果。
 
 ## 只跑一组配对对照
 

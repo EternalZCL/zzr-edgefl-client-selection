@@ -1,4 +1,4 @@
-"""Replay edge selection and billing from validation logs without training."""
+"""Replay selection and billing, and compare validation reruns without training."""
 
 from __future__ import annotations
 
@@ -9,6 +9,8 @@ from pathlib import Path
 from statistics import mean, median
 import sys
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
@@ -17,16 +19,41 @@ from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, spar
 from tracks.scheduling import client_batches
 
 
+DIRECT_METHODS = {"fedavg", "fedprox", "scaffold"}
+
+
+def replay_direct(row: dict, meter) -> dict:
+    """FedAvg/FedProx send a sample count. SCAFFOLD sends a second dense vector instead."""
+    cfg = row["config"]
+    settings = cfg["training"]
+    clients = list(range(cfg["dataset"]["num_clients"]))
+    rng = np.random.default_rng(row["seed"] * 31 + 7)
+    model = build_model(cfg["model"]["num_classes"])
+    size = dense_bytes(model.state_dict(), 32)
+    down, up = (size, size + SAMPLE_COUNT_BYTES) if row["method"] != "scaffold" else (2 * size, 2 * size)
+    while True:
+        selected = sorted(rng.choice(clients, size=settings["clients_per_round"], replace=False).tolist())
+        if not meter.charge_direct_cloud_round(
+            dict.fromkeys(selected, settings["local_steps"]), down, dict.fromkeys(selected, up)
+        ):
+            break
+    if any(row[k] != v for k, v in meter.summary().items()):
+        raise ValueError(f"Final bill mismatch for {row['method']}, seed {row['seed']}")
+    return {"cloud_syncs": meter.cloud_syncs, "total_local_steps": meter.total_local_steps}
+
+
 def replay(row: dict) -> dict:
     cfg, opts, seed = row["config"], row["method_kwargs"], row["seed"]
     if row["split"] != "val" or row["status"] != "complete":
         raise ValueError("Only completed validation runs can be replayed")
-    if not row["mechanism_trace"]:
-        raise ValueError("Expected a fusion run with completed cloud syncs")
     ds = cfg["dataset"]
     count = ds["num_clients"] // ds["num_edges"]
     edges = {i: list(range(i * count, (i + 1) * count)) for i in range(ds["num_edges"])}
     meter = build_accountant(cfg, edges, seed)
+    if row["method"] in DIRECT_METHODS:
+        return replay_direct(row, meter)
+    if not row["mechanism_trace"]:
+        raise ValueError("Expected a fusion run with completed cloud syncs")
     speeds = meter.client_multipliers
     policy = opts.get("local_step_policy", "fixed")
     steps = dict.fromkeys(speeds, opts.get("local_steps", 10))
@@ -121,19 +148,61 @@ def replay(row: dict) -> dict:
     }
 
 
+def validation_rows(pattern: str, methods: list[str] | None):
+    for path in sorted((ROOT / "results").glob(pattern)):
+        with path.open(encoding="utf-8") as log:
+            for line in log:
+                record = json.loads(line)
+                if methods is not None and record["method"] not in methods:
+                    continue
+                if record.get("mechanism_trace") or record["method"] in DIRECT_METHODS:
+                    yield record
+
+
+def stable_fields(record: dict) -> dict:
+    """Keep evaluation, settings, diagnostics and the entire simulated bill."""
+    drop = {"timestamp", "started_at", "command", "phase", "source_commit", "wall_seconds"}
+    result = {k: v for k, v in record.items() if k not in drop}
+    timers = {"matrix_wall_s", "int4_wall_s", "lan4_wall_s", "tail_lan4_wall_s"}
+    result["mechanism_trace"] = [
+        {k: v for k, v in p.items() if k not in timers} for p in record["mechanism_trace"]
+    ]
+    return result
+
+
+def check_repeats(originals: list[dict], repeats: list[dict]) -> None:
+    def key(row):
+        return row["alpha"], row["method"], row["seed"]
+
+    if not repeats:
+        raise ValueError("No validation repeats matched")
+    indexed = {key(r): r for r in originals}
+    if len(indexed) != len(originals):
+        raise ValueError("Select a single original campaign without duplicate runs")
+    for repeat in repeats:
+        replay(repeat)
+        original = indexed[key(repeat)]
+        if stable_fields(original) != stable_fields(repeat):
+            raise ValueError(f"Different training output for {key(repeat)}")
+    print(f"Verified {len(repeats)} matching reruns, excluded from the original sample counts")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pattern", default="team_val.jsonl", help="Glob under results/")
     parser.add_argument("--methods", nargs="+")
+    parser.add_argument("--repeat-pattern", help="Separate glob for deterministic reruns under results/")
     args = parser.parse_args()
     groups = defaultdict(list)
-    for path in sorted((ROOT / "results").glob(args.pattern)):
-        for line in path.read_text(encoding="utf-8").splitlines():
-            record = json.loads(line)
-            if record.get("mechanism_trace") and (args.methods is None or record["method"] in args.methods):
-                groups[record["alpha"], record["method"]].append(replay(record))
+    originals = []
+    for record in validation_rows(args.pattern, args.methods):
+        groups[record["alpha"], record["method"]].append(replay(record))
+        if args.repeat_pattern:
+            originals.append(record)
     if not groups:
         parser.error("No matching records")
+    if args.repeat_pattern:
+        check_repeats(originals, list(validation_rows(args.repeat_pattern, args.methods)))
     for (alpha, method), rows in sorted(groups.items()):
         print(f"alpha={alpha:g} {method} n={len(rows)}",
               {k: round(mean(r[k] for r in rows), 6) for k in rows[0]})

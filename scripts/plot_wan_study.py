@@ -4,13 +4,11 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from statistics import mean, stdev
 
 import numpy as np
-from scipy.stats import t
 
 from plot import load_records, plt
-from summarize_study import compare_records
+from summarize_study import adjust_sign_tests, compare_records, paired_interaction
 
 
 SEEDS = list(range(77, 89))
@@ -33,10 +31,8 @@ def summarize(records: list[dict]) -> dict:
 
     primary = [pair(BASE, method) for method in CANDIDATES]
     # The original WAN comparison and three additional combinations form one family.
-    adjusted = 0.0
-    for i, row in enumerate(sorted(primary, key=lambda r: r["two_sided_sign_p"])):
-        adjusted = max(adjusted, min(1.0, (len(primary) - i) * row["two_sided_sign_p"]))
-        row["holm_sign_p"] = adjusted
+    adjust_sign_tests(primary)
+    for row in primary:
         row["meets_dev_goal"] = (
             row["paired_delta"] >= 0.005 and row["positive_seeds"] >= 10
             and row["paired_t_95_ci"][0] > 0
@@ -54,20 +50,12 @@ def summarize(records: list[dict]) -> dict:
     # Change the encoding under each edge rule at identical frame lengths.
     ordinary = pair(BASE, "polar_wan4_frame")
     common = pair("polar_common_sum", "polar_common_wan4_frame")
-    interaction = [
-        c - o for c, o in zip(common["paired_deltas"], ordinary["paired_deltas"], strict=True)
-    ]
-    n = len(interaction)
-    width = t.ppf(0.975, n - 1) * stdev(interaction) / n**0.5
     return {
         "versus_baseline": primary,
         "steps": steps,
         "fixed_frame": [ordinary, common, pair(BASE, "polar_common_sum"),
                         pair("polar_wan4_frame", "polar_common_wan4_frame")],
-        "interaction": {
-            "paired_deltas": interaction, "mean": mean(interaction),
-            "paired_t_95_ci": [mean(interaction) - width, mean(interaction) + width],
-        },
+        "interaction": paired_interaction(ordinary, common),
         "unpadding_common": pair("polar_common_wan4_frame", "polar_common_wan4"),
         "common_vs_raw": pair("polar_raw_wan4", "polar_common_wan4"),
     }
