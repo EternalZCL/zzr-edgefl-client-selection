@@ -2,9 +2,12 @@
 
 ## 离线复核
 
-在仓库根目录用 Python 3.10 或更新版本运行 `python scripts/course.py`。程序只用标准库检查[逐种子数据](validation.csv)中的方法与种子组合，重算四组均值。`stable` 显示稳达次数，`at/s` 只平均达标者的时刻。[指标定义](design.md#指标)
+在仓库根目录用 Python 3.10 或更新版本运行。两个入口默认只用标准库检查种子与方法组合，重算分组均值，不会启动训练。
 
-CSV 有 120 条验证记录，不含原始样本、模型或曲线。只查[验证结果](evaluation.md)可到此为止。复核具体更新和字节账单需重训生成 JSONL。
+- `python scripts/acceptance.py` 读取 [85 条正式终点](test.csv)。末列和[最终结果图](evaluation.md#限时训练)都用两站缓冲减去各对照的测试 F1，单位为百分点。
+- `python scripts/course.py` 读取 [120 条验证记录](validation.csv)。`stable` 显示稳达次数，`at/s` 只平均达标者的时刻。[指标定义](design.md#指标)
+
+CSV 不含原始样本、模型或学习曲线。回放逐次更新和通信账单需要训练日志 JSONL。
 
 ## 训练环境
 
@@ -33,7 +36,7 @@ $gpu = "results/cuda-env/Scripts/python.exe"
 
 课程入口开启确定性计算，主实验使用 4 个 PyTorch CPU 线程。CUDA 加速本地训练和中间评分，终点评测与聚合在 CPU 上完成。更换设备、PyTorch 版本或线程数可能改变分数，比较前核对日志 `environment`。[实测差异](evaluation.md#设备与复现)
 
-## 四组实验
+## 四组验证实验
 
 [课程入口](../scripts/course.py)只训练 `val`。省略 `--device` 时用 CPU。`--run all` 顺序执行四组，换成表中名称可单独重跑，加 `--one-seed` 只跑 457。
 
@@ -92,4 +95,19 @@ $pair = @("direct_pipeline_packed", "edge_dual_rank_k2")
 
 ## 正式验收
 
-课程入口和批量开发入口只使用 `val`。方法冻结后，单方法入口的 `--split test` 默认使用保留种子 301–305，只评价最终模型。
+冻结版本 `1aa4761` 的[验收入口](../scripts/acceptance.py)已按同一组配置完成正式测试。每个配置使用 301–305，弱回传 50 次、等训练量 15 次、限总量和快回传各 10 次。训练仍使用 55,000 张图像。评测器跳过所有中间检查点，只在训练结束后对官方测试集的 10,000 张图像评分。
+
+重画正式测试图只需提交的 CSV 和绘图环境。图中各点取同种子两站缓冲减去对照的差值，横线为均值 ± 2.776 × 样本标准差 / √5。
+
+```powershell
+& $cpu scripts/plot_course.py --test-csv docs/test.csv --outdir results/figures
+```
+
+本次正式验收所用命令如下，仅供独立复现。两个进程分别训练不同的种子或方法，每个进程使用 4 个 PyTorch CPU 线程。日志和汇总位于 `results/acceptance/`，已有日志不会被覆盖。
+
+```powershell
+& $gpu scripts/acceptance.py --run cuda --jobs 2
+git diff --no-index docs/test.csv results/acceptance/test.csv
+```
+
+验收程序检查每次运行仅有一个终点，逐次回放直连与缓冲方案的排班和字节账单，并核对等训练量组的步数。日常开发和收敛诊断继续用 `val`。

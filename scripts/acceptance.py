@@ -25,7 +25,7 @@ def summarize(rows):
     if len(rows) != len(expected) or set(indexed) != set(expected):
         raise ValueError("Expected each frozen study, method and test seed exactly once")
 
-    print("case  method                        F1      acc   time/s   steps  updates  WAN/MiB  all/MiB   vs edge/pp")
+    print("case  method                        F1      acc   time/s   steps  updates  WAN/MiB  all/MiB  edge-method/pp")
     for study, methods in METHODS.items():
         for method in methods:
             group = [indexed[study, method, seed] for seed in SEEDS]
@@ -33,8 +33,8 @@ def summarize(rows):
             f1, acc, time, steps, updates, wan, total = (
                 mean(float(r[key]) for r in group) for key in fields
             )
-            delta = [float(indexed[study, method, seed]["macro_f1"])
-                     - float(indexed[study, GATEWAY, seed]["macro_f1"]) for seed in SEEDS]
+            delta = [float(indexed[study, GATEWAY, seed]["macro_f1"])
+                     - float(indexed[study, method, seed]["macro_f1"]) for seed in SEEDS]
             print(f"{study:5} {method:23} {f1:8.5f} {acc:8.5f} {time:8.2f} {steps:7.0f} "
                   f"{updates:8.2f} {wan:8.2f} {total:8.2f} {mean(delta) * 100:+10.3f}")
 

@@ -1,11 +1,14 @@
-"""Draw the course time/work curves and threshold intervals from the validation logs."""
+"""Draw paired test differences from CSV or learning curves from validation logs."""
 
 import argparse
+import csv
 from pathlib import Path
 from statistics import mean
 
 import numpy as np
+from scipy.stats import t
 
+from acceptance import SEEDS as TEST_SEEDS
 from course import DIRECT, GATEWAY, ROTATION, SEEDS, SYNC, TARGET
 from plot import held_scores, load_records, plt
 from summarize_study import convergence
@@ -16,6 +19,50 @@ MATCHED = {
     SYNC: ("四站同步", "#c96424", "--", 16),
     GATEWAY: ("两站缓冲", "#008377", "-", 8),
 }
+
+
+def plot_test(source, output):
+    with source.open(encoding="utf8", newline="") as stream:
+        f1 = {(r["study"], r["method"], int(r["seed"])): float(r["macro_f1"])
+              for r in csv.DictReader(stream)}
+    comparisons = [
+        ("weak", DIRECT, "弱回传", "流水直连"),
+        ("weak", ROTATION, "弱回传", "INT4 轮转直连"),
+        ("weak", SYNC, "弱回传", "四站同步"),
+        ("work", SYNC, "等训练量", "四站同步"),
+        ("cap", DIRECT, "总量 32 MiB", "流水直连"),
+        ("fast", DIRECT, "快回传", "流水直连"),
+    ]
+    ink, muted, teal, blue = "#102c40", "#496476", "#008377", "#406da8"
+    fig = plt.figure(figsize=(13, 6.15), facecolor="white")
+    fig.text(.042, .9, "两站缓冲的优势在哪些条件下出现？", size=19, weight="bold", color=ink)
+    fig.text(.043, .836, "Fashion-MNIST 官方测试集    /    每个点对应一个配对种子    /    菱形为均值，横线为 95% 配对 t 区间",
+             size=11, color=muted)
+    for x, label in ((.043, "实验条件"), (.16, "对照方法"), (.33, "两站缓冲减去对照的 Macro-F1（百分点）"), (.822, "均值"), (.917, "胜次")):
+        fig.text(x, .733, label, color=ink, weight="bold", size=11)
+    ax = fig.add_axes([.33, .18, .45, .526])
+    ax.set(xlim=(-2.25, 2.6), ylim=(-.5, 5.5), yticks=[], xticks=range(-2, 3))
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0, pad=7, colors=muted, labelsize=10)
+    ax.set_axisbelow(True)
+    ax.grid(axis="x", color="#e2eaf0")
+    ax.axvline(0, color="#7991a1", lw=1.2)
+    ax.axhline(2.5, color="#d5e1e8", lw=1)
+    for y, (study, method, title, label) in enumerate(reversed(comparisons)):
+        diffs = np.array([100 * (f1[study, GATEWAY, s] - f1[study, method, s]) for s in TEST_SEEDS])
+        center = diffs.mean()
+        n = len(diffs)
+        radius = t.ppf(.975, n - 1) * diffs.std(ddof=1) / n**.5
+        color = teal if center > 0 else blue
+        ax.errorbar(center, y, xerr=radius, fmt="D", color=color, capsize=4, lw=2, ms=7)
+        ax.scatter(diffs, y + np.linspace(-.2, .2, n), s=30, color=color, edgecolors="white", lw=.6, zorder=3)
+        row = .18 + .526 * (y + .5) / len(comparisons)
+        for x, text in ((.043, title), (.16, label), (.822, f"{center:+.3f}"), (.917, f"{sum(diffs > 0)}/{n}")):
+            fig.text(x, row, text, color=ink, va="center", size=11.5)
+    fig.text(.33, .052, "← 对照更高", size=10.5, color=muted)
+    fig.text(.78, .052, "两站缓冲更高 →", size=10.5, color=muted, ha="right")
+    fig.savefig(output, dpi=140)
+    plt.close(fig)
 
 
 def paired_runs(records, methods):
@@ -118,8 +165,14 @@ def plot_availability(groups, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=Path("results/course/all"))
+    parser.add_argument("--test-csv", type=Path, help="Plot only the paired test endpoints from this CSV")
     parser.add_argument("--outdir", type=Path, default=Path("results/figures"))
     args = parser.parse_args()
+    plt.rcParams["font.family"] = ["DejaVu Sans", "Microsoft YaHei"]
+    args.outdir.mkdir(parents=True, exist_ok=True)
+    if args.test_csv:
+        plot_test(args.test_csv, args.outdir / "test.png")
+        return
     timed = paired_runs(load_records(args.input / "weak.jsonl"), [*MATCHED, ROTATION])
     fixed = paired_runs(load_records(args.input / "work.jsonl"), MATCHED)
     weak, work = timed[DIRECT][0], fixed[DIRECT][0]
@@ -129,8 +182,6 @@ def main():
     assert not any(key.endswith("_budget_bytes") for key in system)
     assert weak["environment"] == work["environment"]
     assert work["config"] == {**weak["config"], "system": {**system, "visit_budget": visits}}
-    plt.rcParams["font.family"] = ["DejaVu Sans", "Microsoft YaHei"]
-    args.outdir.mkdir(parents=True, exist_ok=True)
     plot_budgets(timed, fixed, visits, args.outdir / "budgets.png")
     plot_availability(timed, args.outdir / "availability.png")
 

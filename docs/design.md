@@ -1,6 +1,6 @@
 # 实现与计费
 
-[课程入口](../scripts/course.py)从[方法表](../tracks/__init__.py)选择固定组合，默认只读验证数据。训练时由[运行器](../core/runner.py)管理模型、数据和通信账本。运行命令见[复现步骤](reproduction.md)，实验结论见[验证结果](evaluation.md)。
+[开发验证](../scripts/course.py)与[正式验收](../scripts/acceptance.py)共用[方法表](../tracks/__init__.py)和四组实验配置，默认只读各自的 CSV。训练时由[运行器](../core/runner.py)管理模型、数据和通信账本。运行命令见[复现步骤](reproduction.md)，实验结论见[最终方案与实验结果](evaluation.md)。
 
 ## 数据与隔离
 
