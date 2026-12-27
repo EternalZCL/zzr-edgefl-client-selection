@@ -151,6 +151,30 @@ uv @uvArgs scripts/summarize_study.py --pattern "zzr55_*.jsonl" --baseline polar
 
 两组输入的 `alpha`、方法名和种子对应时，回放工具逐字段核对重复记录，跳过阶段、提交号、启动和实耗信息。图表脚本分别输出预设目标检查、主比较、机制对照和描述性进度。进度统计取首次观测到 Macro-F1 ≥ 0.85 的检查点，不插值。某组含未达标种子时保留空值。最后两行分别汇总两批相同的整套方法和只换排班的效果。
 
+### 类别分布复核
+
+α=0.3 的训练命令来自 `4d106d2`，使用与 α=0.1 节流实验相同的 12 个开发种子。已有日志时跳过这条训练命令。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --device cpu --phase alpha03 --methods aligned_polar polar_speed_lan4_ef polar_speed_wan4 polar_common_lan4_ef polar_common_wan4 polar_speed_relay --seeds 89,90,91,92,93,94,95,96,97,98,99,100 --alpha 0.3 --jobs 2 --output results/zzr55_alpha03.jsonl
+```
+
+### 离线复核整体效果
+
+以下命令只读开发日志和固定版本的 `docs/validation.csv`，不训练、不取测试数据。需要本机的 `zzr55_*.jsonl`、单独的 `verify55_*.jsonl` 和 Git 对象 `f764aa05dd820ab6fe52b4bde0040719b1a559b0`。若本地分支历史中没有这个对象，可先用 `git fetch --no-tags origin zzw` 获取。总览图使用固定提交，不跟随分支后续变更。
+
+```powershell
+$uvArgs = @("run", "--locked", "--default-index", "https://mirrors.aliyun.com/pypi/simple/", "python")
+uv @uvArgs scripts/check_schedule.py --pattern "zzr55_*.jsonl" --repeat-pattern "verify55_*.jsonl"
+uv @uvArgs scripts/plot_efficiency.py --sensitivity 0.3 --output results/zzr55_cost.png --summary results/zzr55_scope.json
+uv @uvArgs scripts/plot_overview.py --output results/validation-overview.png --summary results/validation-overview.json
+uv @uvArgs scripts/summarize_study.py --pattern "zzr55_*.jsonl" --baseline aligned_polar --candidate polar_speed_lan4_ef --alpha 0.3 --seeds (89..98 -join ",") --output results/zzr55_scope_without_standby.json
+```
+
+`sensitivity` 中的每组对照检查相同种子在两种划分下的训练配置、同步时间、步数、覆盖数、退火、字节及环境。用训练划分规则重建各端类别计数，不读图像。先在每个种子内计算本组增幅，再用 α=0.3 的增幅减 α=0.1 的增幅。原计划另有 α=1.0，本阶段未运行。主比较保留两项原计划的 Bonferroni 上界，不填写第二项的值。使用 `--sensitivity all` 需要两组完整的新条件记录。
+
+总览图中的本机对照取 77–100、77–88 或 89–100 的成对记录。另一组按 zzw 原始表的 `weak`、`work`、`cap` 和 `fast` 分组，各自计算同种子的分差与配对区间。`work` 另核对两种网关的步数和两级通信量。两个实现的输出不合并成一个样本。最后一行只用于查看主要比较排除两次待机后的结果。
+
 ## 只跑一组配对对照
 
 下面示例用 GPU 比较两种方法在 α=0.3 下的表现，仅用于说明命令。单卡从一个进程开始。改用 CPU 时替换解释器并去掉 `--device cuda`。

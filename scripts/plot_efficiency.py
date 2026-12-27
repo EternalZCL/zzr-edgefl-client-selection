@@ -84,8 +84,10 @@ def summarize(records: list[dict]) -> dict:
     }
 
 
-def sensitivity(records: list[dict]) -> dict:
-    alphas = (0.1, 0.3, 1.0)
+def sensitivity(records: list[dict], *, include_alpha_one: bool) -> dict:
+    from diagnose_pairs import diagnose, training_counts
+
+    alphas = (0.1, 0.3, 1.0) if include_alpha_one else (0.1, 0.3)
     pairs = {
         "primary": (BASE, BOTH),
         "wan_vs_team": (BASE, SPEED),
@@ -121,11 +123,32 @@ def sensitivity(records: list[dict]) -> dict:
             )["comparisons"][0]
             for label, (base, candidate) in pairs.items()
         }
-    adjust_sign_tests([results[a]["primary"] for a in alphas[1:]])
+        # Reconstruct training class counts only after the runs. The scheduler
+        # and the models never receive this cross-client information.
+        baseline = [r for r in selected if r["alpha"] == alpha and r["method"] == BASE]
+        counts = np.stack([training_counts(r["config"], r["seed"]) for r in baseline])
+        sizes = counts.sum(axis=2)
+        weights = [diagnose(r) for r in baseline]
+        results[alpha]["partition"] = {
+            "largest_class_share": float(np.mean(counts.max(axis=2) / sizes)),
+            "mean_classes_present": float(np.mean((counts > 0).sum(axis=2))),
+            "sample_count_cv": float(np.mean(sizes.std(axis=1) / sizes.mean(axis=1))),
+            "baseline_client_weight_tv": mean(w["client_tv"] for w in weights),
+            "baseline_class_weight_tv": mean(w["class_tv"] for w in weights),
+        }
+    if include_alpha_one:
+        adjust_sign_tests([results[a]["primary"] for a in alphas[1:]])
+    else:
+        # Only one of the two planned conditions was run. Keep the original
+        # family size for the conservative Bonferroni bound.
+        primary = results[0.3]["primary"]
+        p = primary["two_sided_sign_p"]
+        primary["bonferroni_two_planned_p"] = None if p is None else min(1.0, 2 * p)
     for alpha in alphas[1:]:
-        results[alpha]["primary_change_from_01"] = paired_interaction(
-            results[0.1]["primary"], results[alpha]["primary"]
-        )
+        for contrast in ("primary", "speed_lan4", "speed_wan4"):
+            results[alpha][f"{contrast}_change_from_01"] = paired_interaction(
+                results[0.1][contrast], results[alpha][contrast]
+            )
     return results
 
 
@@ -189,11 +212,12 @@ if __name__ == "__main__":
     parser.add_argument("--pattern", default="zzr55_*.jsonl")
     parser.add_argument("--output", type=Path, default=Path("results/zzr55_cost.png"))
     parser.add_argument("--summary", type=Path, default=Path("results/zzr55_cost.json"))
-    parser.add_argument("--sensitivity", action="store_true", help="Also check alpha=0.3 and 1.0")
+    parser.add_argument("--sensitivity", nargs="?", const="all", choices=("0.3", "all"),
+                        help="Check alpha=0.3 only, or require both 0.3 and 1.0 with 'all'")
     args = parser.parse_args()
     rows = [r for p in sorted(Path("results").glob(args.pattern)) for r in load_records(p)]
     data = summarize(rows)
     if args.sensitivity:
-        data["sensitivity"] = sensitivity(rows)
+        data["sensitivity"] = sensitivity(rows, include_alpha_one=args.sensitivity == "all")
     draw(data, args.output)
     args.summary.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")

@@ -8,6 +8,6 @@
 
 ## 待解决问题与下一步
 
-1. 以整合版 `aligned_polar` 为团队对照。优先比较[端边双向压缩并补发误差和只转发下行](docs/evaluation.md#zzr-cost)的取舍。下一步用相同种子改变类别偏斜程度，检查质量与排班收益的适用条件。
+1. 实验在 [α=0.3 的配对复核](docs/evaluation.md#zzr-scope)后暂停。未启动 α=1.0、跨分支训练或新的待机复跑。后续查看[整体效果图](docs/evaluation.md#overview)或[离线复核](docs/reproduction.md#离线复核整体效果)即可。
 2. 新口径仍处于开发阶段。团队旧实验曾用过同一批官方测试图像。新的正式验收需要先登记独立评价方案和冻结方法，单换随机种子无法得到新的独立图像。
-3. 按[课程要求](docs/course-requirements.md)整理最终技术报告和答辩材料，保留关键消融和通信代价。
+3. 汇报时分开讲默认网络下的同步训练与弱网下的两站缓冲。zzw 对应 [`f764aa0`](https://github.com/EternalZCL/zzr-edgefl-client-selection/tree/f764aa05dd820ab6fe52b4bde0040719b1a559b0)，只做了离线复核，未合并。两边改动涉及相同的训练、量化和分析文件。
