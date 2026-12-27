@@ -22,6 +22,12 @@ UPLINKS = {
     "edge_packed_k2": "两批位图",
     "edge_dual_rank_k2": "两批低秩",
 }
+MATCHED_WINDOW = {
+    "direct_pipeline_ema16": "流水直连",
+    "direct_rotation_ema16": "轮转直连",
+    "edge_dual_sync": "四站同步",
+    "edge_dual_ema16": "两站缓冲",
+}
 TARGET = 0.88
 
 
@@ -40,6 +46,8 @@ def summarize(records, methods, seeds):
         hits = convergence(runs, targets=(TARGET,))["thresholds"][str(TARGET)]
         stats = {k: mean(r[k] for r in runs) for k in ("macro_f1", "accuracy", "cloud_syncs", "wan_mb", "total_mb")}
         stats.update(steps=mean(r["total_local_steps"] for r in runs), time=mean(r["total_time_s"] for r in runs))
+        if hits["sustained"]["count"]:
+            stats["stable_time"] = hits["sustained"]["time_s"]
         stats.update(stable=hits["sustained"]["count"], seconds=hits["mean_seconds_at_or_above"])
         print(method, {k: round(v, 5) for k, v in stats.items()})
         groups[method] = runs, stats
@@ -113,6 +121,7 @@ def main():
     parser.add_argument("logs", type=Path, nargs="+", help="One complete set of matched validation runs")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--uplinks", action="store_true", help="Compare gateway codecs and reporting periods")
+    mode.add_argument("--matched-window", action="store_true", help="Match the readout half-life at 128 visits")
     mode.add_argument("--visits", type=Path, nargs="+", help="Matched fixed-visit logs for the time vs work plot")
     args = parser.parse_args()
     records = [r for path in args.logs for r in load_records(path)]
@@ -120,7 +129,13 @@ def main():
         fixed = [r for path in args.visits for r in load_records(path)]
         plot_budgets(records, fixed, "docs/figures/budgets.png")
         return
-    if args.uplinks:
+    if args.matched_window:
+        controls = MATCHED_WINDOW
+        methods = list(controls)
+        seeds = list(range(457, 465))
+        title = "预测半衰期同为 128 台次时，模型能达标多久？"
+        filename = "matched_window"
+    elif args.uplinks:
         controls = UPLINKS
         methods = list(controls)
         seeds = list(range(457, 465))
