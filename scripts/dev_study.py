@@ -126,6 +126,8 @@ if __name__ == "__main__":
     parser.add_argument("--keep-clock-decay", action="store_true",
                         help="Retain the original time-based decay when capping site reports")
     add_wan_options(parser)
+    parser.add_argument("--delay-ms", nargs=2, type=float, metavar=("LAN", "WAN"),
+                        help="Fixed latency per transfer direction in milliseconds")
     parser.add_argument("--every-update", action="store_true", help="Evaluate at every model update")
     parser.add_argument("--cuda-curve", action="store_true", help="Evaluate intermediate checkpoints on CUDA")
     parser.add_argument("--phase", required=True)
@@ -173,6 +175,11 @@ if __name__ == "__main__":
     if args.alpha is not None:
         cfg["dataset"]["dirichlet_alpha"] = args.alpha
     configure_wan(cfg, args, parser)
+    if args.delay_ms is not None:
+        if min(args.delay_ms) < 0:
+            parser.error("Link latency must be nonnegative")
+        lan, wan = args.delay_ms
+        cfg["system"].update(lan_rtt_s=lan / 1000, wan_rtt_s=wan / 1000)
     seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else cfg["seeds"]["dev"]
     output = args.output or Path("results") / f"{args.phase}.jsonl"
     run_study(cfg, args.methods, seeds, args.phase, output, args.jobs)
