@@ -44,6 +44,12 @@ def replay(row: dict) -> dict:
     )
     model = build_model(cfg["model"]["num_classes"]).state_dict()
     lan = dense_bytes(model, 32 if opts.get("rounding_only") else opts.get("lan_bits", 32))
+    lan_down = lan_up = lan
+    if not opts.get("lan4_full_frame"):
+        if opts.get("lan4") in ("relay", "both"):
+            lan_down = dense_bytes(model, 4)
+        if opts.get("lan4") in ("upload", "both"):
+            lan_up = dense_bytes(model, 4)
     down = dense_bytes(model, 32 if opts.get("rounding_only") else opts.get("cloud_downlink_bits", 32))
     padded = opts.get("wan4_full_frame", False)
     if padded and opts.get("cloud_downlink_bits") == 4:
@@ -72,7 +78,8 @@ def replay(row: dict) -> dict:
             selected = next(schedule)
             clients = [cid for group in selected.values() for cid in group]
             if not meter.charge_edge_round(
-                {cid: steps[cid] for cid in clients}, lan, dict.fromkeys(clients, lan + SAMPLE_COUNT_BYTES)
+                {cid: steps[cid] for cid in clients}, lan if meter.cloud_syncs == 0 else lan_down,
+                dict.fromkeys(clients, lan_up + SAMPLE_COUNT_BYTES),
             ):
                 break
             slow_batches += max(speeds[cid] for cid in clients) == max(speeds.values())

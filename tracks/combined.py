@@ -18,7 +18,7 @@ from tracks.scheduling import client_batches
 from tracks.server_direction import matrix_direction, positive_alignment
 from tracks.temporal_average import TailAverage
 from tracks.track_b_compression import _flatten_state, _topk_compress, _unflatten_like
-from tracks.quantization import downlink_state, roundtrip_int4, roundtrip_int8
+from tracks.quantization import BroadcastRelay, downlink_state, roundtrip_int4, roundtrip_int8
 
 SHORT_SYNC_OPTIONS = {"local_step_policy": "short", "decay_server_step": True}
 FULL_SYNC_OPTIONS = {**SHORT_SYNC_OPTIONS, "clients_per_edge": 6, "edge_rounds_per_cloud": 1}
@@ -55,6 +55,8 @@ def run_combined(
     matrix_mode: str | None = None,
     wan4_full_frame: bool = False,
     mask_int4_uplink: bool = False,
+    lan4: str | None = None,
+    lan4_full_frame: bool = False,
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
         raise ValueError("INT4 deltas are supported only over WAN, alongside INT8, FP16 or FP32")
@@ -70,6 +72,17 @@ def run_combined(
         raise ValueError("Unknown WAN uplink format")
     if mask_int4_uplink and uplink_format != "dense_int4":
         raise ValueError("The coordinate mask applies only to the INT4 uplink")
+    if lan4 not in (None, "relay", "upload", "both"):
+        raise ValueError("Unknown four-bit LAN mode")
+    if lan4 and (lan_bits != 8 or rounding_only):
+        raise ValueError("The four-bit LAN study starts from the INT8 client links")
+    relay_down = lan4 in ("relay", "both")
+    client_up4 = lan4 in ("upload", "both")
+    if relay_down and (
+        cloud_downlink_bits != 4 or wan4_full_frame or not defer_edge_update
+        or client_sampling not in ("tier_aligned", "speed_batches")
+    ):
+        raise ValueError("A relay requires a compact INT4 broadcast and one visit per device at a common origin")
     if average_from_fraction is not None and not 0 <= average_from_fraction < 1:
         raise ValueError("average_from_fraction must be in [0, 1)")
     if local_step_policy not in ("fixed", "matched_time", "short"):
@@ -106,6 +119,8 @@ def run_combined(
     template = global_model.state_dict()
     total_params = sum(int(v.numel()) for v in template.values())
     lan_bytes = dense_bytes(template, 32 if rounding_only else lan_bits)
+    lan_down = dense_bytes(template, 4) if relay_down and not lan4_full_frame else lan_bytes
+    lan_up = dense_bytes(template, 4) if client_up4 and not lan4_full_frame else lan_bytes
     cloud_down_bytes = dense_bytes(template, 32 if rounding_only else cloud_downlink_bits)
     if cloud_downlink_bits == 4 and wan4_full_frame:
         cloud_down_bytes = dense_bytes(template, 8)
@@ -119,6 +134,12 @@ def run_combined(
 
     edge_states = {eid: clone_state(template) for eid in edge_ids}
     broadcast_flat = _flatten_state(template)
+    lan_codec_time = 0.0
+    relay = None
+    if relay_down:
+        started = perf_counter()
+        relay = BroadcastRelay(broadcast_flat, template)
+        lan_codec_time += perf_counter() - started
     edge_residuals = {eid: torch.zeros(total_params, dtype=torch.float32) for eid in edge_ids}
     server_velocity = torch.zeros(total_params, dtype=torch.float32)
     output_model = global_model
@@ -128,6 +149,8 @@ def run_combined(
     ctx.record_checkpoint(global_model)
 
     while True:
+        # A relay always charges the original INT8 downlink for the first sweep.
+        down_bytes = lan_bytes if relay is not None and relay.first else lan_down
         edge_weights = {eid: 0.0 for eid in edge_ids}
         if weight_batch_deltas:
             weighted_deltas = {eid: torch.zeros_like(broadcast_flat) for eid in edge_ids}
@@ -141,27 +164,42 @@ def run_combined(
                 cycle_clients.update(chosen)
                 for cid in chosen:
                     steps_map[cid] = client_steps[cid]
-                    up_bytes[cid] = lan_bytes + SAMPLE_COUNT_BYTES
+                    up_bytes[cid] = lan_up + SAMPLE_COUNT_BYTES
 
-            if not ctx.accountant.charge_edge_round(steps_map, lan_bytes, up_bytes):
+            if not ctx.accountant.charge_edge_round(steps_map, down_bytes, up_bytes):
+                if diagnostics and lan_codec_time:
+                    diagnostics[-1]["tail_lan4_wall_s"] = lan_codec_time
                 return output_model
 
             for eid, chosen in selected_by_edge.items():
                 edge_model = edge_states[eid]
-                if lan_bits == 8:
+                if relay is None and lan_bits == 8:
                     received = roundtrip_int8(
                         _flatten_state(edge_model), template, lan_bytes, fp32_wire=rounding_only
                     )
                     anchor = _unflatten_like(received, template)
-                else:
+                elif lan_bits != 8:
                     anchor = downlink_state(edge_model, lan_bits)
                 for cid in chosen:
+                    if relay is not None:
+                        started = perf_counter()
+                        received = relay.receive(cid, down_bytes)
+                        lan_codec_time += perf_counter() - started
+                        anchor = _unflatten_like(received, template)
                     st = trainer.train(anchor, ctx.client_train[cid], steps_map[cid], client_rngs[cid])
+                    count = len(ctx.client_train[cid][1])
                     if lan_bits == 8:
                         # The client sees only the decoded LAN model. The edge
                         # adds the paid, decoded delta to its own unrounded state.
                         delta = _flatten_state(st) - received
-                        decoded = roundtrip_int8(delta, template, lan_bytes, fp32_wire=rounding_only)
+                        if client_up4:
+                            started = perf_counter()
+                            decoded, count = roundtrip_int4(
+                                delta, template, lan_up, padded=lan4_full_frame, sample_count=count
+                            )
+                            lan_codec_time += perf_counter() - started
+                        else:
+                            decoded = roundtrip_int8(delta, template, lan_bytes, fp32_wire=rounding_only)
                         scale = 1.0 if compensate_at_uplink else local_steps / steps_map[cid]
                         st = _unflatten_like(_flatten_state(edge_model) + scale * decoded, template)
                     else:
@@ -172,7 +210,7 @@ def run_combined(
                                 name: anchor[name] + scale * (value - anchor[name])
                                 for name, value in st.items()
                             }
-                    w = float(len(ctx.client_train[cid][1]))
+                    w = float(count)
                     pending[eid].append((cid, st, w))
                     edge_weights[eid] += w
             if defer_edge_update and batch + 1 < edge_rounds_per_cloud:
@@ -200,6 +238,8 @@ def run_combined(
         if not ctx.accountant.charge_edge_to_cloud_sync(
             edge_ids, cloud_down_bytes, dict.fromkeys(edge_ids, wan_up_bytes + SAMPLE_COUNT_BYTES)
         ):
+            if diagnostics and lan_codec_time:
+                diagnostics[-1]["tail_lan4_wall_s"] = lan_codec_time
             break
 
         old_global_state = clone_state(global_model.state_dict())
@@ -295,10 +335,13 @@ def run_combined(
             # Both endpoints keep the same decoded anchor. The next difference
             # includes the previous broadcast's rounding error automatically.
             started = perf_counter()
-            change, _ = roundtrip_int4(
-                new_flat - broadcast_flat, template, cloud_down_bytes, padded=wan4_full_frame
-            )
-            broadcast_flat = broadcast_flat + change
+            if relay is not None:
+                broadcast_flat = relay.broadcast(new_flat, cloud_down_bytes)
+            else:
+                change, _ = roundtrip_int4(
+                    new_flat - broadcast_flat, template, cloud_down_bytes, padded=wan4_full_frame
+                )
+                broadcast_flat = broadcast_flat + change
             int4_wall_s += perf_counter() - started
         elif cloud_downlink_bits == 8:
             broadcast_flat = roundtrip_int8(new_flat, template, cloud_down_bytes, fp32_wire=rounding_only)
@@ -308,6 +351,9 @@ def run_combined(
             broadcast_flat = new_flat
         if diagnostics is not None and (cloud_downlink_bits == 4 or uplink_format == "dense_int4"):
             diagnostics[-1]["int4_wall_s"] = int4_wall_s
+        if diagnostics is not None and lan4:
+            diagnostics[-1]["lan4_wall_s"] = lan_codec_time
+        lan_codec_time = 0.0
         broadcast = _unflatten_like(broadcast_flat, template)
         for eid in edge_ids:
             edge_states[eid] = clone_state(broadcast)

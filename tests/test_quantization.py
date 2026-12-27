@@ -10,12 +10,31 @@ from core.network import SAMPLE_COUNT_BYTES, build_accountant, dense_bytes, spar
 from core.runner import RunContext, load_config
 from tracks.combined import COMPACT_OPTIONS, run_combined
 from tracks.quantization import (
-    pack_dense_int4, pack_dense_int8, roundtrip_int4, unpack_dense_int4, unpack_dense_int8,
+    BroadcastRelay, pack_dense_int4, pack_dense_int8, roundtrip_int4, unpack_dense_int4,
+    roundtrip_int8, unpack_dense_int8,
 )
 from tracks.track_b_compression import _topk_compress
 
 
 class TestDenseInt4(unittest.TestCase):
+    def test_relay_preserves_broadcast_for_each_client_across_reordered_sweeps(self):
+        template = {"a": torch.arange(7, dtype=torch.float32)}
+        original = template["a"].clone()
+        relay = BroadcastRelay(original, template)
+        payload_bytes = dense_bytes(template, 4)
+        reference = roundtrip_int8(original, template, dense_bytes(template, 8))
+        for i in range(4):
+            for cid in ([1, 2] if i % 2 else [2, 1]):
+                frame_size = payload_bytes if i and cid == 1 else dense_bytes(template, 8)
+                self.assertTrue(torch.equal(relay.receive(cid, frame_size), reference))
+            model = torch.sin(original + 0.23 * i)
+            delta = model - reference
+            expected, _ = roundtrip_int4(delta, template, payload_bytes, padded=False)
+            reference = reference + expected
+            self.assertTrue(torch.equal(relay.broadcast(model, payload_bytes), reference))
+        with self.assertRaises(RuntimeError):
+            relay.receive(1, payload_bytes - 1)
+
     def test_masked_uplink_retains_omitted_coordinates_for_the_next_sync(self):
         from types import SimpleNamespace
         from unittest.mock import Mock

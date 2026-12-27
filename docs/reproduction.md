@@ -111,6 +111,16 @@ uv @uvArgs scripts/plot_wan_study.py --pattern "zzr55_*.jsonl" --output results/
 
 图和 JSON 使用种子 77–88 的完整配对。JSON 中的 `versus_baseline` 包含四项相对主对照的比较、Holm 校正结果和预设阈值检查。`steps` 是沿图中路径逐项相减的结果，按种子核对总和。`fixed_frame` 与 `interaction` 分别为固定帧长的对照和交互差。回放脚本只读日志，逐次重建端边和边云账单。FedAvg、SCAFFOLD 直接连接云端，没有分层诊断，不进入这个回放入口。
 
+### 待机后复核
+
+在 `79e6f97` 单独复跑，训练代码和 `8fd5ac3` 一致。核对原始日志时忽略 `phase`、提交号、命令、启动时间、时间戳和各级实耗字段。复核文件与统计输入分开命名，不并入主比较。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --device cpu --phase verify_speed --methods polar_speed_wan4 --seeds 83,84 --alpha 0.1 --jobs 2 --output results/verify55_speed.jsonl
+uv @uvArgs scripts/dev_study.py --device cpu --phase verify_frame --methods polar_common_wan4_frame --seeds 79,80 --alpha 0.1 --jobs 2 --output results/verify55_frame.jsonl
+uv @uvArgs scripts/check_schedule.py --pattern "verify55_*.jsonl"
+```
+
 ## 只跑一组配对对照
 
 下面示例用 GPU 比较两种方法在 α=0.3 下的表现，仅用于说明命令。单卡从一个进程开始。改用 CPU 时替换解释器并去掉 `--device cuda`。

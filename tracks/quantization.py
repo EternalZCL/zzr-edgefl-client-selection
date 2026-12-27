@@ -125,6 +125,38 @@ def roundtrip_int8(
     return decoded
 
 
+class BroadcastRelay:
+    """Forward each WAN delta to every device in the next complete sweep."""
+
+    def __init__(self, initial: torch.Tensor, template: dict[str, torch.Tensor]):
+        self.template = template
+        self.previous = {}
+        # First visits receive the same paid INT8 model as the reference.
+        # The cloud can reproduce this exact base from its initialization.
+        self.first = True
+        self.payload = pack_dense_int8(initial, template)
+        self.base = unpack_dense_int8(self.payload, template)
+
+    def broadcast(self, model: torch.Tensor, charged_bytes: int) -> torch.Tensor:
+        self.first = False
+        self.payload = pack_dense_int4(model - self.base, self.template)
+        if len(self.payload) != charged_bytes:
+            raise RuntimeError("Encoded broadcast differs from the WAN bill")
+        self.base = self.base + unpack_dense_int4(self.payload, self.template)
+        return self.base
+
+    def receive(self, cid: int, charged_bytes: int) -> torch.Tensor:
+        packet = self.payload.ljust(charged_bytes, b"\x00")
+        if len(packet) != charged_bytes:
+            raise RuntimeError("Forwarded broadcast exceeds its LAN bill")
+        if self.first:
+            self.previous[cid] = unpack_dense_int8(packet, self.template)
+        else:
+            decoded = unpack_dense_int4(packet[:len(self.payload)], self.template)
+            self.previous[cid] = self.previous[cid] + decoded
+        return self.previous[cid]
+
+
 def downlink_state(state: dict[str, torch.Tensor], bits: int) -> dict[str, torch.Tensor]:
     """Full-model LAN messages; the receiver trains or aggregates in FP32."""
     if bits == 32:

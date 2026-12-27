@@ -61,6 +61,13 @@ def direction_diagnostics(pairs: list[tuple[dict, dict]]) -> dict:
         # Stress the earlier checkpoint with the entire run's measured INT4
         # work as well. This does not replace the protocol's simulated clock.
         codec = [sum(p["int4_wall_s"] for p in trace) for trace in traces]
+        if all("lan4_wall_s" in p for p in points):
+            lan = [
+                sum(p["lan4_wall_s"] + p.get("tail_lan4_wall_s", 0.0) for p in trace)
+                for trace in traces
+            ]
+            stats["mean_lan4_wall_s"] = statistics.mean(lan)
+            codec = [w + l for w, l in zip(codec, lan, strict=True)]
         stats.update(
             mean_int4_wall_s=statistics.mean(codec),
             max_early_time_plus_matrix_and_int4_s=max(
@@ -190,6 +197,7 @@ def compare_records(
             ("polar_common_sum", "polar_common_wan4_frame"),
             ("aligned_polar", "polar_common_wan4_frame"),
             ("aligned_polar", "polar_wan4_frame"),
+            ("polar_speed_wan4", "polar_speed_lan4_frame"),
         } or (same_schedule and all(a["mechanism_trace"] and b["mechanism_trace"] for a, b in pairs))
         if matched_schedule or (baseline_method, method) in {
             ("combined_short", "combined_short_decay"),
@@ -235,6 +243,7 @@ def compare_records(
             ("polar_wan4_frame", "polar_wan4"),
             ("polar_common_wan4_frame", "polar_common_wan4"),
             ("polar_common_wan4", "polar_speed_wan4"),
+            ("polar_speed_lan4_frame", "polar_speed_lan4"),
         }:
             # Under the same anchor, check alignment before either run starts decay.
             same_fields = [
@@ -245,6 +254,9 @@ def compare_records(
                 same_fields.extend(["lan_bytes_so_far", "wan_bytes_so_far"])
             if baseline_method == "polar_common_wan4":
                 same_fields.extend(["top_energy_before", "top_energy_after", "direction_norm_ratio"])
+            if baseline_method == "polar_speed_lan4_frame":
+                same_fields.extend(["wan_bytes_so_far", "top_energy_before", "top_energy_after",
+                                    "direction_norm_ratio"])
             if baseline_method in ("polar_up4_frame", "polar_wan4_frame", "polar_common_wan4_frame"):
                 same_fields.extend(["lan_bytes_so_far", "top_energy_before", "top_energy_after",
                                     "direction_norm_ratio"])
