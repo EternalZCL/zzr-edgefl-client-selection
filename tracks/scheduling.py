@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from itertools import count
 
 import numpy as np
 
@@ -89,7 +90,9 @@ def client_batches(
             shuffle_members=sampling == "shuffled_slots",
         )
         return
-    ranked = sampling in ("tier_local", "tier_aligned", "tier_flexible")
+    ranked = sampling in ("tier_local", "tier_aligned", "tier_flexible", "tier_distinct")
+    if sampling == "tier_distinct" and (clients_per_edge != 2 or edge_rounds_per_cloud != 2):
+        raise ValueError("Distinct pairs require two batches of two clients per report")
     if not ranked and sampling not in ("uniform", "cycle"):
         raise ValueError(f"Unknown client sampling method: {sampling}")
     edges = sorted(edge_clients)
@@ -101,6 +104,8 @@ def client_batches(
         if sampling == "cycle" and size % min(clients_per_edge, size):
             raise ValueError("Cycle sampling requires equal-sized batches per edge")
         if ranked:
+            if sampling == "tier_distinct" and size < 6:
+                raise ValueError("At least three pairs are needed to avoid overlap across sweeps")
             if size % clients_per_edge:
                 raise ValueError("Tier scheduling requires equal-sized batches within a site sweep")
             # Reproduce the same batch order locally without sending tier data.
@@ -114,7 +119,8 @@ def client_batches(
         limits = [max(row[j - 1] for row in ordered)
                   for j in range(clients_per_edge, len(ordered[0]) + 1, clients_per_edge)]
 
-    while True:
+    previous = {}
+    for batch_index in count():
         selected = {}
         for eid in edges:
             pool = edge_clients[eid]
@@ -134,8 +140,15 @@ def client_batches(
                         groups = np.asarray(queue).reshape(-1, k)
                     if ranked:
                         groups = batch_rngs[eid].permutation(groups)
+                    if sampling == "tier_distinct" and batch_index % 2:
+                        # A split report straddles sweeps. At most two fresh pairs overlap its first pair.
+                        used = previous[eid]
+                        slot = next(i for i, pair in enumerate(groups) if used.isdisjoint(pair))
+                        groups[[0, slot]] = groups[[slot, 0]]
                     queues[eid] = groups.ravel().tolist()
                 chosen = queues[eid][:k]
                 del queues[eid][:k]
             selected[eid] = sorted(chosen)
+            if sampling == "tier_distinct" and batch_index % 2 == 0:
+                previous[eid] = set(chosen)
         yield selected

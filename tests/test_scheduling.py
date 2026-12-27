@@ -131,6 +131,20 @@ class TestTierScheduling(unittest.TestCase):
                 self.assertTrue(all(g and set(g) <= set(edges[e]) for e, g in random_b.items()))
             self.assertTrue(any(len(b) < len(edges) for b in selected))
 
+    def test_split_reports_keep_original_pairs_without_repeating_clients(self):
+        edges = {e: list(range(6 * e, 6 * e + 6)) for e in range(4)}
+        speeds = build_client_multipliers(24, [1.0, 2.5, 6.0], seed=457)
+        original, distinct = [
+            list(islice(client_batches(edges, speeds, seed=457, sampling=mode, clients_per_edge=2,
+                                       edge_rounds_per_cloud=2), 30))
+            for mode in ("tier_aligned", "tier_distinct")
+        ]
+        for eid in edges:
+            for i in range(0, 30, 3):
+                self.assertEqual(sorted(b[eid] for b in original[i:i+3]), sorted(b[eid] for b in distinct[i:i+3]))
+            for i in range(0, 30, 2):
+                self.assertEqual(len(set(distinct[i][eid] + distinct[i+1][eid])), 4)
+
     def test_alignment_preserves_pairs_and_attains_minimum_wait(self):
         edges = {i: list(range(6 * i, 6 * i + 6)) for i in range(4)}
         speeds = build_client_multipliers(24, [1.0, 2.5, 6.0], seed=1)
