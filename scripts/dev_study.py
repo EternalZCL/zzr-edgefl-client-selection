@@ -20,7 +20,7 @@ import torch
 from core.dataset import PARTITIONS, prepare_data
 from core.runner import configure_cpu, load_config
 from scripts.run import ALL_METHODS, add_wan_options, check_seeds, configure_wan, run_method
-from tracks import COMBINED_METHODS
+from tracks import COMBINED_METHODS, DIRECT_METHODS
 
 
 def run_trial(cfg: dict, method: str, seed: int) -> dict:
@@ -31,6 +31,14 @@ def run_trial(cfg: dict, method: str, seed: int) -> dict:
         count = sum(len(t["responding_edges"]) for t in record["mechanism_trace"])
         if count != budget:
             raise ValueError(f"Only {count}/{budget} reports completed before the deadline")
+    visits = cfg["system"].get("visit_budget")
+    if visits is not None:
+        opts = record["method_kwargs"]
+        batches = record["edge_rounds"]
+        if method in DIRECT_METHODS:
+            batches = record["cloud_syncs"] * cfg["dataset"]["num_edges"]
+        if batches * opts.get("clients_per_edge", 2) != visits:
+            raise ValueError(f"{method} could not complete {visits} visits before the deadline")
     record.update(status="complete", started_at=started_at)
     return record
 
@@ -108,7 +116,9 @@ if __name__ == "__main__":
     parser.add_argument("--alpha", type=float)
     parser.add_argument("--partition", choices=PARTITIONS,
                         help="Keep Dirichlet sizes with shuffled examples (quantity) or split evenly (iid)")
-    parser.add_argument("--reports", type=int, help="Fix total site reports and anneal by report progress")
+    work = parser.add_mutually_exclusive_group()
+    work.add_argument("--reports", type=int, help="Fix total site reports and anneal by report progress")
+    work.add_argument("--visits", type=int, help="Match client visits across direct and buffered deployments")
     parser.add_argument("--keep-clock-decay", action="store_true",
                         help="Retain the original time-based decay when capping site reports")
     add_wan_options(parser)
@@ -127,6 +137,21 @@ if __name__ == "__main__":
         if args.device != "cuda":
             parser.error("--cuda-curve requires --device cuda")
         cfg["training"]["cuda_curve"] = True
+    if args.visits is not None:
+        if args.visits <= 0 or args.keep_clock_decay or args.wan_mib or args.total_mib:
+            parser.error("--visits requires a positive count, visit-based decay and no traffic caps")
+        for method in args.methods:
+            if method in DIRECT_METHODS:
+                group = DIRECT_METHODS[method]["clients_per_edge"] * cfg["dataset"]["num_edges"]
+            else:
+                opts = COMBINED_METHODS.get(method, {})
+                if not opts.get("cloud_buffer") or opts.get("sync_first_half"):
+                    parser.error(f"--visits requires a fixed buffer or direct rounds ({method})")
+                sites = cfg["dataset"]["num_edges"] if opts.get("balance_sites") else opts["cloud_buffer"]
+                group = sites * opts.get("clients_per_edge", 2) * opts.get("edge_rounds_per_cloud", 3)
+            if args.visits % group:
+                parser.error(f"--visits must be a multiple of {group} for {method}")
+        cfg["system"]["visit_budget"] = args.visits
     if args.reports is not None:
         for method in args.methods:
             size = COMBINED_METHODS.get(method, {}).get("cloud_buffer")

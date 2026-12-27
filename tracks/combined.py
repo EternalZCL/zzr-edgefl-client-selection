@@ -189,9 +189,12 @@ def run_combined(
     pending = {eid: [] for eid in edge_ids}
     if weight_batch_deltas:
         weighted_deltas = {eid: torch.zeros_like(initial_flat) for eid in edge_ids}
-    report_budget = ctx.cfg["system"].get("report_budget") if cloud_buffer is not None else None
-    wan_budget = ctx.cfg["system"].get("wan_budget_bytes") if cloud_buffer is not None else None
-    total_budget = ctx.cfg["system"].get("total_budget_bytes") if cloud_buffer is not None else None
+    limits = ctx.cfg["system"] if cloud_buffer is not None else {}
+    report_budget = limits.get("report_budget")
+    if "visit_budget" in limits:
+        report_budget = limits["visit_budget"] // (clients_per_edge * edge_rounds_per_cloud)
+    wan_budget = limits.get("wan_budget_bytes")
+    total_budget = limits.get("total_budget_bytes")
     reports = 0
     visits = dict.fromkeys(edge_ids, 0)
     last_reports: dict[int, tuple[torch.Tensor, float]] = {}

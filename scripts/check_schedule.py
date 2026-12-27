@@ -60,10 +60,13 @@ def replay(row: dict) -> dict:
     factor_bits = opts.get("factor_bits", 8)
     pack_trits = opts.get("pack_trits", False)
     method = row["method"]
+    visit_budget = cfg["system"].get("visit_budget")
     wan_budget = cfg["system"].get("wan_budget_bytes")
     total_budget = cfg["system"].get("total_budget_bytes")
 
     def check_limits():
+        if visit_budget is not None and sum(meter.client_participations.values()) != visit_budget:
+            raise ValueError(f"Visit budget mismatch for {method}, seed {seed}")
         if wan_budget is not None and meter.wan_bytes > wan_budget:
             raise ValueError(f"WAN cap exceeded for {method}, seed {seed}")
         if total_budget is not None and meter.total_bytes > total_budget:
@@ -89,6 +92,7 @@ def replay(row: dict) -> dict:
         rounds = direct_rounds(
             meter, schedule, down_size, up_size + SAMPLE_COUNT_BYTES, pipeline=pipeline,
             wan_budget_bytes=wan_budget, total_budget_bytes=total_budget, local_steps=opts.get("local_steps", 4),
+            visit_budget=visit_budget,
         )
         for selected, lag in rounds:
             point = trace[meter.cloud_syncs - 1]
@@ -97,14 +101,17 @@ def replay(row: dict) -> dict:
                 remaining = min(remaining, 1 - meter.wan_bytes / wan_budget)
             if total_budget:
                 remaining = min(remaining, 1 - meter.total_bytes / total_budget)
+            if visit_budget is not None:
+                updates = visit_budget // (width * len(edges))
+                remaining = (updates - meter.cloud_syncs + 0.5) / updates
             expected = {
                 "clients": selected, "cloud_sync": meter.cloud_syncs, "time_s": meter.total_time_s,
                 "local_steps_so_far": meter.total_local_steps, "wan_bytes_so_far": meter.wan_bytes,
-                "server_step_scale": min(1.0, 2.0 * remaining),
             }
             if pipeline:
                 expected["version_lag"] = lag
-            if any(point[k] != v for k, v in expected.items()):
+            step_scale = min(1.0, 2.0 * remaining)
+            if any(point[k] != v for k, v in expected.items()) or abs(point["server_step_scale"] - step_scale) > 1e-8:
                 raise ValueError(f"Direct round mismatch at {meter.cloud_syncs}, seed {seed}")
         if len(trace) != meter.cloud_syncs or any(row[k] != v for k, v in meter.summary().items()):
             raise ValueError(f"Direct bill mismatch for {row['method']}, seed {seed}")
@@ -164,6 +171,8 @@ def replay(row: dict) -> dict:
         lags = []
         trace = row["mechanism_trace"]
         report_budget = cfg["system"].get("report_budget")
+        if visit_budget is not None:
+            report_budget = visit_budget // (rounds * opts.get("clients_per_edge", 2))
         eager = opts.get("eager_upload", False)
         arrivals = 0
         events = training_events(

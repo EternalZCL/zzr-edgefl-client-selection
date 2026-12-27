@@ -21,6 +21,7 @@ from tracks.track_b_compression import _flatten_state, _unflatten_like
 def direct_rounds(
     meter: BudgetAccountant, schedule, down_bytes: int, up_bytes: int, *, pipeline: bool,
     wan_budget_bytes: int | None = None, total_budget_bytes: int | None = None, local_steps: int = 4,
+    visit_budget: int | None = None,
 ):
     """Reserve client groups in order and return the version lag of each completed upload."""
     empty = replace(meter, client_participations={})
@@ -32,6 +33,8 @@ def direct_rounds(
     down_free = up_free = 0.0
     for groups in schedule:
         selected = sorted(cid for group in groups.values() for cid in group)
+        if visit_budget is not None and meter.cloud_syncs * len(selected) >= visit_budget:
+            return
         round_bytes = len(selected) * (down_bytes + up_bytes)
         if byte_limit is not None and meter.wan_bytes + round_bytes > byte_limit:
             return
@@ -115,9 +118,11 @@ def run_direct(
     history = deque([flat], maxlen=sweep)
     wan_budget = ctx.cfg["system"].get("wan_budget_bytes")
     total_budget = ctx.cfg["system"].get("total_budget_bytes")
+    visit_budget = ctx.cfg["system"].get("visit_budget")
     rounds = direct_rounds(
         meter, schedule, down_size, upload.size + SAMPLE_COUNT_BYTES, pipeline=pipeline,
         wan_budget_bytes=wan_budget, total_budget_bytes=total_budget, local_steps=local_steps,
+        visit_budget=visit_budget,
     )
     for selected, lag in rounds:
         # Disjoint in-flight groups bound the number of live versions by one sweep.
@@ -137,7 +142,12 @@ def run_direct(
         if discount_stale:
             gain /= 1 + lag
         velocity.mul_(0.7).add_(delta_sum, alpha=gain / samples)
-        scale = min(1.0, 2.0 * remaining_fraction(meter, wan_budget, total_budget))
+        if visit_budget is None:
+            remaining = remaining_fraction(meter, wan_budget, total_budget)
+        else:
+            # Match the gateway's midpoint annealing on completed visits.
+            remaining = 1 - (meter.cloud_syncs - 0.5) * len(selected) / visit_budget
+        scale = min(1.0, 2.0 * remaining)
         flat = flat + scale * matrix_direction(velocity, template, "polar")
         history.append(flat)
         model.load_state_dict(_unflatten_like(flat, template))
