@@ -276,8 +276,11 @@ def compare_records(
                         if any(a[k] != b[k] for k in fields):
                             raise ValueError(f"Different schedule costs at sync {a['cloud_sync']}")
                 result["per_sync_accounting_matches"] = True
-        # A report-capped run can finish before the last quarter of the clock.
-        if result.get("accounting_matches") and budget is None:
+        # Early completion leaves a held model, not more observations of training variation.
+        if result.get("accounting_matches") and all(
+            len(row["curve"]) >= 2 and row["curve"][-2]["time_s"] >= 0.75 * row["time_budget_s"]
+            for pair in pairs for row in pair
+        ):
             baseline_variation = []
             candidate_variation = []
             for base, candidate in pairs:
