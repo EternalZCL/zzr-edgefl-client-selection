@@ -98,6 +98,19 @@ foreach ($pair in "aligned_polar polar_raw", "aligned_polar polar_up4_frame", "p
 }
 ```
 
+### 新种子复验与机制消融
+
+两批训练均使用 `8fd5ac3` 的代码和默认配置。沿用上文的 `$uvArgs`，两个 CPU 进程并行，一批结束后执行下一批。复核和绘图使用含分析脚本的后续提交。只要已有对应日志就可以跳过前两行。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --device cpu --phase repeat --methods aligned_polar polar_wan4 polar_raw_wan4 polar_common_wan4 polar_speed_wan4 --seeds 77,78,79,80,81,82,83,84,85,86,87,88 --alpha 0.1 --jobs 2 --output results/zzr55_repeat.jsonl
+uv @uvArgs scripts/dev_study.py --device cpu --phase mechanism --methods polar_common_sum polar_common_wan4_frame polar_wan4_frame polar_up4_frame polar_mask4_frame --seeds 77,78,79,80,81,82,83,84,85,86,87,88 --alpha 0.1 --jobs 2 --output results/zzr55_mechanism.jsonl
+uv @uvArgs scripts/check_schedule.py --pattern "zzr55_*.jsonl"
+uv @uvArgs scripts/plot_wan_study.py --pattern "zzr55_*.jsonl" --output results/zzr55_effects.png --summary results/zzr55_effects.json
+```
+
+图和 JSON 使用种子 77–88 的完整配对。JSON 中的 `versus_baseline` 包含四项相对主对照的比较、Holm 校正结果和预设阈值检查。`steps` 是沿图中路径逐项相减的结果，按种子核对总和。`fixed_frame` 与 `interaction` 分别为固定帧长的对照和交互差。回放脚本只读日志，逐次重建端边和边云账单。FedAvg、SCAFFOLD 直接连接云端，没有分层诊断，不进入这个回放入口。
+
 ## 只跑一组配对对照
 
 下面示例用 GPU 比较两种方法在 α=0.3 下的表现，仅用于说明命令。单卡从一个进程开始。改用 CPU 时替换解释器并去掉 `--device cuda`。

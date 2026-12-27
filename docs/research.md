@@ -63,6 +63,12 @@
 
 同一组种子再固定五个机制对照。用 `polar_mask4_frame` 和 `polar_up4_frame` 区分上行精度和覆盖，用 `polar_wan4_frame` 检查下行表示与缩短帧长的贡献。用 `polar_common_sum` 和 `polar_common_wan4_frame` 补齐共同起点与编码的同账本四格比较。比较四位作用能否迁移到共同起点，另查紧凑版的额外同步、最弱两类、尾部代理和 170 秒检查点。这些比较用于解释，主比较保持不变。相同验证图像只提供开发依据。
 
+### 复验判断
+
+在[等预算复验与机制对照](evaluation.md#zzr-paired)中，原有稀疏上行漏掉的微小更新可以稍后补发，但拖到下一次同步会改变它参与动量和方向变换的时点。四位稠密传输使更多坐标当轮参与，且同长度对照支持这项选择。保留每周期更新总量的共同起点也有独立收益。两者的交互区间跨零。
+
+在此基础上，按速度分批可以缩短等待。共享带宽受限时保留 `polar_common_wan4` 作为低 WAN 对照，以质量为先时继续考察 `polar_speed_wan4`。后者付出的代价是终端训练量和端边流量增加。下一步优先解决重复下发和端边传输，检查能否保留精度并降低总通信。
+
 ## 相关工作
 
 1. McMahan et al., *Communication-Efficient Learning of Deep Networks from Decentralized Data* (FedAvg), AISTATS 2017.
