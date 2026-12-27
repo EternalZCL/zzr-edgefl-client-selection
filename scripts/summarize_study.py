@@ -47,8 +47,12 @@ def convergence(records: list[dict], targets=(0.75, 0.85, 0.88, 0.89)) -> dict:
     thresholds = {}
     for target in targets:
         first_hits, stable_hits = [], []
+        stable_times = []
+        drops = 0
         for row in records:
             curve = row["curve"]
+            drops += sum(a["macro_f1"] >= target > b["macro_f1"] for a, b in zip(curve, curve[1:]))
+            stable_times.append(None)
             first = next((p for p in curve if p["macro_f1"] >= target), None)
             if first is None:
                 continue
@@ -56,9 +60,12 @@ def convergence(records: list[dict], targets=(0.75, 0.85, 0.88, 0.89)) -> dict:
             last_miss = max((i for i, p in enumerate(curve) if p["macro_f1"] < target), default=-1)
             if last_miss + 1 < len(curve):
                 stable_hits.append(curve[last_miss + 1])
+                stable_times[-1] = curve[last_miss + 1]["time_s"]
         thresholds[str(target)] = {
             "first": summarize_hits(first_hits),
             "sustained": summarize_hits(stable_hits),
+            "sustained_times_s": stable_times,
+            "drops_below": drops,
             "mean_seconds_at_or_above": statistics.mean(seconds_above[target]),
         }
     return {"runs": len(records), "held_time_mean_f1": statistics.mean(time_means), "thresholds": thresholds}
