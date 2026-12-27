@@ -57,6 +57,7 @@ def run_combined(
     mask_int4_uplink: bool = False,
     lan4: str | None = None,
     lan4_full_frame: bool = False,
+    lan_error_feedback: bool = False,
 ) -> torch.nn.Module:
     if lan_bits not in (8, 16, 32) or cloud_downlink_bits not in (4, 8, 16, 32):
         raise ValueError("INT4 deltas are supported only over WAN, alongside INT8, FP16 or FP32")
@@ -78,6 +79,8 @@ def run_combined(
         raise ValueError("The four-bit LAN study starts from the INT8 client links")
     relay_down = lan4 in ("relay", "both")
     client_up4 = lan4 in ("upload", "both")
+    if lan_error_feedback and not client_up4:
+        raise ValueError("Client error feedback requires four-bit client uploads")
     if relay_down and (
         cloud_downlink_bits != 4 or wan4_full_frame or not defer_edge_update
         or client_sampling not in ("tier_aligned", "speed_batches")
@@ -141,6 +144,7 @@ def run_combined(
         relay = BroadcastRelay(broadcast_flat, template)
         lan_codec_time += perf_counter() - started
     edge_residuals = {eid: torch.zeros(total_params, dtype=torch.float32) for eid in edge_ids}
+    client_residuals = {}
     server_velocity = torch.zeros(total_params, dtype=torch.float32)
     output_model = global_model
     average = None
@@ -194,9 +198,15 @@ def run_combined(
                         delta = _flatten_state(st) - received
                         if client_up4:
                             started = perf_counter()
+                            # Carry raw local error on this device, before any
+                            # edge scaling or sample weighting.
+                            if lan_error_feedback and cid in client_residuals:
+                                delta = delta + client_residuals[cid]
                             decoded, count = roundtrip_int4(
                                 delta, template, lan_up, padded=lan4_full_frame, sample_count=count
                             )
+                            if lan_error_feedback:
+                                client_residuals[cid] = delta - decoded
                             lan_codec_time += perf_counter() - started
                         else:
                             decoded = roundtrip_int8(delta, template, lan_bytes, fp32_wire=rounding_only)

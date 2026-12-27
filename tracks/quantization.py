@@ -13,6 +13,8 @@ from core.network import SAMPLE_COUNT_BYTES, dense_bytes
 # Nearest of the squared magnitudes 0, 1, 4, ..., 49 in units of the scale.
 _INT4_CUTS = np.arange(7, dtype=np.float32)
 _INT4_CUTS = (_INT4_CUTS ** 2 + (_INT4_CUTS + 1) ** 2) / 2
+_GRID = np.arange(-49, 50)
+_INT4_CODES = (7 + np.sign(_GRID) * np.searchsorted(_INT4_CUTS, np.abs(_GRID))).astype(np.uint8)
 
 
 def pack_dense_int4(
@@ -20,17 +22,24 @@ def pack_dense_int4(
 ) -> bytes:
     """Concentrate the 15 symmetric levels near zero for long-tailed deltas."""
     header = bytearray()
-    codes = np.zeros(vector.numel() + vector.numel() % 2, dtype=np.uint8)
+    raw = vector.numpy()
+    scaled = np.empty_like(raw)
     offset = 0
     for ref in template.values():
         stop = offset + ref.numel()
-        values = vector[offset:stop].numpy()
+        values = raw[offset:stop]
         maximum = np.abs(values).max()
         scale = maximum / 49 if maximum else 1.0
-        level = np.searchsorted(_INT4_CUTS, np.abs(values) / scale)
-        codes[offset:stop] = np.where(values < 0, 7 - level, 7 + level)
+        np.divide(values, scale, out=scaled[offset:stop])
         header.extend(struct.pack("<fi", scale, 7))
         offset = stop
+    # The boundary between k² and (k+1)² is k(k+1)+0.5, always above an
+    # even integer. Rounding ties to even exactly matches the smaller-magnitude
+    # tie rule. Use one vectorized lookup for the whole packet.
+    indices = np.rint(scaled).astype(np.intp) + 49
+    codes = np.take(_INT4_CODES, indices, mode="clip")
+    if codes.size % 2:
+        codes = np.append(codes, np.uint8(0))
     # Pair adjacent codes across tensor boundaries, padding only the last byte.
     packed = codes[::2] | (codes[1::2] << 4)
     payload = bytes(header) + packed.tobytes()

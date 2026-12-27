@@ -187,7 +187,7 @@ def compare_records(
         same_schedule = bool(changed) and changed <= {
             "average_from_fraction", "matrix_mode", "server_momentum", "momentum_mode",
             "compensate_at_uplink", "nesterov_server", "weight_batch_deltas", "defer_edge_update",
-            "mask_int4_uplink",
+            "mask_int4_uplink", "lan_error_feedback",
         }
         matched_schedule = (baseline_method, method) in {
             ("compact_aligned", "compact_flexible"),
@@ -198,6 +198,7 @@ def compare_records(
             ("aligned_polar", "polar_common_wan4_frame"),
             ("aligned_polar", "polar_wan4_frame"),
             ("polar_speed_wan4", "polar_speed_lan4_frame"),
+            ("polar_speed_wan4", "polar_speed_relay_frame"),
         } or (same_schedule and all(a["mechanism_trace"] and b["mechanism_trace"] for a, b in pairs))
         if matched_schedule or (baseline_method, method) in {
             ("combined_short", "combined_short_decay"),
@@ -244,6 +245,7 @@ def compare_records(
             ("polar_common_wan4_frame", "polar_common_wan4"),
             ("polar_common_wan4", "polar_speed_wan4"),
             ("polar_speed_lan4_frame", "polar_speed_lan4"),
+            ("polar_speed_relay_frame", "polar_speed_relay"),
         }:
             # Under the same anchor, check alignment before either run starts decay.
             same_fields = [
@@ -254,7 +256,7 @@ def compare_records(
                 same_fields.extend(["lan_bytes_so_far", "wan_bytes_so_far"])
             if baseline_method == "polar_common_wan4":
                 same_fields.extend(["top_energy_before", "top_energy_after", "direction_norm_ratio"])
-            if baseline_method == "polar_speed_lan4_frame":
+            if baseline_method in ("polar_speed_lan4_frame", "polar_speed_relay_frame"):
                 same_fields.extend(["wan_bytes_so_far", "top_energy_before", "top_energy_after",
                                     "direction_norm_ratio"])
             if baseline_method in ("polar_up4_frame", "polar_wan4_frame", "polar_common_wan4_frame"):
