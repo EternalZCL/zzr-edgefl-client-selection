@@ -19,6 +19,7 @@ POLAR_UP4 = {**ALIGNED_POLAR_OPTIONS, "uplink_format": "dense_int4"}
 POLAR_WAN4 = {**POLAR_UP4, "cloud_downlink_bits": 4}
 COMMON_WAN4 = {**POLAR_WAN4, "defer_edge_update": True, "weight_batch_deltas": True}
 SPEED_WAN4 = {**COMMON_WAN4, "client_sampling": "speed_batches"}
+LAN4_FEEDBACK = {"lan4": "both", "lan_error_feedback": True}
 
 COMBINED_METHODS = {
     "combined": {},
@@ -79,7 +80,9 @@ COMBINED_METHODS = {
     "polar_speed_relay_frame": {**SPEED_WAN4, "lan4": "relay", "lan4_full_frame": True},
     "polar_speed_lanup4": {**SPEED_WAN4, "lan4": "upload"},
     "polar_speed_lan4": {**SPEED_WAN4, "lan4": "both"},
-    "polar_speed_lan4_ef": {**SPEED_WAN4, "lan4": "both", "lan_error_feedback": True},
+    "polar_speed_lan4_ef": {**SPEED_WAN4, **LAN4_FEEDBACK},
+    "polar_common_lan4_ef": {**COMMON_WAN4, **LAN4_FEEDBACK},
+    "polar_speed_lan4_ef_frame": {**SPEED_WAN4, **LAN4_FEEDBACK, "lan4_full_frame": True},
     "polar_speed_lan4_frame": {**SPEED_WAN4, "lan4": "both", "lan4_full_frame": True},
     "aligned_root": {**ALIGNED_OPTIONS, "matrix_mode": "root"},
     "cycle_polar": {**COMPACT_CYCLE_OPTIONS, "matrix_mode": "polar"},

@@ -11,6 +11,22 @@ import statistics
 from scipy.stats import binomtest, t
 
 
+def checkpoint_effect(pairs: list[tuple[dict, dict]], intervals_before_end: int):
+    """Use the actual recorded checkpoint after each fixed time boundary."""
+    times = []
+    differences = []
+    for baseline, candidate in pairs:
+        interval = candidate["config"]["training"]["eval_interval_s"]
+        cutoff = candidate["time_budget_s"] - intervals_before_end * interval
+        if cutoff <= 0 or candidate["mechanism_trace"][-1]["time_s"] < cutoff:
+            return None
+        sync = next(p for p in candidate["mechanism_trace"] if p["time_s"] + 1e-9 >= cutoff)
+        point = next(p for p in candidate["curve"] if p["time_s"] == round(sync["time_s"], 2))
+        times.append(sync["time_s"])
+        differences.append(point["macro_f1"] - baseline["macro_f1"])
+    return times, differences
+
+
 def direction_diagnostics(pairs: list[tuple[dict, dict]]) -> dict:
     """Describe the transform and compare a fixed early checkpoint with the full baseline."""
     traces = [r["mechanism_trace"] for _, r in pairs]
@@ -38,16 +54,10 @@ def direction_diagnostics(pairs: list[tuple[dict, dict]]) -> dict:
     # Charge even the transforms *after* the earlier checkpoint to this
     # sensitivity check. The shared clock and the training path stay intact.
     elapsed = [sum(p["matrix_wall_s"] for p in trace) for trace in traces]
-    times = []
-    differences = []
-    for baseline, candidate in pairs:
-        cutoff = candidate["time_budget_s"] - candidate["config"]["training"]["eval_interval_s"]
-        if cutoff <= 0 or candidate["mechanism_trace"][-1]["time_s"] < cutoff:
-            return stats
-        sync = next(p for p in candidate["mechanism_trace"] if p["time_s"] + 1e-9 >= cutoff)
-        point = next(p for p in candidate["curve"] if p["time_s"] == round(sync["time_s"], 2))
-        times.append(sync["time_s"])
-        differences.append(point["macro_f1"] - baseline["macro_f1"])
+    early = checkpoint_effect(pairs, 1)
+    if early is None:
+        return stats
+    times, differences = early
     stats.update(
         mean_matrix_wall_s=statistics.mean(elapsed),
         mean_wall_ms_per_sync=1000 * sum(elapsed) / len(points),
@@ -68,12 +78,19 @@ def direction_diagnostics(pairs: list[tuple[dict, dict]]) -> dict:
             ]
             stats["mean_lan4_wall_s"] = statistics.mean(lan)
             codec = [w + l for w, l in zip(codec, lan, strict=True)]
-        stats.update(
-            mean_int4_wall_s=statistics.mean(codec),
-            max_early_time_plus_matrix_and_int4_s=max(
-                t + m + c for t, m, c in zip(times, elapsed, codec, strict=True)
-            ),
-        )
+        stats["mean_int4_wall_s"] = statistics.mean(codec)
+        for label, checkpoints in (("early", early), ("conservative", checkpoint_effect(pairs, 2))):
+            if checkpoints is None:
+                continue
+            sampled_times, deltas = checkpoints
+            totals = [t + m + c for t, m, c in zip(sampled_times, elapsed, codec, strict=True)]
+            stats[f"max_{label}_time_plus_matrix_and_int4_s"] = max(totals)
+            stats[f"{label}_within_budget"] = sum(
+                value <= run["time_budget_s"] for value, (_, run) in zip(totals, pairs, strict=True)
+            )
+            if label == "conservative":
+                stats["conservative_vs_full_mean"] = statistics.mean(deltas)
+                stats["conservative_vs_full_wins"] = sum(d > 0 for d in deltas)
     return stats
 
 
@@ -199,6 +216,7 @@ def compare_records(
             ("aligned_polar", "polar_wan4_frame"),
             ("polar_speed_wan4", "polar_speed_lan4_frame"),
             ("polar_speed_wan4", "polar_speed_relay_frame"),
+            ("polar_speed_wan4", "polar_speed_lan4_ef_frame"),
         } or (same_schedule and all(a["mechanism_trace"] and b["mechanism_trace"] for a, b in pairs))
         if matched_schedule or (baseline_method, method) in {
             ("combined_short", "combined_short_decay"),
@@ -246,22 +264,22 @@ def compare_records(
             ("polar_common_wan4", "polar_speed_wan4"),
             ("polar_speed_lan4_frame", "polar_speed_lan4"),
             ("polar_speed_relay_frame", "polar_speed_relay"),
+            ("polar_common_lan4_ef", "polar_speed_lan4_ef"),
+            ("polar_speed_lan4_ef_frame", "polar_speed_lan4_ef"),
         }:
             # Under the same anchor, check alignment before either run starts decay.
             same_fields = [
                 "cloud_sync", "local_steps_so_far", "unique_clients", "delta_norm",
                 "velocity_norm", "delta_velocity_cosine",
             ]
-            if baseline_method in ("short_deferred", "polar_common_wan4"):
+            if baseline_method in ("short_deferred", "polar_common_wan4", "polar_common_lan4_ef"):
                 same_fields.extend(["lan_bytes_so_far", "wan_bytes_so_far"])
-            if baseline_method == "polar_common_wan4":
+            if base_opts.get("lan4_full_frame"):
+                same_fields.append("wan_bytes_so_far")
+            if base_opts.get("wan4_full_frame"):
+                same_fields.append("lan_bytes_so_far")
+            if base_opts.get("matrix_mode"):
                 same_fields.extend(["top_energy_before", "top_energy_after", "direction_norm_ratio"])
-            if baseline_method in ("polar_speed_lan4_frame", "polar_speed_relay_frame"):
-                same_fields.extend(["wan_bytes_so_far", "top_energy_before", "top_energy_after",
-                                    "direction_norm_ratio"])
-            if baseline_method in ("polar_up4_frame", "polar_wan4_frame", "polar_common_wan4_frame"):
-                same_fields.extend(["lan_bytes_so_far", "top_energy_before", "top_energy_after",
-                                    "direction_norm_ratio"])
             prefix_lengths = []
             for base, candidate in pairs:
                 prefix = 0

@@ -121,6 +121,21 @@ uv @uvArgs scripts/dev_study.py --device cpu --phase verify_frame --methods pola
 uv @uvArgs scripts/check_schedule.py --pattern "verify55_*.jsonl"
 ```
 
+### 端边节流筛选
+
+仍在 CPU、α=0.1 和种子 1–4 上比较，复用 `joint` 中的速度组合。首行训练在 `f42b8b9`，随后的核验及补充对照在 `f53c9c0`。单独的 `verify55_codec.jsonl` 只用于核对编码实现。
+
+```powershell
+uv @uvArgs scripts/dev_study.py --device cpu --phase lan --methods polar_speed_relay polar_speed_lanup4 polar_speed_lan4 polar_speed_lan4_frame --seeds 1,2,3,4 --alpha 0.1 --jobs 2 --output results/zzr55_lan.jsonl
+uv @uvArgs scripts/dev_study.py --device cpu --phase verify_codec --methods polar_speed_lan4 --seeds 1,2,3,4 --alpha 0.1 --jobs 2 --output results/verify55_codec.jsonl
+uv @uvArgs scripts/dev_study.py --device cpu --phase refine --methods polar_speed_lan4_ef polar_speed_relay_frame --seeds 1,2,3,4 --alpha 0.1 --jobs 2 --output results/zzr55_refine.jsonl
+uv @uvArgs scripts/check_schedule.py --pattern "zzr55_*.jsonl"
+uv @uvArgs scripts/summarize_study.py --pattern "zzr55_*.jsonl" --baseline polar_speed_wan4 --candidate polar_speed_lan4_frame --alpha 0.1 --seeds 1,2,3,4 --output results/zzr55_lan_equal.json
+uv @uvArgs scripts/summarize_study.py --pattern "zzr55_*.jsonl" --baseline polar_speed_lan4_frame --candidate polar_speed_lan4 --alpha 0.1 --seeds 1,2,3,4 --output results/zzr55_lan_short.json
+```
+
+`mean_int4_wall_s` 包含两级四位消息和尾批，`mean_lan4_wall_s` 单列其中端边部分。`max_early_time_plus_matrix_and_int4_s` 为首次跨过 170 秒的同步时刻加上全次相关实耗的组内最大值。
+
 ## 只跑一组配对对照
 
 下面示例用 GPU 比较两种方法在 α=0.3 下的表现，仅用于说明命令。单卡从一个进程开始。改用 CPU 时替换解释器并去掉 `--device cuda`。
