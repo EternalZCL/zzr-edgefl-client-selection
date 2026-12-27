@@ -14,9 +14,11 @@ sys.path.insert(0, str(ROOT))
 GATEWAY = "edge_dual_ema16"
 DIRECT = "direct_pipeline_ema16"
 SYNC = "edge_dual_sync"
+ROTATION = "direct_rotation4"
+TARGET = 0.88
 CLASSIC = ("fedavg", "fedprox", "scaffold", "track_a_hierfl")
 METHODS = {
-    "weak": (*CLASSIC, DIRECT, "direct_rotation4", SYNC, GATEWAY, "edge_packed_k2", "edge_dual_rank_k2"),
+    "weak": (*CLASSIC, DIRECT, ROTATION, SYNC, GATEWAY, "edge_packed_k2", "edge_dual_rank_k2"),
     "work": (DIRECT, SYNC, GATEWAY),
     "cap": (DIRECT, GATEWAY),
     "fast": (DIRECT, GATEWAY),
@@ -65,8 +67,8 @@ def extract(study, records, cfg):
             replay(run)
         if study == "work" and run["total_local_steps"] != 4 * cfg["system"]["visit_budget"]:
             raise ValueError("Visit-matched runs must also match local SGD steps")
-        metrics = convergence([run], targets=(0.88,))
-        hits = metrics["thresholds"]["0.88"]
+        metrics = convergence([run], targets=(TARGET,))
+        hits = metrics["thresholds"][str(TARGET)]
         rows.append({
             "study": study, "method": method, "seed": run["seed"],
             "macro_f1": run["macro_f1"], "accuracy": run["accuracy"],

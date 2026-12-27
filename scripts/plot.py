@@ -18,18 +18,25 @@ plt.rcParams["axes.unicode_minus"] = False
 
 
 def load_records(path: Path) -> list[dict]:
-    records = []
-    with open(path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                records.append(json.loads(line))
-    return records
+    with path.open(encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def held_scores(runs):
+    """Use only scores already observed by the given simulated time."""
+    curves = [run["curve"] for run in runs]
+    grid = np.unique([p["time_s"] for curve in curves for p in curve] + [runs[0]["time_budget_s"]])
+    scores = []
+    for curve in curves:
+        times = [p["time_s"] for p in curve]
+        values = np.array([p["macro_f1"] for p in curve])
+        scores.append(values[np.searchsorted(times, grid, side="right") - 1])
+    return grid, np.array(scores)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate comparison plots from JSONL results.")
-    parser.add_argument("--input", default="results/team_val.jsonl", help="Input JSONL file.")
+    parser.add_argument("--input", default="results/course/all/weak.jsonl", help="Input JSONL file.")
     parser.add_argument("--outdir", default="results/figures", help="Output directory for figures.")
     args = parser.parse_args()
 
@@ -39,28 +46,20 @@ def main() -> None:
 
     grouped: dict[str, list[dict]] = defaultdict(list)
     for rec in records:
-        if rec.get("curve"):
+        if rec.get("curve") and rec["method"] not in ("centralized", "local_only"):
             grouped[rec["method"]].append(rec)
 
     if not grouped:
         print("No curve records found to plot.")
         return
 
-    # 1. Macro-F1 vs Simulated Time
     fig, ax = plt.subplots(figsize=(8, 5))
-    t_grid = np.linspace(0, max(r["time_budget_s"] for rs in grouped.values() for r in rs), 60)
-    for method, rs in grouped.items():
-        if method in ("centralized", "local_only"):
-            continue
-        interp_y = []
-        for r in rs:
-            ts = [pt["time_s"] for pt in r["curve"]]
-            ys = [pt["macro_f1"] for pt in r["curve"]]
-            interp_y.append(np.interp(t_grid, ts, ys))
-        mean_y = np.mean(interp_y, axis=0)
-        std_y = np.std(interp_y, axis=0)
-        ax.plot(t_grid, mean_y, label=method, linewidth=2)
-        ax.fill_between(t_grid, mean_y - std_y, mean_y + std_y, alpha=0.15)
+    for method, runs in grouped.items():
+        grid, scores = held_scores(runs)
+        mean = scores.mean(axis=0)
+        std = scores.std(axis=0)
+        ax.step(grid, mean, where="post", label=method, linewidth=2)
+        ax.fill_between(grid, mean - std, mean + std, step="post", alpha=0.15)
     ax.set_xlabel("模拟云-边-端时间 (s)")
     ax.set_ylabel("验证集 Macro-F1")
     ax.set_title("固定云-边-端时间预算下的收敛曲线")
@@ -70,11 +69,8 @@ def main() -> None:
     fig.savefig(outdir / "f1_vs_time.png", dpi=150)
     plt.close(fig)
 
-    # 2. Final Macro-F1 vs WAN MB (Efficiency Pareto view)
     fig, ax = plt.subplots(figsize=(7.5, 5))
     for method, rs in grouped.items():
-        if method in ("centralized", "local_only"):
-            continue
         wan = float(np.mean([r["wan_mb"] for r in rs]))
         f1 = float(np.mean([r["macro_f1"] for r in rs]))
         ax.scatter(wan, f1, s=90, label=method)
