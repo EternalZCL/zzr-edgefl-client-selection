@@ -60,6 +60,16 @@ foreach ($case in "weak", "work", "cap", "fast") {
 
 `--pattern` 相对于 `results/`，回放只处理带训练轨迹的方法。配对时一次只选相同条件、相同种子的一组日志。绘图读取 `weak.jsonl` 和 `work.jsonl`，需完整八个种子和 Matplotlib。
 
+## 排班回放
+
+在 CPU 环境运行以下命令，重画首轮时间线并输出[等训练量](evaluation.md#等训练量)三种排班的逐种子用时。它只读取模型形状、设备速度和通信配置，不加载图像、标签或已训练权重。
+
+```powershell
+& $cpu scripts/plot_course.py --schedule --outdir results/figures
+```
+
+回放复用 `work` 的 301–305 号设备排班和 1,728 台次预算。中间对照在两站缓冲上启用 `balance_sites`，每连续两组覆盖四个站点。程序检查该对照与四站同步逐站访问的终端序列相同，三种排班的本地步数、LAN 和 WAN 字节数分别相同。
+
 ## 补充对照
 
 [单方法入口](../scripts/run.py)用于快速检查，默认配置的 WAN 是 5/10 Mbps。[批量入口](../scripts/dev_study.py)固定使用验证集，每次用不同的 `--phase` 将轨迹写入 `results/<phase>.jsonl`。以下示例使用上面定义的解释器。

@@ -1,4 +1,4 @@
-"""Draw paired test differences from CSV or learning curves from validation logs."""
+"""Draw the course schedule, paired test differences or validation curves."""
 
 import argparse
 import csv
@@ -9,7 +9,7 @@ import numpy as np
 from scipy.stats import t
 
 from acceptance import SEEDS as TEST_SEEDS
-from course import DIRECT, GATEWAY, ROTATION, SEEDS, SYNC, TARGET
+from course import DIRECT, GATEWAY, ROTATION, SEEDS, SYNC, TARGET, study_config
 from plot import held_scores, load_records, plt
 from summarize_study import convergence
 
@@ -19,6 +19,93 @@ MATCHED = {
     SYNC: ("四站同步", "#c96424", "--", 16),
     GATEWAY: ("两站缓冲", "#008377", "-", 8),
 }
+
+
+def work_schedule(cfg, seed, method, *, balanced):
+    """Replay only system events. The first report of each site illustrates the timeline."""
+    from core.model import build_model
+    from core.network import SAMPLE_COUNT_BYTES, build_accountant
+    from scripts.check_schedule import packed_size, ranked_size
+    from tracks import COURSE_GATEWAYS
+    from tracks.edge_events import training_events
+    from tracks.scheduling import client_batches, local_step_counts
+
+    opts = COURSE_GATEWAYS[method]
+    sites = cfg["dataset"]["num_edges"]
+    size = cfg["dataset"]["num_clients"] // sites
+    edges = {i: list(range(i * size, (i + 1) * size)) for i in range(sites)}
+    meter = build_accountant(cfg, edges, seed)
+    model = build_model(cfg["model"]["num_classes"]).state_dict()
+    down = packed_size(sum(v.numel() for v in model.values()), opts["lan_bits"], opts["pack_trits"])
+    up = ranked_size(model, opts["client_rank"], opts.get("factor_bits", 8)) + SAMPLE_COUNT_BYTES
+    steps = local_step_counts(meter, opts.get("local_steps", 10), opts["local_step_policy"])
+    rounds = opts["edge_rounds_per_cloud"]
+    width = opts.get("clients_per_edge", 2)
+    visits = cfg["system"]["visit_budget"]
+    schedule = client_batches(edges, meter.client_multipliers, seed=seed, sampling=opts["client_sampling"],
+                              clients_per_edge=width, edge_rounds_per_cloud=rounds)
+    events = training_events(meter, schedule, list(edges), steps, rounds, down, up, down, up,
+                             opts["cloud_buffer"], report_budget=visits // (width * rounds),
+                             balance_sites=balanced, clients_per_edge=width)
+    ready, first = {}, {}
+    batches = {eid: [] for eid in edges}
+    for batch, selected, responding in events:
+        for eid, clients in selected.items():
+            batches[eid].append(tuple(clients))
+            if batch == rounds - 1:
+                ready[eid] = meter.total_time_s
+        if responding:
+            grouped = max(ready[e] for e in responding)
+            for eid in responding:
+                first.setdefault(eid, (ready[eid], grouped, meter.total_time_s))
+    assert meter.total_local_steps == 4 * visits
+    return meter, batches, first
+
+
+def plot_schedule(output):
+    cfg = study_config("work", "cpu")
+    times = []
+    for seed in TEST_SEEDS:
+        sync, visits, sync_first = work_schedule(cfg, seed, SYNC, balanced=False)
+        equal, matched, _ = work_schedule(cfg, seed, GATEWAY, balanced=True)
+        pair, _, pair_first = work_schedule(cfg, seed, GATEWAY, balanced=False)
+        assert visits == matched
+        assert sync.lan_bytes == equal.lan_bytes == pair.lan_bytes
+        assert sync.wan_bytes == equal.wan_bytes == pair.wan_bytes
+        times.append([m.total_time_s for m in (sync, equal, pair)])
+        if seed == TEST_SEEDS[0]:
+            example = sync_first, pair_first
+    print("seed   four-site   equal per site   two-site (seconds)")
+    for seed, row in zip((*TEST_SEEDS, "mean"), [*times, np.mean(times, axis=0)]):
+        print(f"{seed!s:4} {row[0]:11.3f} {row[1]:16.3f} {row[2]:10.3f}")
+
+    ink, muted = "#102c40", "#496476"
+    colors = ("#406da8", "#f0bd70", "#008377")
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+    fig.subplots_adjust(left=.091, right=.974, top=.69, bottom=.25, wspace=.235)
+    fig.text(.042, .892, "同样四份站点报告，谁能先开始下一轮？", color=ink, size=19, weight="bold")
+    fig.text(.043, .803, f"弱回传排班回放    /    种子 {TEST_SEEDS[0]}    /    每站只画首份报告，条形结束时该站收到云端回复",
+             color=muted, size=11)
+    for ax, first, title in zip(axes, example, ("四站同步", "两站缓冲")):
+        sites = sorted(first, key=first.get)
+        for y, eid in enumerate(sites):
+            start = 0
+            for end, color in zip(first[eid], colors):
+                ax.barh(y, end - start, left=start, height=.55, color=color)
+                start = end
+            ax.text(end + .025, y, f"{end:.3f} s", va="center", color=ink, size=10.5)
+        ax.set_title(title, loc="left", pad=9, color=ink, weight="bold", size=13)
+        ax.set(xlim=(0, 1.6), xticks=np.arange(0, 1.61, .4), ylim=(3.5, -.5))
+        ax.set_yticks(range(4), [f"站点 {e}" for e in sites])
+        ax.spines[:].set_visible(False)
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color="#e2eaf0")
+        ax.tick_params(length=0, pad=7, colors=muted, labelsize=10.5)
+        ax.set_xlabel("模拟时间（秒）", color=muted, labelpad=5)
+    fig.legend(axes[0].containers[:3], ["站内训练与通信", "等待其他站点", "回传与等待云端回复"],
+               loc="lower center", ncol=3, frameon=False, fontsize=11)
+    fig.savefig(output, dpi=140)
+    plt.close(fig)
 
 
 def plot_test(source, output):
@@ -165,11 +252,16 @@ def plot_availability(groups, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=Path("results/course/all"))
-    parser.add_argument("--test-csv", type=Path, help="Plot only the paired test endpoints from this CSV")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--test-csv", type=Path, help="Plot only the paired test endpoints from this CSV")
+    source.add_argument("--schedule", action="store_true", help="Replay fixed-work timing without training or data")
     parser.add_argument("--outdir", type=Path, default=Path("results/figures"))
     args = parser.parse_args()
     plt.rcParams["font.family"] = ["DejaVu Sans", "Microsoft YaHei"]
     args.outdir.mkdir(parents=True, exist_ok=True)
+    if args.schedule:
+        plot_schedule(args.outdir / "schedule.png")
+        return
     if args.test_csv:
         plot_test(args.test_csv, args.outdir / "test.png")
         return
