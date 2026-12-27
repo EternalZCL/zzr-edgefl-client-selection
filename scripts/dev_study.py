@@ -47,9 +47,7 @@ def run_trial(cfg: dict, method: str, seed: int) -> dict:
     return record
 
 
-def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
-              output: Path, jobs: int) -> list[dict]:
-    check_seeds(cfg, seeds, "val")
+def study_metadata(cfg: dict, phase: str) -> dict:
     configure_cpu()
     relevant_paths = [
         "core", "baselines", "tracks", "scripts", "configs", "tests", "pyproject.toml", "uv.lock",
@@ -62,8 +60,6 @@ def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
             cwd=ROOT, text=True,
         )
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    prepare_data(Path(cfg["dataset"]["data_dir"]), "val")
-    output.parent.mkdir(parents=True, exist_ok=True)
     metadata = {
         "phase": phase, "source_commit": revision if not dirty.strip() else None,
         "command": subprocess.list2cmdline([sys.executable, *sys.argv]),
@@ -79,6 +75,15 @@ def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA requires a GPU-enabled PyTorch environment")
         metadata["environment"]["gpu"] = torch.cuda.get_device_name()
+    return metadata
+
+
+def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
+              output: Path, jobs: int) -> list[dict]:
+    check_seeds(cfg, seeds, "val")
+    metadata = study_metadata(cfg, phase)
+    prepare_data(Path(cfg["dataset"]["data_dir"]), "val")
+    output.parent.mkdir(parents=True, exist_ok=True)
     records = []
     # Serial GPU runs can reuse the interpreter and avoid loading PyTorch twice.
     executor = ThreadPoolExecutor if jobs == 1 else ProcessPoolExecutor

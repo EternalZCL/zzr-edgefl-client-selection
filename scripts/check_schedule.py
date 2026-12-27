@@ -1,4 +1,4 @@
-"""Replay edge selection and billing from validation logs without training."""
+"""Replay edge selection and billing from completed runs without training."""
 
 from __future__ import annotations
 
@@ -46,8 +46,8 @@ def ranked_size(model, rank: int, factor_bits: int) -> int:
 
 def replay(row: dict) -> dict:
     cfg, opts, seed = row["config"], row["method_kwargs"], row["seed"]
-    if row["split"] != "val" or row["status"] != "complete":
-        raise ValueError("Only completed validation runs can be replayed")
+    if row["split"] not in ("val", "test") or row["status"] != "complete":
+        raise ValueError("Only completed runs can be replayed")
     if not row["mechanism_trace"]:
         raise ValueError("Expected a fusion run with completed cloud syncs")
     ds = cfg["dataset"]

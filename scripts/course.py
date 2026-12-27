@@ -49,6 +49,15 @@ def study_config(study: str, device: str) -> dict:
     return cfg
 
 
+def endpoint(study, run):
+    return {
+        "study": study, "method": run["method"], "seed": run["seed"],
+        "macro_f1": run["macro_f1"], "accuracy": run["accuracy"],
+        "time_s": run["total_time_s"], "steps": run["total_local_steps"],
+        "updates": run["cloud_syncs"], "wan_mib": run["wan_mb"], "total_mib": run["total_mb"],
+    }
+
+
 def extract(study, records, cfg):
     from scripts.check_schedule import replay
     from scripts.run import STUDY_METHODS
@@ -70,10 +79,7 @@ def extract(study, records, cfg):
         metrics = convergence([run], targets=(TARGET,))
         hits = metrics["thresholds"][str(TARGET)]
         rows.append({
-            "study": study, "method": method, "seed": run["seed"],
-            "macro_f1": run["macro_f1"], "accuracy": run["accuracy"],
-            "time_s": run["total_time_s"], "steps": run["total_local_steps"],
-            "updates": run["cloud_syncs"], "wan_mib": run["wan_mb"], "total_mib": run["total_mb"],
+            **endpoint(study, run),
             "first_s": hits["first"]["time_s"], "stable_s": hits["sustained"]["time_s"],
             "above_s": round(hits["mean_seconds_at_or_above"], 2), "drops": hits["drops_below"],
         })
