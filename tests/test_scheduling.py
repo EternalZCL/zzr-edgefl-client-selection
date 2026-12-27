@@ -10,6 +10,26 @@ from tracks.scheduling import client_batches
 
 
 class TestTierScheduling(unittest.TestCase):
+    def test_extra_steps_fit_the_original_batch_and_are_billed(self):
+        def one_batch(fill_idle):
+            meter = BudgetAccountant(
+                time_budget_s=10, base_step_time_s=0.1, max_local_steps_per_sync=8,
+                client_multipliers={0: 1, 1: 2.5}, client_to_edge={0: 0, 1: 0},
+                lan_uplink_mbps=1, lan_downlink_mbps=1, lan_rtt_s=0,
+                wan_uplink_mbps=1, wan_downlink_mbps=1, wan_rtt_s=0.01,
+            )
+            local, reply = training_events(
+                meter, repeat({0: [0, 1]}), [0], {0: 4, 1: 4}, 1,
+                10, 5, 40, 20, buffer_size=1, report_budget=1, fill_idle=fill_idle,
+            )
+            self.assertEqual(reply[2], [0])
+            self.assertEqual(sum(local[1][0].values()), meter.total_local_steps)
+            return local[1][0], meter.total_time_s, meter.total_bytes
+
+        standard, time, size = one_batch(False)
+        self.assertEqual(standard, {0: 4, 1: 4})
+        self.assertEqual(one_batch(True), ({0: 8, 1: 4}, time, size))
+
     def test_report_reservations_balance_sites_without_charging_a_tail(self):
         meter = BudgetAccountant(
             time_budget_s=30, base_step_time_s=0.1, max_local_steps_per_sync=1,

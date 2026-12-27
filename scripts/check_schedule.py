@@ -180,7 +180,7 @@ def replay(row: dict) -> dict:
             down, upload + SAMPLE_COUNT_BYTES, opts["cloud_buffer"], opts.get("sync_first_half", False),
             report_budget=report_budget, balance_sites=opts.get("balance_sites", False), eager_upload=eager,
             wan_budget_bytes=wan_budget, total_budget_bytes=total_budget,
-            clients_per_edge=opts.get("clients_per_edge", 2),
+            clients_per_edge=opts.get("clients_per_edge", 2), fill_idle=opts.get("fill_idle", False),
         )
         for batch, selected, responding in events:
             if batch is None and selected:

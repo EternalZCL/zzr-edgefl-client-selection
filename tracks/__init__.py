@@ -128,6 +128,7 @@ COMBINED_METHODS = {
     "edge_distinct": {**DUAL_PAIR, "client_sampling": "tier_distinct"},
     "edge_dual4_k2": {**DUAL_PAIR, "factor_bits": 4},
     "edge_dual_long": DUAL_LONG,
+    "edge_dual_idle": {**DUAL_PAIR, "fill_idle": True},
     "edge_dual4_long": {**DUAL_LONG, "factor_bits": 4},
     "edge_dual_rank": {**EDGE_PACKED, "uplink_format": "client"},
     "edge_eager_packed": {**EDGE_EAGER, "pack_trits": True},

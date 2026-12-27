@@ -51,6 +51,7 @@ def run_combined(
     edge_rounds_per_cloud: int = 3,
     local_steps: int = 10,
     local_lr_scale: float = 1.0,
+    fill_idle: bool = False,
     topk_ratio: float = 0.15,
     value_bits: int = 16,
     server_momentum: float = 0.7,
@@ -125,7 +126,12 @@ def run_combined(
     global_model.load_state_dict(clone_state(ctx.initial_model.state_dict()))
     training = ctx.cfg["training"]
     local_cfg = {**ctx.cfg, "training": {**training, "lr": training["lr"] * local_lr_scale}}
-    trainer = LocalTrainer(ctx.initial_model, local_cfg, prox_mu)
+    standard = LocalTrainer(ctx.initial_model, local_cfg, prox_mu)
+    if fill_idle:
+        if not compensate_at_uplink or cloud_buffer is None:
+            raise ValueError("Idle work requires buffered short visits with uplink compensation")
+        half_lr = {**local_cfg["training"], "lr": standard.lr / 2}
+        extended = LocalTrainer(ctx.initial_model, {**local_cfg, "training": half_lr}, prox_mu)
 
     edge_ids = sorted(ctx.edge_clients.keys())
     client_ids = sorted(ctx.client_train.keys())
@@ -205,7 +211,7 @@ def run_combined(
         cloud_down_bytes, wan_up_bytes + SAMPLE_COUNT_BYTES, cloud_buffer,
         sync_first_half=sync_first_half, report_budget=report_budget, balance_sites=balance_sites,
         eager_upload=eager_upload, wan_budget_bytes=wan_budget, total_budget_bytes=total_budget,
-        clients_per_edge=clients_per_edge,
+        clients_per_edge=clients_per_edge, fill_idle=fill_idle,
     )
     for batch, selected_by_edge, responding in events:
         if batch is not None:
@@ -215,7 +221,7 @@ def run_combined(
                 if lan_bits in (2, 4):
                     edge_flat = _flatten_state(edge_model)
                     broadcast_blocks(
-                        edge_flat, chosen, client_broadcasts, lan_format, lan_down_bytes, lan_int4_target
+                        edge_flat, list(chosen), client_broadcasts, lan_format, lan_down_bytes, lan_int4_target
                     )
                 elif lan_bits == 8:
                     edge_flat = _flatten_state(edge_model)
@@ -223,11 +229,12 @@ def run_combined(
                     anchor = _unflatten_like(received, template)
                 else:
                     anchor = downlink_state(edge_model, lan_bits)
-                for cid in chosen:
+                for cid, count in chosen.items():
+                    trainer = extended if fill_idle and count > client_steps[cid] else standard
                     if lan_bits in (2, 4):
                         received = client_broadcasts[cid]
                         anchor = _unflatten_like(received, template)
-                    local = (anchor, ctx.client_train[cid], client_steps[cid], client_rngs[cid])
+                    local = (anchor, ctx.client_train[cid], count, client_rngs[cid])
                     if prior_strength:
                         strength = prior_strength
                         if decay_prior:

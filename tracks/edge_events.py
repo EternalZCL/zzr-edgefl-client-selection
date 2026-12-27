@@ -15,14 +15,14 @@ def training_events(
     buffer_size: int | None, sync_first_half: bool = False, report_budget: int | None = None,
     balance_sites: bool = False, eager_upload: bool = False,
     wan_budget_bytes: int | None = None, total_budget_bytes: int | None = None,
-    clients_per_edge: int | None = None,
+    clients_per_edge: int | None = None, fill_idle: bool = False,
 ):
-    """Yield local batches, single uploads (no batch and one site), or group replies."""
+    """Local events carry the exact client step counts charged at launch."""
     if buffer_size is None:
         while True:
             for batch in range(rounds):
-                selected = next(schedule)
-                work = {c: steps[c] for group in selected.values() for c in group}
+                selected = {eid: {c: steps[c] for c in group} for eid, group in next(schedule).items()}
+                work = {c: n for group in selected.values() for c, n in group.items()}
                 if not meter.charge_edge_round(work, lan_down, dict.fromkeys(work, lan_up)):
                     return
                 yield batch, selected, []
@@ -65,11 +65,17 @@ def training_events(
         clients = next(streams[eid])[eid]
         cost = replace(empty, client_participations={})
         work = {c: steps[c] for c in clients}
+        if fill_idle:
+            speed = meter.client_multipliers
+            duration = max(n * speed[c] for c, n in work.items())
+            for c, n in work.items():
+                if 2 * n * speed[c] <= duration and 2 * n <= meter.max_local_steps_per_sync:
+                    work[c] = 2 * n
         if not cost.charge_edge_round(work, lan_down, dict.fromkeys(work, lan_up)):
             return
         end = meter.total_time_s + cost.total_time_s
         if end <= meter.time_budget_s + 1e-9:
-            heappush(events, (end, next(serial), cost, batch, {eid: clients}, []))
+            heappush(events, (end, next(serial), cost, batch, {eid: work}, []))
 
     for eid in edges:
         launch_local(eid, 0)
@@ -100,7 +106,7 @@ def training_events(
                 if arrival <= meter.time_budget_s + 1e-9:
                     cost = replace(empty, client_participations={})
                     cost.charge_gateway_transfer(wan_up, 0, completes_sync=False)
-                    heappush(events, (arrival, next(serial), cost, None, {eid: []}, []))
+                    heappush(events, (arrival, next(serial), cost, None, {eid: {}}, []))
                 continue
         waiting.append(eid)
         while len(waiting) >= target:
