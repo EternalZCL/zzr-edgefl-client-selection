@@ -13,7 +13,7 @@ $cpu = ".venv/Scripts/python.exe"
 
 首次训练自动下载 Fashion-MNIST 训练文件至 `data/fashion_mnist/`。以上命令用 12 模拟秒检查流程，只在验证集评分，不写日志。去掉 `--budget 12` 即使用[默认配置](../configs/default.yaml)的完整预算。单元测试用 `& $cpu -m unittest discover -s tests -v`。
 
-主表环境为 Windows 11、i9-14900HX（24 核、32 线程）、32 GiB、Python 3.12.11、PyTorch 2.15.0+cpu、NumPy 2.5.5。每个进程最多 4 个 PyTorch CPU 线程，首批 4 个进程，补充实验 2 个进程。
+CPU 主表环境为 Windows 11、i9-14900HX（24 核、32 线程）、32 GiB、Python 3.12.11、PyTorch 2.15.0+cpu、NumPy 2.5.5。每个进程最多 4 个 PyTorch CPU 线程，首批 4 个进程，补充实验 2 个进程。
 
 ## GPU
 
@@ -42,6 +42,59 @@ GPU 加速本地训练，聚合、编解码和终点评测仍用 CPU。中间评
 单次、配对和整组训练都可加 `--deterministic` 开启 PyTorch 严格确定性检查。当前 GPU 环境下，默认自适应池化的反向计算可能产生微小差异。严格模式在 GPU 上使用[相同池化区域](design.md#可选的确定性计算)的固定窗口实现。同一对照组使用同一开关，旧日志未设置时保持默认行为。
 
 主对照沿用 4 个 PyTorch CPU 线程。实验日志以 `environment.threads` 记录实际线程数，配对工具核对两端环境。[线程数和带宽复核](#两级低秩上传)另用单线程。
+
+## 限时与等训练量对照
+
+[主对照](evaluation.md#限时与等训练量对照)只需两次批量运行。第一批包含四种经典或基础方法和四种强化方法，第二批固定访问总数，复用四种强化方法。下列命令可以从源码压缩包运行。缺少 Git 或仓库元数据时，`dev_study.py` 记录 `source_commit=null`，命令和环境照常保留。重复运行请换新的日志名。
+
+```powershell
+$cpu = ".venv/Scripts/python.exe"
+$gpu = "results/cuda-env/Scripts/python.exe"
+$weak = @("scripts/dev_study.py", "--device", "cuda", "--deterministic", "--every-update", "--cuda-curve", "--wan-mbps", "1", "2")
+$seeds = "457,458,459,460,461,462,463,464"
+$strong = @("direct_pipeline_packed", "direct_rotation", "edge_dual_sync", "edge_dual_rank_k2")
+$methods = @("fedavg", "fedprox", "scaffold", "track_a_hierfl") + $strong
+& $gpu @weak --phase matched_time --seeds $seeds --methods @methods
+& $gpu @weak --phase matched_visits --seeds $seeds --visits 1728 --methods @strong
+& $cpu scripts/check_schedule.py --pattern "matched_visits.jsonl"
+& $cpu scripts/plot_course.py results/matched_time.jsonl --visits results/matched_visits.jsonl
+```
+
+CPU 复现将两处 `& $gpu` 改为 `& $cpu`，并从 `$weak` 去掉 `"--device", "cuda"` 和 `"--cuda-curve"`。小规模试运行可将两批的 `$seeds` 同设为 `"457"`。图中每个时刻取当时最新的模型，右图按已聚合台次取值。两批均检查配对种子、配置与环境。用本机现有日志重绘时执行下列命令。
+
+```powershell
+$timed = @("results/gpu_classic457.jsonl", "results/gpu_open457.jsonl", "results/gpu_open461.jsonl", "results/gpu_rotation457.jsonl", "results/gpu_dual457.jsonl", "results/gpu_dual461.jsonl")
+& .venv/Scripts/python.exe scripts/plot_course.py @timed --visits results/gpu_visits457.jsonl results/gpu_visitrotation457.jsonl
+```
+
+若只想复核[相同预测窗口](evaluation.md#按终端访问量统一预测窗口)，在主对照的限时日志基础上追加下列两种直连与两站缓冲即可，四站同步已在主对照中。下方使用 `matched_time`，本机已有的 `gpu_classic457` 和 `gpu_dual457`、`gpu_dual461` 合并读取时也包含所需记录。
+
+```powershell
+& $gpu @weak --phase gpu_mean457 --seeds $seeds --methods edge_dual_ema16
+& $gpu @weak --phase gpu_meandirect457 --seeds $seeds --methods direct_pipeline_ema16 direct_rotation_ema16
+& $cpu scripts/plot_course.py --matched-window results/matched_time.jsonl results/gpu_mean457.jsonl results/gpu_meandirect457.jsonl
+& $cpu scripts/summarize_study.py --baseline edge_dual_rank_k2 --candidate edge_dual_ema16 --pattern matched_time.jsonl gpu_mean457.jsonl --output results/mean_window.json
+```
+
+### 访问次数与数据划分
+
+以下命令使用上一节的四线程环境和变量，分别改变[数据划分与报告内覆盖](evaluation.md#设备上的数据怎样影响比较)、预测窗口、链路时延、直连排班和编码、[同批空闲时间的使用](evaluation.md#限额先耗尽时怎样用剩下的时间)。各组均在验证集逐更新评分。
+
+```powershell
+$pair = @("direct_pipeline_packed", "edge_dual_rank_k2")
+& $gpu @weak --phase gpu_gentle457 --seeds 457,458,459,460 --methods @pair --alpha 0.3
+& $gpu @weak --phase gpu_size457 --seeds 457,458,459,460 --methods @pair --partition quantity
+& $gpu @weak --phase gpu_even457 --seeds 457,458,459,460 --methods @pair --partition iid
+& $gpu @weak --phase gpu_distinct457 --seeds $seeds --methods edge_distinct
+& $gpu @weak --phase gpu_mean32_469 --seeds 469,470,471,472 --total-mib 32 --methods edge_dual_ema16
+& $gpu @weak --phase gpu_latency457 --seeds 457,458,459,460 --methods @pair --delay-ms 5 40
+& $gpu @weak --phase gpu_tiers457 --seeds 457,458,459,460 --methods direct_tiers
+& $gpu @weak --phase gpu_tiers461 --seeds 461,462,463,464 --methods direct_tiers
+& $gpu @weak --phase gpu_rotate4_457 --seeds 457,458,459,460 --methods direct_rotation4
+& $gpu @weak --phase gpu_rotate4_461 --seeds 461,462,463,464 --methods direct_rotation4
+& $gpu @weak --phase gpu_lightedge457 --seeds 457,458,459,460 --methods edge_dual4_k2
+& $gpu @weak --phase gpu_idle32_457 --total-mib 32 --seeds 457,458,459,460,461,462,463,464,469,470,471,472 --methods edge_dual_idle
+```
 
 ## 弱回传同条件对照
 
@@ -95,6 +148,7 @@ $matched = @("direct_pipeline_packed", "edge_dual_rank_k2")
 & $gpu @serial --phase gpu_thread_dual461 --total-mib 32 --wan-mbps 1 2 --seeds 461 --methods @matched
 & $gpu @serial --phase gpu_dualfast473 --wan-mbps 5 10 --seeds 473,474,475,476 --methods @matched
 & $gpu @serial --phase gpu_dualweak473 --wan-mbps 1 2 --seeds 473,474,475,476 --methods @matched
+& $gpu @serial --phase gpu_mean473 --wan-mbps 1 2 --seeds 473,474,475,476 --methods edge_dual_ema16 edge_dual_sync
 & .venv/Scripts/python.exe scripts/assess_topology.py --policy adaptive_dual results/gpu_dualfast473.jsonl results/gpu_dualweak473.jsonl
 ```
 
@@ -141,18 +195,12 @@ foreach ($prefix in "gpu_open", "gpu_total32_") {
 & $gpu @weak --phase gpu_dual32_461 --total-mib 32 --seeds 461,462,463,464 --methods edge_dual_rank_k2
 & $gpu @weak --phase gpu_choose_dual32 --total-mib 32 --seeds 461 --methods adaptive_dual
 & $gpu @weak --phase gpu_choose_dualjoint --total-mib 32 --wan-mib 12 --seeds 461 --methods adaptive_dual
-foreach ($start in 457,461) {
-    $total = @("results/gpu_total32_$start.jsonl", "results/gpu_dual32_$start.jsonl")
-    $joint = @("results/gpu_joint$start.jsonl")
-    if ($start -eq 461) {
-        $total += "results/gpu_choose_dual32.jsonl"
-        $joint += "results/gpu_choose_dualjoint.jsonl"
-    }
-    & $cpu scripts/assess_topology.py --policy adaptive_dual --combine @total
-    & $cpu scripts/assess_topology.py --policy adaptive_dual --gateway-reference "results/gpu_dual32_$start.jsonl" @joint
-}
 & $gpu @weak --phase gpu_boundary457 --total-mib 32 --wan-mib 26 --seeds 457,458,459,460,461,462,463,464 --methods direct_pipeline_packed
-& $cpu scripts/assess_topology.py --policy adaptive_dual results/gpu_boundary457.jsonl --gateway-reference results/gpu_dual32_457.jsonl --gateway-reference results/gpu_dual32_461.jsonl
+$gate = @("results/gpu_dual32_457.jsonl", "results/gpu_dual32_461.jsonl")
+$direct = @("results/gpu_total32_457.jsonl", "results/gpu_total32_461.jsonl", "results/gpu_choose_dual32.jsonl")
+& $cpu scripts/assess_topology.py --policy adaptive_dual --combine @direct @gate
+$joint = @("results/gpu_joint457.jsonl", "results/gpu_joint461.jsonl", "results/gpu_choose_dualjoint.jsonl", "results/gpu_boundary457.jsonl")
+& $cpu scripts/assess_topology.py --policy adaptive_dual @joint --gateway-reference $gate[0] --gateway-reference $gate[1]
 & $gpu @weak --phase gpu_wan8_469 --seeds 469,470,471,472 --wan-mib 8 --methods edge_dual_rank_k2 edge_dual_rank
 ```
 

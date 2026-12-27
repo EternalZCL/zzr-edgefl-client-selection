@@ -1,7 +1,7 @@
 # 当前交接
 
-- 工作分支 `codex/team-integration`。课题采用 Fashion-MNIST 和 SmallCNN，比较有限回传下的云边端联邦学习。仍在验证集上迭代，等用户明确要求收尾后再冻结方法、运行正式测试。
-- CPU 环境为 `.venv`，RTX 4080 Laptop GPU 环境为 `results/cuda-env`。确定性 CUDA、逐次验证、CPU 终点评分。主对照使用 4 个 PyTorch CPU 线程，单线程的 473–476 另行配对。[复现命令](docs/reproduction.md#两级低秩上传)
-- 弱回传、总量宽松优先 `edge_dual_rank_k2`，快回传对比 `direct_pipeline_packed`。两条路径均每次更新访问八台次。见[同条件对照](docs/evaluation.md#两级低秩上传)和[跨带宽复核](docs/evaluation.md#新种子上的带宽复核)。
-- [总量较紧](docs/evaluation.md#限额先耗尽时怎样用剩下的时间)时，`edge_dual_long` 能把空余时间用于八步训练，稳定达标率与早期得分存在取舍。新种子收益减弱，不限流量时四步更好。
-- [自动选路](docs/evaluation.md#总流量与上报频率)的瓶颈是训练机会无法可靠预测收益。累计次数、时间平均和对数权重都有跨条件反例。若继续，可验证用已付费更新估计学习进度的价值，计入观测开销，对照固定路径，保持验证评分只读。
+- 工作分支 `zzw`。课程主题为 Fashion-MNIST 多站点联邦训练，24 台终端、4 个站点、1 台云服务器。继续用开发种子和验证集，等用户明确要求收尾后再冻结方法、跑正式测试。
+- CPU 用 `.venv`，RTX 4080 Laptop GPU 用 `results/cuda-env`。确定性 CUDA、逐次验证、CPU 终点评分。主对照用 4 个 PyTorch CPU 线程，473–476 的单线程结果单列。[复现](docs/reproduction.md#限时与等训练量对照)
+- [弱回传主对照](docs/evaluation.md#限时与等训练量对照)中，`edge_dual_rank_k2` 用更多站内通信换取更高吞吐。等训练量下对四站同步的省时优势明确，精度差距缩小。弱回传中还要保留强化直连 `direct_rotation4`，它的更新次数更多，限时终点仍低于两站缓冲。快回传仍需对比流水直连。
+- 要求中途模型稳定可用时，优先考察 `edge_dual_ema16`。它与两站原版训练完全相同，按 [128 台次](docs/evaluation.md#按终端访问量统一预测窗口) 平滑云端预测，减少回落。总量紧时稳定达标仍难，额外本地训练需权衡早期可用性。
+- 当前[同档选路的剩余收益](docs/evaluation.md#总流量与上报频率)很小。若继续研究在线选择，先在回传速率随时间变化的情形检验固定部署损失，再决定是否值得增加探测与切换成本。验证评分只供离线评估。
