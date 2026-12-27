@@ -125,6 +125,8 @@ COMBINED_METHODS = {
     "edge_factor4_k2": {**EDGE_PAIR, "factor_bits": 4},
     "edge_dual_rank_k2": DUAL_PAIR,
     "edge_dual_sync": {**DUAL_PAIR, "cloud_buffer": 4},
+    # Match the synchronous readout: 8 updates of 16 visits or 16 updates of 8.
+    "edge_dual_ema16": {**DUAL_PAIR, "ema_updates": 16},
     "edge_distinct": {**DUAL_PAIR, "client_sampling": "tier_distinct"},
     "edge_dual4_k2": {**DUAL_PAIR, "factor_bits": 4},
     "edge_dual_long": DUAL_LONG,
