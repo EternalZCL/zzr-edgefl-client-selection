@@ -113,7 +113,13 @@ def assess(rows: list[dict], policy: str = "adaptive") -> dict:
             "total_mib": mean(row["total_mb"] for row in group),
             "seconds_at_88": cv["thresholds"]["0.88"]["mean_seconds_at_or_above"],
         }
+    # Hindsight upper bound for picking one fixed path per seed without a probe.
+    gain_over_fixed = {}
+    for metric, gap in (("final_f1", "gap_to_best"), ("held_f1", "gap_to_best_held")):
+        oracle = metrics[policy][metric] + mean(d[gap] for d in decisions)
+        gain_over_fixed[metric] = oracle - max(metrics[direct][metric], metrics[gateway][metric])
     return {
+        "oracle_gain_over_fixed": gain_over_fixed,
         "decisions": decisions, "counts": dict(Counter(d["chosen"] for d in decisions)),
         "best_count": sum(d["gap_to_best"] == 0 for d in decisions),
         "mean_gap_to_best": mean(d["gap_to_best"] for d in decisions),
