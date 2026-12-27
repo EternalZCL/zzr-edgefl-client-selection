@@ -181,7 +181,8 @@ COMBINED_METHODS = {
 DIRECT_SMOOTH = {"clients_per_edge": 2, "downlink_bits": 2, "ema_updates": 8}
 DIRECT_RANK = {**DIRECT_SMOOTH, "client_rank": 8, "error_feedback": True}
 PIPELINE = {**DIRECT_RANK, "pipeline": True, "discount_stale": True}
-ROTATION = {**PIPELINE, "pack_trits": True, "client_sampling": "tier_static"}
+PACKED_PIPELINE = {**PIPELINE, "pack_trits": True}
+ROTATION = {**PACKED_PIPELINE, "client_sampling": "tier_static"}
 DIRECT_METHODS = {
     "direct_polar4": {"clients_per_edge": 2},
     "direct_ternary_down": {"clients_per_edge": 2, "downlink_bits": 2},
@@ -194,10 +195,12 @@ DIRECT_METHODS = {
     "direct_pipeline_decay": PIPELINE,
     "direct_pipeline_short": {**PIPELINE, "local_steps": 2},
     "direct_pipeline_short_fixed": {**PIPELINE, "local_steps": 2, "cloud_gain": 2.5},
-    "direct_pipeline_packed": {**PIPELINE, "pack_trits": True},
+    "direct_pipeline_packed": PACKED_PIPELINE,
+    "direct_pipeline_ema16": {**PACKED_PIPELINE, "ema_updates": 16},
     "direct_rotation": ROTATION,
+    "direct_rotation_ema16": {**ROTATION, "ema_updates": 16},
     "direct_rotation4": {**ROTATION, "factor_bits": 4},
-    "direct_tiers": {**PIPELINE, "pack_trits": True, "client_sampling": "speed_batches"},
+    "direct_tiers": {**PACKED_PIPELINE, "client_sampling": "speed_batches"},
     "direct_factor4": {**PIPELINE, "pack_trits": True, "factor_bits": 4},
     "direct_packed_scaled8": {**PIPELINE, "pack_trits": True, "local_steps": 8, "scale_local_lr": True},
     "direct_pipeline_long": {**PIPELINE, "local_steps": 12},
