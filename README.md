@@ -6,6 +6,7 @@
 
 ## 从哪里开始
 
+- **查看最终方案**　[按速度分批与下行转发](FINAL.md)给出选型理由、与强基线的差距和通信代价。[逐种子数据](docs/zzr-validation.csv) · [离线重算](docs/reproduction.md#zzr-final)
 - **了解小组成果**　先看[整体效果和适用条件](docs/evaluation.md#overview)，再看[为什么选这些组合](docs/research.md)和[课程要求](docs/course-requirements.md)。
 - **查看整合后的续研**　先看[精度和通信量的取舍](docs/evaluation.md#zzr-cost)与[不同数据划分下的复核](docs/evaluation.md#zzr-scope)，再看共同起点、四位通信和速度分批的[逐项对照](docs/evaluation.md#zzr-paired)。[运行与核验](docs/reproduction.md#zzr55)列出开发种子及命令。
 - **运行实验**　默认用 [CPU](docs/reproduction.md#cpu)，可选 [GPU 加速](docs/reproduction.md#gpu)（`--device cuda`）。已有原始日志可[直接复核主表](docs/reproduction.md#replay)。

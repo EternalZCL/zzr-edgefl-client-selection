@@ -4,7 +4,7 @@
 
 - 本地 `codex/zzr-team-refinement` 从团队整合版 `main` 的 `2403929` 开始。沿用 Fashion-MNIST、55,000 张训练图像和 180 模拟秒，以开放验证集的全局十类 Macro-F1 比较。见[评测](docs/evaluation.md)和[研究](docs/research.md)。
 - 本机使用 Intel Core Ultra 5 338H 和锁定的 CPU `.venv`。团队主表和 RTX 4080 Laptop 复核来自另一台机器。[复现说明](docs/reproduction.md#zzr55)区分了各自的环境和日志。
-- 本机续研原始行在 `results/zzr55_*.jsonl`。单独复跑的 `results/verify55_*.jsonl` 只用于核验，不重复计数。原始数据保存在本地，Git 中保留实现、命令和汇总。旧 12k 记录独立保留。
+- [最终方案](FINAL.md)按固定模拟时限下的平均 Macro-F1 选用 `polar_speed_relay`。按[离线说明](docs/reproduction.md#zzr-final)可从随仓库发布的逐种子表重算。完整日志 `results/zzr55_*.jsonl` 和单独核验的 `results/verify55_*.jsonl` 留在本地，旧 12k 记录独立保留。
 
 ## 待解决问题与下一步
 

@@ -70,6 +70,20 @@ $cpu = ".venv/Scripts/python.exe"
 
 每批自动生成以 `_summary.json` 结尾的摘要。绘图使用 CPU 环境中的 Matplotlib，例如 `& $cpu scripts/plot_team.py --input results/team_cuda_summary.json --output results/team_cuda.png`。
 
+<a id="zzr-final"></a>
+
+## 从仓库直接复核最终方案
+
+在仓库根目录使用锁定的 CPU 环境。下面这条命令只读[逐种子表](zzr-validation.csv)，无需训练数据、模型、原始日志或其他分支。终端会按 α 列出 89–100 这批种子上每种方法的平均 Macro-F1、通信量和训练步数，打印下行转发版对三组参照的配对均差、95% 配对 t 区间及胜出数，并生成 `results/zzr-final.png`。
+
+```powershell
+uv run --locked --default-index https://mirrors.aliyun.com/pypi/simple/ python scripts/plot_final.py
+```
+
+表内 `role=study` 的 380 行参与相应阶段的统计，`role=verification` 的 8 行仅核验复跑。阶段名 `repeat` 是 77–88 的新种子复验，属于前者。只在同一 α、同一方法对、相同种子间相减。流量字段 `lan_mb`、`wan_mb` 和 `total_mb` 沿用日志名称，单位均为 MiB。`total_time_s` 是模拟时间，`wall_seconds` 是包含待机影响的实机原始耗时。缺失值留空。完整训练曲线和诊断日志留在本地。
+
+每行的 `source_commit` 和 `phase` 对应下文的训练版本和命令。最终方案 `polar_speed_relay` 和团队基线 `aligned_polar` 在 α=0.1 对应 [`cost`](#节流与排班复验)，在 α=0.3 对应 [`alpha03`](#类别分布复核)。有完整原始日志时，可按[离线复核步骤](#离线复核整体效果)重建 CSV 和逐次账单。
+
 <a id="zzr55"></a>
 
 ## zzr 的 55k 续研
@@ -166,6 +180,7 @@ uv @uvArgs scripts/dev_study.py --device cpu --phase alpha03 --methods aligned_p
 ```powershell
 $uvArgs = @("run", "--locked", "--default-index", "https://mirrors.aliyun.com/pypi/simple/", "python")
 uv @uvArgs scripts/check_schedule.py --pattern "zzr55_*.jsonl" --repeat-pattern "verify55_*.jsonl"
+uv @uvArgs scripts/plot_final.py --export --csv results/zzr-validation.csv --output results/zzr-final.png
 uv @uvArgs scripts/plot_efficiency.py --sensitivity 0.3 --output results/zzr55_cost.png --summary results/zzr55_scope.json
 uv @uvArgs scripts/plot_overview.py --output results/validation-overview.png --summary results/validation-overview.json
 uv @uvArgs scripts/summarize_study.py --pattern "zzr55_*.jsonl" --baseline aligned_polar --candidate polar_speed_lan4_ef --alpha 0.3 --seeds (89..98 -join ",") --output results/zzr55_scope_without_standby.json
