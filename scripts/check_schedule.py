@@ -82,7 +82,7 @@ def replay(row: dict) -> dict:
     if method in DIRECT_METHODS:
         width = opts["clients_per_edge"]
         schedule = client_batches(
-            edges, speeds, seed=seed, sampling="tier_aligned",
+            edges, speeds, seed=seed, sampling=opts.get("client_sampling", "tier_aligned"),
             clients_per_edge=width, edge_rounds_per_cloud=count // width,
         )
         down_size = packed_size(row["num_params"], opts.get("downlink_bits", 4), pack_trits)

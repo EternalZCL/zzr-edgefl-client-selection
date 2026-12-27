@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from itertools import count
+from itertools import count, cycle, islice
 
 import numpy as np
 
@@ -84,6 +84,13 @@ def client_batches(
     edge_rounds_per_cloud: int,
 ) -> Iterator[dict[int, list[int]]]:
     """Yield one simultaneous batch per edge, with deterministic client order."""
+    if sampling == "tier_static":
+        first_sweep = client_batches(
+            edge_clients, multipliers, seed=seed, sampling="tier_aligned",
+            clients_per_edge=clients_per_edge, edge_rounds_per_cloud=edge_rounds_per_cloud,
+        )
+        yield from cycle(islice(first_sweep, edge_rounds_per_cloud))
+        return
     if sampling in ("speed_batches", "shuffled_slots"):
         yield from _speed_batches(
             edge_clients, multipliers, seed, clients_per_edge, edge_rounds_per_cloud,

@@ -192,6 +192,8 @@ DIRECT_METHODS = {
     "direct_pipeline_short": {**PIPELINE, "local_steps": 2},
     "direct_pipeline_short_fixed": {**PIPELINE, "local_steps": 2, "cloud_gain": 2.5},
     "direct_pipeline_packed": {**PIPELINE, "pack_trits": True},
+    "direct_rotation": {**PIPELINE, "pack_trits": True, "client_sampling": "tier_static"},
+    "direct_tiers": {**PIPELINE, "pack_trits": True, "client_sampling": "speed_batches"},
     "direct_factor4": {**PIPELINE, "pack_trits": True, "factor_bits": 4},
     "direct_packed_scaled8": {**PIPELINE, "pack_trits": True, "local_steps": 8, "scale_local_lr": True},
     "direct_pipeline_long": {**PIPELINE, "local_steps": 12},

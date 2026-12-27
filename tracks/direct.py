@@ -82,6 +82,7 @@ def run_direct(
     local_steps: int = 4,
     scale_local_lr: bool = False,
     cloud_gain: float | None = None,
+    client_sampling: str = "tier_aligned",
 ) -> torch.nn.Module:
     """Use the physical sites as sampling strata only. Every device pays WAN rates."""
     model = deepcopy(ctx.initial_model)
@@ -110,7 +111,7 @@ def run_direct(
     rngs = {cid: torch.Generator().manual_seed(ctx.seed * 1000 + cid) for cid in clients}
     sweep = len(clients) // (len(ctx.edge_clients) * clients_per_edge)
     schedule = client_batches(
-        ctx.edge_clients, meter.client_multipliers, seed=ctx.seed, sampling="tier_aligned",
+        ctx.edge_clients, meter.client_multipliers, seed=ctx.seed, sampling=client_sampling,
         clients_per_edge=clients_per_edge, edge_rounds_per_cloud=sweep,
     )
     output = model
