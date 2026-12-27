@@ -8,6 +8,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_compl
 import json
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import sys
 
@@ -50,11 +51,14 @@ def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
     relevant_paths = [
         "core", "baselines", "tracks", "scripts", "configs", "tests", "pyproject.toml", "uv.lock",
     ]
-    dirty = subprocess.check_output(
-        ["git", "status", "--porcelain", "--untracked-files=all", "--", *relevant_paths],
-        cwd=ROOT, text=True,
-    )
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    dirty = ""
+    revision = None
+    if (ROOT / ".git").exists() and shutil.which("git"):
+        dirty = subprocess.check_output(
+            ["git", "status", "--porcelain", "--untracked-files=all", "--", *relevant_paths],
+            cwd=ROOT, text=True,
+        )
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     prepare_data(Path(cfg["dataset"]["data_dir"]), "val")
     output.parent.mkdir(parents=True, exist_ok=True)
     metadata = {
