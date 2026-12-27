@@ -241,48 +241,36 @@ def compare_records(
             if base_opts.get(key) != variant_opts.get(key)
         }
         output_only = bool(changed) and changed <= {"average_from_fraction", "smooth_output", "ema_updates"}
-        same_schedule = bool(changed) and changed <= {
-            "average_from_fraction", "smooth_output", "ema_updates", "matrix_mode", "server_momentum", "momentum_mode",
-            "compensate_at_uplink", "nesterov_server", "weight_batch_deltas", "cloud_int4_target", "lan_int4_target",
-            "defer_edge_update", "discount_stale", "cloud_gain", "correct_frequency",
-            "prior_strength", "decay_prior", "lan_error_feedback", "error_feedback", "cache_strength",
+        fixed_cost_options = {
+            "average_from_fraction", "smooth_output", "ema_updates", "matrix_mode", "server_momentum",
+            "momentum_mode", "compensate_at_uplink", "discount_stale", "cloud_gain", "prior_strength",
+            "lan_error_feedback", "error_feedback",
         }
-        same_slots = changed == {"client_sampling"} and {
-            base_opts.get("client_sampling"), variant_opts.get("client_sampling")
-        } == {"tier_aligned", "tier_flexible"}
-        matched_schedule = same_slots or (
-            same_schedule and all(a["mechanism_trace"] and b["mechanism_trace"] for a, b in pairs)
+        # A topology policy can choose different methods across seeds.
+        matched_schedule = bool(changed) and changed <= fixed_cost_options and all(
+            a["mechanism_trace"] and b["mechanism_trace"]
+            and a["method_kwargs"] == base_opts and b["method_kwargs"] == variant_opts
+            for a, b in pairs
         )
         if matched_schedule:
-            # A topology policy can choose different methods across seeds.
-            matched_schedule = all(
-                a["method_kwargs"] == base_opts and b["method_kwargs"] == variant_opts for a, b in pairs
-            )
-        if matched_schedule or (baseline_method, method) in {
-            ("combined_short", "combined_short_decay"),
-            ("combined_short_unnormalized", "combined_short_decay"),
-            ("short_cycle", "short_deferred"),
-            ("short_cycle", "short_rounded_cycle"),
-        }:
             for base, candidate in pairs:
                 if any(base[key] != candidate[key] for key in accounting_fields):
                     raise ValueError(f"Accounting mismatch for {method} seed {base['seed']}")
             result["accounting_matches"] = True
-            if matched_schedule:
-                for base, variant in pairs:
-                    fields = ("cloud_sync", "time_s", "local_steps_so_far", "wan_bytes_so_far", "server_step_scale")
-                    if "clients" in base["mechanism_trace"][0]:
-                        fields += ("clients",)
-                        if base_opts.get("pipeline"):
-                            fields += ("version_lag",)
-                    else:
-                        fields += ("unique_clients", "lan_bytes_so_far")
-                    if base_opts.get("cloud_buffer") is not None:
-                        fields += ("responding_edges", "version_lags")
-                    for a, b in zip(base["mechanism_trace"], variant["mechanism_trace"], strict=True):
-                        if any(a[k] != b[k] for k in fields):
-                            raise ValueError(f"Different schedule costs at sync {a['cloud_sync']}")
-                result["per_sync_accounting_matches"] = True
+            for base, variant in pairs:
+                fields = ("cloud_sync", "time_s", "local_steps_so_far", "wan_bytes_so_far", "server_step_scale")
+                if "clients" in base["mechanism_trace"][0]:
+                    fields += ("clients",)
+                    if base_opts.get("pipeline"):
+                        fields += ("version_lag",)
+                else:
+                    fields += ("unique_clients", "lan_bytes_so_far")
+                if base_opts.get("cloud_buffer") is not None:
+                    fields += ("responding_edges", "version_lags")
+                for a, b in zip(base["mechanism_trace"], variant["mechanism_trace"], strict=True):
+                    if any(a[k] != b[k] for k in fields):
+                        raise ValueError(f"Different schedule costs at sync {a['cloud_sync']}")
+            result["per_sync_accounting_matches"] = True
         # Early completion leaves a held model, not more observations of training variation.
         if result.get("accounting_matches") and all(
             len(row["curve"]) >= 2 and row["curve"][-2]["time_s"] >= 0.75 * row["time_budget_s"]
@@ -307,32 +295,6 @@ def compare_records(
                     c < b for b, c in zip(baseline_variation, candidate_variation)
                 ),
             }
-        if (baseline_method, method) in {
-            ("short_deferred", "short_parallel"),
-            ("deferred_delta4", "parallel_delta4"),
-            ("short_rounded_cycle", "short_compact_cycle"),
-        }:
-            # Under the same anchor, check alignment before either run starts decay.
-            same_fields = [
-                "cloud_sync", "local_steps_so_far", "unique_clients", "delta_norm",
-                "velocity_norm", "delta_velocity_cosine",
-            ]
-            if baseline_method in ("short_deferred", "deferred_delta4"):
-                same_fields.extend(["lan_bytes_so_far", "wan_bytes_so_far"])
-            prefix_lengths = []
-            for base, candidate in pairs:
-                prefix = 0
-                for b, c in zip(base["mechanism_trace"], candidate["mechanism_trace"]):
-                    if min(b["server_step_scale"], c["server_step_scale"]) < 1:
-                        break
-                    for key in same_fields:
-                        if b[key] != c[key]:
-                            raise ValueError(f"Different initial {key} at sync {b['cloud_sync']}")
-                    prefix += 1
-                if not prefix:
-                    raise ValueError("No pre-decay syncs available for trajectory comparison")
-                prefix_lengths.append(prefix)
-            result["matched_pre_decay_syncs"] = prefix_lengths
         if matched_schedule and output_only and "delta_norm" in pairs[0][0]["mechanism_trace"][0]:
             for base, candidate in pairs:
                 for a, b in zip(base["mechanism_trace"], candidate["mechanism_trace"], strict=True):

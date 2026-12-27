@@ -1,14 +1,4 @@
-"""Track A: Cloud-Edge-End Hierarchical Federated Learning (AI-Loop editable).
-
-Starter implementation:
-- 4 edge servers each sample 2 local clients per edge round over fast LAN.
-- Every `edge_rounds_per_cloud` (default 3) edge rounds, all 4 edges synchronize with Cloud over WAN.
-
-AI-Loop exploration ideas:
-- Tune/adapt `edge_rounds_per_cloud` over training progress
-- Heterogeneity-aware local steps (avoid slow 6x client straggler bottleneck)
-- Edge-level FedProx / staleness-aware client selection within each edge
-"""
+"""Synchronous hierarchical baseline with local site aggregation."""
 
 from __future__ import annotations
 

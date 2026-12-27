@@ -1,14 +1,4 @@
-"""Track C: Strong Non-IID Anti-Drift & Server-Side Adaptive Optimization (AI-Loop editable).
-
-Starter implementation:
-- FedAvgM (Server-side Nesterov/heavy-ball momentum) + local FedProx regularization.
-- Zero extra WAN communication bytes compared to FedAvg.
-
-AI-Loop exploration ideas:
-- FedAdam / FedYogi server-side adaptive optimizers
-- FedDyn dynamic regularization or FedNova normalized averaging
-- Classifier head calibration / cosine LR decay / gradient clipping under alpha=0.1
-"""
+"""Local proximal regularization and cloud momentum on full-precision updates."""
 
 from __future__ import annotations
 

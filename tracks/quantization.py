@@ -39,13 +39,13 @@ def block_bytes(length: int, bits: BlockFormat) -> int:
     scales = 4 * ((length + BLOCK_SIZE - 1) // BLOCK_SIZE)
     if bits == "trits":
         return scales + (length + 4) // 5
-    if bits in (2, 3):
+    if bits == 2:
         return scales + bits * ((length + 7) // 8)
     if bits == 4:
         return scales + (length + 1) // 2
     if bits == 8:
         return scales + length
-    raise ValueError("Block encoding supports 2, 3, 4 or 8 bits")
+    raise ValueError("Block encoding supports 2, 4 or 8 bits")
 
 
 def pack_ternary(delta: torch.Tensor, *, packed: bool = False) -> bytes:
@@ -88,22 +88,6 @@ def unpack_ternary(payload: bytes, length: int, *, packed: bool = False) -> torc
     return torch.from_numpy(codes * np.repeat(scales, BLOCK_SIZE)[:length])
 
 
-def pack_dense_int3(delta: torch.Tensor) -> bytes:
-    scales, codes = _quantize_blocks(delta.numpy(), 3)
-    codes += 4
-    planes = np.stack([codes & mask for mask in (1, 2, 4)])
-    return scales.tobytes() + np.packbits(planes, axis=1).tobytes()
-
-
-def unpack_dense_int3(payload: bytes, length: int) -> torch.Tensor:
-    count = (length + BLOCK_SIZE - 1) // BLOCK_SIZE
-    scales = np.frombuffer(payload, "<f4", count=count)
-    masks = np.frombuffer(payload, np.uint8, offset=scales.nbytes).reshape(3, -1)
-    low, middle, high = np.unpackbits(masks, axis=1, count=length)
-    codes = (low | (middle << 1) | (high << 2)).astype(np.int8) - 4
-    return torch.from_numpy(codes * np.repeat(scales, BLOCK_SIZE)[:length])
-
-
 def pack_dense_int4(delta: torch.Tensor) -> bytes:
     scales, codes = _quantize_blocks(delta.numpy(), 7)
     # An offset of 8 puts signed values in [1, 15]. Zero is reserved for padding.
@@ -139,7 +123,6 @@ def unpack_block_int8(payload: bytes, length: int) -> torch.Tensor:
 BLOCK_CODECS = {
     2: (pack_ternary, unpack_ternary),
     "trits": (partial(pack_ternary, packed=True), partial(unpack_ternary, packed=True)),
-    3: (pack_dense_int3, unpack_dense_int3),
     4: (pack_dense_int4, unpack_dense_int4),
     8: (pack_block_int8, unpack_block_int8),
 }
@@ -204,16 +187,6 @@ class LowRankUpload:
         if len(payload) != self.size:
             raise RuntimeError("Low-rank upload length differs from the billed size")
         return self.unpack(payload)
-
-
-def upload_segments(template: dict[str, torch.Tensor], bits: tuple[int, int]) -> list[tuple[slice, int, int]]:
-    """Split around the largest weight matrix. Both endpoints know model layout and widths."""
-    large_bits, other_bits = bits
-    start, rows, cols = matrix_layout(template)
-    end = start + rows * cols
-    length = sum(v.numel() for v in template.values())
-    spans = [(0, start, other_bits), (start, end, large_bits), (end, length, other_bits)]
-    return [(slice(i, j), width, block_bytes(j - i, width)) for i, j, width in spans if i < j]
 
 
 def broadcast_blocks(
@@ -318,16 +291,9 @@ def unpack_dense_int8(payload: bytes, template: dict[str, torch.Tensor]) -> torc
     return torch.from_numpy(np.concatenate(parts))
 
 
-def roundtrip_int8(
-    vector: torch.Tensor, template: dict, charged_bytes: int, *, fp32_wire: bool = False
-) -> torch.Tensor:
+def roundtrip_int8(vector: torch.Tensor, template: dict, charged_bytes: int) -> torch.Tensor:
     payload = pack_dense_int8(vector, template)
     decoded = unpack_dense_int8(payload, template)
-    if fp32_wire:
-        # Rounding-only ablation: transmit the rounded values as full float32
-        # messages so that the baseline schedule and communication costs apply.
-        payload = decoded.numpy().tobytes()
-        decoded = torch.from_numpy(np.frombuffer(payload, dtype=np.float32).copy())
     if len(payload) != charged_bytes:
         raise RuntimeError("Encoded bytes differ from charged bytes")
     return decoded
@@ -337,9 +303,8 @@ class ClientUpload:
     """One wire format per run, with any quantization residual kept by its owner."""
 
     def __init__(
-        self, template: dict[str, torch.Tensor], bits: int | tuple[int, int] = 4, *,
-        rank: int | None = None, factor_bits: int = 8, topk_ratio: float | None = None,
-        error_feedback: bool = False, fp32_wire: bool = False,
+        self, template: dict[str, torch.Tensor], bits: int = 4, *,
+        rank: int | None = None, factor_bits: int = 8, error_feedback: bool = False,
     ):
         length = sum(v.numel() for v in template.values())
         self.residuals = {} if error_feedback else None
@@ -347,19 +312,9 @@ class ClientUpload:
             codec = LowRankUpload(template, rank, factor_bits)
             self.size = codec.size
             self.encode_decode = codec.roundtrip
-        elif topk_ratio is not None:
-            k = max(1, round(length * topk_ratio))
-            self.size = bitmap_bytes(length, k, 8)
-            self.encode_decode = lambda delta: unpack_bitmap_topk(pack_bitmap_topk(delta, k, 8))
-        elif isinstance(bits, tuple):
-            segments = upload_segments(template, bits)
-            self.size = sum(size for _, _, size in segments)
-            self.encode_decode = lambda delta: torch.cat([
-                roundtrip_blocks(delta[span], width, size) for span, width, size in segments
-            ])
         elif bits == 8:
-            self.size = dense_bytes(template, 32 if fp32_wire else 8)
-            self.encode_decode = partial(roundtrip_int8, template=template, charged_bytes=self.size, fp32_wire=fp32_wire)
+            self.size = dense_bytes(template, 8)
+            self.encode_decode = partial(roundtrip_int8, template=template, charged_bytes=self.size)
         else:
             self.size = block_bytes(length, bits)
             self.encode_decode = partial(roundtrip_blocks, bits=bits, charged_bytes=self.size)

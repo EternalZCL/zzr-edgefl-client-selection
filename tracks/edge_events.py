@@ -12,7 +12,7 @@ from core.network import BudgetAccountant
 def training_events(
     meter: BudgetAccountant, schedule, edges: list[int], steps: dict[int, int],
     rounds: int, lan_down: int, lan_up: int, wan_down: int, wan_up: int,
-    buffer_size: int | None, sync_first_half: bool = False, report_budget: int | None = None,
+    buffer_size: int | None, report_budget: int | None = None,
     balance_sites: bool = False, eager_upload: bool = False,
     wan_budget_bytes: int | None = None, total_budget_bytes: int | None = None,
     clients_per_edge: int | None = None, fill_idle: bool = False,
@@ -79,7 +79,6 @@ def training_events(
 
     for eid in edges:
         launch_local(eid, 0)
-    target = len(edges) if sync_first_half else buffer_size
     waiting = []
     submitted = set()
     up_free = down_free = 0.0
@@ -89,8 +88,6 @@ def training_events(
         yield batch, selected, responding
 
         if responding:
-            if end >= meter.time_budget_s / 2:
-                target = buffer_size
             for eid in responding:
                 launch_local(eid, 0)
             continue
@@ -109,12 +106,12 @@ def training_events(
                     heappush(events, (arrival, next(serial), cost, None, {eid: {}}, []))
                 continue
         waiting.append(eid)
-        while len(waiting) >= target:
+        while len(waiting) >= buffer_size:
             # An optional participation quota applies at admission to the group.
             eligible = [e for e in waiting if e not in submitted]
-            if len(eligible) < target:
+            if len(eligible) < buffer_size:
                 break
-            group = sorted(eligible[:target])
+            group = sorted(eligible[:buffer_size])
             waiting = [e for e in waiting if e not in group]
             if balance_sites:
                 submitted.update(group)

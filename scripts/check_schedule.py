@@ -133,31 +133,19 @@ def replay(row: dict) -> dict:
         clients_per_edge=opts.get("clients_per_edge", 2), edge_rounds_per_cloud=rounds,
     )
     params = sum(t.numel() for t in model.values())
-    blocks = {bits: packed_size(params, bits) for bits in (2, 3, 4)}
-    lan_bits = 32 if opts.get("rounding_only") else opts.get("lan_bits", 32)
-    lan = packed_size(params, lan_bits, pack_trits) if lan_bits in blocks else dense_bytes(model, lan_bits)
-    down_bits = 32 if opts.get("rounding_only") else opts.get("cloud_downlink_bits", 32)
-    down = packed_size(params, down_bits, pack_trits) if down_bits in blocks else dense_bytes(model, down_bits)
-    lan_upload = blocks[lan_bits] if lan_bits in blocks else lan
+    lan_bits = opts.get("lan_bits", 32)
+    down_bits = opts.get("cloud_downlink_bits", 32)
+    lan = packed_size(params, lan_bits, pack_trits) if lan_bits < 8 else dense_bytes(model, lan_bits)
+    down = packed_size(params, down_bits, pack_trits) if down_bits < 8 else dense_bytes(model, down_bits)
     if rank:
         lan_upload = ranked_size(model, rank, factor_bits)
-    elif opts.get("lan_topk_ratio") is not None:
-        lan_upload = bitmap_size(params, max(1, round(params * opts["lan_topk_ratio"])), 8)
-    elif isinstance(opts.get("lan_uplink_bits"), (list, tuple)):
-        large, small = opts["lan_uplink_bits"]
-        lengths = [v.numel() for v in model.values()]
-        index = lengths.index(max(lengths))
-        lan_upload = (packed_size(sum(lengths[:index]), small) + packed_size(lengths[index], large)
-                      + packed_size(sum(lengths[index + 1:]), small))
     elif "lan_uplink_bits" in opts:
-        lan_upload = blocks[opts["lan_uplink_bits"]]
-    elif opts.get("lan_int4_uplink"):
-        lan_upload = blocks[4]
+        lan_upload = packed_size(params, opts["lan_uplink_bits"])
+    else:
+        lan_upload = lan
     k = max(1, round(params * opts.get("topk_ratio", 0.15)))
     if opts.get("uplink_format") == "client":
         upload = lan_upload
-    elif opts.get("uplink_format") == "dense_int8":
-        upload = dense_bytes(model, 8)
     elif opts.get("uplink_format") == "bitmap":
         upload = bitmap_size(params, k, opts.get("value_bits", 16))
     else:
@@ -177,7 +165,7 @@ def replay(row: dict) -> dict:
         arrivals = 0
         events = training_events(
             meter, schedule, list(edges), steps, rounds, lan, lan_upload + SAMPLE_COUNT_BYTES,
-            down, upload + SAMPLE_COUNT_BYTES, opts["cloud_buffer"], opts.get("sync_first_half", False),
+            down, upload + SAMPLE_COUNT_BYTES, opts["cloud_buffer"],
             report_budget=report_budget, balance_sites=opts.get("balance_sites", False), eager_upload=eager,
             wan_budget_bytes=wan_budget, total_budget_bytes=total_budget,
             clients_per_edge=opts.get("clients_per_edge", 2), fill_idle=opts.get("fill_idle", False),

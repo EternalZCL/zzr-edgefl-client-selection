@@ -1,15 +1,4 @@
-"""Track B: Communication Compression + Error Feedback (AI-Loop editable).
-
-Starter implementation:
-- Top-K sparsification (default 10% largest magnitude parameter deltas) + local Error Feedback
-  residual accumulation on Client -> Cloud WAN uplink.
-- Honestly charged via `sparse_bytes(k_nonzero, total_params, value_bits=32)`.
-
-AI-Loop exploration ideas:
-- Combine Top-K sparsification with 8-bit/16-bit value quantization (`value_bits=8`)
-- Layer-wise adaptive sparsity (keep small bias/classifier layers denser)
-- Server-side momentum on compressed deltas (EF-FedAvgM)
-"""
+"""Top-K client uploads with local error feedback over the WAN."""
 
 from __future__ import annotations
 

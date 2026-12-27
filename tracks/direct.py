@@ -80,24 +80,13 @@ def run_direct(
     ema_updates: float | None = None,
     diagnostics: list[dict] | None = None,
     local_steps: int = 4,
-    scale_local_lr: bool = False,
-    cloud_gain: float | None = None,
     client_sampling: str = "tier_aligned",
 ) -> torch.nn.Module:
     """Use the physical sites as sampling strata only. Every device pays WAN rates."""
     model = deepcopy(ctx.initial_model)
     average = TailAverage(model, 0.0)
     cfg = ctx.cfg
-    reference_steps = local_steps
-    if scale_local_lr:
-        # Keep the cumulative client learning rate equal to the four-step visit.
-        reference_steps = 4
-        training = cfg["training"]
-        lr = training["lr"] * reference_steps / local_steps
-        cfg = {**cfg, "training": {**training, "lr": lr}}
-    # Default to the ten-step reference. The fixed-gain control keeps the
-    # four-step multiplier even when the visit has fewer SGD steps.
-    base_gain = 10 / reference_steps if cloud_gain is None else cloud_gain
+    base_gain = 10 / local_steps
     trainer = LocalTrainer(ctx.initial_model, cfg, prox_mu=0.03)
     clients = sorted(ctx.client_train)
     template = model.state_dict()

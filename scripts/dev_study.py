@@ -20,7 +20,7 @@ import torch
 
 from core.dataset import PARTITIONS, prepare_data
 from core.runner import configure_cpu, load_config
-from scripts.run import ALL_METHODS, add_wan_options, check_seeds, configure_wan, run_method
+from scripts.run import METHOD_NAMES, add_training_options, check_seeds, configure_training, run_method
 from tracks import COMBINED_METHODS, DIRECT_METHODS
 
 
@@ -118,9 +118,8 @@ def run_study(cfg: dict, methods: list[str], seeds: list[int], phase: str,
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--methods", nargs="+", required=True, choices=sorted([*ALL_METHODS, "local_only"]))
-    parser.add_argument("--seeds")
-    parser.add_argument("--alpha", type=float)
+    parser.add_argument("--methods", nargs="+", required=True, choices=METHOD_NAMES)
+    add_training_options(parser)
     parser.add_argument("--partition", choices=PARTITIONS,
                         help="Keep Dirichlet sizes with shuffled examples (quantity) or split evenly (iid)")
     work = parser.add_mutually_exclusive_group()
@@ -128,7 +127,6 @@ if __name__ == "__main__":
     work.add_argument("--visits", type=int, help="Match client visits across direct and buffered deployments")
     parser.add_argument("--keep-clock-decay", action="store_true",
                         help="Retain the original time-based decay when capping site reports")
-    add_wan_options(parser)
     parser.add_argument("--delay-ms", nargs=2, type=float, metavar=("LAN", "WAN"),
                         help="Fixed latency per transfer direction in milliseconds")
     parser.add_argument("--every-update", action="store_true", help="Evaluate at every model update")
@@ -136,8 +134,6 @@ if __name__ == "__main__":
     parser.add_argument("--phase", required=True)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--jobs", type=int, default=1)
-    parser.add_argument("--device", choices=["cpu", "cuda"])
-    parser.add_argument("--deterministic", action="store_true", help="Require deterministic PyTorch operations")
     args = parser.parse_args()
     cfg = load_config()
     if args.every_update:
@@ -154,7 +150,7 @@ if __name__ == "__main__":
                 group = DIRECT_METHODS[method]["clients_per_edge"] * cfg["dataset"]["num_edges"]
             else:
                 opts = COMBINED_METHODS.get(method, {})
-                if not opts.get("cloud_buffer") or opts.get("sync_first_half"):
+                if not opts.get("cloud_buffer"):
                     parser.error(f"--visits requires a fixed buffer or direct rounds ({method})")
                 sites = cfg["dataset"]["num_edges"] if opts.get("balance_sites") else opts["cloud_buffer"]
                 group = sites * opts.get("clients_per_edge", 2) * opts.get("edge_rounds_per_cloud", 3)
@@ -169,20 +165,14 @@ if __name__ == "__main__":
         cfg["system"]["report_budget"] = args.reports
         if args.keep_clock_decay:
             cfg["training"]["keep_clock_decay"] = True
-    if args.deterministic:
-        cfg["deterministic"] = True
-    if args.device:
-        cfg["device"] = args.device
     if args.partition is not None:
         cfg["dataset"]["partition"] = args.partition
-    if args.alpha is not None:
-        cfg["dataset"]["dirichlet_alpha"] = args.alpha
-    configure_wan(cfg, args, parser)
+    configure_training(cfg, args, parser)
     if args.delay_ms is not None:
         if min(args.delay_ms) < 0:
             parser.error("Link latency must be nonnegative")
         lan, wan = args.delay_ms
         cfg["system"].update(lan_rtt_s=lan / 1000, wan_rtt_s=wan / 1000)
-    seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else cfg["seeds"]["dev"]
+    seeds = args.seeds or cfg["seeds"]["dev"]
     output = args.output or Path("results") / f"{args.phase}.jsonl"
     run_study(cfg, args.methods, seeds, args.phase, output, args.jobs)

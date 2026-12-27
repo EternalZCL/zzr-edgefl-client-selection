@@ -1,4 +1,4 @@
-"""Unified CLI entry point for running any baseline or AI-Loop track."""
+"""Run one registered method on a development or final evaluation split."""
 
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ from tracks.topology import ROUTES
 STUDY_METHODS = {**COMBINED_METHODS, **DIRECT_METHODS}
 
 ALL_METHODS = {**BASELINES, **TRACKS}
+METHOD_NAMES = sorted([*ALL_METHODS, "local_only"])
 
 
 def add_wan_options(parser: argparse.ArgumentParser) -> None:
@@ -45,6 +46,25 @@ def configure_wan(cfg: dict, args: argparse.Namespace, parser: argparse.Argument
         if min(up, down) <= 0:
             parser.error("WAN rates must be positive")
         cfg["system"].update(wan_uplink_mbps=up, wan_downlink_mbps=down)
+
+
+def add_training_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--seeds", type=lambda text: [int(seed) for seed in text.split(",")],
+                        help="Comma-separated seeds, defaults to config for the split")
+    parser.add_argument("--alpha", type=float, help="Override Dirichlet alpha")
+    parser.add_argument("--device", choices=["cpu", "cuda"])
+    parser.add_argument("--deterministic", action="store_true", help="Require deterministic PyTorch operations")
+    add_wan_options(parser)
+
+
+def configure_training(cfg: dict, args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
+    configure_wan(cfg, args, parser)
+    if args.deterministic:
+        cfg["deterministic"] = True
+    if args.device:
+        cfg["device"] = args.device
+    if args.alpha is not None:
+        cfg["dataset"]["dirichlet_alpha"] = args.alpha
 
 
 def check_seeds(cfg: dict, seeds: list[int], split: str) -> None:
@@ -82,35 +102,19 @@ def run_method(method: str, cfg: dict, seed: int, split: str, *, diagnostics: bo
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Cloud-Edge-End FL benchmark method.")
-    parser.add_argument(
-        "--method",
-        required=True,
-        choices=sorted(list(ALL_METHODS.keys()) + ["local_only"]),
-        help="Method name to execute.",
-    )
+    parser.add_argument("--method", required=True, choices=METHOD_NAMES)
     parser.add_argument("--config", default="configs/default.yaml", help="YAML config path.")
-    parser.add_argument("--seeds", help="Comma-separated seeds, defaults to config for the split.")
-    parser.add_argument("--split", default="val", choices=["val", "test"], help="Evaluation split.")
-    parser.add_argument("--alpha", type=float, default=None, help="Override Dirichlet alpha.")
+    parser.add_argument("--split", default="val", choices=["val", "test"])
     parser.add_argument("--budget", type=float, default=None, help="Override time_budget_s.")
     parser.add_argument("--no-log", action="store_true", help="Do not append to results/experiments.jsonl.")
-    parser.add_argument("--device", choices=["cpu", "cuda"])
-    parser.add_argument("--deterministic", action="store_true", help="Require deterministic PyTorch operations")
-    add_wan_options(parser)
+    add_training_options(parser)
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    configure_wan(cfg, args, parser)
-    if args.deterministic:
-        cfg["deterministic"] = True
-    if args.device:
-        cfg["device"] = args.device
-    if args.alpha is not None:
-        cfg["dataset"]["dirichlet_alpha"] = args.alpha
+    configure_training(cfg, args, parser)
     if args.budget is not None:
         cfg["system"]["time_budget_s"] = args.budget
-    cohort = "dev" if args.split == "val" else "test"
-    seeds = [int(seed) for seed in args.seeds.split(",")] if args.seeds else cfg["seeds"][cohort]
+    seeds = args.seeds or cfg["seeds"]["dev" if args.split == "val" else "test"]
     check_seeds(cfg, seeds, args.split)
 
     records = []
