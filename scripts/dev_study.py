@@ -34,12 +34,15 @@ def run_trial(cfg: dict, method: str, seed: int) -> dict:
             raise ValueError(f"Only {count}/{budget} reports completed before the deadline")
     visits = cfg["system"].get("visit_budget")
     if visits is not None:
-        opts = record["method_kwargs"]
-        batches = record["edge_rounds"]
+        trace = record["mechanism_trace"]
         if method in DIRECT_METHODS:
-            batches = record["cloud_syncs"] * cfg["dataset"]["num_edges"]
-        if batches * opts.get("clients_per_edge", 2) != visits:
-            raise ValueError(f"{method} could not complete {visits} visits before the deadline")
+            completed = sum(len(t["clients"]) for t in trace)
+        else:
+            opts = record["method_kwargs"]
+            per_report = opts.get("clients_per_edge", 2) * opts.get("edge_rounds_per_cloud", 3)
+            completed = per_report * sum(len(t["responding_edges"]) for t in trace)
+        if completed != visits:
+            raise ValueError(f"{method} aggregated only {completed}/{visits} visits before the deadline")
     record.update(status="complete", started_at=started_at)
     return record
 
