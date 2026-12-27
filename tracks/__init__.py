@@ -13,6 +13,37 @@ from tracks.track_a_hierfl import run_track_a_hierfl
 from tracks.track_b_compression import run_track_b_compression
 from tracks.track_c_antidrift import run_track_c_antidrift
 
+# One four-site update covers twice as many visits as a two-site or direct update.
+# The matched comparison uses half-lives of 8 and 16 updates, respectively.
+LINKS_EMA = {
+    **SHORT_SYNC_OPTIONS, "client_sampling": "tier_aligned", "matrix_mode": "polar",
+    "cloud_buffer": 2, "discount_stale": True, "compensate_at_uplink": True,
+    "lan_bits": 2, "cloud_downlink_bits": 2, "lan_uplink_bits": 4,
+    "uplink_format": "bitmap", "value_bits": 8, "smooth_output": True, "ema_updates": 8,
+}
+EDGE_RANK = {**LINKS_EMA, "client_rank": 8, "lan_error_feedback": True}
+EDGE_PACKED = {**EDGE_RANK, "pack_trits": True}
+EDGE_PAIR = {**EDGE_PACKED, "edge_rounds_per_cloud": 2}
+DUAL_PAIR = {**EDGE_PAIR, "uplink_format": "client"}
+
+DIRECT_SMOOTH = {"clients_per_edge": 2, "downlink_bits": 2, "ema_updates": 8}
+DIRECT_RANK = {**DIRECT_SMOOTH, "client_rank": 8, "error_feedback": True}
+PIPELINE = {**DIRECT_RANK, "pipeline": True, "discount_stale": True}
+PACKED_PIPELINE = {**PIPELINE, "pack_trits": True}
+ROTATION = {**PACKED_PIPELINE, "client_sampling": "tier_static"}
+
+COURSE_GATEWAYS = {
+    "edge_dual_ema16": {**DUAL_PAIR, "ema_updates": 16},
+    "edge_dual_sync": {**DUAL_PAIR, "cloud_buffer": 4},
+    "edge_dual_rank_k2": DUAL_PAIR,
+    "edge_packed_k2": EDGE_PAIR,
+}
+COURSE_DIRECT = {
+    "direct_pipeline_ema16": {**PACKED_PIPELINE, "ema_updates": 16},
+    "direct_rotation4": {**ROTATION, "factor_bits": 4},
+}
+
+# Additional configurations used for mechanism comparisons.
 TAIL = {"average_from_fraction": 0.5}
 CLOUD16_TAIL = {**TAIL, "cloud_downlink_bits": 16}
 LAN16_TAIL = {**CLOUD16_TAIL, "lan_bits": 16}
@@ -27,12 +58,7 @@ SMOOTH_BUFFER = {**BUFFERED, "smooth_output": True}
 BUFFER_LAN4 = {**SMOOTH_BUFFER, "lan_bits": 4}
 BUFFER_LAN2 = {**SMOOTH_BUFFER, "lan_bits": 2, "lan_uplink_bits": 2}
 TERNARY_LINKS = {**SMOOTH_BUFFER, "lan_bits": 2, "cloud_downlink_bits": 2}
-LINKS_EMA = {**TERNARY_LINKS, "ema_updates": 8}
-EDGE_RANK = {**LINKS_EMA, "client_rank": 8, "lan_error_feedback": True}
 EDGE_EAGER = {**EDGE_RANK, "eager_upload": True}
-EDGE_PACKED = {**EDGE_RANK, "pack_trits": True}
-EDGE_PAIR = {**EDGE_PACKED, "edge_rounds_per_cloud": 2}
-DUAL_PAIR = {**EDGE_PAIR, "uplink_format": "client"}
 # Double the short-visit reference for eight SGD steps at the same nominal displacement.
 DUAL_LONG = {**DUAL_PAIR, "local_steps": 20, "local_lr_scale": 0.5}
 
@@ -56,6 +82,7 @@ def fixed_visit(steps: int) -> dict:
 
 
 COMBINED_METHODS = {
+    **COURSE_GATEWAYS,
     "combined": {},
     "combined_aligned": {"momentum_mode": "aligned"},
     "combined_fp16": {"cloud_downlink_bits": 16},
@@ -121,12 +148,7 @@ COMBINED_METHODS = {
     "edge_packed": EDGE_PACKED,
     "edge_packed_sync": {**EDGE_PACKED, "cloud_buffer": 4},
     "edge_packed_k1": {**EDGE_PACKED, "edge_rounds_per_cloud": 1},
-    "edge_packed_k2": EDGE_PAIR,
     "edge_factor4_k2": {**EDGE_PAIR, "factor_bits": 4},
-    "edge_dual_rank_k2": DUAL_PAIR,
-    "edge_dual_sync": {**DUAL_PAIR, "cloud_buffer": 4},
-    # Match the synchronous readout: 8 updates of 16 visits or 16 updates of 8.
-    "edge_dual_ema16": {**DUAL_PAIR, "ema_updates": 16},
     "edge_distinct": {**DUAL_PAIR, "client_sampling": "tier_distinct"},
     "edge_dual4_k2": {**DUAL_PAIR, "factor_bits": 4},
     "edge_dual_long": DUAL_LONG,
@@ -178,12 +200,8 @@ COMBINED_METHODS = {
 }
 
 
-DIRECT_SMOOTH = {"clients_per_edge": 2, "downlink_bits": 2, "ema_updates": 8}
-DIRECT_RANK = {**DIRECT_SMOOTH, "client_rank": 8, "error_feedback": True}
-PIPELINE = {**DIRECT_RANK, "pipeline": True, "discount_stale": True}
-PACKED_PIPELINE = {**PIPELINE, "pack_trits": True}
-ROTATION = {**PACKED_PIPELINE, "client_sampling": "tier_static"}
 DIRECT_METHODS = {
+    **COURSE_DIRECT,
     "direct_polar4": {"clients_per_edge": 2},
     "direct_ternary_down": {"clients_per_edge": 2, "downlink_bits": 2},
     "direct_ternary_ema8": DIRECT_SMOOTH,
@@ -196,10 +214,8 @@ DIRECT_METHODS = {
     "direct_pipeline_short": {**PIPELINE, "local_steps": 2},
     "direct_pipeline_short_fixed": {**PIPELINE, "local_steps": 2, "cloud_gain": 2.5},
     "direct_pipeline_packed": PACKED_PIPELINE,
-    "direct_pipeline_ema16": {**PACKED_PIPELINE, "ema_updates": 16},
     "direct_rotation": ROTATION,
     "direct_rotation_ema16": {**ROTATION, "ema_updates": 16},
-    "direct_rotation4": {**ROTATION, "factor_bits": 4},
     "direct_tiers": {**PACKED_PIPELINE, "client_sampling": "speed_batches"},
     "direct_factor4": {**PIPELINE, "pack_trits": True, "factor_bits": 4},
     "direct_packed_scaled8": {**PIPELINE, "pack_trits": True, "local_steps": 8, "scale_local_lr": True},
